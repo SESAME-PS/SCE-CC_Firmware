@@ -39,6 +39,9 @@ void MX_TIM3_Init(void)
   TIM_OC_InitTypeDef sConfigOC = {0};
 
   /* USER CODE BEGIN TIM3_Init 1 */
+  
+  /********* Make sure to subtract 1 from both Prescaler and Period ********
+  ************ in order to get the correct values as per STM **************/
 
   /* USER CODE END TIM3_Init 1 */
   htim3.Instance = TIM3;
@@ -135,6 +138,7 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
     /* Peripheral clock disable */
     __HAL_RCC_TIM3_CLK_DISABLE();
   /* USER CODE BEGIN TIM3_MspDeInit 1 */
+  HAL_NVIC_DisableIRQ( TIM3_IRQn );
 
   /* USER CODE END TIM3_MspDeInit 1 */
   }

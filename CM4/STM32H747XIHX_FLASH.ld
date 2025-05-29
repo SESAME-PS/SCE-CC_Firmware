@@ -159,10 +159,12 @@ SECTIONS
 
   .adc_data (NOLOAD):
   {
-	PROVIDE_HIDDEN (__adc_data_start = .);
-	KEEP (*(SORT(.adc_data.*)))
-	KEEP (*(.adc_data*))
-	PROVIDE_HIDDEN (__adc_data_end = .);
+    . = ALIGN(32);    /* Add 32-byte alignment requirement */
+    PROVIDE_HIDDEN (__adc_data_start = .);
+    KEEP (*(SORT(.adc_data.*)))
+    KEEP (*(.adc_data*))
+    . = ALIGN(32);    /* Ensure section end is also aligned */
+    PROVIDE_HIDDEN (__adc_data_end = .);
   } >RAM_ADC
 
   /* Uninitialized data section */

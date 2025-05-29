@@ -1,0 +1,358 @@
+/*
+ * ADC.c
+ *
+ * Handling ADCV AD7656 over SPI2
+ * ADC runs using Timer3 and DMA, automatically writing to the ADC buffers
+ * 
+ * Created: 29/8/2019 3:47:36 PM
+ *  Author: Sofian.jafar
+ */ 
+
+#include "ADC.h"
+
+#include <math.h>
+#include <string.h>
+
+#include "spi.h"
+
+#include "application_config.h"
+#include "parameters.h"
+#include "registers.h"
+#include "filter.h"
+#include "AD7606.h"
+
+/* set SEMAPHORE 1 as the semaphore for ADC readings */
+#ifndef HSEM_ADC
+#define HSEM_ADC (1U) /* HW semaphore 1*/
+#endif
+
+// If the order is changed all filter coeffecients need to be changed
+#define IIR_ORDER     2
+#define IIR_NUMSTAGES (IIR_ORDER/2)
+#define IIR_COEFFS_50HZ   {2.4136e-04,  4.8272e-04, 2.4136e-04, 1.9556e+00, -9.5654e-01}
+#define IIR_COEFFS_100HZ  {9.4469e-04,  1.8894e-03, 9.4469e-04, 1.9112e+00, -9.1498e-01}
+#define IIR_COEFFS_200HZ  {3.6217e-03,  7.2434e-03, 3.6217e-03, 1.8227e+00, -8.3718e-01}
+#define IIR_COEFFS_300HZ  {7.8202e-03,  1.5640e-02, 7.8202e-03, 1.7347e+00, -7.6601e-01}
+#define IIR_COEFFS_400HZ  {0.013359,    0.026718,   0.013359,   1.647460,   -0.700897}
+#define IIR_COEFFS_500HZ  {0.020083,    0.040167,   0.020083,   1.561018,   -0.641352}
+#define IIR_COEFFS_600HZ  {0.027860,    0.055720,   0.027860,   1.475480,   -0.586920}
+#define IIR_COEFFS_700HZ  {0.036575,    0.073150,   0.036575,   1.390895,   -0.537195}
+#define IIR_COEFFS_800HZ  {0.046132,    0.092264,   0.046132,   1.307285,   -0.491812}
+#define IIR_COEFFS_900HZ  {0.056448,    0.112897,   0.056448,   1.224652,   -0.450445}
+#define IIR_COEFFS_1000HZ {0.067455,    0.134911,   0.067455,   1.142981,   -0.412802}
+
+static float m_biquad_coeffs[5*IIR_NUMSTAGES] = IIR_COEFFS_1000HZ;
+
+volatile arm_biquad_cascade_df2T_instance_f32 iir_inst[ADC_CHANNELS];
+
+// Memory to store ADC readings
+static volatile uint32_t  ADC_reading[ADC_CHANNELS] __attribute__((section(".ram_data"), aligned(16)));
+
+uint32_t txData = 0xDEADBEEF;
+// must send all 1s in order for AD7606C to stay in ADC mode
+uint32_t dummyData[8] __attribute__((section(".ram_data"), aligned(16)))
+                     = {0xDEADBEEF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
+
+// Current index of ADC_buff
+static volatile uint16_t buff_index __attribute__( ( section( ".adc_data" ), aligned( 16 )) ) = 0;
+
+// Memory to store ADC readings
+static volatile int32_t ADC_buff[ADC_BUFFER_LENGTH][ADC_CHANNELS] __attribute__( ( section( ".adc_data" ), aligned( 32 ) ) );
+
+static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t DstAddress, uint32_t DataLength);
+/**
+  * @brief EXTI line detection callbacks, used for detecting ADC_BUSY going low (ADC Reading Ready)
+  * @param GPIO_Pin: Specifies the pins connected EXTI line
+  * @retval None
+  */
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  // ADC_BUSY stated that the ADC is ready
+  if (GPIO_Pin == GPIO_PIN_8)
+  {
+    // ADC is ready to send new converted measurement, read it over SPI2!
+
+    /* Clear EOT/TXTF/SUSP flag of SPI2*/
+    __HAL_SPI_CLEAR_EOTFLAG(&hspi2);
+    __HAL_SPI_CLEAR_TXTFFLAG(&hspi2);
+    __HAL_SPI_CLEAR_SUSPFLAG(&hspi2);
+    
+    /* Enable SPI2 DMA Transfer Complete interrupts */
+    __HAL_DMA_ENABLE_IT(hspi2.hdmarx, DMA_IT_TC);
+    __HAL_DMA_ENABLE_IT(hspi2.hdmatx, DMA_IT_TC);
+    /* Enable SPI2 DMA Streams */
+    ((DMA_Stream_TypeDef *)(hspi2.hdmarx)->Instance)->CR |=  DMA_SxCR_EN;
+    ((DMA_Stream_TypeDef *)(hspi2.hdmatx)->Instance)->CR |=  DMA_SxCR_EN;
+    
+    // Start SPI2 transfer
+    SET_BIT(hspi2.Instance->CR1, SPI_CR1_CSTART);
+  }
+}
+
+// void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
+static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
+{
+    /* ADC Receive completed 
+       increment buffer counter in preparation for next ADC reading */
+    
+    for (int16_t i = 0; i < ADC_CHANNELS; i++) 
+    {
+        ADC_buff[buff_index][i] = (int32_t)(ADC_reading[i] << 14) >> 14;
+    }
+    // ADC_buff[buff_index] = ADC_reading;
+
+    // Take the semaphore
+    while (HAL_HSEM_FastTake(HSEM_ADC) == 1){}
+    buff_index++;
+
+    // If index is beyond buffer reset the index
+    if (buff_index >= ADC_BUFFER_LENGTH)
+    {
+        buff_index = 0;
+    }
+    // Release the semaphore
+    HAL_HSEM_Release(HSEM_ADC, 0);
+    // HAL_GPIO_TogglePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin);
+}
+
+static void init_SPI_ADC(void)
+{    
+    
+    // initialize ADC buffer
+    memset(ADC_buff, 0x00, sizeof(ADC_buff));
+    memset(ADC_reading, 0x00, sizeof(ADC_reading));
+    
+    buff_index = 0;
+
+    // initialize filter coefficients from parameters
+    for (uint16_t i = 0; i < ADC_CHANNELS; i++)
+    {
+        iir_inst[i].coeffs = (arm_biquad_Coeffs)IIR_COEFFS_100HZ;
+        // TODO: Find a good way to read these from shared memory
+        // iir_inst[i].coeffs.b0   = PARS.FILTER_COEFFS[0];
+        // iir_inst[i].coeffs.b1   = PARS.FILTER_COEFFS[1];
+        // iir_inst[i].coeffs.b2   = PARS.FILTER_COEFFS[2];
+        // iir_inst[i].coeffs.a1   = PARS.FILTER_COEFFS[3];
+        // iir_inst[i].coeffs.a2   = PARS.FILTER_COEFFS[4];
+    }
+
+    // set ADC CS and CONVST to default level
+    //HAL_GPIO_WritePin(LED_G_GPIO_Port, ADC_CS, 0);
+    HAL_GPIO_WritePin(ADC_CONVST_GPIO_Port, ADC_CONVST_Pin, 0);
+}
+
+typedef struct
+{
+  __IO uint32_t ISR;   /*!< DMA interrupt status register */
+  __IO uint32_t Reserved0;
+  __IO uint32_t IFCR;  /*!< DMA interrupt flag clear register */
+} DMA_Base_Registers;
+
+static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t DstAddress, uint32_t DataLength)
+{
+  /* calculate DMA base and stream number */
+  DMA_Base_Registers  *regs_dma  = (DMA_Base_Registers *)hdma->StreamBaseAddress;
+
+  if(IS_DMA_STREAM_INSTANCE(hdma->Instance) != 0U) /* DMA1 or DMA2 instance */
+  {
+    /* Clear all interrupt flags at correct offset within the register */
+    regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
+
+    /* Clear DBM bit */
+    ((DMA_Stream_TypeDef *)hdma->Instance)->CR &= (uint32_t)(~DMA_SxCR_DBM);
+
+    /* Configure DMA Stream data length */
+    ((DMA_Stream_TypeDef *)hdma->Instance)->NDTR = DataLength;
+
+    /* Peripheral to Memory */
+    if((hdma->Init.Direction) == DMA_MEMORY_TO_PERIPH)
+    {
+      /* Configure DMA Stream destination address */
+      ((DMA_Stream_TypeDef *)hdma->Instance)->PAR = DstAddress;
+
+      /* Configure DMA Stream source address */
+      ((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = SrcAddress;
+    }
+    /* Memory to Peripheral */
+    else
+    {
+      /* Configure DMA Stream source address */
+      ((DMA_Stream_TypeDef *)hdma->Instance)->PAR = SrcAddress;
+
+      /* Configure DMA Stream destination address */
+      ((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = DstAddress;
+    }
+  }
+  else
+  {
+    /* Nothing To Do */
+  }
+}
+
+/*
+ * Function to be called everytime the timer fires
+ * this triggers a conversion from the ADC
+ */
+uint32_t ulTimer3Flags;
+void TIM3_IRQHandler(void)
+{
+    // CHeck update flag of TIM3
+	if( ( htim3.Instance->SR & TIM_FLAG_UPDATE ) != 0 )
+	{
+        __HAL_TIM_CLEAR_FLAG( &htim3, TIM_FLAG_UPDATE );
+        // Pull ADC_CONVST pin high to indicate the start of a new ADC reading
+		// HAL_GPIO_TogglePin(ADC_CONVST_GPIO_Port, ADC_CONVST_Pin);
+	}
+}
+
+struct ad7606_dev AD7606C;
+struct ad7606_init_param AD7606C_param;
+void init_SPI(void)
+{
+  // reset ADC using pin
+  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, 0);
+  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, 1);
+  HAL_Delay(1);
+  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, 0);
+  
+  // setup ADC pparameters
+	/** Device ID */
+  AD7606C_param.device_id = ID_AD7606C_18;
+	/** SPI Handle */
+	AD7606C_param.spi_desc = &hspi2;
+	/** Oversampling settings */
+  AD7606C_param.oversampling.os_pad = 0;
+	AD7606C_param.oversampling.os_ratio = AD7606_OSR_4;
+	/** Whether the device is running in hardware or software mode */
+	AD7606C_param.sw_mode = true;
+	/** Configuration register settings */
+	AD7606C_param.config.op_mode     = AD7606_NORMAL;
+  AD7606C_param.config.dout_format = AD7606_1_DOUT;
+  AD7606C_param.config.ext_os_clock = false;
+  AD7606C_param.config.status_header = false;
+	/** Digital diagnostics register settings */
+	AD7606C_param.digital_diag_enable.rom_crc_err_en         = true;
+  AD7606C_param.digital_diag_enable.mm_crc_err_en          = false;
+  AD7606C_param.digital_diag_enable.int_crc_err_en         = false;
+  AD7606C_param.digital_diag_enable.spi_write_err_en       = false;
+  AD7606C_param.digital_diag_enable.spi_read_err_en        = false;
+  AD7606C_param.digital_diag_enable.busy_stuck_high_err_en = false;
+  AD7606C_param.digital_diag_enable.clk_fs_os_counter_en   = false;
+  AD7606C_param.digital_diag_enable.interface_check_en     = false;
+	/** Channel offset calibration */
+	// AD7606C_param.offset_ch[AD7606_MAX_CHANNELS] = ;
+	/** Channel phase calibration */
+	// AD7606C_param.phase_ch[AD7606_MAX_CHANNELS] = ;
+	/** Channel gain calibration */
+	// AD7606C_param.gain_ch[AD7606_MAX_CHANNELS] = ;
+	/** Channel operating range */
+	for (uint16_t i = 0; i < AD7606_MAX_CHANNELS; i++)
+  {
+    AD7606C_param.range_ch[i].min = -10000;
+    AD7606C_param.range_ch[i].max = 10000;
+    AD7606C_param.range_ch[i].differential = false;
+  }
+
+  // ad7606_init(&AD7606C, &AD7606C_param);
+
+  // initialize pins and scaling factors for ADC
+  init_SPI_ADC();
+
+  // reset the ADC
+  // set_pin(ADC_RST, true);
+  // delay_ms(1);
+  // set_pin(ADC_RST, false);
+
+  // enable interrupt for ADC Ready signal
+  // Interrupt is enabled in the GPIO initialization file
+  HAL_Delay(1);
+  // HAL_SPI_TransmitReceive(&hspi2, dummyData, (uint8_t *)&ADC_reading[0], 1, HAL_MAX_DELAY);
+  
+  /* Configure communication direction : 2Lines */
+  SPI_2LINES(&hspi2);
+
+  /* Clear RXDMAEN and TXDMAEN bit */
+  CLEAR_BIT(hspi2.Instance->CFG1, SPI_CFG1_RXDMAEN);
+  CLEAR_BIT(hspi2.Instance->CFG1, SPI_CFG1_TXDMAEN);
+
+  // Disable all dma streams for configuring
+  __HAL_DMA_DISABLE(hspi2.hdmarx);
+  __HAL_DMA_DISABLE(hspi2.hdmatx);
+  // Make sure SPI2 is disabled before reconfiguring
+  CLEAR_BIT(hspi2.Instance->CR1, SPI_CR1_SPE);
+  // Set the frame size of SPI transfer
+  MODIFY_REG(hspi2.Instance->CR2, SPI_CR2_TSIZE, 8);
+
+  // Configure SPI Tx and Rx DMA streams
+  DMA_SetConfig(hspi2.hdmarx, (uint32_t)&hspi2.Instance->RXDR, (uint32_t)ADC_reading, 8);
+  DMA_SetConfig(hspi2.hdmatx, (uint32_t)dummyData, (uint32_t)&hspi2.Instance->TXDR, 8);
+
+  hspi2.hdmarx->XferCpltCallback = ADC_DMA_RX_Complete_Callback;
+  // Disable all dma interrupts for SPI
+  __HAL_DMA_DISABLE_IT(hspi2.hdmarx, ( DMA_IT_TC | DMA_IT_HT | DMA_IT_TE | DMA_IT_FE | DMA_IT_DME ));
+  __HAL_DMA_DISABLE_IT(hspi2.hdmatx, ( DMA_IT_TC | DMA_IT_HT | DMA_IT_TE | DMA_IT_FE | DMA_IT_DME ));
+  
+  // Enable DMA interrupts from SPI
+  SET_BIT(hspi2.Instance->CFG1, SPI_CFG1_RXDMAEN);
+  SET_BIT(hspi2.Instance->CFG1, SPI_CFG1_TXDMAEN);
+
+  // Enable DMA streams
+  __HAL_DMA_ENABLE(hspi2.hdmarx);
+  __HAL_DMA_ENABLE(hspi2.hdmatx);
+
+  // Enable SPI2
+  SET_BIT(hspi2.Instance->CR1, SPI_CR1_SPE);
+  
+  // enable timer interrupt for triggering ADC_CONVST
+  // start the timer
+  HAL_TIM_Base_Start_IT(&htim3);
+  // start the output on PC7
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
+	// Enable the timer interrupt
+  HAL_NVIC_EnableIRQ( TIM3_IRQn );
+  // enable EXTI interrupt for triggering ADC data read from ADC_BUSY signal
+  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+}
+
+void  copy_ADC_sample(uint16_t * address)
+{
+    int32_t buff_end = buff_index - 1;
+	if (buff_end < 0 )
+    {
+        buff_end = ADC_BUFFER_LENGTH - 1;
+    }
+    
+    memcpy(address, ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
+}
+
+float read_ADC(uint32_t channel, int32_t average_samples)
+{
+    float       validValue      = 0;
+    float       sum             = 0;
+    float       average         = 0;
+    int32_t     buff_end        = buff_index - 1;
+    
+    
+    if (buff_end < 0 )
+    {
+        buff_end = ADC_BUFFER_LENGTH - 1;
+    }
+
+    for(int i = 0; i < average_samples; i++)
+    {
+        if ((buff_end - i) < 0)
+        {
+            buff_end = ADC_BUFFER_LENGTH - 1 + i;
+        }
+        sum += (float) ADC_buff[buff_end - i][channel];
+    }
+    
+    average = sum / average_samples;
+
+    validValue = (average * ADC_BIT_RESOLUTION) ;
+
+    // compensate offset and gain
+    validValue = (validValue - REGS.ADC_OFFSET[channel]) * REGS.ADC_GAIN[channel];
+	
+    return validValue;
+}
