@@ -294,7 +294,7 @@ int main(void)
     /* Configure the boot address for CPU1 (Cortex-M7) 
      * from the CM7_FLASH portion in the CM4 binary loaded into its flas 
      * CM7 will handle copying the code from the flash to its ITCM and DTCM as needed */
-    HAL_SYSCFG_CM7BootAddConfig(SYSCFG_BOOT_ADDR0, &cm7_code_start);
+    HAL_SYSCFG_CM7BootAddConfig(SYSCFG_BOOT_ADDR0, (uint32_t)&cm7_code_start);
   #else
     #pragma message "CM7 booting from default location in FLASH, nothing to change"
   #endif
@@ -336,6 +336,8 @@ int main(void)
 
   /* Configure the peripherals common clocks */
   PeriphCommonClock_Config();
+
+  HAL_Delay(10);
 
   /* When system initialization is finished, Cortex-M4 will release Cortex-M7 by means of
   HSEM notification */
@@ -423,14 +425,8 @@ int main(void)
   // an example of writing to sd card
   // sdWriteTest();
 
-  /* initialize control interfaces error and their respective strings */    
-  initializeReplies();
-
-  // initialize parameters and read them from Flash, must be done before any application code
-  init_Parameters();
-
-  // initialize registers from parameters, must be done before any application code
-  init_Registers();
+  /* initialize datastream interface */    
+  dsInitialize();
 
   // Initialize FreeRTOS+TCP
   TCPIP_init();
@@ -541,7 +537,7 @@ void PeriphCommonClock_Config(void)
   PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_SDMMC|RCC_PERIPHCLK_SPI2;
   PeriphClkInitStruct.PLL2.PLL2M = 5;
   PeriphClkInitStruct.PLL2.PLL2N = 72;
-  PeriphClkInitStruct.PLL2.PLL2P = 4;
+  PeriphClkInitStruct.PLL2.PLL2P = 3;
   PeriphClkInitStruct.PLL2.PLL2Q = 3;
   PeriphClkInitStruct.PLL2.PLL2R = 2;
   PeriphClkInitStruct.PLL2.PLL2RGE = RCC_PLL2VCIRANGE_2;

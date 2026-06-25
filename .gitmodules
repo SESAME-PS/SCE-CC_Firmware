@@ -1,0 +1,3 @@
+[submodule "CM4/Middlewares/Third_Party/datastream"]
+	path = CM4/Middlewares/Third_Party/datastream
+	url = https://github.com/skjafar/datastream.git

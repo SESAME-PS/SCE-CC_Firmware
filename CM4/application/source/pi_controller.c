@@ -14,8 +14,8 @@
 
 /* app includes. */
 #include "application_config.h"
-#include "parameters.h"
-#include "registers.h"
+#include "dsParameters.h"
+#include "dsRegisters.h"
 
 void reset_pi_controller(pi_controller_t *controller)
 {
@@ -23,9 +23,9 @@ void reset_pi_controller(pi_controller_t *controller)
     *controller = (pi_controller_t){0};
 
     // Write the values to corresponding registers
-    REGS.DRIVE_DIFF = 0;
-    REGS.ERROR = 0;
-    REGS.DRIVE =0;
+    REGS.byName.DRIVE_DIFF = 0;
+    REGS.byName.ERROR = 0;
+    REGS.byName.DRIVE =0;
 }
 
 /* Called to read the control loop parameters from the registers */
@@ -33,32 +33,17 @@ void update_pi_controller(pi_controller_t *controller, controller_mode_t mode)
 {
     if (mode == STANDBY_CONTROLLER)
     {
-        if ( (controller->kp         == REGS.KP_STANDBY) &&
-             (controller->ki         == REGS.KI_STANDBY) &&
-             (controller->di_dt_max  == REGS.DI_DT_MAX) )
+        if ( (controller->kp         == REGS.byName.KP) &&
+             (controller->ki         == REGS.byName.KI) &&
+             (controller->di_dt_max  == REGS.byName.DI_DT_MAX) )
         {
             return;
         }
 
-        controller->kp              = REGS.KP_STANDBY;
-        controller->ki              = REGS.KI_STANDBY;
-        controller->di_dt_max       = REGS.DI_DT_MAX;
+        controller->kp              = REGS.byName.KP;
+        controller->ki              = REGS.byName.KI;
+        controller->di_dt_max       = REGS.byName.DI_DT_MAX;
         controller->period          = 1 / REGULATOR_STANDBY_FREQUENCY;
-    }
-    else if (mode == TRIGON_CONTROLLER)
-    {
-        if ( (controller->kp         == REGS.KP_TRIG) &&
-             (controller->ki         == REGS.KI_TRIG) &&
-             (controller->di_dt_max  == REGS.DI_DT_MAX) &&
-             (controller->period     == REGS.TRIG_PERIOD) )
-        {
-            return;
-        }
-        
-        controller->kp              = REGS.KP_TRIG;
-        controller->ki              = REGS.KI_TRIG;
-        controller->di_dt_max       = REGS.DI_DT_MAX;
-        controller->period          = REGS.TRIG_PERIOD;
     }
     
     // calculate maximum drive difference from the regulation period
@@ -80,8 +65,8 @@ void calculate_pi_controller_drive(pi_controller_t *controller)
 
     // calculate final output value and limit it
     controller->drive       = controller->drive_previous + controller->drive_diff_limited;
-    controller->drive       = fminf(controller->drive, PARS.I_PS_MAX);
-    controller->drive       = fmaxf(controller->drive, PARS.I_PS_MIN);
+    controller->drive       = fminf(controller->drive, PARS.byName.I_PS_MAX);
+    controller->drive       = fmaxf(controller->drive, PARS.byName.I_PS_MIN);
 
     // Store values for the next iteration
     controller->error_previous  = controller->error;
@@ -89,9 +74,9 @@ void calculate_pi_controller_drive(pi_controller_t *controller)
 
     // dI/dt warning detection
     if (fabsf(controller->drive_diff) >= fabsf(controller->drive_diff_max))
-        set_bit(REGS.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
+        set_bit(REGS.byName.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
     else
-        unset_bit(REGS.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
+        unset_bit(REGS.byName.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
 }
 
 /* Ramp down the drive value with the biggest allowed dI/dt */
@@ -105,8 +90,8 @@ void rampdown_pi_controller_drive(pi_controller_t *controller)
 
     // calculate final output value and limit it
     controller->drive       = controller->drive_previous + controller->drive_diff_limited;
-    controller->drive       = fminf(controller->drive, PARS.I_PS_MAX);
-    controller->drive       = fmaxf(controller->drive, PARS.I_PS_MIN);
+    controller->drive       = fminf(controller->drive, PARS.byName.I_PS_MAX);
+    controller->drive       = fmaxf(controller->drive, PARS.byName.I_PS_MIN);
 
     // Store values for the next iteration
     controller->error_previous  = controller->error;
@@ -114,16 +99,16 @@ void rampdown_pi_controller_drive(pi_controller_t *controller)
 
     // dI/dt warning detection
     if (fabsf(controller->drive_diff) >= fabsf(controller->drive_diff_max))
-        set_bit(REGS.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
+        set_bit(REGS.byName.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
     else
-        unset_bit(REGS.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
+        unset_bit(REGS.byName.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
 }
 
 /* Write the values of the loop to registers */
 void update_pi_controller_drive_registers(pi_controller_t *controller)
 {
     // write regulation values to registers
-    REGS.ERROR      = controller->error;
-    REGS.DRIVE      = controller->drive;
-    REGS.DRIVE_DIFF = controller->drive_diff_limited;
+    REGS.byName.ERROR      = controller->error;
+    REGS.byName.DRIVE      = controller->drive;
+    REGS.byName.DRIVE_DIFF = controller->drive_diff_limited;
 }

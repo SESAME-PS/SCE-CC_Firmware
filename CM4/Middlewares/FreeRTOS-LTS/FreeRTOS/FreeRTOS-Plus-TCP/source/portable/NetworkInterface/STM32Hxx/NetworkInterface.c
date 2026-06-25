@@ -1199,6 +1199,9 @@ static void prvEMACHandlerTask( void * pvParameters )
                 memset( &( DMATxDscrTab ), '\0', sizeof( DMATxDscrTab ) );
                 /* Since the link is down, clear the descriptors. */
                 ETH_Clear_Tx_Descriptors( &( xEthHandle ) );
+                
+                /* Signal network down to FreeRTOS+TCP stack. */
+                FreeRTOS_NetworkDown( pxMyInterface );
             }
             else
             {

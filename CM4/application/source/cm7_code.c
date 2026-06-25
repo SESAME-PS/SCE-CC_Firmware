@@ -25,11 +25,11 @@
   #if defined (CM7_BOOT_COMBINED_FLASH)
     #if defined (DEBUG)
       asm(".section .cm7_code,\"a\";"
-                              ".incbin \"../../../CM7/Release_Combined/Portenta_H7_Template_CM7.bin\";"
+                              ".incbin \"../../../CM7/Release_Combined/SCE-CC_Firmware_CM7.bin\";"
       );
     #else
       asm(".section .cm7_code,\"a\";"
-                              ".incbin \"../../../CM7/Release_Combined/Portenta_H7_Template_CM7.bin\";"
+                              ".incbin \"../../../CM7/Release_Combined/SCE-CC_Firmware_CM7.bin\";"
       );
     #endif
   #endif

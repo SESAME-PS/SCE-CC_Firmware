@@ -439,7 +439,7 @@ bool processSysCommand(sys_command_t command, uint32_t value, reply_t *reply)
                     
                     break;
                 case command_CALIBRATE_ADC:
-                    if ( (REGS.MACHINE_STATE == machine_state_OFF) || (REGS.MACHINE_STATE == machine_state_INTERLOCK) )
+                    if ( (REGS.byName.MACHINE_STATE == machine_state_OFF) || (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
                     {
                         // run calibration command
 //                        calibrate_ADC();
@@ -460,9 +460,9 @@ bool processSysCommand(sys_command_t command, uint32_t value, reply_t *reply)
                     break;
                 case command_CONTROL_REMOTE:
                     // Read the mode of operation and set power supply to that accordingly, Remote or local
-                    if ( (REGS.MACHINE_STATE == machine_state_OFF)       || 
-                         (REGS.MACHINE_STATE == machine_state_INTERLOCK) ||
-                         (REGS.MACHINE_STATE == machine_state_LOCAL) )
+                    if ( (REGS.byName.MACHINE_STATE == machine_state_OFF)       || 
+                         (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) ||
+                         (REGS.byName.MACHINE_STATE == machine_state_LOCAL) )
                     {
                         // Set the power supply to remote mode
                         // notify functions with overwrite, this way this notification has superiority over others
@@ -478,8 +478,8 @@ bool processSysCommand(sys_command_t command, uint32_t value, reply_t *reply)
                     break;
                 case command_CONTROL_LOCAL:
                     // Read the mode of operation and set power supply to that accordingly, Remote or local
-                    if ( (REGS.MACHINE_STATE == machine_state_OFF)       || 
-                         (REGS.MACHINE_STATE == machine_state_INTERLOCK) )
+                    if ( (REGS.byName.MACHINE_STATE == machine_state_OFF)       || 
+                         (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
                     {
                         // Set the power supply to local mode
                         // notify functions with overwrite, this way this notification has superiority over others
@@ -541,27 +541,27 @@ bool processControlInterfaceCommand()
     controllingTaskNumber = pxGetCurrentTaskNumber();
     if (controllingTaskNumber == TCP_CLITaskNumber)
     {
-        REGS.CONTROL_INTERFACE = control_TCP_CLI;
+        REGS.byName.CONTROL_INTERFACE = control_TCP_CLI;
         return true;
     }
     else if (controllingTaskNumber == TCPDatastreamTaskNumber)
     {
-        REGS.CONTROL_INTERFACE = control_TCP_DATASTREAM;
+        REGS.byName.CONTROL_INTERFACE = control_TCP_DATASTREAM;
         return true;
     }
     else if (controllingTaskNumber == UDPDatastreamTaskNumber)
     {
-        REGS.CONTROL_INTERFACE = control_UDP_DATASTREAM;
+        REGS.byName.CONTROL_INTERFACE = control_UDP_DATASTREAM;
         return true;
     }
     else if (controllingTaskNumber == USBTaskNumber)
     {
-        REGS.CONTROL_INTERFACE = control_USB;
+        REGS.byName.CONTROL_INTERFACE = control_USB;
         return true;
     }
     else
     {
-        REGS.CONTROL_INTERFACE = control_UNDECIDED;
+        REGS.byName.CONTROL_INTERFACE = control_UNDECIDED;
         return false;
     }
 }

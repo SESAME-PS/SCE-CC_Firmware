@@ -92,6 +92,8 @@
 #include "TCPConsole.h"
 #include "TCPIP.h"
 
+#include "datastream.h"
+
 #include "application_config.h"
 
 /* Dimensions the buffer into which input characters are placed. */
@@ -140,6 +142,9 @@ void task_app_TCP_CLI_create(void)
             ;
         }
     }
+
+    /* Register the TCP console task with datastream system */
+    dsRegisterControlTask(xCreatedAppTCPCLITask, ds_control_TCP_CLI, TCP_CLI_TASK_NAME);
 }
 
 
@@ -152,9 +157,6 @@ void prvTCPCommandInterpreterTask( void *pvParameters )
     Socket_t xListeningSocket, xConnectedSocket;
     socklen_t xSize = sizeof( xClient );
     
-    // store the task number for deciding control priority later
-    TCP_CLITaskNumber = pxGetCurrentTaskNumber();
-
     memset( cInputString, 0x00, cmdMAX_INPUT_SIZE );
 
     for( ;; )

@@ -94,7 +94,7 @@ int main(void)
   // Move the vector table to ITCM memory
   /* Copy CM7 isr vector table from Flash to ITCM memory for faster execution*/
   uint32_t isr_vector_size = (uint32_t)&_eisr_vector - (uint32_t)&_siisr_vector;
-  memcpy(D1_ITCMRAM_BASE,  (void *)&_siisr_vector, isr_vector_size);
+  memcpy((void *)D1_ITCMRAM_BASE,  (const void *)&_siisr_vector, isr_vector_size);
   // memcpy(D1_ITCMRAM_BASE,  (void *)&cm7_code_start, 0x646);
   SCB->VTOR = D1_ITCMRAM_BASE  ; /* Vector Table Relocation in Internal D1 ITCM-RAM */
   /* USER CODE END 1 */
@@ -161,6 +161,7 @@ int main(void)
   MX_SPI5_Init();
   /* USER CODE BEGIN 2 */
 
+  HAL_Delay(10);
   init_SPI();
   /* USER CODE END 2 */
 

@@ -27,8 +27,8 @@
 /* app includes. */
 #include "application_config.h"
 #include "ADC.h"
-#include "registers.h"
-#include "parameters.h"
+#include "dsRegisters.h"
+#include "dsParameters.h"
 #include "TCPIP.h"
 #include "printf.h"
 
@@ -86,7 +86,7 @@ static void prvLoggerTask( void *pvParameters )
     } message;
 
     // initialize state to IDLE
-    REGS.LOGGER_STATE = logger_state_OFF;
+    REGS.byName.LOGGER_STATE = logger_state_OFF;
     // initialize logger buffer index
     logger_index = 0;
 
@@ -98,67 +98,67 @@ static void prvLoggerTask( void *pvParameters )
         switch (message.Received_message)
         {
             case logger_message_START:
-                if ( (REGS.LOGGER_STATE == logger_state_OFF) || (REGS.LOGGER_STATE == logger_state_INTERLOCK) )
+                if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                 {
-                    while (REGS.LOG_DUMP_STATE == log_dump_DUMPING)
+                    while (REGS.byName.LOG_DUMP_STATE == log_dump_DUMPING)
                         vTaskDelay(portTICK_PERIOD_MS * 50);                   
                     logger_index = 0;
-                    REGS.LOGGER_STATE = logger_state_ON;
+                    REGS.byName.LOGGER_STATE = logger_state_ON;
                 }
                 break;
             case logger_message_STOP:
-                if (REGS.LOGGER_STATE == logger_state_ON)
+                if (REGS.byName.LOGGER_STATE == logger_state_ON)
                 {
-                    REGS.LOGGER_STATE = logger_state_OFF;
+                    REGS.byName.LOGGER_STATE = logger_state_OFF;
                 }
                 break;
             case logger_message_INTERLOCK:
-                if (REGS.LOGGER_STATE == logger_state_ON)
+                if (REGS.byName.LOGGER_STATE == logger_state_ON)
                 {
                     postevent_index = 0;
-                    REGS.LOGGER_STATE = logger_state_POSTMORTEM;
+                    REGS.byName.LOGGER_STATE = logger_state_POSTMORTEM;
                 }
                 break;
             case logger_message_OSCILLOSCOPE_ENABLE:
-                if (REGS.LOGGER_STATE == logger_state_OFF)
+                if (REGS.byName.LOGGER_STATE == logger_state_OFF)
                     {
-                        REGS.LOGGER_STATE = logger_state_OSCILLOSCOPE_OFF;
+                        REGS.byName.LOGGER_STATE = logger_state_OSCILLOSCOPE_OFF;
                     }
                 break;
             case logger_message_OSCILLOSCOPE_ARM:
-                if ( (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_OFF) ||
-                     (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_FINISHED) )
+                if ( (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_OFF) ||
+                     (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_FINISHED) )
                     {
                         postevent_index = 0;
-                        REGS.LOGGER_STATE = logger_state_OSCILLOSCOPE_ON;
+                        REGS.byName.LOGGER_STATE = logger_state_OSCILLOSCOPE_ON;
                     }
                 break;
             case logger_message_OSCILLOSCOPE_STOP:
-                if ( (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_ON) ||
-                     (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_TRIGERRED) )
+                if ( (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_ON) ||
+                     (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_TRIGERRED) )
                     {
-                        REGS.LOGGER_STATE = logger_state_OSCILLOSCOPE_OFF;
+                        REGS.byName.LOGGER_STATE = logger_state_OSCILLOSCOPE_OFF;
                     }
                 break;
             case logger_message_OSCILLOSCOPE_DISABLE:
-                if ( (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_OFF) ||
-                     (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_ON) ||
-                     (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_TRIGERRED) ||
-                     (REGS.LOGGER_STATE == logger_state_OSCILLOSCOPE_FINISHED) )
+                if ( (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_OFF) ||
+                     (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_ON) ||
+                     (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_TRIGERRED) ||
+                     (REGS.byName.LOGGER_STATE == logger_state_OSCILLOSCOPE_FINISHED) )
                     {
-                        REGS.LOGGER_STATE = logger_state_OFF;
+                        REGS.byName.LOGGER_STATE = logger_state_OFF;
                     }
                 break;
             case logger_message_RESET:
-                if (REGS.LOGGER_STATE == logger_state_INTERLOCK)
+                if (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK)
                 {
                     postevent_index = 0;
-                    REGS.LOGGER_STATE = logger_state_OFF;
+                    REGS.byName.LOGGER_STATE = logger_state_OFF;
                 }
                 break;
             // This needs to be changed and handled by the M4 after filtering the data
             case logger_message_POLL:
-				if ( (REGS.LOGGER_STATE == logger_state_ON) || (REGS.LOGGER_STATE == logger_state_POSTMORTEM) )
+				if ( (REGS.byName.LOGGER_STATE == logger_state_ON) || (REGS.byName.LOGGER_STATE == logger_state_POSTMORTEM) )
                 {
                     copy_ADC_sample((uint16_t *) logger_buff[logger_index]);
                     logger_index++;
@@ -167,12 +167,12 @@ static void prvLoggerTask( void *pvParameters )
                         logger_index = 0;
                     }
                     
-                    if (REGS.LOGGER_STATE == logger_state_POSTMORTEM)
+                    if (REGS.byName.LOGGER_STATE == logger_state_POSTMORTEM)
                     {
                         postevent_index++;
                         if (postevent_index == LOGGER_INTERLOCK_LENGTH)
                         {
-                            REGS.LOGGER_STATE = logger_state_INTERLOCK;
+                            REGS.byName.LOGGER_STATE = logger_state_INTERLOCK;
                         }
                     }
                 }
@@ -185,12 +185,12 @@ static void prvLoggerTask( void *pvParameters )
 
 logger_state_t get_logger_state(void)
 {
-    return REGS.LOGGER_STATE;
+    return REGS.byName.LOGGER_STATE;
 }
 
 const char * get_logger_state_string(void)
 {
-    switch (REGS.LOGGER_STATE)
+    switch (REGS.byName.LOGGER_STATE)
     {
         case logger_state_ON:
             return "ON";
@@ -224,7 +224,7 @@ static void prvLogDumpTask( void *pvParameters )
     // Assign pointer to relevant locations in buffer for faster processing
     float * outputValue;
     
-    REGS.LOG_DUMP_STATE = log_dump_UNDEFINED;
+    REGS.byName.LOG_DUMP_STATE = log_dump_UNDEFINED;
 
     // use the first 4 bytes of the output buffer
     outputValue = ((void *) cOutputBuffer);
@@ -249,7 +249,7 @@ static void prvLogDumpTask( void *pvParameters )
             vTaskDelete( NULL );
         }
 
-        REGS.LOG_DUMP_STATE = log_dump_WAITING_CONNECTION;
+        REGS.byName.LOG_DUMP_STATE = log_dump_WAITING_CONNECTION;
 
         /* Wait for an incoming connection. */
         xConnectedSocket = FreeRTOS_accept( xListeningSocket, &xClient, &xSize );
@@ -258,7 +258,7 @@ static void prvLogDumpTask( void *pvParameters )
         connected and listening socket should be the same socket. */
         configASSERT( xConnectedSocket == xListeningSocket );
 
-        REGS.LOG_DUMP_STATE = log_dump_CONNECTED;
+        REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
 
         /* Process the socket as long as it remains connected. */
         while( lSent >= 0 )
@@ -285,9 +285,9 @@ static void prvLogDumpTask( void *pvParameters )
                     {
                         // read logged raw ADC values in volts
                         case '1':
-                            if ( (REGS.LOGGER_STATE == logger_state_OFF) || (REGS.LOGGER_STATE == logger_state_INTERLOCK) )
+                            if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
-                                REGS.LOG_DUMP_STATE = log_dump_DUMPING;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
                                 for (uint32_t channel = 0 ; channel < ADC_CHANNELS ; channel++)
                                 {
                                     for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
@@ -303,7 +303,7 @@ static void prvLogDumpTask( void *pvParameters )
                                     }
                                     lSent = FreeRTOS_send( xConnectedSocket, "\n",  1, 0 );
                                 }
-                                REGS.LOG_DUMP_STATE = log_dump_CONNECTED;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
                             {
@@ -313,31 +313,31 @@ static void prvLogDumpTask( void *pvParameters )
                             break;
                         // Read scaled measurements
                         case '2':
-                            if ( (REGS.LOGGER_STATE == logger_state_OFF) || (REGS.LOGGER_STATE == logger_state_INTERLOCK) )
+                            if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
-                                REGS.LOG_DUMP_STATE = log_dump_DUMPING;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
-                                    reading = (float) (logger_buff[index][PARS.I_PS_ADC_CH] * ADC_BIT_RESOLUTION * ADC_I_PS_scale);
+                                    reading = (float) (logger_buff[index][PARS.byName.I_PS_ADC_CH] * ADC_BIT_RESOLUTION * ADC_I_PS_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                 }
                                 lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
-                                    reading = (float) (logger_buff[index][PARS.V_PS_ADC_CH] * ADC_BIT_RESOLUTION * ADC_V_PS_scale);
+                                    reading = (float) (logger_buff[index][PARS.byName.V_PS_ADC_CH] * ADC_BIT_RESOLUTION * ADC_V_PS_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                 }
                                 lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
-                                    reading = (float) (logger_buff[index][PARS.I_GUN_ADC_CH] * ADC_BIT_RESOLUTION * ADC_I_GUN_scale);
+                                    reading = (float) (logger_buff[index][PARS.byName.I_GUN_ADC_CH] * ADC_BIT_RESOLUTION * ADC_I_GUN_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                 }
                                 lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
-                                REGS.LOG_DUMP_STATE = log_dump_CONNECTED;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
                             {
@@ -347,9 +347,9 @@ static void prvLogDumpTask( void *pvParameters )
                             break;
                         // read logged raw ADC values in volts
                         case '3':
-                            if ( (REGS.LOGGER_STATE == logger_state_OFF) || (REGS.LOGGER_STATE == logger_state_INTERLOCK) )
+                            if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
-                                REGS.LOG_DUMP_STATE = log_dump_DUMPING;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
                                 for (uint32_t channel = 0 ; channel < ADC_CHANNELS ; channel++)
                                 {
                                     for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
@@ -363,7 +363,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                     }
                                 }
-                                REGS.LOG_DUMP_STATE = log_dump_CONNECTED;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
                             {
@@ -373,9 +373,9 @@ static void prvLogDumpTask( void *pvParameters )
                             break;
                         // Read scaled measurements
                         case '4':
-                            if ( (REGS.LOGGER_STATE == logger_state_OFF) || (REGS.LOGGER_STATE == logger_state_INTERLOCK) )
+                            if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
-                                REGS.LOG_DUMP_STATE = log_dump_DUMPING;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
                                     offsetIndex = logger_index + index;
@@ -384,7 +384,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                     }
                                     
-                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.I_PS_ADC_CH] * ADC_BIT_RESOLUTION ) * ADC_I_PS_scale);
+                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_PS_ADC_CH] * ADC_BIT_RESOLUTION ) * ADC_I_PS_scale);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                 }
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
@@ -395,7 +395,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                     }
 
-                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.V_PS_ADC_CH] * ADC_BIT_RESOLUTION ) * ADC_V_PS_scale);
+                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.V_PS_ADC_CH] * ADC_BIT_RESOLUTION ) * ADC_V_PS_scale);
 									lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                 }
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
@@ -406,10 +406,10 @@ static void prvLogDumpTask( void *pvParameters )
                                         offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                     }
 
-                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.I_GUN_ADC_CH] * ADC_BIT_RESOLUTION ) *ADC_I_GUN_scale);
+                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_GUN_ADC_CH] * ADC_BIT_RESOLUTION ) *ADC_I_GUN_scale);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                 }
-                                REGS.LOG_DUMP_STATE = log_dump_CONNECTED;
+                                REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
                             {

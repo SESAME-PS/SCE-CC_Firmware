@@ -30,7 +30,7 @@
 #include "supervisor.h"
 #include "logger.h"
 #include "ps.h"
-#include "registers.h"
+#include "dsRegisters.h"
 #include "QSPI.h"
 
 /* Dimensions the buffer into which input characters are placed. */
@@ -112,9 +112,6 @@ static void prvAppUSBCLITask(void *pvParameters)
 //    task_app_usb_info_pause(true);
 //    ucUSBInfoSuspended = true;
     
-    // store the task number for deciding control priority later
-    USBTaskNumber = pxGetCurrentTaskNumber();
-
 	vTaskDelay(portTICK_PERIOD_MS * 5000);
 
     // remove all unhandled notifications
@@ -425,10 +422,10 @@ static void _os_show_statistics(void)
     sprintf(szList1, "%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\r\n", get_machine_state_string(), get_ps_state_string(), get_regulator_state_string(), get_logger_state_string(), get_supervisor_state_string());
     str_write(szList1);
 
-    sprintf(szList2, "Interlocks: %lu \r\n", REGS.INTERLOCKS);
+    sprintf(szList2, "Interlocks: %lu \r\n", REGS.byName.INTERLOCKS);
     str_write(szList2);
 
-    sprintf(szList1, "Warnings: %lu \r\n", REGS.WARNINGS);
+    sprintf(szList1, "Warnings: %lu \r\n", REGS.byName.WARNINGS);
     str_write(szList1);
 
     sprintf(szList1, "\rThis is Bank %lu \r\n", bootSwapped);
@@ -572,6 +569,9 @@ static void task_app_usb_CLI_create(void)
             ;
         }
     }
+
+    /* Register the USB console task with datastream system */
+    dsRegisterControlTask(xCreatedAppUSBCLITask, ds_control_USB, USB_CLI_TASK_NAME);
 }
 
 /**

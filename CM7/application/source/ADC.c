@@ -16,8 +16,6 @@
 #include "spi.h"
 
 #include "application_config.h"
-#include "parameters.h"
-#include "registers.h"
 #include "filter.h"
 #include "AD7606.h"
 
@@ -116,8 +114,8 @@ static void init_SPI_ADC(void)
 {    
     
     // initialize ADC buffer
-    memset(ADC_buff, 0x00, sizeof(ADC_buff));
-    memset(ADC_reading, 0x00, sizeof(ADC_reading));
+    memset((void *)ADC_buff, 0x00, sizeof(ADC_buff));
+    memset((void *)ADC_reading, 0x00, sizeof(ADC_reading));
     
     // Initialize dummyData with all 0xFFFFFFFF
     for (uint16_t i = 0; i < 8; i++) {
@@ -131,11 +129,11 @@ static void init_SPI_ADC(void)
     {
         iir_inst[i].coeffs = (arm_biquad_Coeffs)IIR_COEFFS_100HZ;
         // TODO: Find a good way to read these from shared memory
-        // iir_inst[i].coeffs.b0   = PARS.FILTER_COEFFS[0];
-        // iir_inst[i].coeffs.b1   = PARS.FILTER_COEFFS[1];
-        // iir_inst[i].coeffs.b2   = PARS.FILTER_COEFFS[2];
-        // iir_inst[i].coeffs.a1   = PARS.FILTER_COEFFS[3];
-        // iir_inst[i].coeffs.a2   = PARS.FILTER_COEFFS[4];
+        // iir_inst[i].coeffs.b0   = PARS.byName.FILTER_COEFFS[0];
+        // iir_inst[i].coeffs.b1   = PARS.byName.FILTER_COEFFS[1];
+        // iir_inst[i].coeffs.b2   = PARS.byName.FILTER_COEFFS[2];
+        // iir_inst[i].coeffs.a1   = PARS.byName.FILTER_COEFFS[3];
+        // iir_inst[i].coeffs.a2   = PARS.byName.FILTER_COEFFS[4];
     }
 
     // set ADC CONVST to default level
@@ -253,7 +251,7 @@ void init_SPI(void)
   }
 
   // not working yet
-  // ad7606_init(&AD7606C, &AD7606C_param);
+  ad7606_init(&AD7606C, &AD7606C_param);
 
   // initialize pins and scaling factors for ADC
   init_SPI_ADC();
@@ -314,7 +312,7 @@ void  copy_ADC_sample(uint16_t * address)
         buff_end = ADC_BUFFER_LENGTH - 1;
     }
     
-    memcpy(address, ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
+    memcpy(address, (void *)ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
 }
 
 float read_ADC(uint32_t channel, int32_t average_samples)
@@ -344,7 +342,7 @@ float read_ADC(uint32_t channel, int32_t average_samples)
     validValue = (average * ADC_BIT_RESOLUTION) ;
 
     // compensate offset and gain
-    validValue = (validValue - REGS.ADC_OFFSET[channel]) * REGS.ADC_GAIN[channel];
+//    validValue = (validValue - REGS.byName.ADC_OFFSET[channel]) * REGS.byName.ADC_GAIN[channel];
 	
     return validValue;
 }

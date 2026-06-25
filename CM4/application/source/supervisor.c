@@ -28,7 +28,7 @@
 #include "machine.h"
 #include "LED.h"
 
-#include "registers.h"
+#include "dsRegisters.h"
 
 // Task handle
 TaskHandle_t        xCreatedSupervisorTask;
@@ -40,18 +40,18 @@ static void prvSupervisorTask( void *pvParameters );
 
 static void supervisorResetAction(void)
 {
-    if ( (REGS.SUPERVISOR_STATE == supervisor_state_INTERLOCK) || 
-         (REGS.SUPERVISOR_STATE == supervisor_state_UNDEFINED) )
+    if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) || 
+         (REGS.byName.SUPERVISOR_STATE == supervisor_state_UNDEFINED) )
     {
-        REGS.INTERLOCKS         = NO_INTERLOCKS;
-        REGS.FIRST_INTERLOCK    = NO_INTERLOCKS;
-        REGS.SECOND_INTERLOCK   = NO_INTERLOCKS;
-        REGS.WARNINGS           = NO_WARNINGS;
+        REGS.byName.INTERLOCKS         = NO_INTERLOCKS;
+        REGS.byName.FIRST_INTERLOCK    = NO_INTERLOCKS;
+        REGS.byName.SECOND_INTERLOCK   = NO_INTERLOCKS;
+        REGS.byName.WARNINGS           = NO_WARNINGS;
 
         // give time for the power supplies to reset
         vTaskDelay(portTICK_PERIOD_MS * 50);
         
-        REGS.SUPERVISOR_STATE   = supervisor_state_ON;
+        REGS.byName.SUPERVISOR_STATE   = supervisor_state_ON;
 
         // Remove Interlock on LED2
         task_app_led_set_delay(LED2_INDEX, LED_STARTUP_PERIOD_0_MS, LED_STARTUP_PERIOD_1_MS);
@@ -59,7 +59,7 @@ static void supervisorResetAction(void)
     else
     {
         // reset command only resets warning when not interlocked
-        REGS.WARNINGS = NO_WARNINGS;
+        REGS.byName.WARNINGS = NO_WARNINGS;
     }
 }
 
@@ -68,13 +68,13 @@ static void supervisorResetAction(void)
  */
 void storeInterlockOrder(uint32_t interlock )
 {
-    if (REGS.FIRST_INTERLOCK == NO_INTERLOCKS)
+    if (REGS.byName.FIRST_INTERLOCK == NO_INTERLOCKS)
     {
-        REGS.FIRST_INTERLOCK = (interlock & REGS.INTERLOCKS_MASK);
+        REGS.byName.FIRST_INTERLOCK = (interlock & REGS.byName.INTERLOCKS_MASK);
     }
-    else if ( (REGS.SECOND_INTERLOCK == NO_INTERLOCKS) && (REGS.FIRST_INTERLOCK != interlock) )
+    else if ( (REGS.byName.SECOND_INTERLOCK == NO_INTERLOCKS) && (REGS.byName.FIRST_INTERLOCK != interlock) )
     {
-        REGS.SECOND_INTERLOCK = (interlock & REGS.INTERLOCKS_MASK);
+        REGS.byName.SECOND_INTERLOCK = (interlock & REGS.byName.INTERLOCKS_MASK);
     }
 }
 
@@ -83,36 +83,36 @@ static void readInputs(void)
     // read inputs to register
 
     if (get_pin(LED_G_GPIO_Port, PS_FLT_MON))
-        set_bit(REGS.DIG_INPUTS,    PS_FLT_MON_BIT);
+        set_bit(REGS.byName.DIG_INPUTS,    PS_FLT_MON_BIT);
     else
-        unset_bit(REGS.DIG_INPUTS,  PS_FLT_MON_BIT);
+        unset_bit(REGS.byName.DIG_INPUTS,  PS_FLT_MON_BIT);
     if (get_pin(LED_G_GPIO_Port, PS_INTERLOCK_MON))
-        set_bit(REGS.DIG_INPUTS,    PS_INTERLOCK_MON_BIT);
+        set_bit(REGS.byName.DIG_INPUTS,    PS_INTERLOCK_MON_BIT);
     else
-        unset_bit(REGS.DIG_INPUTS,  PS_INTERLOCK_MON_BIT);
+        unset_bit(REGS.byName.DIG_INPUTS,  PS_INTERLOCK_MON_BIT);
     if (get_pin(LED_G_GPIO_Port, PS_MAINS_MON))
-        set_bit(REGS.DIG_INPUTS,    PS_MAINS_MON_BIT);
+        set_bit(REGS.byName.DIG_INPUTS,    PS_MAINS_MON_BIT);
     else
-        unset_bit(REGS.DIG_INPUTS,  PS_MAINS_MON_BIT);
+        unset_bit(REGS.byName.DIG_INPUTS,  PS_MAINS_MON_BIT);
     if (get_pin(LED_G_GPIO_Port, PS_CC_CV_MON))
-        set_bit(REGS.DIG_INPUTS,    PS_CC_CV_MON_BIT);
+        set_bit(REGS.byName.DIG_INPUTS,    PS_CC_CV_MON_BIT);
     else
-        unset_bit(REGS.DIG_INPUTS,  PS_CC_CV_MON_BIT);
+        unset_bit(REGS.byName.DIG_INPUTS,  PS_CC_CV_MON_BIT);
     if (get_pin(LED_G_GPIO_Port, PS_ON_MON))
-        set_bit(REGS.DIG_INPUTS,    PS_ON_MON_BIT);
+        set_bit(REGS.byName.DIG_INPUTS,    PS_ON_MON_BIT);
     else
-        unset_bit(REGS.DIG_INPUTS,  PS_ON_MON_BIT);
+        unset_bit(REGS.byName.DIG_INPUTS,  PS_ON_MON_BIT);
 
     if (get_pin(LED_G_GPIO_Port, VAC_INTERLOCK))
-        set_bit(REGS.DIG_INPUTS,    VAC_INTERLOCK_BIT);
+        set_bit(REGS.byName.DIG_INPUTS,    VAC_INTERLOCK_BIT);
     else
-        unset_bit(REGS.DIG_INPUTS,  VAC_INTERLOCK_BIT);
+        unset_bit(REGS.byName.DIG_INPUTS,  VAC_INTERLOCK_BIT);
 }
 
 static void checkInterlocks(void)
 {
-    if ( (REGS.SUPERVISOR_STATE == supervisor_state_ON) || 
-         (REGS.SUPERVISOR_STATE == supervisor_state_INTERLOCK) )
+    if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) || 
+         (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) )
     {
         // external interlock
         if (!get_pin(LED_G_GPIO_Port, VAC_INTERLOCK))
@@ -127,41 +127,27 @@ static void checkInterlocks(void)
         }
 
         // PS current interloick
-        if (REGS.I_PS_MEAS > REGS.I_PS_INTERLOCK_VAL)
+        if (REGS.byName.I_PS_MEAS > REGS.byName.I_PS_INTERLOCK_VAL)
         {
             setInterlock(I_PS_INTERLOCK_BIT);
         }
         // ps voltage interlock
-        if (REGS.V_PS_MEAS > REGS.V_PS_INTERLOCK_VAL)
+        if (REGS.byName.V_PS_MEAS > REGS.byName.V_PS_INTERLOCK_VAL)
         {
             setInterlock(V_PS_INTERLOCK_BIT);
         }
-        // gun current interlock (is this needed?)
-        if (REGS.I_GUN_MEAS > REGS.I_GUN_INTERLOCK_VAL)
-        {
-            setInterlock(I_GUN_INTERLOCK_BIT);
-        }
         // resistance interlock only when filament PS is on
-        if ( ( (REGS.RESISTANCE > REGS.RESISTANCE_HIGH_INTERLOCK_VAL) ||
-                (REGS.RESISTANCE < REGS.RESISTANCE_LOW_INTERLOCK_VAL) ) && 
-                (REGS.PS_STATE == ps_state_ON) )
+        if ( ( (REGS.byName.RESISTANCE > REGS.byName.RESISTANCE_HIGH_INTERLOCK_VAL) ||
+                (REGS.byName.RESISTANCE < REGS.byName.RESISTANCE_LOW_INTERLOCK_VAL) ) && 
+                (REGS.byName.PS_STATE == ps_state_ON) )
         {
             setInterlock(RESISTANCE_INTERLOCK_BIT);
         }
 
-        // check for Standby emission interlock
-        if ( ( (REGS.REGULATOR_STATE == regulator_state_STANDBY) || 
-                (REGS.REGULATOR_STATE == regulator_state_RAMPINGUP) ||
-                (REGS.REGULATOR_STATE == regulator_state_RAMPINGDN) ) &&
-                (REGS.I_PS_MEAS >= REGS.STANDBY_EMISSION_INTERLOCK_VAL) )
-        {
-            setInterlock(STANDBY_EMISSION_INTERLOCK_BIT);
-        }
-
         // processing interlocks
-        if ( (REGS.INTERLOCKS) && (REGS.SUPERVISOR_STATE == supervisor_state_ON) )
+        if ( (REGS.byName.INTERLOCKS) && (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) )
         {
-            REGS.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
+            REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
 //            xTaskNotify(xCreatedMachineTask , machine_message_INTERLOCK  , eSetValueWithOverwrite);
 
             // show Interlock on LED2
@@ -174,31 +160,31 @@ static void checkInterlocks(void)
     static supervisorTestingAction(void)
     {
         // setting DAC values directly for testing purposes only
-        for (uint32_t i = 0; i < (sizeof(REGS.DAC_SETPOINT) / 4); i++)
+        for (uint32_t i = 0; i < (sizeof(REGS.byName.DAC_SETPOINT) / 4); i++)
         {
-            if (REGS.DAC_SETPOINT[i] != DAC_setpoint_previous[i])
+            if (REGS.byName.DAC_SETPOINT[i] != DAC_setpoint_previous[i])
             {
-                write_DAC(i, REGS.DAC_SETPOINT[i] * DAC_BIT_RESOLUTION);
-                DAC_setpoint_previous[i] = REGS.DAC_SETPOINT[i];
+                write_DAC(i, REGS.byName.DAC_SETPOINT[i] * DAC_BIT_RESOLUTION);
+                DAC_setpoint_previous[i] = REGS.byName.DAC_SETPOINT[i];
             }    
         }
 
-        set_pin(LED_G_GPIO_Port, PS_OFF_CTRL, REGS.DIG_OUTPUTS & (1 << 8));
-        set_pin(LED_G_GPIO_Port, PS_ON_CTRL, REGS.DIG_OUTPUTS & (1 << 9));
-        set_pin(LED_G_GPIO_Port, PS_INHBT_CTRL, REGS.DIG_OUTPUTS & (1 << 10));
-        set_pin(LED_G_GPIO_Port, PS_REMOTE_CTRL, REGS.DIG_OUTPUTS & (1 << 11));
-        set_pin(LED_G_GPIO_Port, PS_INTERLOCK_CTRL, REGS.DIG_OUTPUTS & (1 << 12));
+        set_pin(LED_G_GPIO_Port, PS_OFF_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 8));
+        set_pin(LED_G_GPIO_Port, PS_ON_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 9));
+        set_pin(LED_G_GPIO_Port, PS_INHBT_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 10));
+        set_pin(LED_G_GPIO_Port, PS_REMOTE_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 11));
+        set_pin(LED_G_GPIO_Port, PS_INTERLOCK_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 12));
 
         #if (ENABLE_CAL == 0)
-            set_pin(LED_G_GPIO_Port, ADC_CAL, REGS.DIG_OUTPUTS & (1 << 16));
-            set_pin(LED_G_GPIO_Port, ADC_3V_GND, REGS.DIG_OUTPUTS & (1 << 17));
+            set_pin(LED_G_GPIO_Port, ADC_CAL, REGS.byName.DIG_OUTPUTS & (1 << 16));
+            set_pin(LED_G_GPIO_Port, ADC_3V_GND, REGS.byName.DIG_OUTPUTS & (1 << 17));
         #endif
     }
 #endif
 
 void setInterlock( uint32_t interlock)
 {
-    set_bit(REGS.INTERLOCKS, (interlock & REGS.INTERLOCKS_MASK));
+    set_bit(REGS.byName.INTERLOCKS, (interlock & REGS.byName.INTERLOCKS_MASK));
     storeInterlockOrder(interlock);
 }
 
@@ -231,8 +217,8 @@ static void prvSupervisorTask( void *pvParameters )
     #endif
 
     // initialize state to IDLE
-    REGS.SUPERVISOR_STATE    = supervisor_state_UNDEFINED;
-    REGS.INTERLOCKS          = NO_INTERLOCKS;
+    REGS.byName.SUPERVISOR_STATE    = supervisor_state_UNDEFINED;
+    REGS.byName.INTERLOCKS          = NO_INTERLOCKS;
 
     for( ;; )
     {
@@ -251,11 +237,11 @@ static void prvSupervisorTask( void *pvParameters )
                 
                 for (uint32_t i = 0; i < ADC_CHANNELS; i++)
                 {
-                    REGS.ADC[i] = read_ADC(i, 1);
+                    REGS.byName.ADC[i] = read_ADC(i, 1);
                 }
 
-//                REGS.I_PS_MEAS    = read_I_ps();
-//                REGS.V_PS_MEAS    = read_V_ps();
+//                REGS.byName.I_PS_MEAS    = read_I_ps();
+//                REGS.byName.V_PS_MEAS    = read_V_ps();
                 
                 #if (TESTING == 1)
                     supervisorTestingAction();
@@ -275,12 +261,12 @@ static void prvSupervisorTask( void *pvParameters )
 
 supervisor_state_t get_supervisor_state(void)
 {
-    return REGS.SUPERVISOR_STATE;
+    return REGS.byName.SUPERVISOR_STATE;
 }
 
 const char * get_supervisor_state_string(void)
 {
-    switch (REGS.SUPERVISOR_STATE)
+    switch (REGS.byName.SUPERVISOR_STATE)
     {
         case supervisor_state_ON:
             return "ON";

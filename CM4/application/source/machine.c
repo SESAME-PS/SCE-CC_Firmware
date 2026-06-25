@@ -25,7 +25,7 @@
 #include "regulator.h"
 #include "supervisor.h"
 #include "ps.h"
-#include "registers.h"
+#include "dsRegisters.h"
 
 // Task handle
 TaskHandle_t    xCreatedMachineTask;
@@ -64,10 +64,10 @@ static void prvMachineTask( void *pvParameters )
     // initialize tasks
     
     // initialize state to OFF
-    REGS.MACHINE_STATE      = machine_state_UNDEFINED;
+    REGS.byName.MACHINE_STATE      = machine_state_UNDEFINED;
     machine_transient_state = machine_state_UNDEFINED;
 
-    REGS.CONTROL_MODE       = control_mode_REMOTE;
+    REGS.byName.CONTROL_MODE       = control_mode_REMOTE;
 
     // auto reset after half a second
     vTaskDelay(portTICK_PERIOD_MS * 500);
@@ -80,7 +80,7 @@ static void prvMachineTask( void *pvParameters )
         xTaskMessageWait(&(message.xReceived_message));
 
         // if system is in local mode the only accepted commands are REMOTE and INTERLOCK
-        if ( (REGS.CONTROL_MODE == control_mode_LOCAL) && 
+        if ( (REGS.byName.CONTROL_MODE == control_mode_LOCAL) && 
              ( !( (message.Received_message == machine_message_REMOTE) || 
                   (message.Received_message == machine_message_INTERLOCK) || 
                   (message.Received_message == machine_message_RESET) ||
@@ -92,19 +92,19 @@ static void prvMachineTask( void *pvParameters )
         switch (message.Received_message)
         {
             case machine_message_OFF:
-                if ( (REGS.MACHINE_STATE == machine_state_STANDBY) || (REGS.MACHINE_STATE == machine_state_RAMPINGUP) || (REGS.MACHINE_STATE == machine_state_TRIGON) )
+                if ( (REGS.byName.MACHINE_STATE == machine_state_STANDBY) || (REGS.byName.MACHINE_STATE == machine_state_RAMPINGUP) || (REGS.byName.MACHINE_STATE == machine_state_TRIGON) )
                 {
                     // here the regulator must ramp down the current then MACHINE will set power supplies off
                     
                     // notify functions with overwrite, this way the state machine has superiority over other notifications
                     xTaskNotify(xCreatedRegulatorTask  , regulator_message_OFF    , eSetValueWithOverwrite);
 
-                    REGS.MACHINE_STATE          = machine_state_RAMPINGDN;
-                    machine_transient_state     = REGS.MACHINE_STATE;
+                    REGS.byName.MACHINE_STATE          = machine_state_RAMPINGDN;
+                    machine_transient_state     = REGS.byName.MACHINE_STATE;
                 }
                 break;
             case machine_message_STANDBY:
-                if (REGS.MACHINE_STATE == machine_state_OFF)
+                if (REGS.byName.MACHINE_STATE == machine_state_OFF)
                 {
                     // here the regulator must ramp up the current
                     
@@ -113,29 +113,29 @@ static void prvMachineTask( void *pvParameters )
                     xTaskNotify(xCreatedRegulatorTask   , regulator_message_STANDBY , eSetValueWithOverwrite);
                     xTaskNotify(xCreatedLoggerTask      , logger_message_START      , eSetValueWithOverwrite);
                     
-                    REGS.MACHINE_STATE          = machine_state_RAMPINGUP;
-                    machine_transient_state     = REGS.MACHINE_STATE;
+                    REGS.byName.MACHINE_STATE          = machine_state_RAMPINGUP;
+                    machine_transient_state     = REGS.byName.MACHINE_STATE;
                 }
-                else if (REGS.MACHINE_STATE == machine_state_TRIGON)
+                else if (REGS.byName.MACHINE_STATE == machine_state_TRIGON)
                 {
                     // here the regulator swicthes state from TRIGON to STANDBY regualtion
                     // notify regulator task
                     xTaskNotify(xCreatedRegulatorTask   , regulator_message_STANDBY , eSetValueWithOverwrite);
 
-                    REGS.MACHINE_STATE          = machine_state_STANDBY;
-                    machine_transient_state     = REGS.MACHINE_STATE;
+                    REGS.byName.MACHINE_STATE          = machine_state_STANDBY;
+                    machine_transient_state     = REGS.byName.MACHINE_STATE;
                 }
                 break;
             case machine_message_TRIGON:
-                if (REGS.MACHINE_STATE == machine_state_STANDBY)
+                if (REGS.byName.MACHINE_STATE == machine_state_STANDBY)
                 {
                     // here the regulator must ramp up the filament current and regulate the Gun current
                     
                     // notify functions with overwrite, this way the state machine has superiority over other notifications
                     xTaskNotify(xCreatedRegulatorTask   , regulator_message_TRIGON , eSetValueWithOverwrite);
                     
-                    REGS.MACHINE_STATE          = machine_state_TRIGON;
-                    machine_transient_state     = REGS.MACHINE_STATE;
+                    REGS.byName.MACHINE_STATE          = machine_state_TRIGON;
+                    machine_transient_state     = REGS.byName.MACHINE_STATE;
                 }
                 break;
             case machine_message_INTERLOCK:
@@ -144,24 +144,24 @@ static void prvMachineTask( void *pvParameters )
                 xTaskNotify(xCreatedRegulatorTask   , regulator_message_INTERLOCK  , eSetValueWithOverwrite);
                 xTaskNotify(xCreatedLoggerTask      , logger_message_INTERLOCK     , eSetValueWithOverwrite);
 
-                REGS.MACHINE_STATE              = machine_state_INTERLOCK;
-                machine_transient_state         = REGS.MACHINE_STATE;
+                REGS.byName.MACHINE_STATE              = machine_state_INTERLOCK;
+                machine_transient_state         = REGS.byName.MACHINE_STATE;
                 break;
             case machine_message_RESET:
-                if ( (REGS.MACHINE_STATE == machine_state_INTERLOCK) || 
-                     (REGS.MACHINE_STATE == machine_state_UNDEFINED) || 
-                     (REGS.MACHINE_STATE == machine_state_TIMEOUT)   ||
-                     (REGS.MACHINE_STATE == machine_state_LOCAL) )
+                if ( (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) || 
+                     (REGS.byName.MACHINE_STATE == machine_state_UNDEFINED) || 
+                     (REGS.byName.MACHINE_STATE == machine_state_TIMEOUT)   ||
+                     (REGS.byName.MACHINE_STATE == machine_state_LOCAL) )
                 {
                     /* if the system in local mode set it back to remote
                      * the power supplies do not reset the FAULT line if they are in Local mode
                      * and this allows the device to always go back to a known state of remote */
-                    if (REGS.CONTROL_MODE == control_mode_LOCAL)
+                    if (REGS.byName.CONTROL_MODE == control_mode_LOCAL)
                     {
                         // notify functions with overwrite, this way the state machine has superiority over other notifications
                         xTaskNotify(xCreatedPsTask , ps_message_REMOTE     , eSetValueWithOverwrite);
                         
-                        REGS.CONTROL_MODE = control_mode_REMOTE;
+                        REGS.byName.CONTROL_MODE = control_mode_REMOTE;
                     }
                     
                     vTaskDelay(portTICK_RATE_MS * 20);
@@ -174,7 +174,7 @@ static void prvMachineTask( void *pvParameters )
                     xTaskNotify(xCreatedLoggerTask      , logger_message_RESET      , eSetValueWithOverwrite);
                     xTaskNotify(xCreatedRegulatorTask   , regulator_message_RESET   , eSetValueWithOverwrite);
 
-                    REGS.MACHINE_STATE          = machine_state_RESET;
+                    REGS.byName.MACHINE_STATE          = machine_state_RESET;
                     machine_transient_state     = machine_state_OFF;
                     transient_counter           = 0;
                 }
@@ -185,7 +185,7 @@ static void prvMachineTask( void *pvParameters )
                 }
                 break;
             case machine_message_REMOTE:
-                if (REGS.CONTROL_MODE == control_mode_LOCAL)
+                if (REGS.byName.CONTROL_MODE == control_mode_LOCAL)
                 {
                     // Simply reset the machine task as it sets the device back to remote if found in local mode.
                     // notify functions with overwrite, this way the state machine has superiority over other notifications
@@ -193,26 +193,26 @@ static void prvMachineTask( void *pvParameters )
                 }
                 break;
             case machine_message_LOCAL:
-                if ( (REGS.MACHINE_STATE == machine_state_OFF) || (REGS.MACHINE_STATE == machine_state_INTERLOCK) )
+                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF) || (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
                 {
                     // notify functions with overwrite, this way the state machine has superiority over other notifications
                     xTaskNotify(xCreatedPsTask , ps_message_LOCAL     , eSetValueWithOverwrite);
                     
-                    REGS.MACHINE_STATE      = machine_state_LOCAL;
-                    machine_transient_state = REGS.MACHINE_STATE;
-                    REGS.CONTROL_MODE       = control_mode_LOCAL;
+                    REGS.byName.MACHINE_STATE      = machine_state_LOCAL;
+                    machine_transient_state = REGS.byName.MACHINE_STATE;
+                    REGS.byName.CONTROL_MODE       = control_mode_LOCAL;
                 }
                 break;
             case machine_message_POLL:
                 // read task status and process
 
-                if (REGS.MACHINE_STATE != machine_transient_state)
+                if (REGS.byName.MACHINE_STATE != machine_transient_state)
                 {
                     // check if power supply transitioned state within time limit
                     if (transient_counter >= MACHINE_TRANSIENT_COUNT)
                     {
-                        REGS.MACHINE_STATE       = machine_state_TIMEOUT;
-                        machine_transient_state  = REGS.MACHINE_STATE;
+                        REGS.byName.MACHINE_STATE       = machine_state_TIMEOUT;
+                        machine_transient_state  = REGS.byName.MACHINE_STATE;
                     }
 
                     switch (machine_transient_state)
@@ -222,7 +222,7 @@ static void prvMachineTask( void *pvParameters )
                             if ( (get_regulator_state() == regulator_state_OFF) &&
                                  (get_ps_state()       == ps_state_OFF) )
                             {
-                                REGS.MACHINE_STATE = machine_transient_state;
+                                REGS.byName.MACHINE_STATE = machine_transient_state;
                             }
                             break;
                         default:
@@ -231,20 +231,20 @@ static void prvMachineTask( void *pvParameters )
                     transient_counter++;
                 }
 
-                switch (REGS.MACHINE_STATE)
+                switch (REGS.byName.MACHINE_STATE)
                 {
                     case machine_state_RAMPINGUP:
                         if (get_regulator_state() == regulator_state_STANDBY)
                         {
-                            REGS.MACHINE_STATE      = machine_state_STANDBY;
-                            machine_transient_state = REGS.MACHINE_STATE;
+                            REGS.byName.MACHINE_STATE      = machine_state_STANDBY;
+                            machine_transient_state = REGS.byName.MACHINE_STATE;
                         }
                         break;
                     case machine_state_RAMPINGDN:
                         if (get_regulator_state() == regulator_state_OFF)
                         {
-                            REGS.MACHINE_STATE      = machine_state_OFF;
-                            machine_transient_state = REGS.MACHINE_STATE;
+                            REGS.byName.MACHINE_STATE      = machine_state_OFF;
+                            machine_transient_state = REGS.byName.MACHINE_STATE;
 
                             // notify tasks to go to off state
                             xTaskNotify(xCreatedPsTask  , ps_message_OFF   , eSetValueWithOverwrite);
@@ -263,12 +263,12 @@ static void prvMachineTask( void *pvParameters )
 
 machine_state_t get_machine_state(void)
 {
-    return REGS.MACHINE_STATE;
+    return REGS.byName.MACHINE_STATE;
 }
 
 const char * get_machine_state_string(void)
 {
-    switch (REGS.MACHINE_STATE)
+    switch (REGS.byName.MACHINE_STATE)
     {
         case machine_state_OFF:
             return "OFF";

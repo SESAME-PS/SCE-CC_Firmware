@@ -248,7 +248,7 @@ static void task_sdcard_logger(void *p)
     // create the first file
     open_file(currentFileName, &file);
     print_debug("Writing header line\n\r");
-    write_line_to_file(&file, headerString, currentFileName);
+    write_line_to_file(&file, (char *)headerString, currentFileName);
 
     for (;;) {
         // wait for a command message
@@ -266,7 +266,7 @@ static void task_sdcard_logger(void *p)
                 
                 print_debug("Writing header line\n\r");
                 // write header to new file
-                write_line_to_file(&file, headerString, currentFileName);
+                write_line_to_file(&file, (char *)headerString, currentFileName);
 
                 // Output the first line
                 generateLogEntry(line);

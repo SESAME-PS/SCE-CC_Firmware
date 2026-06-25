@@ -13,10 +13,13 @@
 //#include "utils.h"
 #include "LED.h"
 #include "parameters.h"
-#include "TCPdatastream.h"
-#include "UDPdatastream.h"
+#include "datastream.h"
 #include "logger.h"
 #include "Rand.h"
+
+#include "dsParameters.h"
+#include "dsTCP.h"
+#include "dsUDP.h"
 
 #include "FreeRTOS_DHCP.h"
 #include "NetworkInterface.h"
@@ -48,13 +51,30 @@ more information.  http://www.FreeRTOS.org/tcp */
 void TCPIP_init(void)
 {
     // Initialize FreeRTOS+TCP parameters
-    uint8_t ucIPAddress[ 4 ] = { (uint8_t)PARS.IP_ADDR[0], (uint8_t)PARS.IP_ADDR[1], (uint8_t)PARS.IP_ADDR[2], (uint8_t)PARS.IP_ADDR[3] };
-    uint8_t ucNetMask[ 4 ] = { (uint8_t)PARS.NET_MASK[0], (uint8_t)PARS.NET_MASK[1], (uint8_t)PARS.NET_MASK[2], (uint8_t)PARS.NET_MASK[3] };
-    uint8_t ucGatewayAddress[ 4 ] = { (uint8_t)PARS.GATEWAY_ADDR[0], (uint8_t)PARS.GATEWAY_ADDR[1], (uint8_t)PARS.GATEWAY_ADDR[2], (uint8_t)PARS.GATEWAY_ADDR[3] };
-    uint8_t ucDNSServerAddress[ 4 ] = { (uint8_t)PARS.DNS_SERVER_ADDR[0], (uint8_t)PARS.DNS_SERVER_ADDR[1], (uint8_t)PARS.DNS_SERVER_ADDR[2], (uint8_t)PARS.DNS_SERVER_ADDR[3] };
+    uint8_t ucIPAddress[ 4 ] = { (uint8_t)PARS.byName.IP_ADDR[0], 
+                                 (uint8_t)PARS.byName.IP_ADDR[1], 
+                                 (uint8_t)PARS.byName.IP_ADDR[2], 
+                                 (uint8_t)PARS.byName.IP_ADDR[3] };
+    uint8_t ucNetMask[ 4 ] = { (uint8_t)PARS.byName.NET_MASK[0], 
+                               (uint8_t)PARS.byName.NET_MASK[1], 
+                               (uint8_t)PARS.byName.NET_MASK[2], 
+                               (uint8_t)PARS.byName.NET_MASK[3] };
+    uint8_t ucGatewayAddress[ 4 ] = { (uint8_t)PARS.byName.GATEWAY_ADDR[0], 
+                                      (uint8_t)PARS.byName.GATEWAY_ADDR[1], 
+                                      (uint8_t)PARS.byName.GATEWAY_ADDR[2], 
+                                      (uint8_t)PARS.byName.GATEWAY_ADDR[3] };
+    uint8_t ucDNSServerAddress[ 4 ] = { (uint8_t)PARS.byName.DNS_SERVER_ADDR[0], 
+                                        (uint8_t)PARS.byName.DNS_SERVER_ADDR[1], 
+                                        (uint8_t)PARS.byName.DNS_SERVER_ADDR[2], 
+                                        (uint8_t)PARS.byName.DNS_SERVER_ADDR[3] };
     
     /* MAC address configuration. */
-    uint8_t ucMACAddress[ 6 ] = { PARS.MAC_ADDR[0], PARS.MAC_ADDR[1], PARS.MAC_ADDR[2], PARS.MAC_ADDR[3], PARS.MAC_ADDR[4], PARS.MAC_ADDR[5] };
+    uint8_t ucMACAddress[ 6 ] = { (uint8_t)PARS.byName.MAC_ADDR[0],
+    							  (uint8_t)PARS.byName.MAC_ADDR[1],
+								  (uint8_t)PARS.byName.MAC_ADDR[2],
+								  (uint8_t)PARS.byName.MAC_ADDR[3],
+								  (uint8_t)PARS.byName.MAC_ADDR[4],
+								  (uint8_t)PARS.byName.MAC_ADDR[5] };
     
 #if( ipconfigIPv4_BACKWARD_COMPATIBLE != 1 )
 
@@ -71,7 +91,7 @@ void TCPIP_init(void)
     // set DHCP flag for endpoint
     #if ( ipconfigUSE_DHCP != 0 )
     {
-        if (PARS.USES_DHCP == 1)
+        if (PARS.byName.USES_DHCP == 1)
             xEndPoints[ 0 ].bits.bWantDHCP = pdTRUE;
         else
             xEndPoints[ 0 ].bits.bWantDHCP = pdFALSE;
@@ -260,8 +280,10 @@ uint32_t ulApplicationGetNextSequenceNumber( uint32_t ulSourceAddress,
             
             // create the tasks that use the IP stack
             task_app_TCP_CLI_create();
-            task_app_TCP_datastream_create();
-            task_app_UDP_datastream_create();
+            // create the datastream tasks
+            dsTCPTaskCreate();
+            dsUDPTaskCreate();
+            
             task_app_log_dump_create();
 
             #if ( TCP_DEBUG_LOG_TASK_CREATE == 1 )
@@ -347,7 +369,7 @@ const char *pcApplicationHostnameHook( void )
     // makes sure that DHCP is used.
     #if ( ipconfigUSE_DHCP != 0 )
     {
-        if (PARS.USES_DHCP == 1)
+        if (PARS.byName.USES_DHCP == 1)
             return eDHCPContinue;
         else
             return eDHCPUseDefaults;

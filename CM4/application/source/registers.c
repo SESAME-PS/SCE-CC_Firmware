@@ -21,11 +21,10 @@
 /* Other includes. */
 #include "printf.h"
 #include "application_config.h"
-#include "parameters.h"
+#include "dsParameters.h"
 #include "application_commands.h"
 
-// Registers to be used by the system
-registers_t REGS;
+#include "dsRegisters.h"
 
 // Union used to read and write parameters as binary
 union Register
@@ -77,56 +76,6 @@ static const   CLI_Command_Definition_t readRegister =
 /*************************************
         Function definitions
  ************************************/
-/*
- * change value of register using it's address in the struct
- */
-void     vSetRegister(uint32_t address, uint32_t value, reply_t * reply)
-{
-    if (controllingTaskNumber == pxGetCurrentTaskNumber())
-    {
-        if (address < REGISTER_COUNT)
-        {
-            if (address >= REGISTERS_READ_ONLY_COUNT)    
-            {
-                // offset the pointer value by (address of register * 4 bytes(size of register))
-                uint32_t pointer = (uint32_t) &REGS + ((address) * 4);
-                memcpy((void *)(pointer), &value, 4);
-                *reply = WRITE_REGISTER_OK;
-            }
-            else
-            {
-                *reply = PERMISSION_ERROR;
-            }
-        }
-        else
-        {
-            *reply = ADDRESS_OUT_OF_RANGE_ERROR;
-        }
-    }
-    else
-    {
-        *reply = CONTROL_INTERFACE_ERROR;
-    }
-}
-
-/*
- * get value of register using it's address in the struct
- */
-uint32_t uGetRegister(uint32_t address, reply_t * reply)
-{
-    if (address < REGISTER_COUNT)
-    {
-        // offset the pointer value by (address of register * 4 bytes(size of register))
-        uint32_t pointer = (uint32_t) &REGS + ((address) * 4);
-        *reply = READ_REGISTER_OK;
-        return *(uint32_t *)(pointer);
-    }
-    else
-    {
-        *reply = ADDRESS_OUT_OF_RANGE_ERROR;
-        return 0;
-    }
-}
 
 static BaseType_t prvwrite_Register( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
@@ -197,7 +146,7 @@ static BaseType_t prvwrite_Register( char *pcWriteBuffer, size_t xWriteBufferLen
     pcAddress[ xParameterStringLength ] = 0x00;
     address = strtoul(pcAddress, NULL, 0);
     
-    vSetRegister(address, reg.ivalue, &reply);
+    dsSetRegister((uint16_t)address, reg.ivalue, &reply);
 
     strcat( pcWriteBuffer, reply.string);
 
@@ -245,13 +194,13 @@ static BaseType_t  prvread_Register( char *pcWriteBuffer, size_t xWriteBufferLen
     pcAddress[ xParameterStringLength ] = 0x00;
     address = strtoul(pcAddress, NULL, 0);
 
-    reg.ivalue = uGetRegister(address, &reply);
+    reg.ivalue = dsGetRegister((uint16_t)address, &reply);
     
     if (reply.val == READ_REGISTER_OK.val)
     {
         if (pcDataType[0] == 'i')
         {
-            sprintf(pcWriteBuffer, "%u\r\n", reg.ivalue);
+            sprintf(pcWriteBuffer, "%lu\r\n", reg.ivalue);
         }
         else if (pcDataType[0] == 'f')
         {
@@ -277,47 +226,36 @@ void vRegisterRegisters_CLICommands( void )
     FreeRTOS_CLIRegisterCommand( &readRegister );
 }
 
-void init_Registers(void)
+void dsInitializeRegisters(ds_registers_t * regList)
 {
-    REGS.FIRMWARE_VERSION                   = FW_VERSION ;
+    regList->byName.FIRMWARE_VERSION                   = FW_VERSION ;
     
-    REGS.I_PS_SETPOINT                     = PARS.I_PS_SETPOINT ;
-    REGS.V_PS_SETPOINT                     = PARS.V_PS_SETPOINT ;
+    regList->byName.I_PS_SETPOINT                     = PARS.byName.I_PS_SETPOINT ;
+    regList->byName.V_PS_SETPOINT                     = PARS.byName.V_PS_SETPOINT ;
     
-    REGS.I_GUN_TRIG_REFERENCE               = PARS.I_GUN_TRIG_REFERENCE ;
     
-    REGS.KP_STANDBY                         = PARS.KP_STANDBY ;
-    REGS.KI_STANDBY                         = PARS.KI_STANDBY ;
-    REGS.KD_STANDBY                         = PARS.KD_STANDBY ;
-    
-    REGS.KP_TRIG                            = PARS.KP_TRIG ;
-    REGS.KI_TRIG                            = PARS.KI_TRIG ;
-    REGS.KD_TRIG                            = PARS.KD_TRIG ;
+    regList->byName.KP                         = PARS.byName.KP ;
+    regList->byName.KI                         = PARS.byName.KI ;
+    regList->byName.KD                         = PARS.byName.KD ;
 
-    REGS.DI_DT_MAX                          = PARS.DI_DT_MAX ;
-    REGS.TRIG_PERIOD                        = PARS.TRIG_PERIOD ;
+    regList->byName.DI_DT_MAX                          = PARS.byName.DI_DT_MAX ;
+    regList->byName.TRIG_PERIOD                        = PARS.byName.TRIG_PERIOD ;
 
     // read calibration factors
-    memcpy(REGS.ADC_OFFSET, PARS.ADC_OFFSET, sizeof(PARS.ADC_OFFSET));
-    memcpy(REGS.ADC_GAIN, PARS.ADC_GAIN, sizeof(PARS.ADC_GAIN));
+    memcpy(regList->byName.ADC_OFFSET, PARS.byName.ADC_OFFSET, sizeof(PARS.byName.ADC_OFFSET));
+    memcpy(regList->byName.ADC_GAIN, PARS.byName.ADC_GAIN, sizeof(PARS.byName.ADC_GAIN));
 
-    REGS.I_PS_INTERLOCK_VAL                = PARS.I_PS_INTERLOCK_VAL;
-    REGS.V_PS_INTERLOCK_VAL                = PARS.V_PS_INTERLOCK_VAL;
-    REGS.I_GUN_INTERLOCK_VAL                = PARS.I_GUN_INTERLOCK_VAL;
-    REGS.I_GUN_SPARK_INTERLOCK_VAL          = PARS.I_GUN_SPARK_INTERLOCK_VAL;
-    REGS.I_GUN_SPARK_INTERLOCK_COUNT        = PARS.I_GUN_SPARK_INTERLOCK_COUNT;
-    REGS.RESISTANCE_HIGH_INTERLOCK_VAL  = PARS.RESISTANCE_HIGH_INTERLOCK_VAL;
-    REGS.RESISTANCE_LOW_INTERLOCK_VAL   = PARS.RESISTANCE_LOW_INTERLOCK_VAL;
-    REGS.STANDBY_EMISSION_INTERLOCK_VAL     = PARS.STANDBY_EMISSION_INTERLOCK_VAL;
-    REGS.TRIGON_EMISSION_INTERLOCK_VAL      = PARS.TRIGON_EMISSION_INTERLOCK_VAL;
-    REGS.INTERLOCKS_MASK                    = PARS.INTERLOCKS_MASK;
+    regList->byName.I_PS_INTERLOCK_VAL                = PARS.byName.I_PS_INTERLOCK_VAL;
+    regList->byName.V_PS_INTERLOCK_VAL                = PARS.byName.V_PS_INTERLOCK_VAL;
+    regList->byName.RESISTANCE_HIGH_INTERLOCK_VAL  = PARS.byName.RESISTANCE_HIGH_INTERLOCK_VAL;
+    regList->byName.RESISTANCE_LOW_INTERLOCK_VAL   = PARS.byName.RESISTANCE_LOW_INTERLOCK_VAL;
+    regList->byName.INTERLOCKS_MASK                    = PARS.byName.INTERLOCKS_MASK;
 
-    REGS.I_GUN_MEAS                         = 0;
-    REGS.INTERLOCKS                         = NO_INTERLOCKS;
-    REGS.FIRST_INTERLOCK                    = NO_INTERLOCKS;
-    REGS.SECOND_INTERLOCK                   = NO_INTERLOCKS;
+    regList->byName.INTERLOCKS                         = NO_INTERLOCKS;
+    regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;
+    regList->byName.SECOND_INTERLOCK                   = NO_INTERLOCKS;
 
-    REGS.WARNINGS                           = NO_WARNINGS;
+    regList->byName.WARNINGS                           = NO_WARNINGS;
 
     vRegisterRegisters_CLICommands();
 }

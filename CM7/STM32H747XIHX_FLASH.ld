@@ -50,7 +50,7 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 /* Memories definition */
 MEMORY
 {
-  FLASH     (rx)  : ORIGIN = 0x08000000, LENGTH = 768K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
+  FLASH     (rx)  : ORIGIN = 0x08000000, LENGTH = 128K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   USR_FLASH (rx)  : ORIGIN = 0x080E0000, LENGTH = 128K  /* The last 128k of the first 1024kB of flash is used to store user data */
   RAM       (xrw) : ORIGIN = 0x24000000, LENGTH = 32K  /* Memory is divided. Actual start is 0x24000000 and actual length is 512K (AXI RAM) */
   RAM_ADC   (xrw) : ORIGIN = 0x10000000, LENGTH = 256K  /* This includes SRAM1 and SRAM2 (shared between cores) */

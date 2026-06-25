@@ -23,42 +23,21 @@
 #include "FreeRTOS_CLI.h"
 
 #include "application_config.h"
-#include "parameters.h"
+#include "dsParameters.h"
 #include "ADC.h"
 #include "machine.h"
 #include "logger.h"
 #include "regulator.h"
 #include "supervisor.h"
 #include "ps.h"
-#include "registers.h"
+#include "dsRegisters.h"
 #include "taskstats.h"
+#include "filemanager.h"
 #include "main.h"
 
 #include "printf.h"
 
 #include "stdbool.h"
-
-// variables required for deciding which interface has the control of the system
-volatile uint32_t controllingTaskNumber;
-volatile uint32_t USBTaskNumber;
-volatile uint32_t TCPDatastreamTaskNumber;
-volatile uint32_t UDPDatastreamTaskNumber;
-volatile uint32_t TCP_CLITaskNumber;
-
-reply_t SYS_COMMAND_OK;
-reply_t READ_REGISTER_OK;
-reply_t WRITE_REGISTER_OK;
-reply_t READ_PARAMETER_OK;
-reply_t WRITE_PARAMETER_OK;
-reply_t CONTROL_INTERFACE_OK;
-reply_t SYS_COMMAND_ERROR;
-reply_t INPUT_TYPE_ERROR;
-reply_t PACKET_SIZE_ERROR;
-reply_t ADDRESS_OUT_OF_RANGE_ERROR;
-reply_t PERMISSION_ERROR;
-reply_t CONTROL_INTERFACE_ERROR;
-reply_t SYNTAX_ERROR;
-reply_t PARAMETERS_ERROR;
 
 /*************************************
     CLI commands callback functions
@@ -178,7 +157,7 @@ static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, c
     char            *pcCommand, *pcValue;
     BaseType_t      xParameterStringLength;
     uint32_t        value;
-    sys_command_t   command;
+    ds_sys_command_t   command;
     reply_t         reply;
 
     // Obtain the command value.
@@ -211,9 +190,9 @@ static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, c
     /* Terminate the string. */
     pcCommand[ xParameterStringLength ] = 0x00;
     
-    command = (sys_command_t) atoi(pcCommand);
+    command = (ds_sys_command_t) atoi(pcCommand);
     
-    processSysCommand(command, value, &reply);    
+    dsProcessSysCommand(command, value, NULL, &reply);    
 
     strcat( pcWriteBuffer, reply.string);
 
@@ -223,7 +202,7 @@ static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, c
 // The functions for taking control of the system
 static BaseType_t prvControl_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {    
-    if ( !processControlInterfaceCommand() )
+    if ( !dsProcessControlInterfaceCommand() )
     {
         strcat( pcWriteBuffer, CONTROL_INTERFACE_ERROR.string);
         return pdFALSE;
@@ -287,7 +266,7 @@ static BaseType_t prvFirmwareResetCommand( char *pcWriteBuffer, size_t xWriteBuf
     
     FLASH_OBProgramInitTypeDef OBInit;
     
-    if (controllingTaskNumber == pxGetCurrentTaskNumber())
+    if (dsCheckTaskWritePermission())
     {
         HAL_FLASH_OB_Unlock();
 
@@ -390,225 +369,147 @@ static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t 
     return pdFALSE;
 }
 
-bool processSysCommand(sys_command_t command, uint32_t value, reply_t *reply)
+bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_t *outValue, reply_t *reply)
 {
-    if (controllingTaskNumber == pxGetCurrentTaskNumber())
+    if (dsCheckTaskWritePermission())
     {
-            switch (command)
-            {
-                case command_STANDBY:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedMachineTask , machine_message_STANDBY   , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_TRIGON:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedMachineTask , machine_message_TRIGON    , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_OFF:
-					// notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedMachineTask , machine_message_OFF       , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_INTERLOCK:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedSupervisorTask , supervisor_message_SOFT_INTERLOCK , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_RESET:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedMachineTask , machine_message_RESET     , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_START_LOGGER:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedLoggerTask , logger_message_START   , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_STOP_LOGGER:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedLoggerTask , logger_message_STOP    , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_READ_FLASH:
-                    // Read parameters stored in flash
-                    vReadParametersFromFlash(&PARS);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_WRITE_FLASH:
-                    // write parameters to flash
-                    vWriteParametersToFlash(&PARS, ERASE_FLASH);
-                    *reply = SYS_COMMAND_OK;
-                    // no need to reset the system as it is safe to write to flash while running
-                    // HAL_NVIC_SystemReset();
-                    return true;
-                    break;
-                case command_CALIBRATE_ADC:
-                    if ( (REGS.MACHINE_STATE == machine_state_OFF) || (REGS.MACHINE_STATE == machine_state_INTERLOCK) )
-                    {
-                        // run calibration command
+        switch ((sys_command_t)command)
+        {
+            case command_STANDBY:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedMachineTask , machine_message_STANDBY   , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_TRIGON:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedMachineTask , machine_message_TRIGON    , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_OFF:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedMachineTask , machine_message_OFF       , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_INTERLOCK:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedSupervisorTask , supervisor_message_SOFT_INTERLOCK , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_RESET:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedMachineTask , machine_message_RESET     , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_START_LOGGER:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedLoggerTask , logger_message_START   , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_STOP_LOGGER:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedLoggerTask , logger_message_STOP    , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_CALIBRATE_ADC:
+                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF) || (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
+                {
+                    // run calibration command
 //                        calibrate_ADC();
-                        *reply = SYS_COMMAND_OK;
-                        return true;
-                    }
-                    else
-                    {
-                        *reply = SYS_COMMAND_ERROR;
-                        return false;
-                    }
-                    break;
-                case command_COPY_CALIBRATION:
-                    // Copy the calibration values from registers to parameters
-//                    copy_calibration();
                     *reply = SYS_COMMAND_OK;
                     return true;
-                    break;
-                case command_CONTROL_REMOTE:
-                    // Read the mode of operation and set power supply to that accordingly, Remote or local
-                    if ( (REGS.MACHINE_STATE == machine_state_OFF)       || 
-                         (REGS.MACHINE_STATE == machine_state_INTERLOCK) ||
-                         (REGS.MACHINE_STATE == machine_state_LOCAL) )
-                    {
-                        // Set the power supply to remote mode
-                        // notify functions with overwrite, this way this notification has superiority over others
-                        xTaskNotify(xCreatedMachineTask , machine_message_REMOTE, eSetValueWithOverwrite);
-                        *reply = SYS_COMMAND_OK;
-                        return true;
-                    }
-                    else
-                    {
-                        *reply = SYS_COMMAND_ERROR;
-                        return false;
-                    }
-                    break;
-                case command_CONTROL_LOCAL:
-                    // Read the mode of operation and set power supply to that accordingly, Remote or local
-                    if ( (REGS.MACHINE_STATE == machine_state_OFF)       || 
-                         (REGS.MACHINE_STATE == machine_state_INTERLOCK) )
-                    {
-                        // Set the power supply to local mode
-                        // notify functions with overwrite, this way this notification has superiority over others
-                        xTaskNotify(xCreatedMachineTask , machine_message_LOCAL, eSetValueWithOverwrite);
-                        *reply = SYS_COMMAND_OK;
-                        return true;
-                    }
-                    else
-                    {
-                        *reply = SYS_COMMAND_ERROR;
-                        return false;
-                    }
-                    break;
-                case command_OSCILLOSCOPE_ENABLE:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_ENABLE  , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_OSCILLOSCOPE_ARM:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_ARM   , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_OSCILLOSCOPE_STOP:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_STOP    , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_OSCILLOSCOPE_DISABLE:
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_DISABLE    , eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                    break;
-                case command_RESET_FIRMWARE:
-                    // reset the firmware
-                	HAL_NVIC_SystemReset();
-                    return true;
-                    break;
-                default:
+                }
+                else
+                {
                     *reply = SYS_COMMAND_ERROR;
                     return false;
-                    break;
-            }
+                }
+                break;
+            case command_COPY_CALIBRATION:
+                // Copy the calibration values from registers to parameters
+//                    copy_calibration();
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_CONTROL_REMOTE:
+                // Read the mode of operation and set power supply to that accordingly, Remote or local
+                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF)       || 
+                     (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) ||
+                     (REGS.byName.MACHINE_STATE == machine_state_LOCAL) )
+                {
+                    // Set the power supply to remote mode
+                    // notify functions with overwrite, this way this notification has superiority over others
+                    xTaskNotify(xCreatedMachineTask , machine_message_REMOTE, eSetValueWithOverwrite);
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                else
+                {
+                    *reply = SYS_COMMAND_ERROR;
+                    return false;
+                }
+                break;
+            case command_CONTROL_LOCAL:
+                // Read the mode of operation and set power supply to that accordingly, Remote or local
+                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF)       || 
+                        (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
+                {
+                    // Set the power supply to local mode
+                    // notify functions with overwrite, this way this notification has superiority over others
+                    xTaskNotify(xCreatedMachineTask , machine_message_LOCAL, eSetValueWithOverwrite);
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                else
+                {
+                    *reply = SYS_COMMAND_ERROR;
+                    return false;
+                }
+                break;
+            case command_OSCILLOSCOPE_ENABLE:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_ENABLE  , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_OSCILLOSCOPE_ARM:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_ARM   , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_OSCILLOSCOPE_STOP:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_STOP    , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_OSCILLOSCOPE_DISABLE:
+                // notify functions with overwrite, this way this notification has superiority over others
+                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_DISABLE    , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_RESET_FIRMWARE:
+                // reset the firmware
+                HAL_NVIC_SystemReset();
+                return true;
+                break;
+            default:
+                *reply = SYS_COMMAND_ERROR;
+                return false;
+                break;
+        }
     }
     else
     {
         *reply = CONTROL_INTERFACE_ERROR;
         return false;
     }
-}
-
-bool processControlInterfaceCommand()
-{
-    // store the task number of the task in control
-    controllingTaskNumber = pxGetCurrentTaskNumber();
-    if (controllingTaskNumber == TCP_CLITaskNumber)
-    {
-        REGS.CONTROL_INTERFACE = control_TCP_CLI;
-        return true;
-    }
-    else if (controllingTaskNumber == TCPDatastreamTaskNumber)
-    {
-        REGS.CONTROL_INTERFACE = control_TCP_DATASTREAM;
-        return true;
-    }
-    else if (controllingTaskNumber == UDPDatastreamTaskNumber)
-    {
-        REGS.CONTROL_INTERFACE = control_UDP_DATASTREAM;
-        return true;
-    }
-    else if (controllingTaskNumber == USBTaskNumber)
-    {
-        REGS.CONTROL_INTERFACE = control_USB;
-        return true;
-    }
-    else
-    {
-        REGS.CONTROL_INTERFACE = control_UNDECIDED;
-        return false;
-    }
-}
-
-void initializeReplies(void)
-{
-  /* initialize control interfaces error and their respective strings */    
-  SYS_COMMAND_OK.val                        = SYS_COMMAND_OK_REPLY_VAL;
-  strcat(SYS_COMMAND_OK.string,               SYS_COMMAND_OK_REPLY_STRING);
-  READ_REGISTER_OK.val                      = READ_REGISTER_OK_REPLY_VAL;
-  strcat(READ_REGISTER_OK.string,             READ_REGISTER_OK_REPLY_STRING);
-  WRITE_REGISTER_OK.val                     = WRITE_REGISTER_OK_REPLY_VAL;
-  strcat(WRITE_REGISTER_OK.string,            WRITE_REGISTER_OK_REPLY_STRING);
-  READ_PARAMETER_OK.val                     = READ_PARAMETER_OK_REPLY_VAL;
-  strcat(READ_PARAMETER_OK.string,            READ_PARAMETER_OK_REPLY_STRING);
-  WRITE_PARAMETER_OK.val                    = WRITE_PARAMETER_OK_REPLY_VAL;
-  strcat(WRITE_PARAMETER_OK.string,           WRITE_PARAMETER_OK_REPLY_STRING);
-  CONTROL_INTERFACE_OK.val                  = CONTROL_INTERFACE_OK_REPLY_VAL;
-  strcat(CONTROL_INTERFACE_OK.string,         CONTROL_INTERFACE_OK_REPLY_STRING);
-  SYS_COMMAND_ERROR.val                     = SYS_COMMAND_ERROR_REPLY_VAL;
-  strcat(SYS_COMMAND_ERROR.string,            SYS_COMMAND_ERROR_REPLY_STRING);
-  INPUT_TYPE_ERROR.val                      = INPUT_TYPE_ERROR_REPLY_VAL;
-  strcat(INPUT_TYPE_ERROR.string,             INPUT_TYPE_ERROR_REPLY_STRING);
-  PACKET_SIZE_ERROR.val                     = PACKET_SIZE_ERROR_REPLY_VAL;
-  strcat(PACKET_SIZE_ERROR.string,            PACKET_SIZE_ERROR_REPLY_STRING);
-  ADDRESS_OUT_OF_RANGE_ERROR.val            = ADDRESS_OUT_OF_RANGE_ERROR_REPLY_VAL;
-  strcat(ADDRESS_OUT_OF_RANGE_ERROR.string,   ADDRESS_OUT_OF_RANGE_ERROR_REPLY_STRING);
-  PERMISSION_ERROR.val                      = PERMISSION_ERROR_REPLY_VAL;
-  strcat(PERMISSION_ERROR.string,             PERMISSION_ERROR_REPLY_STRING);
-  CONTROL_INTERFACE_ERROR.val               = CONTROL_INTERFACE_ERROR_REPLY_VAL;
-  strcat(CONTROL_INTERFACE_ERROR.string,      CONTROL_INTERFACE_ERROR_REPLY_STRING);
-  SYNTAX_ERROR.val                          = SYNTAX_ERROR_REPLY_VAL;
-  strcat(SYNTAX_ERROR.string,                 SYNTAX_ERROR_REPLY_STRING);
-  PARAMETERS_ERROR.val                      = PARAMETERS_ERROR_REPLY_VAL;
-  strcat(PARAMETERS_ERROR.string,             PARAMETERS_ERROR_REPLSTRING);
 }

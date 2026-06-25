@@ -103,7 +103,6 @@ static uint32_t no_os_spi_write_and_read(SPI_HandleTypeDef *handle, uint8_t *buf
 
 	memcpy(out_buffer.data, buf, size);
 	out_buffer.value = out_buffer.value << 2;
-	out_buffer.value = 0xFFFFFFFF;
 	if (size <= 4)
 	{
 		HAL_SPI_TransmitReceive_DMA(handle, out_buffer.data, in_buffer.data, size/2);
@@ -1047,11 +1046,6 @@ int32_t ad7606_init(struct ad7606_dev *dev,
 	// 	no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
 	// }
 
-
-	tempbuffer.value = 0x6F11;
-	tempbuffer.data[1] = AD7606_RD_FLAG_MSK(AD7606_REG_ID);
-	no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
-
 	/* wait DEVICE_SETUP time */
 	no_os_udelay(1);
 
@@ -1068,30 +1062,14 @@ int32_t ad7606_init(struct ad7606_dev *dev,
 			ret = -ENODEV;
 			goto error;
 		}
-		
-		tempbuffer.value = 0x6F22;
-		no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
-
-
 
 		ret = ad7606_set_digital_diag(dev, init_param->digital_diag_enable);
 		if (ret < 0)
 			goto error;
 
-		
-		tempbuffer.value = 0x6F33;
-		no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
-
-
-
 		ret = ad7606_set_config(dev, init_param->config);
 		if (ret < 0)
 			goto error;
-
-		
-		tempbuffer.value = 0x6F44;
-		no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
-
 
 
 		for (i = 0; i < dev->num_channels; i++) {
@@ -1100,22 +1078,11 @@ int32_t ad7606_init(struct ad7606_dev *dev,
 				goto error;
 		}
 
-		
-		tempbuffer.value = 0x6F55;
-		no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
-
-
-
 		for(i = 0; i < dev->num_channels; i++) {
 			ret = ad7606_set_ch_offset(dev, i, init_param->offset_ch[i]);
 			if (ret < 0)
 				goto error;
 		}
-
-		
-		tempbuffer.value = 0x6F66;
-		no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
-
 
 
 		for(i = 0; i < dev->num_channels; i++) {
@@ -1147,9 +1114,9 @@ int32_t ad7606_init(struct ad7606_dev *dev,
 
 	
 
-		
-		tempbuffer.value = 0x0000;
-		no_os_spi_write_and_read(&hspi2, tempbuffer.data, 4);
+	// write zeros to set the device in ADC mode
+	tempbuffer.value = 0x0000;
+	no_os_spi_write_and_read(&hspi2, tempbuffer.data, 2);
 
 
 

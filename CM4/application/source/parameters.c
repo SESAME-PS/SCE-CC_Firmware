@@ -6,6 +6,7 @@
  */ 
 
 #include "parameters.h"
+#include "dsParameters.h"
 
 /* FreeRTOS includes. */
 #include "FreeRTOS.h"
@@ -24,17 +25,15 @@
 #include "gpio.h"
 #include "application_commands.h"
 #include "main.h"
+#include "Rand.h"
 
 #define PARAMETERS_FLASH_SECTOR FLASH_SECTOR_7
 #define PARAMETERS_FLASH_BANK   FLASH_BANK_2
 #define FLASH_BYTE_ALIGNMENT    32
 
-// Parameters to be used by the system, must be 32 bits aligned to be written to Flash properly
-parameters_t PARS;
-
 // A pointer to the last valid parameters in flash 
-static parameters_t *flashParameters = NULL;
-static uint32_t     parameters_t_aligned_size = 0;
+static ds_parameters_t *flashParameters = NULL;
+static uint32_t    ds_parameters_t_aligned_size = 0;
 
 // The whole flash sector (used for user data), all flash storage must be aligned to the size of the chunk (256 bits = 32 bytes)
 uint8_t user_flash_region[FLASH_SECTOR_SIZE] __attribute__( ( section(".usr_flash" ) , aligned(FLASH_BYTE_ALIGNMENT)));
@@ -63,7 +62,7 @@ static void     vRegisterParameters_CLICommands( void );
 
 static void     initialize_parameters_in_flash(void);
 
-static parameters_t* findLastValidParametersAddress(void);
+static ds_parameters_t* findLastValidParametersAddress(void);
 
 /*************************************
     CLI commands callback functions
@@ -105,53 +104,9 @@ static const   CLI_Command_Definition_t readParameter =
         Function definitions
  ************************************/
 /*
- * change value of parameter using it's address in the struct
- */
-void     vSetParameter(uint32_t address, uint32_t value, reply_t * reply)
-{
-    if (controllingTaskNumber == pxGetCurrentTaskNumber())
-    {
-        if (address < PARAMETER_COUNT)
-        {
-            // offset the pointer value by (address of parameter * 4 bytes(size of parameter))
-            uint32_t pointer = (uint32_t) &PARS + ((address) * 4);
-            memcpy((void *)(pointer), &value, 4);
-            *reply = WRITE_PARAMETER_OK;
-        }
-        else
-        {
-            *reply = ADDRESS_OUT_OF_RANGE_ERROR;
-        }
-    }
-    else
-    {
-        *reply = CONTROL_INTERFACE_ERROR;
-    }
-}
-
-/*
- * get value of parameter using it's address in the struct
- */
-uint32_t uGetParameter(uint32_t address, reply_t * reply)
-{
-    if (address < PARAMETER_COUNT)
-    {
-        // offset the pointer value by (address of parameter * 4 bytes(size of parameter))
-        uint32_t pointer = (uint32_t) &PARS + ((address) * 4);
-        *reply = READ_PARAMETER_OK;
-        return *(uint32_t *)(pointer);
-    }
-    else
-    {
-        *reply = ADDRESS_OUT_OF_RANGE_ERROR;
-        return 0;
-    }
-}
-
-/*
  * write parameters struct to flash
  */
-void vWriteParametersToFlash(parameters_t * parList, erase_flash_t erase)
+void vWriteParametersToFlash(ds_parameters_t * parList, erase_flash_t erase)
 {
     // find the last valid parameters address in the flash
     if (flashParameters == NULL)
@@ -160,14 +115,14 @@ void vWriteParametersToFlash(parameters_t * parList, erase_flash_t erase)
     }
 
     // read the last write count and increment it if it is not zero
-    if (PARS.PARAMETERS_SETS_IN_FLASH == 0)
-    {
-        PARS.PARAMETERS_SETS_IN_FLASH = 1;
-    }
-    else
-    {
-        PARS.PARAMETERS_SETS_IN_FLASH = flashParameters->PARAMETERS_SETS_IN_FLASH + 1;
-    }
+//    if (PARS.byName.PARAMETERS_SETS_IN_FLASH == 0)
+//    {
+//        PARS.byName.PARAMETERS_SETS_IN_FLASH = 1;
+//    }
+//    else
+//    {
+//        PARS.byName.PARAMETERS_SETS_IN_FLASH = flashParameters->PARAMETERS_SETS_IN_FLASH + 1;
+//    }
 
     HAL_FLASH_Unlock();
 
@@ -175,15 +130,15 @@ void vWriteParametersToFlash(parameters_t * parList, erase_flash_t erase)
     if (erase == ERASE_FLASH)
     {
         // Check if there's enough space to write at least 2 new sets of data
-        if ( ( (uint32_t)(flashParameters) + 2 * (uint32_t)parameters_t_aligned_size) >
+        if ( ( (uint32_t)(flashParameters) + 2 * (uint32_t)ds_parameters_t_aligned_size) >
                                             (uint32_t)&user_flash_region[FLASH_SECTOR_SIZE - 1])
         {
             // erase whole sector as we have fully filled it
             FLASH_Erase_Sector(PARAMETERS_FLASH_SECTOR, PARAMETERS_FLASH_BANK, VOLTAGE_RANGE_2);
             // reset the flash data pointer
-            flashParameters = (parameters_t*)&user_flash_region[0];
+            flashParameters = (ds_parameters_t*)&user_flash_region[0];
             // reset the parameters count
-            PARS.PARAMETERS_SETS_IN_FLASH = 1;
+//            PARS.byName.PARAMETERS_SETS_IN_FLASH = 1;
         }
 
         // flash can be written quickly now
@@ -199,13 +154,13 @@ void vWriteParametersToFlash(parameters_t * parList, erase_flash_t erase)
     }
 
     // set the pointer to the new write position
-    flashParameters = (parameters_t *) ((uint32_t) flashParameters + parameters_t_aligned_size);
+    flashParameters = (ds_parameters_t *) ((uint32_t) flashParameters + ds_parameters_t_aligned_size);
 
     // write the marker in order to detect the memory location
-    PARS.PARAMETERS_INITIALIZATION_MARKER = FLASH_PARS_MARKER;
+//    PARS.byName.PARAMETERS_INITIALIZATION_MARKER = FLASH_PARS_MARKER;
 
     // flash is programmed in chunks at a time so program it accordingly
-    for ( uint32_t i = 0; i < PARAMETERS_T_SIZE; i++ )
+    for ( uint32_t i = 0; i < DS_PARAMETERS_T_SIZE; i++ )
     {
         if ( i % ( FLASH_BYTES_PER_CHUNK ) == 0 )
         {
@@ -228,7 +183,7 @@ void vWriteParametersToFlash(parameters_t * parList, erase_flash_t erase)
  *
  * @return void
  */
-void vReadParametersFromFlash(parameters_t * parList)
+void vReadParametersFromFlash(ds_parameters_t * parList)
 {
     // find the last valid parameters address in the flash sector
     if (flashParameters == NULL)
@@ -237,7 +192,7 @@ void vReadParametersFromFlash(parameters_t * parList)
     }
     
     // read the flash sector into the parameters struct
-    memcpy((void *)parList, (void *)flashParameters, sizeof(parameters_t));
+    memcpy((void *)parList, (void *)flashParameters, sizeof(ds_parameters_t));
 }
 
 /**
@@ -249,30 +204,30 @@ void vReadParametersFromFlash(parameters_t * parList)
  * - Validating each chunk by checking PARAMETERS_INITIALIZATION_MARKER against FLASH_PARS_MARKER
  * - If no valid parameters found, returns base address of flash sector
  *
- * @return parameters_t* Pointer to the last valid parameters structure in flash
+ * @return ds_parameters_t* Pointer to the last valid parameters structure in flash
  *                      If no valid parameters found, returns pointer to start of flash sector
  */
 
-parameters_t* findLastValidParametersAddress(void)
+ds_parameters_t* findLastValidParametersAddress(void)
 {
-    parameters_t* lastVlidParameterAddress = NULL;
+    ds_parameters_t* lastVlidParameterAddress = NULL;
 
-    parameters_t_aligned_size = PARAMETERS_T_SIZE + (FLASH_BYTE_ALIGNMENT - (PARAMETERS_T_SIZE % FLASH_BYTE_ALIGNMENT));
+   ds_parameters_t_aligned_size = DS_PARAMETERS_T_SIZE + (FLASH_BYTE_ALIGNMENT - (DS_PARAMETERS_T_SIZE % FLASH_BYTE_ALIGNMENT));
     // search for valid flash parameters starting at the beginning of the flash sector
-    for (size_t offset = 0; offset < FLASH_SECTOR_SIZE; offset += parameters_t_aligned_size)
+    for (size_t offset = 0; offset < FLASH_SECTOR_SIZE; offset += ds_parameters_t_aligned_size)
     {
-        parameters_t* entry = (parameters_t*)&user_flash_region[offset];
+       ds_parameters_t* entry = (ds_parameters_t*)&user_flash_region[offset];
         // check if this location has a valid parameter struct
-        if (entry->PARAMETERS_INITIALIZATION_MARKER == FLASH_PARS_MARKER)
-        {
-            lastVlidParameterAddress = entry;
-        }
+//        if (entry->PARAMETERS_INITIALIZATION_MARKER == FLASH_PARS_MARKER)
+//        {
+//            lastVlidParameterAddress = entry;
+//        }
     }
 
     // if flash parameters not found then use the base address as a starting point
     if (lastVlidParameterAddress == NULL)
     {
-        lastVlidParameterAddress = (parameters_t*)&user_flash_region[0];
+        lastVlidParameterAddress = (ds_parameters_t*)&user_flash_region[0];
     }
     return lastVlidParameterAddress;
 }
@@ -346,7 +301,7 @@ static BaseType_t prvwrite_Parameter( char *pcWriteBuffer, size_t xWriteBufferLe
     pcAddress[ xParameterStringLength ] = 0x00;
     address = strtoul(pcAddress, NULL, 0);
 
-    vSetParameter(address, par.ivalue, &reply);
+    dsSetParameter((uint16_t)address, par.ivalue, &reply);
     
     strcat( pcWriteBuffer, reply.string);
 
@@ -394,13 +349,13 @@ static BaseType_t  prvread_Parameter( char *pcWriteBuffer, size_t xWriteBufferLe
     pcAddress[ xParameterStringLength ] = 0x00;
     address = strtoul(pcAddress, NULL, 0);
 
-    par.ivalue = uGetParameter(address, &reply);
+    par.ivalue = dsGetParameter((uint16_t)address, &reply);
 
     if (reply.val == READ_PARAMETER_OK.val)
     {
         if (pcDataType[0] == 'i')
         {
-            sprintf(pcWriteBuffer, "%u\r\n", par.ivalue);
+            sprintf(pcWriteBuffer, "%lu\r\n", par.ivalue);
         }
         else if (pcDataType[0] == 'f')
         {
@@ -426,6 +381,7 @@ void vRegisterParameters_CLICommands( void )
     FreeRTOS_CLIRegisterCommand( &readParameter );
 }
 
+// TODO: implement a function to reset parameters to default values once system is defined
 void init_Parameters(void)
 {
     // detect the reset button pressed for at least 0.5s
@@ -449,126 +405,110 @@ void init_Parameters(void)
     }
     
     // Check if parameters are initialized, if not then initialize them with defaults
-    if (flashParameters->PARAMETERS_INITIALIZATION_MARKER != FLASH_PARS_MARKER)
-    {
-        initialize_parameters_in_flash();
-    }
+//    if (flashParameters->PARAMETERS_INITIALIZATION_MARKER != FLASH_PARS_MARKER)
+//    {
+//        initialize_parameters_in_flash();
+//    }
     
     // read stored parameters to be used
     vReadParametersFromFlash(&PARS);
 
-    // register all commands for parameter handling
-    vRegisterParameters_CLICommands();
 }
 
-void initialize_parameters_in_flash()
+void dsInitializeParameters(ds_parameters_t * parList)
 {
     // set all parameters to zero
-    PARS = (const parameters_t){ 0 };
+    *parList = (const ds_parameters_t){ 0 };
 
-    PARS.I_PS_PS_MAX                       = 15;
-    PARS.V_PS_PS_MAX                       = 20;
-    PARS.I_PS_MAX                          = 8;
-    PARS.I_PS_MIN                          = 0;
-    PARS.I_PS_SETPOINT                     = 0;
-    PARS.V_PS_MAX                          = 6;
-    PARS.V_PS_MIN                          = 0;
-    PARS.V_PS_SETPOINT                     = 5.5;
+    parList->byName.I_PS_MAX                       = 15;
+    parList->byName.V_PS_MAX                       = 20;
+    parList->byName.I_PS_MAX                          = 8;
+    parList->byName.I_PS_MIN                          = 0;
+    parList->byName.I_PS_SETPOINT                     = 0;
+    parList->byName.V_PS_MAX                          = 6;
+    parList->byName.V_PS_MIN                          = 0;
+    parList->byName.V_PS_SETPOINT                     = 5.5;
 
-    PARS.I_GUN_PER_V                        = -1;
-
-    PARS.TRIG_PERIOD                        = 1;
-    PARS.I_GUN_TRIG_REFERENCE               = 0.8f;
-    PARS.DI_DT_MAX                          = 0.0125f;
+    parList->byName.TRIG_PERIOD                        = 1;
+    parList->byName.DI_DT_MAX                          = 0.0125f;
     
-    PARS.I_GUN_TRIG_REFERENCE_MAX           = 1.2f;
+    parList->byName.KP                         = 200;
+    parList->byName.KI                         = 700;
+    parList->byName.KD                         = 0;
 
-    PARS.KP_STANDBY                         = 200;
-    PARS.KI_STANDBY                         = 700;
-    PARS.KD_STANDBY                         = 0;
-
-    PARS.KP_TRIG                            = 0.005f;
-    PARS.KI_TRIG                            = 0.25f;
-    PARS.KD_TRIG                            = 0;
-
-    PARS.I_PS_INTERLOCK_VAL                = 8.5f;
-    PARS.V_PS_INTERLOCK_VAL                = 6.0f;
-    PARS.I_GUN_INTERLOCK_VAL                = 300.0f;
-    PARS.I_GUN_SPARK_INTERLOCK_VAL          = 2.5f;
-    PARS.I_GUN_SPARK_INTERLOCK_COUNT        = 3;            
-    PARS.RESISTANCE_HIGH_INTERLOCK_VAL  = 5;
-    PARS.RESISTANCE_LOW_INTERLOCK_VAL   = 0.1f;
-    PARS.STANDBY_EMISSION_INTERLOCK_VAL     = 8;            
-    PARS.TRIGON_EMISSION_INTERLOCK_VAL      = 8.5;            
-    PARS.INTERLOCKS_MASK                    = 0xFFFFFFFF;
+    parList->byName.I_PS_INTERLOCK_VAL                = 8.5f;
+    parList->byName.V_PS_INTERLOCK_VAL                = 6.0f;
+    parList->byName.RESISTANCE_HIGH_INTERLOCK_VAL  = 5;
+    parList->byName.RESISTANCE_LOW_INTERLOCK_VAL   = 0.1f;
+    parList->byName.INTERLOCKS_MASK                    = 0xFFFFFFFF;
     
-    unset_bit(PARS.INTERLOCKS_MASK, RESISTANCE_INTERLOCK_BIT);
-
-    PARS.STANDBY_TRIGGER_WARNING_TIME       = 3;
-    PARS.TRIGGER_TIMEOUT_WARNING_TIME       = 2;
+    unset_bit(parList->byName.INTERLOCKS_MASK, RESISTANCE_INTERLOCK_BIT);
     
-    PARS.I_PS_ADC_CH                       = 0;
-    PARS.V_PS_ADC_CH                       = 1;
-    PARS.I_GUN_ADC_CH                       = 4;
-    PARS.DAC1_FB_ADC_CH                     = 6;
-    PARS.DAC2_FB_ADC_CH                     = 7;
-    PARS.DAC3_FB_ADC_CH                     = 8;
-    PARS.DAC4_FB_ADC_CH                     = 9;
+    parList->byName.I_PS_ADC_CH                       = 0;
+    parList->byName.V_PS_ADC_CH                       = 1;
+    parList->byName.I_GUN_ADC_CH                       = 4;
+    parList->byName.DAC1_FB_ADC_CH                     = 6;
+    parList->byName.DAC2_FB_ADC_CH                     = 7;
+    parList->byName.DAC3_FB_ADC_CH                     = 8;
+    parList->byName.DAC4_FB_ADC_CH                     = 9;
 
-    PARS.ADC_AVERAGE_SAMPLES                = 20;
+    parList->byName.ADC_AVERAGE_SAMPLES                = 20;
 
-    for (uint32_t i = 0; i < (sizeof(PARS.ADC_OFFSET) / 4); i++ )
+    for (uint32_t i = 0; i < (sizeof(parList->byName.ADC_OFFSET) / 4); i++ )
     {
-        PARS.ADC_OFFSET[i] = 0;
-        PARS.ADC_GAIN[i] = 1;
+        parList->byName.ADC_OFFSET[i] = 0;
+        parList->byName.ADC_GAIN[i] = 1;
     }
     
-    PARS.I_PS_DAC_CH                       = 0;
-    PARS.V_PS_DAC_CH                       = 1;
+    parList->byName.I_PS_DAC_CH                       = 0;
+    parList->byName.V_PS_DAC_CH                       = 1;
 
-    PARS.USES_DHCP                          = 0;
+    parList->byName.USES_DHCP                          = 0;
     
-    PARS.IP_ADDR[0]                         = configIP_ADDR0;
-    PARS.IP_ADDR[1]                         = configIP_ADDR1;
-    PARS.IP_ADDR[2]                         = configIP_ADDR2;
-    PARS.IP_ADDR[3]                         = configIP_ADDR3;
+    parList->byName.IP_ADDR[0]                         = configIP_ADDR0;
+    parList->byName.IP_ADDR[1]                         = configIP_ADDR1;
+    parList->byName.IP_ADDR[2]                         = configIP_ADDR2;
+    parList->byName.IP_ADDR[3]                         = configIP_ADDR3;
 
-    PARS.GATEWAY_ADDR[0]                    = configGATEWAY_ADDR0;
-    PARS.GATEWAY_ADDR[1]                    = configGATEWAY_ADDR1;
-    PARS.GATEWAY_ADDR[2]                    = configGATEWAY_ADDR2;
-    PARS.GATEWAY_ADDR[3]                    = configGATEWAY_ADDR3;
+    parList->byName.GATEWAY_ADDR[0]                    = configGATEWAY_ADDR0;
+    parList->byName.GATEWAY_ADDR[1]                    = configGATEWAY_ADDR1;
+    parList->byName.GATEWAY_ADDR[2]                    = configGATEWAY_ADDR2;
+    parList->byName.GATEWAY_ADDR[3]                    = configGATEWAY_ADDR3;
 
-    PARS.DNS_SERVER_ADDR[0]                 = configDNS_SERVER_ADDR0;
-    PARS.DNS_SERVER_ADDR[1]                 = configDNS_SERVER_ADDR1;
-    PARS.DNS_SERVER_ADDR[2]                 = configDNS_SERVER_ADDR2;
-    PARS.DNS_SERVER_ADDR[3]                 = configDNS_SERVER_ADDR3;
+    parList->byName.DNS_SERVER_ADDR[0]                 = configDNS_SERVER_ADDR0;
+    parList->byName.DNS_SERVER_ADDR[1]                 = configDNS_SERVER_ADDR1;
+    parList->byName.DNS_SERVER_ADDR[2]                 = configDNS_SERVER_ADDR2;
+    parList->byName.DNS_SERVER_ADDR[3]                 = configDNS_SERVER_ADDR3;
 
-    PARS.NET_MASK[0]                        = configNET_MASK0;
-    PARS.NET_MASK[1]                        = configNET_MASK1;
-    PARS.NET_MASK[2]                        = configNET_MASK2;
-    PARS.NET_MASK[3]                        = configNET_MASK3;
+    parList->byName.NET_MASK[0]                        = configNET_MASK0;
+    parList->byName.NET_MASK[1]                        = configNET_MASK1;
+    parList->byName.NET_MASK[2]                        = configNET_MASK2;
+    parList->byName.NET_MASK[3]                        = configNET_MASK3;
 
     // generate a random sequence for the MAC address
-    PARS.MAC_ADDR[0]                        = 0x62;
+    parList->byName.MAC_ADDR[0]                        = 0x62;
     // do not remove the following lines, they make sure the MAC address is valid
-    PARS.MAC_ADDR[0]                        = PARS.MAC_ADDR[0] & 0xFE; // unicast device bit0 = (0 unicast, 1 multicacst)
-    PARS.MAC_ADDR[0]                        = PARS.MAC_ADDR[0] | 0x02; // Locally adminstred MAC (not globally unique) bit1 = (0 globally unique, 1 locally adminstered)
-    PARS.MAC_ADDR[1]                        = uxRand() & 0xFF;
-    PARS.MAC_ADDR[2]                        = uxRand() & 0xFF;
-    PARS.MAC_ADDR[3]                        = uxRand() & 0xFF;
-    PARS.MAC_ADDR[4]                        = uxRand() & 0xFF;
-    PARS.MAC_ADDR[5]                        = uxRand() & 0xFF;
+    parList->byName.MAC_ADDR[0]                        = parList->byName.MAC_ADDR[0] & 0xFE; // unicast device bit0 = (0 unicast, 1 multicacst)
+    parList->byName.MAC_ADDR[0]                        = parList->byName.MAC_ADDR[0] | 0x02; // Locally adminstred MAC (not globally unique) bit1 = (0 globally unique, 1 locally adminstered)
+    parList->byName.MAC_ADDR[1]                        = uxRand() & 0xFF;
+    parList->byName.MAC_ADDR[2]                        = uxRand() & 0xFF;
+    parList->byName.MAC_ADDR[3]                        = uxRand() & 0xFF;
+    parList->byName.MAC_ADDR[4]                        = uxRand() & 0xFF;
+    parList->byName.MAC_ADDR[5]                        = uxRand() & 0xFF;
 
-    PARS.FILTER_COEFFS[0]                   = 1;
-    PARS.FILTER_COEFFS[1]                   = 0;
-    PARS.FILTER_COEFFS[2]                   = 0;
-    PARS.FILTER_COEFFS[3]                   = 0;
-    PARS.FILTER_COEFFS[4]                   = 0;
+    parList->byName.FILTER_COEFFS[0]                   = 1;
+    parList->byName.FILTER_COEFFS[1]                   = 0;
+    parList->byName.FILTER_COEFFS[2]                   = 0;
+    parList->byName.FILTER_COEFFS[3]                   = 0;
+    parList->byName.FILTER_COEFFS[4]                   = 0;
     
-    PARS.PARAMETERS_SETS_IN_FLASH           = 0;
-    PARS.DEVICE_ID                          = DEFAULT_DEVICE_ID;
-    PARS.PARAMETERS_INITIALIZATION_MARKER   = FLASH_PARS_MARKER;
+//    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
+    parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;
+//    parList->byName.PARAMETERS_INITIALIZATION_MARKER   = FLASH_parList_MARKER;
 
     // TODO: enable writing to flash later
-    vWriteParametersToFlash(&PARS, ERASE_FLASH);
+    // vWriteParametersToFlash(&parList, ERASE_FLASH);
+
+    // register all commands for parameter handling
+    vRegisterParameters_CLICommands();
 }

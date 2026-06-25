@@ -370,10 +370,10 @@ static void _os_show_statistics(void)
     sprintf(szList1, "%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\r\n", get_machine_state_string(), get_ps_state_string(), get_regulator_state_string(), get_logger_state_string(), get_supervisor_state_string());
     str_write(szList1);
 
-    sprintf(szList2, "Interlocks: %l \r\n", REGS.INTERLOCKS);
+    sprintf(szList2, "Interlocks: %l \r\n", REGS.byName.INTERLOCKS);
     str_write(szList2);
 
-    sprintf(szList1, "Warnings: %l \r\n", REGS.WARNINGS);
+    sprintf(szList1, "Warnings: %l \r\n", REGS.byName.WARNINGS);
     str_write(szList1);
 
     sprintf(szList1, "This is Bank %l \n", bootSwapped);

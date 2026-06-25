@@ -18,6 +18,9 @@
 #include "parameters.h"
 #include "registers.h"
 
+#include "dsregisters.h"
+#include "dsparameters.h"
+
 /* set SEMAPHORE 1 as the semaphore for ADC readings 
    must match definition in CM4 */
 #ifndef HSEM_ADC
@@ -35,9 +38,8 @@ static volatile int32_t ADC_buff[ADC_BUFFER_LENGTH][ADC_CHANNELS]   __attribute_
 void init_ADC(void)
 {
     // calculate final value for scaling each defined ADC channel 
-    ADC_I_PS_scale = PARS.I_PS_PS_MAX / ADC_SCALE_REFERENCE_10V;
-    ADC_V_PS_scale = PARS.V_PS_PS_MAX / ADC_SCALE_REFERENCE_10V;
-    ADC_I_GUN_scale = PARS.I_GUN_PER_V  / ADC_SCALE_REFERENCE_1V;
+    ADC_I_PS_scale = PARS.byName.I_PS_MAX / ADC_SCALE_REFERENCE_10V;
+    ADC_V_PS_scale = PARS.byName.V_PS_MAX / ADC_SCALE_REFERENCE_10V;
 }
 
 void copy_ADC_sample(uint16_t * address)
@@ -53,7 +55,7 @@ void copy_ADC_sample(uint16_t * address)
         buff_end = ADC_BUFFER_LENGTH - 1;
     }
     
-    memcpy(address, ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
+    memcpy(address, (void *)ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
 }
 
 float read_ADC(uint32_t channel, uint32_t average_samples)
@@ -88,14 +90,14 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     validValue = (average * ADC_BIT_RESOLUTION) ;
 
     // compensate offset and gain
-    validValue = (validValue - REGS.ADC_OFFSET[channel]) * REGS.ADC_GAIN[channel];
+    validValue = (validValue - REGS.byName.ADC_OFFSET[channel]) * REGS.byName.ADC_GAIN[channel];
 	
     return validValue;
 }
 
-float read_I_ps(void)   {return (read_ADC(PARS.I_PS_ADC_CH,   PARS.ADC_AVERAGE_SAMPLES) * ADC_I_PS_scale);}
-float read_V_ps(void)   {return (read_ADC(PARS.V_PS_ADC_CH,   PARS.ADC_AVERAGE_SAMPLES) * ADC_V_PS_scale);}
-float read_I_GUN(void)   {return (read_ADC(PARS.I_GUN_ADC_CH,   PARS.ADC_AVERAGE_SAMPLES) * ADC_I_GUN_scale);}
+float read_I_ps(void)   {return (read_ADC(PARS.byName.I_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_PS_scale);}
+float read_V_ps(void)   {return (read_ADC(PARS.byName.V_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_V_PS_scale);}
+float read_I_GUN(void)   {return (read_ADC(PARS.byName.I_GUN_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_GUN_scale);}
 
 //void calibrate_ADC(void)
 //{
@@ -103,11 +105,11 @@ float read_I_GUN(void)   {return (read_ADC(PARS.I_GUN_ADC_CH,   PARS.ADC_AVERAGE
 //    float measurement;
 //
 //    // reset calibration factors
-//    memset(REGS.ADC_OFFSET, 0, sizeof(REGS.ADC_OFFSET));
+//    memset(REGS.byName.ADC_OFFSET, 0, sizeof(REGS.byName.ADC_OFFSET));
 //
 //    for (uint32_t i = 0; i < ADC_CHANNELS; i++)
 //    {
-//        REGS.ADC_GAIN[i] = 1;
+//        REGS.byName.ADC_GAIN[i] = 1;
 //    }
 //
 //    // switch ADC inputs to calibration inputs
@@ -128,7 +130,7 @@ float read_I_GUN(void)   {return (read_ADC(PARS.I_GUN_ADC_CH,   PARS.ADC_AVERAGE
 //        }
 //        measurement = measureSum / ADC_CALIBRATION_READINGS;
 //
-//        REGS.ADC_OFFSET[i] = measurement;
+//        REGS.byName.ADC_OFFSET[i] = measurement;
 //    }
 //
 //    /*** calibrate gain ***/
@@ -146,7 +148,7 @@ float read_I_GUN(void)   {return (read_ADC(PARS.I_GUN_ADC_CH,   PARS.ADC_AVERAGE
 //        }
 //        measurement = measureSum / ADC_CALIBRATION_READINGS;
 //
-//        REGS.ADC_GAIN[i] = ADC_CALIBRATION_REFERENCE / measurement;
+//        REGS.byName.ADC_GAIN[i] = ADC_CALIBRATION_REFERENCE / measurement;
 //    }
 //
 //    // switch ADC inputs back to normal
@@ -158,6 +160,6 @@ float read_I_GUN(void)   {return (read_ADC(PARS.I_GUN_ADC_CH,   PARS.ADC_AVERAGE
 // copy the calibration registers to parameters
 void copy_calibration(void)
 {
-    memcpy(PARS.ADC_OFFSET, REGS.ADC_OFFSET, sizeof(PARS.ADC_OFFSET));
-    memcpy(PARS.ADC_GAIN, REGS.ADC_GAIN, sizeof(PARS.ADC_GAIN));
+    memcpy(PARS.byName.ADC_OFFSET, REGS.byName.ADC_OFFSET, sizeof(PARS.byName.ADC_OFFSET));
+    memcpy(PARS.byName.ADC_GAIN, REGS.byName.ADC_GAIN, sizeof(PARS.byName.ADC_GAIN));
 }

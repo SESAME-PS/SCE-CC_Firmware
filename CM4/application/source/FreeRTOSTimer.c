@@ -19,7 +19,7 @@
 #include "supervisor.h"
 #include "logger.h"
 #include "ps.h"
-#include "registers.h"
+#include "dsRegisters.h"
 #include "sdcard_logger.h"
 
 
@@ -55,7 +55,7 @@ BaseType_t startFreeRTOSTaskTimers(void)
 	BaseType_t xSDCardLoggerNewFileTimerStarted;
 	BaseType_t xSDCardLoggerNewEntryTimerStarted;
 
-    REGS.COUNTER_1HZ = 0;
+	SYS_REGS.byName.COUNTER_1HZ = 0;
     
     /* Create the 10Hz timer, storing the handle to the created timer in x10HzTimer. */
     x1HzTimer = xTimerCreate(
@@ -166,7 +166,7 @@ BaseType_t startFreeRTOSTaskTimers(void)
 static void prv1HzTimerCallback(TimerHandle_t xTimer)
 {
     // increment the 1Hz counter
-    REGS.COUNTER_1HZ++;
+    SYS_REGS.byName.COUNTER_1HZ++;
 }
 
 static void prv10HzTimerCallback(TimerHandle_t xTimer)
