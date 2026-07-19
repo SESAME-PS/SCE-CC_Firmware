@@ -181,7 +181,7 @@ static void prv10HzTimerCallback(TimerHandle_t xTimer)
 static void prv100HzTimerCallback(TimerHandle_t xTimer)
 {
     // notify functions without overwrite, this way the state machine has superiority over this notification
-    // xTaskNotify(xCreatedSupervisorTask  , supervisor_message_POLL   , eSetValueWithoutOverwrite);
+    xTaskNotify(xCreatedSupervisorTask  , supervisor_message_POLL   , eSetValueWithoutOverwrite);
     // xTaskNotify(xCreatedRegulatorTask   , regulator_message_POLL    , eSetValueWithoutOverwrite);
 }
 

@@ -192,13 +192,13 @@ static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t
  * Function to be called everytime the timer fires
  * this triggers a conversion from the ADC
  */
-uint32_t ulTimer3Flags;
-void TIM3_IRQHandler(void)
+uint32_t ulTimer1Flags;
+void TIM1_IRQHandler(void)
 {
-    // CHeck update flag of TIM3
-	if( ( htim3.Instance->SR & TIM_FLAG_UPDATE ) != 0 )
+    // CHeck update flag of TIM1
+	if( ( htim1.Instance->SR & TIM_FLAG_UPDATE ) != 0 )
 	{
-        __HAL_TIM_CLEAR_FLAG( &htim3, TIM_FLAG_UPDATE );
+    __HAL_TIM_CLEAR_FLAG( &htim1, TIM_FLAG_UPDATE );
 	}
 }
 
@@ -207,10 +207,10 @@ struct ad7606_init_param AD7606C_param;
 void init_SPI(void)
 {
   // reset ADC using pin
-  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, 0);
-  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, 1);
+  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 0);
+  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 1);
   HAL_Delay(1);
-  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, 0);
+  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 0);
   
   // setup ADC pparameters
 	/** Device ID */
@@ -251,7 +251,7 @@ void init_SPI(void)
   }
 
   // not working yet
-  ad7606_init(&AD7606C, &AD7606C_param);
+  // ad7606_init(&AD7606C, &AD7606C_param);
 
   // initialize pins and scaling factors for ADC
   init_SPI_ADC();
@@ -295,9 +295,9 @@ void init_SPI(void)
   
   // enable timer interrupt for triggering ADC_CONVST
   // start the timer
-  HAL_TIM_Base_Start_IT(&htim3);
+  HAL_TIM_Base_Start_IT(&htim1);
   // start the output on PC7 (ADC_CONVST)
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 	// Enable the timer interrupt, not needed anymore, since we are using PWM output
   // HAL_NVIC_EnableIRQ( TIM3_IRQn );
   // enable EXTI interrupt for triggering ADC data read from ADC_BUSY signal

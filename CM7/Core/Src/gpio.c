@@ -51,10 +51,7 @@ void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(LED_B_GPIO_Port, LED_B_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(ADC_CONVST_GPIO_Port, ADC_CONVST_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIO_TEST_GPIO_Port, GPIO_TEST_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : LED_B_Pin */
   GPIO_InitStruct.Pin = LED_B_Pin;
@@ -69,19 +66,12 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(ADC_BUSY_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : ADC_CONVST_Pin */
-  GPIO_InitStruct.Pin = ADC_CONVST_Pin;
+  /*Configure GPIO pin : ADC_RESET_Pin */
+  GPIO_InitStruct.Pin = ADC_RESET_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-  HAL_GPIO_Init(ADC_CONVST_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : GPIO_TEST_Pin */
-  GPIO_InitStruct.Pin = GPIO_TEST_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-  HAL_GPIO_Init(GPIO_TEST_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(ADC_RESET_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);

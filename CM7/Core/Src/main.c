@@ -19,15 +19,15 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "dma.h"
-#include "memorymap.h"
+#include "hrtim.h"
 #include "spi.h"
 #include "tim.h"
 #include "gpio.h"
-#include <string.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include <string.h>
 #include "application_config.h"
 #include "ADC.h"
 /* USER CODE END Includes */
@@ -157,8 +157,9 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_SPI2_Init();
-  MX_TIM3_Init();
   MX_SPI5_Init();
+  MX_HRTIM_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
 
   HAL_Delay(10);
@@ -333,8 +334,7 @@ void Error_Handler(void)
   }
   /* USER CODE END Error_Handler_Debug */
 }
-
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
 /**
   * @brief  Reports the name of the source file and the source line number
   *         where the assert_param error has occurred.

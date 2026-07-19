@@ -62,10 +62,12 @@ void Error_Handler(void);
 #define ADC_BUSY_Pin GPIO_PIN_8
 #define ADC_BUSY_GPIO_Port GPIOA
 #define ADC_BUSY_EXTI_IRQn EXTI9_5_IRQn
-#define ADC_CONVST_Pin GPIO_PIN_6
-#define ADC_CONVST_GPIO_Port GPIOC
-#define GPIO_TEST_Pin GPIO_PIN_7
-#define GPIO_TEST_GPIO_Port GPIOG
+#define PS_PWM_OUT1_Pin GPIO_PIN_6
+#define PS_PWM_OUT1_GPIO_Port GPIOC
+#define ADC_RESET_Pin GPIO_PIN_7
+#define ADC_RESET_GPIO_Port GPIOG
+#define ADC_CONVST_Pin GPIO_PIN_1
+#define ADC_CONVST_GPIO_Port GPIOK
 
 /* USER CODE BEGIN Private defines */
 
