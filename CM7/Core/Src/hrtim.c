@@ -38,6 +38,7 @@ void MX_HRTIM_Init(void)
   HRTIM_TimerCfgTypeDef pTimerCfg = {0};
   HRTIM_CompareCfgTypeDef pCompareCfg = {0};
   HRTIM_OutputCfgTypeDef pOutputCfg = {0};
+  HRTIM_DeadTimeCfgTypeDef pDeadTimeCfg = {0};
 
   /* USER CODE BEGIN HRTIM_Init 1 */
 
@@ -49,9 +50,12 @@ void MX_HRTIM_Init(void)
   {
     Error_Handler();
   }
-  pTimeBaseCfg.Period = 2399;
+  pTimeBaseCfg.Period = 0xFFFF;
   pTimeBaseCfg.RepetitionCounter = 0x00;
-  pTimeBaseCfg.PrescalerRatio = HRTIM_PRESCALERRATIO_DIV1;
+  // Prescaler ratio starts multiplying at DIV1-1, at -5 it is multiplied by 32, so the timer runs at 32 times of the HRTIM clock
+  // Period is 0xFFFF, so the timer will overflow at 0xFFFF / (HRTIM clock * 32)
+  // This generates a period of 234kHz, which is the frequency of the PWM signal
+  pTimeBaseCfg.PrescalerRatio = HRTIM_PRESCALERRATIO_DIV1-5;
   pTimeBaseCfg.Mode = HRTIM_MODE_CONTINUOUS;
   if (HAL_HRTIM_TimeBaseConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_A, &pTimeBaseCfg) != HAL_OK)
   {
@@ -88,7 +92,7 @@ void MX_HRTIM_Init(void)
     Error_Handler();
   }
   pCompareCfg.CompareValue = 1400;
-  pCompareCfg.AutoDelayedMode = HRTIM_AUTODELAYEDMODE_AUTODELAYED_NOTIMEOUT;
+  pCompareCfg.AutoDelayedMode = HRTIM_AUTODELAYEDMODE_REGULAR;
   pCompareCfg.AutoDelayedTimeout = 0x0000;
 
   if (HAL_HRTIM_WaveformCompareConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_A, HRTIM_COMPAREUNIT_2, &pCompareCfg) != HAL_OK)
@@ -136,7 +140,9 @@ void HAL_HRTIM_MspInit(HRTIM_HandleTypeDef* hrtimHandle)
     /* HRTIM1 clock enable */
     __HAL_RCC_HRTIM1_CLK_ENABLE();
   /* USER CODE BEGIN HRTIM1_MspInit 1 */
-
+    /* HRTIM1 interrupt Init */
+    // HAL_NVIC_SetPriority(HRTIM1_TIMA_IRQn, 0, 0);
+    // HAL_NVIC_EnableIRQ(HRTIM1_TIMA_IRQn);
   /* USER CODE END HRTIM1_MspInit 1 */
   }
 }
@@ -163,7 +169,8 @@ void HAL_HRTIM_MspPostInit(HRTIM_HandleTypeDef* hrtimHandle)
     HAL_GPIO_Init(PS_PWM_OUT1_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN HRTIM1_MspPostInit 1 */
-
+    HAL_NVIC_EnableIRQ(HRTIM1_TIMA_IRQn);
+    __HAL_RCC_HRTIM1_CLK_ENABLE();
   /* USER CODE END HRTIM1_MspPostInit 1 */
   }
 

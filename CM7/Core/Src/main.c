@@ -164,6 +164,12 @@ int main(void)
 
   HAL_Delay(10);
   init_SPI();
+  HAL_Delay(10);
+
+  // Initialize inter-core communication (CM7 side)
+//  inter_core_comm_init(INTER_CORE_CM7);
+  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1); // Start the output TA1
+  HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A);  // Start the counter of the Timer A operating in waveform mode
   /* USER CODE END 2 */
 
   /* Infinite loop */
