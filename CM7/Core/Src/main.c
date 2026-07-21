@@ -30,6 +30,7 @@
 #include <string.h>
 #include "application_config.h"
 #include "ADC.h"
+#include "pwm.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -168,20 +169,40 @@ int main(void)
 
   // Initialize inter-core communication (CM7 side)
 //  inter_core_comm_init(INTER_CORE_CM7);
-  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1); // Start the output TA1
-  HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A);  // Start the counter of the Timer A operating in waveform mode
+  PWM_Init();
+  PWM_Start();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  float dutyCycle = 0.0f;
+  float dutyCycleStep = 0.1f;
+  uint8_t increasing = 1;
+
   while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+
+    // Update duty cycle
+    PWM1_SetDutyCycle(dutyCycle);
+
+    // Increment/decrement duty cycle
+    if (increasing) {
+        dutyCycle += dutyCycleStep;
+        if (dutyCycle >= 1.0f) {
+            increasing = 0;
+        }
+    } else {
+        dutyCycle -= dutyCycleStep;
+        if (dutyCycle <= 0) {
+            increasing = 1;
+        }
+    }
+
 	  HAL_GPIO_TogglePin(LED_B_GPIO_Port, LED_B_Pin);
-	  HAL_Delay(500);
-    /* USER CODE BEGIN 3 */
+	  HAL_Delay(5);
   }
   /* USER CODE END 3 */
 }
