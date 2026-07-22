@@ -228,6 +228,19 @@ SECTIONS
     PROVIDE_HIDDEN (__adc_data_end = .);
   } >RAM_ADC
 
+  /* Cross-core shared 32-bit register block (see Common/header/shared_data.h).
+     Placed right after .adc_data in the shared RAM_ADC region so it lands at the
+     same physical address for both cores. */
+  .shared_data (NOLOAD):
+  {
+    . = ALIGN(32);
+    PROVIDE_HIDDEN (__shared_data_start = .);
+    KEEP (*(SORT(.shared_data.*)))
+    KEEP (*(.shared_data*))
+    . = ALIGN(32);
+    PROVIDE_HIDDEN (__shared_data_end = .);
+  } >RAM_ADC
+
   /* Uninitialized data section into "RAM" Ram type memory */
   . = ALIGN(4);
   .bss :

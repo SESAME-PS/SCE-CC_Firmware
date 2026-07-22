@@ -19,7 +19,6 @@
 #include "dsRegisters.h"
 #include "supervisor.h"
 #include "machine.h"
-#include "pi_controller.h"
 
 // Task handle
 TaskHandle_t        xCreatedRegulatorTask;
@@ -116,7 +115,7 @@ static void prvRegulatorTask( void *pvParameters )
     } message;
 
     // struct for holding the PI, all memebers are initialized to zero automatically
-    pi_controller_t pi_controller;
+//    pi_controller_t pi_controller;
 
     // struct for holding previous setpoints of power supplies
     previous_setpoints_t prev_setpoints;
@@ -148,7 +147,7 @@ static void prvRegulatorTask( void *pvParameters )
                 if (REGS.byName.REGULATOR_STATE == regulator_state_OFF)
                 {
                     // zero all control loop variables
-                    reset_pi_controller(&pi_controller);
+//                    reset_pi_controller(&pi_controller);
 
                     // set output values for power supplies
                     update_setpoints(&prev_setpoints);
@@ -160,7 +159,7 @@ static void prvRegulatorTask( void *pvParameters )
                 {
                     /* Controller goes back to standby mode, regulation will continue.
                     /  reset previous error only. */
-                    pi_controller.error_previous = 0;
+//                    pi_controller.error_previous = 0;
                     // the regulator can directly switch to standby state and take over the regulation
                     REGS.byName.REGULATOR_STATE = regulator_state_STANDBY;
                 }
@@ -169,7 +168,7 @@ static void prvRegulatorTask( void *pvParameters )
                 if (REGS.byName.REGULATOR_STATE == regulator_state_STANDBY)
                 {
                     //regulation will continue, do not reset all previous values
-                    pi_controller.error_previous = 0;
+//                    pi_controller.error_previous = 0;
                     //reset triger counter
                     REGS.byName.TRIGGER_COUNT = 0;
                     // the regulator is in TRIGON and waits for interrupt based triggers
@@ -194,7 +193,7 @@ static void prvRegulatorTask( void *pvParameters )
                 {
                     /* PI loop runs for STANDBY, RAMPINGUP and RAMPINGDN*/
                     // check if regualtion registers changed, if yes update the controller parameters
-                    update_pi_controller(&pi_controller, STANDBY_CONTROLLER);
+//                    update_pi_controller(&pi_controller, STANDBY_CONTROLLER);
 
                     //check if setpoints have changed and apply changes
                     update_setpoints(&prev_setpoints);
@@ -208,23 +207,23 @@ static void prvRegulatorTask( void *pvParameters )
                             // TODO: Change reference to the correct register
                             // pi_controller.error  = REGS.byName.ref_register - read_I_HV();
                             // calculate difference in output value and limit it
-                            calculate_pi_controller_drive(&pi_controller);
+//                            calculate_pi_controller_drive(&pi_controller);
                         }
                     else if (REGS.byName.REGULATOR_STATE == regulator_state_RAMPINGDN)
                         {
                             // ramp down the drive value by the maximum allowed dI/dt
-                            rampdown_pi_controller_drive(&pi_controller);
+//                            rampdown_pi_controller_drive(&pi_controller);
                         }
 
                     // write drive value to power supply
                     //write_I_PS(pi_controller.drive);
 
                     // write regulation values to registers
-                    update_pi_controller_drive_registers(&pi_controller);
+//                    update_pi_controller_drive_registers(&pi_controller);
 
                     /* measure resistance only if the expected output from the is more than 1A
                        This is done to remove the initial error from the voltage measurement */
-                    if (REGS.byName.DRIVE > 1)
+//                    if (REGS.byName.DRIVE > 1)
                         REGS.byName.RESISTANCE = REGS.byName.V_PS_MEAS / REGS.byName.I_PS_MEAS;
 
                     // detect arrival at STANDBY state
@@ -235,17 +234,17 @@ static void prvRegulatorTask( void *pvParameters )
                     //     REGS.byName.REGULATOR_STATE = regulator_state_STANDBY;
                     // }
                     // detect arrival at off state
-                    else if ( (REGS.byName.REGULATOR_STATE == regulator_state_RAMPINGDN) && 
-                              (REGS.byName.DRIVE <= pi_controller.drive_diff_max) )
-                    {
-                        // set output values for power supplies to zeroes
-                        zero_setpoints(&prev_setpoints);
-
-                        REGS.byName.REGULATOR_STATE = regulator_state_OFF;
-                        
-                        // show that the output is not limited anymore
-                        unset_bit(REGS.byName.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
-                    }
+//                    else if ( (REGS.byName.REGULATOR_STATE == regulator_state_RAMPINGDN) &&
+//                              (REGS.byName.DRIVE <= pi_controller.drive_diff_max) )
+//                    {
+//                        // set output values for power supplies to zeroes
+//                        zero_setpoints(&prev_setpoints);
+//
+//                        REGS.byName.REGULATOR_STATE = regulator_state_OFF;
+//
+//                        // show that the output is not limited anymore
+//                        unset_bit(REGS.byName.WARNINGS, dI_dt_LIMITED_WARNING_BIT);
+//                    }
                 }
                 break;
             default:

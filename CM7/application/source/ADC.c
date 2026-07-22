@@ -49,11 +49,9 @@ static volatile uint32_t  ADC_reading[ADC_CHANNELS] __attribute__((section(".ram
 // must send all 1s in order for AD7606C to stay in ADC mode, must be polaced in DMA accessible memory
 uint32_t dummyData[8] __attribute__((section(".ram_data")));
 
-// Current index of ADC_buff, stored in shared memory
-static volatile uint16_t buff_index __attribute__( ( section( ".adc_data" )) ) = 0;
-
-// Memory to store ADC readings, stored in shared memory
-static volatile int32_t ADC_buff[ADC_BUFFER_LENGTH][ADC_CHANNELS] __attribute__( ( section( ".adc_data" ), aligned( 32 ) ) );
+// buff_index and ADC_buff (the CM7<->CM4 shared ADC buffer) are defined in the
+// common header so both cores use one identical definition, see ADC_data.h.
+#include "ADC_data.h"
 
 static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t DstAddress, uint32_t DataLength);
 

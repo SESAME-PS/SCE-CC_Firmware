@@ -31,6 +31,7 @@
 #include "application_config.h"
 #include "ADC.h"
 #include "pwm.h"
+#include "regulator.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -171,13 +172,18 @@ int main(void)
 //  inter_core_comm_init(INTER_CORE_CM7);
   PWM_Init();
   PWM_Start();
+
+  // Example: bring up the PWM1 closed-loop voltage regulator. Regulator_Update()
+  // below is driven by this loop's HAL_Delay(5), see the TODO on
+  // REGULATOR_UPDATE_FREQUENCY_HZ in regulator.c before using this for
+  // real regulation (a blocking HAL_Delay loop is not a precise time base).
+  Regulator_Init();
+  Regulator_SetSetpoint(2.5f); // 5V DC link -> 2.5V output
+  Regulator_Enable();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  float dutyCycle = 0.0f;
-  float dutyCycleStep = 0.1f;
-  uint8_t increasing = 1;
 
   while (1)
   {
@@ -185,21 +191,9 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-    // Update duty cycle
-    PWM1_SetDutyCycle(dutyCycle);
-
-    // Increment/decrement duty cycle
-    if (increasing) {
-        dutyCycle += dutyCycleStep;
-        if (dutyCycle >= 1.0f) {
-            increasing = 0;
-        }
-    } else {
-        dutyCycle -= dutyCycleStep;
-        if (dutyCycle <= 0) {
-            increasing = 1;
-        }
-    }
+    // Run one iteration of the closed-loop voltage regulation: reads VIN/VOUT
+    // off ADC0/ADC1, and updates PWM1's duty cycle accordingly
+    Regulator_Update();
 
 	  HAL_GPIO_TogglePin(LED_B_GPIO_Port, LED_B_Pin);
 	  HAL_Delay(5);

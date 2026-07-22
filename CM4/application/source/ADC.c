@@ -31,9 +31,9 @@
 volatile float    ADC_I_PS_scale, ADC_V_PS_scale;
 volatile float    ADC_I_GUN_scale;
 
-/* Shared memoey between CM4 and CM7 for ADC data, these must match */
-static volatile uint16_t buff_index                                 __attribute__( ( section( ".adc_data" ), aligned( 16 ) ) ) = 0;
-static volatile int32_t ADC_buff[ADC_BUFFER_LENGTH][ADC_CHANNELS]   __attribute__( ( section( ".adc_data" ), aligned( 32 ) ) );
+/* buff_index and ADC_buff (the CM4<->CM7 shared ADC buffer) are defined in the
+   common header so both cores use one identical definition, see ADC_data.h. */
+#include "ADC_data.h"
 
 void init_ADC(void)
 {

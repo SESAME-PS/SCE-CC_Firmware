@@ -1,0 +1,97 @@
+/*
+ * shared_data.h
+ *
+ * Lock-free block of 32-bit registers shared between the CM7 and CM4 cores,
+ * living in the same shared D2 SRAM as the ADC buffer (see ADC_data.h). Use it
+ * for passing individual values between the cores (commands, status words,
+ * setpoints, measurements, ...).
+ *
+ * WHY NO SEMAPHORE:
+ *   Every field is a naturally-aligned 32-bit register, and each access is a
+ *   single load or single store. On ARMv7-M an aligned 32-bit access is
+ *   single-copy atomic and completes in one bus transaction, which the D2 SRAM
+ *   bus matrix serializes between the two cores - so a reader can never observe
+ *   a half-written value. The M7 D-cache is disabled and the M4 has no cache,
+ *   so neither core can hold a stale copy. That makes a hardware semaphore
+ *   unnecessary here (unlike the multi-word ADC_buff, which still needs one).
+ *
+ * RULES - the above only holds while these are respected:
+ *   - Every field is exactly 32 bits and 4-byte aligned. NEVER add a 64-bit
+ *     type (uint64_t/double): it is two transactions and will tear.
+ *   - Every field is `volatile`.
+ *   - Single writer per register: one core writes a given field, the other
+ *     reads it. Do NOT read-modify-write (|=, ++, etc.) the same register from
+ *     both cores - RMW is not atomic and updates can be lost.
+ *   - Keep D-cache disabled. If it is ever enabled, this region (like the ADC
+ *     buffer) must be marked non-cacheable via the MPU.
+ *
+ * PLACEMENT:
+ *   The instance is defined once, in Common/Src/shared_data.c (compiled by both
+ *   projects), in the ".shared_data" linker section. Unlike ADC_data.h this is
+ *   an extern + single definition rather than a static-in-header, because these
+ *   registers are meant to be read/written from many files in each project.
+ *   The ".shared_data" section is placed right after ".adc_data" in the RAM_ADC
+ *   region of both linker scripts, so it lands at the same physical address for
+ *   both cores.
+ *
+ * Created: 21/7/2026
+ *  Author: Sofian.jafar
+ */
+
+#ifndef SHARED_DATA_H_
+#define SHARED_DATA_H_
+
+#include <stdint.h>
+
+/* Block of cross-core 32-bit registers. Group fields by their single writer.
+ * Add new registers here - 32-bit, 4-byte-aligned types only. */
+typedef struct
+{
+    /* ================================================================
+     * CM4 -> CM7 : regulator commands, setpoints and gains
+     * (written by CM4 from the operator/parameter interface, read by
+     * CM7's control loop). Field names/types mirror the regulator and
+     * controller APIs on CM7.
+     * ================================================================ */
+    volatile uint32_t regulator_enable;   // 0 = loop off, non-zero = closed-loop on
+    volatile float    vout_setpoint;      // output voltage setpoint, Volts
+    volatile float    kp;                 // PI proportional gain, duty per Volt
+    volatile float    ki;                 // PI integral gain, duty per (Volt*second)
+    volatile float    duty_min;           // minimum duty-cycle limit, [0, 1]
+    volatile float    duty_max;           // maximum duty-cycle limit, [0, 1]
+
+    /* ================================================================
+     * CM7 -> CM4 : regulator measurements and status (telemetry)
+     * (written by CM7's control loop, read by CM4 for monitoring)
+     * ================================================================ */
+    volatile uint32_t regulator_status;   // regulator status word
+    volatile float    vin_measured;       // measured DC link voltage, Volts
+    volatile float    vout_measured;      // measured output voltage, Volts
+    volatile float    duty_applied;       // last commanded duty cycle, [0, 1]
+
+    /* PI control-loop internals, published each iteration for monitoring/tuning */
+    volatile float    error;              // output-voltage error, vout_setpoint - vout_measured, Volts
+    volatile float    feedforward;        // feedforward duty term, Vout_ref / Vin
+    volatile float    proportional;       // proportional duty term, kp * error
+    volatile float    integrator;         // integrator duty term
+
+    /* ---- add more 32-bit registers here ---- */
+} shared_data_t;
+
+/* Compile-time guard: catches a stray non-32-bit / misaligned field that would
+ * break the single-copy-atomicity assumption above. */
+_Static_assert((sizeof(shared_data_t) % 4u) == 0u,
+               "shared_data_t must contain only 4-byte-aligned 32-bit fields");
+
+/* The shared register block. Access fields directly, e.g.
+ *   SHARED.vout_setpoint = 2.5f;      // writer core
+ *   float v = SHARED.vout_measured;   // reader core
+ */
+extern volatile shared_data_t SHARED;
+
+/* Zeroes the whole block. Call once, from exactly ONE core, at startup before
+ * either core reads it (the .shared_data section is NOLOAD, so power-on content
+ * is undefined). */
+void shared_data_init(void);
+
+#endif /* SHARED_DATA_H_ */

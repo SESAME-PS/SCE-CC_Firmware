@@ -29,6 +29,7 @@
 #include "LED.h"
 
 #include "dsRegisters.h"
+#include "shared_data.h"
 
 // Task handle
 TaskHandle_t        xCreatedSupervisorTask;
@@ -107,6 +108,34 @@ static void readInputs(void)
         set_bit(REGS.byName.DIG_INPUTS,    VAC_INTERLOCK_BIT);
     else
         unset_bit(REGS.byName.DIG_INPUTS,  VAC_INTERLOCK_BIT);
+}
+
+/*
+ * Copy the CM7 regulator telemetry from shared memory into the datastream
+ * registers for monitoring. Each field is a single 32-bit read from shared
+ * SRAM - no lock needed (see shared_data.h).
+ */
+static void readSharedData(void)
+{
+    REGS.byName.V_PS_MEAS       = SHARED.vout_measured;
+    REGS.byName.V_DC_LINK       = SHARED.vin_measured;
+    REGS.byName.PWM_DUTY        = SHARED.duty_applied;
+    REGS.byName.ERROR           = SHARED.error;
+    REGS.byName.PI_FEEDFORWARD  = SHARED.feedforward;
+    REGS.byName.PI_PROPORTIONAL = SHARED.proportional;
+    REGS.byName.PI_INTEGRAL     = SHARED.integrator;
+}
+
+/*
+ * Push the operator-set output-voltage setpoint and PI gains from the datastream
+ * registers out to CM7's regulator via shared memory. Single 32-bit stores; CM4
+ * is the only writer of these shared fields (KD is a placeholder, not used yet).
+ */
+static void writeSharedData(void)
+{
+    SHARED.vout_setpoint = REGS.byName.V_PS_SETPOINT;
+    SHARED.kp            = REGS.byName.KP;
+    SHARED.ki            = REGS.byName.KI;
 }
 
 static void checkInterlocks(void)
@@ -239,6 +268,10 @@ static void prvSupervisorTask( void *pvParameters )
                 {
                     REGS.byName.ADC[i] = read_ADC(i, 1);
                 }
+
+                // sync with CM7 regulator over shared memory
+                readSharedData();   // CM7 telemetry  -> datastream registers
+                writeSharedData();  // setpoint/gains -> CM7 regulator
 
 //                REGS.byName.I_PS_MEAS    = read_I_ps();
 //                REGS.byName.V_PS_MEAS    = read_V_ps();
