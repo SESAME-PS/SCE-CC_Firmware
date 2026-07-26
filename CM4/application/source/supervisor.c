@@ -124,18 +124,26 @@ static void readSharedData(void)
     REGS.byName.PI_FEEDFORWARD  = SHARED.feedforward;
     REGS.byName.PI_PROPORTIONAL = SHARED.proportional;
     REGS.byName.PI_INTEGRAL     = SHARED.integrator;
+
+    // Actual HRTIM frequencies CM7 computed from the boot config (constant after
+    // startup - CM7 publishes them once in HRTIM_ApplyBootConfig).
+    REGS.byName.PWM_FREQUENCY        = SHARED.pwm_frequency;
+    REGS.byName.ADC_FREQUENCY        = SHARED.adc_frequency;
+    REGS.byName.REGULATION_FREQUENCY = SHARED.regulation_frequency;
 }
 
 /*
  * Push the operator-set output-voltage setpoint and PI gains from the datastream
  * registers out to CM7's regulator via shared memory. Single 32-bit stores; CM4
  * is the only writer of these shared fields (KD is a placeholder, not used yet).
+ * Note: regulation_divider is initialized at boot from PARS.byName.REGULATION_FREQ_DIVIDER
+ * in CM4/Core/Src/main.c and is not re-written after that.
  */
 static void writeSharedData(void)
 {
-    SHARED.vout_setpoint = REGS.byName.V_PS_SETPOINT;
-    SHARED.kp            = REGS.byName.KP;
-    SHARED.ki            = REGS.byName.KI;
+    SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
+    SHARED.kp                 = REGS.byName.KP;
+    SHARED.ki                 = REGS.byName.KI;
 }
 
 static void checkInterlocks(void)

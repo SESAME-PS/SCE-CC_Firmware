@@ -13,6 +13,7 @@
 #include "ADC.h"
 #include "pwm.h"
 #include "shared_data.h"
+#include "application_config.h"
 
 /* ---------------------------------------------------------------------------
  * Power stage configuration. These are placeholders and MUST be reviewed
@@ -36,12 +37,14 @@
 #define REGULATOR_DUTY_MIN             (float)0.05
 #define REGULATOR_DUTY_MAX             (float)0.95
 
-// rate Regulator_Update() is expected to be called at.
-// TODO: currently matches the ~5ms HAL_Delay() main-loop example in main.c;
-// replace with real timer/ISR-driven timing (and update this to match) before
-// using this for production closed-loop regulation.
-#define REGULATOR_UPDATE_FREQUENCY_HZ  (float)200.0
-#define REGULATOR_UPDATE_PERIOD_S      (1.0f / REGULATOR_UPDATE_FREQUENCY_HZ)
+// The loop is driven from the ADC DMA-complete ISR (see Regulator_OnAdcSample):
+// Regulator_Update() runs once every M ADC samples, and the ADC samples once
+// every N PWM periods, so the control-loop sample period is:
+//     Ts = M * N / F_PWM
+// M comes from CM4 (SHARED.regulation_divider); this is the Ts used at init,
+// with the default M, and is kept in sync with M at runtime by controller_set_ts().
+#define REGULATOR_DEFAULT_TS_S \
+    ((float)REGULATION_DIVIDER_DEFAULT * (float)ADC_PWM_DIVIDER_N_DEFAULT / PWM_FREQUENCY_HZ_DEFAULT)
 
 // PI tuning, used as the initial gains on Regulator_Init(); override at
 // runtime with Regulator_SetGains(). TODO: tune against the real power stage
@@ -55,18 +58,29 @@
 static buck_controller_t m_controller;
 static volatile uint8_t  m_enabled = 0;
 
+// ADC-sample divider state. m_active_divider (= M) is written by the 100 Hz
+// housekeeping task (Regulator_ApplyConfig, thread context) and read by
+// Regulator_OnAdcSample (ADC ISR) to decide when to run the loop. It is a single
+// 32-bit field so the cross-context access is atomic - no lock needed. The ISR
+// itself does NO floating point or shared-memory work; all of that is done in
+// the housekeeping task.
+static volatile uint32_t m_active_divider = REGULATION_DIVIDER_DEFAULT;
+static uint32_t          m_sample_count   = 0;
+
 void Regulator_Init(void)
 {
     controller_init(&m_controller,
                      REGULATOR_KP,
                      REGULATOR_KI,
-                     REGULATOR_UPDATE_PERIOD_S,
+                     REGULATOR_DEFAULT_TS_S,
                      REGULATOR_DUTY_MIN,
                      REGULATOR_DUTY_MAX);
 
     controller_set_setpoint(&m_controller, REGULATOR_DEFAULT_VOUT_SETPOINT);
 
-    m_enabled = 0;
+    m_active_divider = REGULATION_DIVIDER_DEFAULT;
+    m_sample_count   = 0;
+    m_enabled        = 0;
 }
 
 void Regulator_SetSetpoint(float vout_setpoint)
@@ -79,10 +93,16 @@ void Regulator_SetGains(float kp, float ki)
     controller_set_gains(&m_controller, kp, ki);
 }
 
+void Regulator_SetPeriod(float ts)
+{
+    controller_set_ts(&m_controller, ts);
+}
+
 void Regulator_Enable(void)
 {
     controller_reset(&m_controller);
-    m_enabled = 1;
+    m_sample_count = 0;
+    m_enabled      = 1;
 }
 
 void Regulator_Disable(void)
@@ -113,4 +133,52 @@ void Regulator_Update(void)
     SHARED.feedforward   = m_controller.feedforward;
     SHARED.proportional  = m_controller.proportional;
     SHARED.integrator    = m_controller.integrator;
+}
+
+void Regulator_OnAdcSample(void)
+{
+    if (!m_enabled)
+    {
+        m_sample_count = 0;
+        return;
+    }
+
+    // Run one control-loop iteration every M ADC samples. M (m_active_divider) is
+    // maintained by Regulator_ApplyConfig() at 100 Hz - this ISR does no FP or
+    // shared-memory work, it only counts and dispatches.
+    if (++m_sample_count >= m_active_divider)
+    {
+        m_sample_count = 0;
+        Regulator_Update();
+    }
+}
+
+void Regulator_ApplyConfig(void)
+{
+    // Setpoint and PI gains commanded by CM4 over shared memory.
+    controller_set_setpoint(&m_controller, SHARED.vout_setpoint);
+    controller_set_gains(&m_controller, SHARED.kp, SHARED.ki);
+
+    // Regulation multiplier M (0 on a fresh boot => firmware default).
+    uint32_t divider = SHARED.regulation_divider;
+    if (divider == 0u)
+    {
+        divider = REGULATION_DIVIDER_DEFAULT;
+    }
+    m_active_divider = divider;
+
+    // Keep the PI integrator's timestep in sync with the actual loop rate. The
+    // ADC samples at SHARED.adc_frequency (published once at boot by
+    // HRTIM_ApplyBootConfig from the real prescaler settings) and the loop runs
+    // every M samples, so:
+    //   Ts = M / adc_frequency
+    // Fall back to the compile-time default if the boot config has not populated
+    // adc_frequency yet (e.g. a very early call).
+    float adc_rate = SHARED.adc_frequency;
+    float ts = (adc_rate > 0.0f) ? ((float)divider / adc_rate)
+                                 : REGULATOR_DEFAULT_TS_S;
+    controller_set_ts(&m_controller, ts);
+
+    // Publish the actual control-loop sample period back to CM4 for monitoring.
+    SHARED.regulator_ts = ts;
 }

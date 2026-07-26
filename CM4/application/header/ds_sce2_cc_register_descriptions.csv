@@ -1,0 +1,52 @@
+register,unit,access,description
+FIRMWARE_VERSION,,RO,Firmware version number reported by the controller.
+MACHINE_STATE,,RO,Overall machine state (0=OFF 1=RAMPINGUP 2=RAMPINGDN 3=STANDBY 4=TRIGON 5=RESET 6=LOCAL 10=TIMEOUT 20=INTERLOCK 999=UNDEFINED).
+PS_STATE,,RO,Filament power-supply state (0=OFF 1=ON 2=FAULT 3=TRANSIENT 4=LOCAL 10=TIMEOUT 20=INTERLOCK 999=UNDEFINED).
+REGULATOR_STATE,,RO,Current-regulator state (0=OFF 1=RAMPINGUP 2=RAMPINGDN 3=STANDBY 4=TRIGON 999=UNDEFINED).
+LOGGER_STATE,,RO,Data logger state (0=OFF 1=ON 2=POSTMORTEM 3=SCOPE_OFF 4=SCOPE_ON 5=SCOPE_TRIGGERED 6=SCOPE_FINISHED 20=INTERLOCK 999=UNDEFINED).
+LOG_DUMP_STATE,,RO,State of the log-buffer dump/transfer operation.
+SUPERVISOR_STATE,,RO,Supervisor task state (1=ON 20=INTERLOCK 999=UNDEFINED).
+CONTROL_MODE,,RO,Active control interface (0=REMOTE 1=LOCAL).
+INTERLOCKS,,RO,Latched interlock bitmask (see interlock bit definitions). Nonzero means an interlock is active.
+FIRST_INTERLOCK,,RO,Bitmask of the interlock(s) that tripped first (root cause of the fault).
+SECOND_INTERLOCK,,RO,Bitmask of interlock(s) that tripped after the first (consequential faults).
+WARNINGS,,RO,Active warning bitmask (non-latching conditions that do not stop operation).
+PS_STATUS,,RO,Raw status bitmask reported by the filament power supply.
+ERROR,A,RO,Instantaneous regulation error (setpoint minus measured current).
+TRIGGER_COUNT,,RO,Number of trigger events received since start-up.
+DIG_INPUTS,,RO,Digital input pin states as a bitmask.
+ADC,V,RO,Raw measured voltage on ADC channel [0-7] after offset/gain calibration.
+DAC_VALUE,V,RO,Actual output voltage currently driven on DAC channel [0-3].
+CC_TEMPERATURE,°C,RO,Controller-card board temperature.
+ANA_TEMPERATURE,°C,RO,Analog front-end board temperature.
+V_PS_MEAS,V,RO,Measured power-supply output voltage.
+I_PS_MEAS,A,RO,Measured power-supply output current.
+V_DC_LINK,V,RO,Measured DC-link (bus) voltage.
+RESISTANCE,Ω,RO,Calculated load resistance (V_PS_MEAS / I_PS_MEAS).
+PI_PROPORTIONAL,,RO,Proportional term contribution of the PI(D) regulator.
+PI_INTEGRAL,,RO,Integral term contribution of the PI(D) regulator.
+PI_FEEDFORWARD,,RO,Feed-forward term contribution of the regulator.
+PWM_DUTY,V,RO,Regulator output command / PWM duty applied to the power stage.
+PWM_FREQUENCY,Hz,RO,Buck PWM switching frequency (computed at boot from the prescaler config).
+ADC_FREQUENCY,Hz,RO,AD7606 sample rate (computed at boot from the PWM frequency and ADC divider).
+REGULATION_FREQUENCY,Hz,RO,Voltage-regulator control-loop update frequency (F_ADC / regulation_divider).
+I_PS_SETPOINT,A,RW,Target power-supply output current.
+V_PS_SETPOINT,V,RW,Target power-supply output voltage.
+KP,,RW,Proportional gain of the current regulator.
+KI,,RW,Integral gain of the current regulator.
+KD,,RW,Derivative gain of the current regulator.
+TRIG_PERIOD,s,RW,Trigger period (time between trigger events).
+DI_DT_MAX,A/s,RW,Maximum allowed current slew rate during ramps.
+DIG_OUTPUTS,,RW,Digital output pin states as a bitmask.
+DAC_SETPOINT,V,RW,Commanded output voltage for DAC channel [0-3].
+I_PS_INTERLOCK_VAL,A,RW,Over-current interlock threshold for the power-supply current.
+V_PS_INTERLOCK_VAL,V,RW,Over-voltage interlock threshold for the power-supply voltage.
+RESISTANCE_HIGH_INTERLOCK_VAL,Ω,RW,Upper load-resistance interlock threshold (open-circuit detection).
+RESISTANCE_LOW_INTERLOCK_VAL,Ω,RW,Lower load-resistance interlock threshold (short-circuit detection).
+INTERLOCKS_MASK,,RW,Enable/disable bitmask applied to interlocks; a cleared bit ignores that interlock.
+ADC_OFFSET,V,RW,Calibration offset added to raw ADC channel [0-7].
+ADC_GAIN,,RW,Calibration gain multiplier for ADC channel [0-7].
+OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger source.
+OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
+OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
+OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).

@@ -427,13 +427,13 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.I_PS_SETPOINT                     = 0;
     parList->byName.V_PS_MAX                          = 6;
     parList->byName.V_PS_MIN                          = 0;
-    parList->byName.V_PS_SETPOINT                     = 5.5;
+    parList->byName.V_PS_SETPOINT                     = 1;
 
     parList->byName.TRIG_PERIOD                        = 1;
     parList->byName.DI_DT_MAX                          = 0.0125f;
     
-    parList->byName.KP                         = 200;
-    parList->byName.KI                         = 700;
+    parList->byName.KP                         = 0.03;
+    parList->byName.KI                         = 0.01;
     parList->byName.KD                         = 0;
 
     parList->byName.I_PS_INTERLOCK_VAL                = 8.5f;
@@ -501,7 +501,17 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.FILTER_COEFFS[2]                   = 0;
     parList->byName.FILTER_COEFFS[3]                   = 0;
     parList->byName.FILTER_COEFFS[4]                   = 0;
-    
+
+    // Boot-time HRTIM frequency configuration, applied ONCE by CM7 at startup
+    // (see hrtim.c / shared_data.h). Defaults chosen to match CM7's compile-time
+    // fallbacks so behaviour is unchanged until these are tuned:
+    //   PWM_FREQ_MULTIPLIER   = HRTIM Timer A prescaler 0..5 (0 = MUL32, ~234 kHz)
+    //   ADC_FREQ_DIVIDER_POWER= N = 2^this ; 6 => N = 64 (ADC rate = F_PWM/64)
+    //   REGULATION_FREQ_DIVIDER = M ; run the voltage loop every M ADC samples
+    parList->byName.PWM_FREQ_MULTIPLIER                = 0;
+    parList->byName.ADC_FREQ_DIVIDER_POWER            = 6;
+    parList->byName.REGULATION_FREQ_DIVIDER            = 4;
+
 //    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
     parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;
 //    parList->byName.PARAMETERS_INITIALIZATION_MARKER   = FLASH_parList_MARKER;

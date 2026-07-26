@@ -43,10 +43,25 @@
 
 #include <stdint.h>
 
+/* Sentinel the initializer core publishes in SHARED.init_status once it has
+ * zeroed the whole block. The other core spins on shared_data_is_ready() until
+ * it observes this value, so it never touches a half-written or stale block.
+ * Value is arbitrary but distinctive (unlikely to be left in undefined SRAM). */
+#define SHARED_DATA_READY_MAGIC  0x5EEDBEEFu
+
 /* Block of cross-core 32-bit registers. Group fields by their single writer.
  * Add new registers here - 32-bit, 4-byte-aligned types only. */
 typedef struct
 {
+    /* ================================================================
+     * Initialization handshake (single writer: the INITIALIZER core).
+     * shared_data_init() zeroes the whole block and then writes
+     * SHARED_DATA_READY_MAGIC here LAST. The peer core reads this via
+     * shared_data_is_ready() and must not touch any field below until it
+     * observes the magic. Keep this the first field so its offset is fixed.
+     * ================================================================ */
+    volatile uint32_t init_status;        // SHARED_DATA_READY_MAGIC once initialized
+
     /* ================================================================
      * CM4 -> CM7 : regulator commands, setpoints and gains
      * (written by CM4 from the operator/parameter interface, read by
@@ -59,6 +74,20 @@ typedef struct
     volatile float    ki;                 // PI integral gain, duty per (Volt*second)
     volatile float    duty_min;           // minimum duty-cycle limit, [0, 1]
     volatile float    duty_max;           // maximum duty-cycle limit, [0, 1]
+    volatile uint32_t regulation_divider; // M: run the voltage loop every M ADC
+                                          // samples (regulation rate = F_PWM/(N*M)).
+                                          // 0 => CM7 uses REGULATION_DIVIDER_DEFAULT.
+                                          // Seeded at boot from REGULATION_FREQ_DIVIDER.
+
+    /* Boot-time PWM/ADC frequency configuration. Written ONCE by CM4 before it
+     * releases CM7 (from the datastream parameters); CM7 applies them to the
+     * HRTIM at startup and never re-reads them. See HRTIM_ApplyBootConfig(). */
+    volatile uint32_t pwm_freq_multiplier;    // HRTIM Timer A PrescalerRatio, 0..5
+                                              // (0=MUL32 fastest ... 5=DIV1). Sets
+                                              // F_PWM = f_HRTIM*32 / (2^this * period).
+    volatile uint32_t adc_freq_divider_power; // ADC sample rate = F_PWM / N, with
+                                              // N = 2^this (Timer B runs this many
+                                              // prescaler steps coarser than Timer A).
 
     /* ================================================================
      * CM7 -> CM4 : regulator measurements and status (telemetry)
@@ -74,6 +103,15 @@ typedef struct
     volatile float    feedforward;        // feedforward duty term, Vout_ref / Vin
     volatile float    proportional;       // proportional duty term, kp * error
     volatile float    integrator;         // integrator duty term
+    volatile float    regulator_ts;       // actual control-loop sample period, seconds
+
+    /* Actual achieved frequencies, computed by CM7 from the boot config above and
+     * published once at startup (HRTIM_ApplyBootConfig). CM4 mirrors these into
+     * the PWM_FREQUENCY / ADC_FREQUENCY / REGULATION_FREQUENCY datastream
+     * registers for the operator. */
+    volatile float    pwm_frequency;        // buck PWM switching frequency, Hz
+    volatile float    adc_frequency;        // AD7606 sample rate, Hz
+    volatile float    regulation_frequency; // control-loop rate, Hz
 
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;
@@ -89,9 +127,28 @@ _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
  */
 extern volatile shared_data_t SHARED;
 
-/* Zeroes the whole block. Call once, from exactly ONE core, at startup before
- * either core reads it (the .shared_data section is NOLOAD, so power-on content
- * is undefined). */
+/* Zeroes the whole block. Call FIRST, from exactly ONE core - the INITIALIZER -
+ * at startup (the .shared_data section is NOLOAD, so power-on content is
+ * undefined). After this the block reads as all-zero and NOT ready. The
+ * initializer then writes any boot-time initial values (e.g. the PWM/ADC
+ * frequency config) and finally calls shared_data_publish_ready().
+ *
+ * In this project CM4 boots first and is the initializer; CM7 is the waiter. */
 void shared_data_init(void);
+
+/* Publishes the ready flag (init_status = SHARED_DATA_READY_MAGIC) as the LAST
+ * initialization step - after shared_data_init() and after writing all boot-time
+ * values. An internal memory barrier guarantees the peer observes every one of
+ * those writes before it sees "ready". Call once, from the initializer, just
+ * before it releases the peer core. */
+void shared_data_publish_ready(void);
+
+/* Non-blocking readiness check for the NON-initializing core. Returns non-zero
+ * once the initializer has published SHARED_DATA_READY_MAGIC - i.e. the block
+ * has been zeroed and is safe to read/write. Spin on this before the first
+ * SHARED access, e.g.:
+ *   while (!shared_data_is_ready()) { ...bounded-timeout / WFE... }
+ */
+uint32_t shared_data_is_ready(void);
 
 #endif /* SHARED_DATA_H_ */

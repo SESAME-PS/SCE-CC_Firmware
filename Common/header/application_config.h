@@ -93,6 +93,33 @@
 #define ADC_SAMPLING_PERIOD_MULT    1
 #define ADC_BUFFER_LENGTH           1000
 
+/**********************************************
+ ***** PWM <-> ADC <-> regulation timing  *****
+ **********************************************/
+// The buck PWM runs on HRTIM Timer A (see hrtim.c). The ADC (AD7606C) is
+// converted once every ADC_PWM_DIVIDER_N_DEFAULT PWM periods by HRTIM Timer B, which is
+// phase-locked to Timer A. Because the division is done purely in HRTIM hardware
+// (via the Timer B prescaler), N MUST be a power of two in [2, 256] - hrtim.c maps
+// N to the matching HRTIM_PRESCALERRATIO and #errors on any other value.
+//   ADC sample rate = F_PWM / N (at boot-time, overridden by SHARED.adc_freq_divider_power)
+#define ADC_PWM_DIVIDER_N_DEFAULT   32u
+
+// HRTIM kernel clock, Hz (RCC_HRTIM1CLK_CPUCLK => CPU clock, see hrtim.c). The
+// HRTIM high-resolution counting clock is f_HRCK = HRTIM_KERNEL_CLOCK_HZ * 32 /
+// 2^CKPSC, where CKPSC is the Timer prescaler ratio (0=MUL32 ... 5=DIV1).
+#define HRTIM_KERNEL_CLOCK_HZ      ((float)480000000)
+
+// Nominal buck PWM frequency, Hz (HRTIM Timer A, 0xFFFE period at CKPSC=MUL32).
+// This is the compile-time DEFAULT / fallback; the actual F_PWM is set at boot
+// from SHARED.pwm_freq_multiplier and published in SHARED.pwm_frequency.
+// Used to derive the control-loop sample period Ts = M * N / F_PWM_FREQUENCY_HZ_DEFAULT.
+#define PWM_FREQUENCY_HZ_DEFAULT    (HRTIM_KERNEL_CLOCK_HZ*(float)32 / ((float)0xFFFF-1))
+
+// Default regulation multiplier M (regulation runs every M ADC samples) used by
+// CM7 until CM4 writes SHARED.regulation_divider (which is 0 on a fresh boot).
+//   regulation rate = F_PWM / (N * M)
+#define REGULATION_DIVIDER_DEFAULT  4u
+
 /************************
  ***** DAC Settings *****
  ************************/
