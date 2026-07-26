@@ -26,13 +26,31 @@ void Regulator_SetSetpoint(float vout_setpoint);
  * of only the REGULATOR_KP/REGULATOR_KI values Regulator_Init() starts with */
 void Regulator_SetGains(float kp, float ki);
 
+/* Sets the control-loop sample period ts (seconds) used by the PI integrator.
+ * Normally managed automatically by Regulator_ApplyConfig() from the ADC/PWM
+ * divider and the CM4-set regulation multiplier M. */
+void Regulator_SetPeriod(float ts);
+
+/* Housekeeping: pull the CM4-commanded configuration (setpoint, PI gains and the
+ * regulation multiplier M) from shared memory and apply it to the controller,
+ * recompute the loop sample period Ts = M*N/F_PWM, and publish it back
+ * (SHARED.regulator_ts). Call periodically from a slow task (~100 Hz) - it does
+ * all the floating-point/shared-memory work so the fast ADC ISR does not. */
+void Regulator_ApplyConfig(void);
+
 /* Enables/disables the closed voltage loop. Disabling leaves PWM1 at its last
  * commanded duty cycle; enabling clears the controller's integrator state. */
 void Regulator_Enable(void);
 void Regulator_Disable(void);
 
-/* Runs one iteration of the voltage loop and updates PWM1's duty cycle. Must be
- * called periodically at REGULATOR_UPDATE_PERIOD_S; a no-op while disabled. */
+/* Runs one iteration of the voltage loop and updates PWM1's duty cycle. Normally
+ * driven by Regulator_OnAdcSample(); a no-op while disabled. */
 void Regulator_Update(void);
+
+/* Call once per completed ADC sample (from the ADC DMA-complete ISR). Counts
+ * samples and runs Regulator_Update() every M samples, where M is maintained by
+ * Regulator_ApplyConfig(). Does no floating-point or shared-memory work itself.
+ * A no-op while disabled. */
+void Regulator_OnAdcSample(void);
 
 #endif /* REGULATOR_H_ */

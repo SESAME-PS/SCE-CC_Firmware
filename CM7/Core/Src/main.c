@@ -21,7 +21,6 @@
 #include "dma.h"
 #include "hrtim.h"
 #include "spi.h"
-#include "tim.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -32,6 +31,7 @@
 #include "ADC.h"
 #include "pwm.h"
 #include "regulator.h"
+#include "shared_data.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -161,8 +161,32 @@ int main(void)
   MX_SPI2_Init();
   MX_SPI5_Init();
   MX_HRTIM_Init();
-  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
+
+  // Block until CM4 has published the boot config into the shared block. CM4
+  // zeroes the block BEFORE it starts this core, so this flag is fresh (never a
+  // stale value left in NOLOAD shared SRAM); CM4 then finishes its own init and
+  // calls shared_data_publish_ready() LAST, which is what releases us here. We
+  // therefore wait through the whole of CM4's startup - the generous 10 s timeout
+  // is only a fault net for CM4 never coming up. Do NOT touch SHARED before this.
+  HAL_Delay(10);
+  {
+    uint32_t shared_wait_start = HAL_GetTick();
+    while (!shared_data_is_ready())
+    {
+      if ((HAL_GetTick() - shared_wait_start) >= 10000u)   // 10 s fault-net timeout
+      {
+        Error_Handler();   // CM4 never published the shared-data ready flag
+      }
+    }
+  }
+
+  HAL_Delay(10);
+  // Apply the boot-time PWM/ADC frequency configuration CM4 placed in shared
+  // memory to the HRTIM (Timer A/B prescalers), and publish the resulting actual
+  // PWM/ADC/regulation frequencies back to shared memory. Must run after the
+  // shared block is ready and after MX_HRTIM_Init(), but before PWM_Start().
+  HRTIM_ApplyBootConfig();
 
   HAL_Delay(10);
   init_SPI();
@@ -173,10 +197,9 @@ int main(void)
   PWM_Init();
   PWM_Start();
 
-  // Example: bring up the PWM1 closed-loop voltage regulator. Regulator_Update()
-  // below is driven by this loop's HAL_Delay(5), see the TODO on
-  // REGULATOR_UPDATE_FREQUENCY_HZ in regulator.c before using this for
-  // real regulation (a blocking HAL_Delay loop is not a precise time base).
+  // Bring up the closed-loop voltage regulator. The fast voltage loop now runs
+  // in the ADC DMA-complete ISR (Regulator_OnAdcSample -> Regulator_Update every
+  // M ADC samples); this loop only pushes CM4-commanded setpoint updates.
   Regulator_Init();
   Regulator_SetSetpoint(2.5f); // 5V DC link -> 2.5V output
   Regulator_Enable();
@@ -191,12 +214,26 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-    // Run one iteration of the closed-loop voltage regulation: reads VIN/VOUT
-    // off ADC0/ADC1, and updates PWM1's duty cycle accordingly
-    Regulator_Update();
+    // Non-blocking housekeeping scheduler. The fast voltage loop runs in the ADC
+    // ISR; here we only do slow, non-time-critical work off the HAL tick.
+    static uint32_t last_housekeeping_tick = 0;
+    static uint32_t last_led_tick          = 0;
+    uint32_t now = HAL_GetTick();
 
-	  HAL_GPIO_TogglePin(LED_B_GPIO_Port, LED_B_Pin);
-	  HAL_Delay(5);
+    // 100 Hz: pull CM4-commanded setpoint / PI gains / regulation multiplier from
+    // shared memory and apply them (also recomputes and publishes the loop Ts).
+    if ((now - last_housekeeping_tick) >= 10u)   // 10 ms = 100 Hz
+    {
+        last_housekeeping_tick = now;
+        Regulator_ApplyConfig();
+    }
+
+    // ~1 Hz heartbeat LED.
+    if ((now - last_led_tick) >= 500u)
+    {
+        last_led_tick = now;
+        HAL_GPIO_TogglePin(LED_B_GPIO_Port, LED_B_Pin);
+    }
   }
   /* USER CODE END 3 */
 }

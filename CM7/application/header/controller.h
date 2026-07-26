@@ -61,6 +61,11 @@ void controller_init(buck_controller_t *controller, float kp, float ki, float ts
  * output carries over smoothly (no bump) across the gain change. */
 void controller_set_gains(buck_controller_t *controller, float kp, float ki);
 
+/* Changes the sample period ts (seconds) used by the trapezoidal integrator.
+ * Call when the control-loop rate changes (e.g. the regulation multiplier M is
+ * retuned), so the integral gain stays correct. State is kept intact. */
+void controller_set_ts(buck_controller_t *controller, float ts);
+
 /* Changes the regulated output voltage setpoint, in Volts. */
 void controller_set_setpoint(buck_controller_t *controller, float vout_ref);
 

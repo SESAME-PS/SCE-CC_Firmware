@@ -23,9 +23,12 @@ void PWM_Init(void)
 
 void PWM_Start(void)
 {
-  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1);       // Start the output TA1
-  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA2);       // Start the output TA2
-  HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A); // Start the counter of Timer A operating in waveform mode
+  // Start the PWM outputs (TA1/TA2) and the ADC CONVST output (TB2/PA8) together.
+  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2 | HRTIM_OUTPUT_TB2);
+  // Start Timer A (PWM) and Timer B (CONVST) counters in a single register write
+  // so they start on the same cycle and stay phase-locked (Timer B period is an
+  // exact N x multiple of Timer A's - see hrtim.c).
+  HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A | HRTIM_TIMERID_TIMER_B);
 }
 
 void PWM1_SetDutyCycle(float dutyCycle)

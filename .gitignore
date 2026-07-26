@@ -22,3 +22,6 @@ tags
 *.su
 *.mk
 ~*.xlsx
+
+# Local scratch log of uncommitted changes, used to author commit messages
+PENDING_CHANGES.md

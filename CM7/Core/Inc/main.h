@@ -59,15 +59,17 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED_B_Pin GPIO_PIN_7
 #define LED_B_GPIO_Port GPIOK
-#define ADC_BUSY_Pin GPIO_PIN_8
-#define ADC_BUSY_GPIO_Port GPIOA
-#define ADC_BUSY_EXTI_IRQn EXTI9_5_IRQn
-#define PS_PWM_OUT1_Pin GPIO_PIN_6
-#define PS_PWM_OUT1_GPIO_Port GPIOC
+#define ADC_CONVST_Pin GPIO_PIN_8
+#define ADC_CONVST_GPIO_Port GPIOA
+#define PS_PWM_OUT1B_Pin GPIO_PIN_7
+#define PS_PWM_OUT1B_GPIO_Port GPIOC
+#define PS_PWM_OUT1A_Pin GPIO_PIN_6
+#define PS_PWM_OUT1A_GPIO_Port GPIOC
 #define ADC_RESET_Pin GPIO_PIN_7
 #define ADC_RESET_GPIO_Port GPIOG
-#define ADC_CONVST_Pin GPIO_PIN_1
-#define ADC_CONVST_GPIO_Port GPIOK
+#define ADC_BUSY_Pin GPIO_PIN_1
+#define ADC_BUSY_GPIO_Port GPIOK
+#define ADC_BUSY_EXTI_IRQn EXTI1_IRQn
 
 /* USER CODE BEGIN Private defines */
 

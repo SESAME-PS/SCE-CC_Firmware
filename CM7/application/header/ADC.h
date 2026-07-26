@@ -18,7 +18,6 @@
 //#define USE_HAL_SPI_REGISTER_CALLBACKS 1;
 
 #include "main.h"
-#include "tim.h"
 
 void  init_SPI(void);
 

@@ -54,6 +54,8 @@
 #include "QSPI.h"
 #include "sdcard_logger.h"
 
+#include "shared_data.h"
+
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -288,6 +290,16 @@ int main(void)
 	HAL_GPIO_Init(GPIOJ, &GPIO_InitStruct);
 
 
+  // Zero the cross-core shared block BEFORE starting the CM7 core below. This is
+  // essential: the .shared_data section is NOLOAD and keeps the previous run's
+  // contents (including the init_status "ready" flag) across a warm reset, and
+  // the STOP/HSEM boot handshake does NOT reliably hold CM7 back from using
+  // shared memory (confirmed in release, not just under the debugger). Clearing
+  // the flag here, while CM7 is still unstarted, is what makes CM7's
+  // shared_data_is_ready() wait honest - it blocks on a fresh flag, never a stale
+  // one. Config is seeded and the ready flag is published later (see below), once
+  // dsInitialize() has populated PARS.
+  shared_data_init();
 
   #if defined (CM7_BOOT_COMBINED_FLASH)
     #pragma message "CM7 booting from Combined Flash with CM4, the linker script will set the address of the vector table and the startup code will copy the code as needed"
@@ -427,6 +439,20 @@ int main(void)
 
   /* initialize datastream interface */    
   dsInitialize();
+
+  
+  /* Finish the cross-core shared-block handshake. The block was already ZEROED at
+   * the very start of main() (before the CM7 core was started) - that pre-start
+   * zeroing is what makes CM7's shared_data_is_ready() wait honest. Now that
+   * dsInitialize() has populated PARS, seed CM7's boot-time HRTIM frequency
+   * configuration from the parameters and publish the ready flag LAST. Publishing
+   * here is what releases CM7 from its wait, so CM7 does not start the PWM until
+   * CM4 has finished its own initialization and handed over a valid config. */
+  SHARED.pwm_freq_multiplier    = PARS.byName.PWM_FREQ_MULTIPLIER;
+  SHARED.adc_freq_divider_power = PARS.byName.ADC_FREQ_DIVIDER_POWER;
+  SHARED.regulation_divider     = PARS.byName.REGULATION_FREQ_DIVIDER;
+
+  shared_data_publish_ready();
 
   // Initialize FreeRTOS+TCP
   TCPIP_init();

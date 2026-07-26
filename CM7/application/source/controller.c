@@ -26,6 +26,11 @@ void controller_set_gains(buck_controller_t *controller, float kp, float ki)
     controller->ki = ki;
 }
 
+void controller_set_ts(buck_controller_t *controller, float ts)
+{
+    controller->ts = ts;
+}
+
 void controller_set_setpoint(buck_controller_t *controller, float vout_ref)
 {
     controller->vout_ref = vout_ref;

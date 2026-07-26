@@ -44,6 +44,14 @@ void HAL_HRTIM_MspPostInit(HRTIM_HandleTypeDef *hhrtim);
 
 /* USER CODE BEGIN Prototypes */
 
+/* Apply the boot-time PWM/ADC frequency configuration that CM4 placed in shared
+ * memory: sets the HRTIM Timer A (PWM) and Timer B (ADC CONVST) prescalers from
+ * SHARED.pwm_freq_multiplier / SHARED.adc_freq_divider_power, then computes and
+ * publishes the actual PWM / ADC / regulation frequencies back into shared
+ * memory. Call once at startup, after the shared block is ready and after
+ * MX_HRTIM_Init(), but BEFORE the HRTIM counters are started (PWM_Start). */
+void HRTIM_ApplyBootConfig(void);
+
 /* USER CODE END Prototypes */
 
 #ifdef __cplusplus
