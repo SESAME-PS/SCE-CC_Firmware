@@ -9,21 +9,24 @@
 
 #include <math.h>
 
-void controller_init(buck_controller_t *controller, float kp, float ki, float ts, float duty_min, float duty_max)
+void controller_init(buck_controller_t *controller, float kp, float ki, float feedforward_gain,
+                     float ts, float duty_min, float duty_max)
 {
     *controller = (buck_controller_t){0};
 
-    controller->kp       = kp;
-    controller->ki       = ki;
-    controller->ts       = ts;
-    controller->duty_min = duty_min;
-    controller->duty_max = duty_max;
+    controller->kp               = kp;
+    controller->ki               = ki;
+    controller->feedforward_gain = feedforward_gain;
+    controller->ts               = ts;
+    controller->duty_min         = duty_min;
+    controller->duty_max         = duty_max;
 }
 
-void controller_set_gains(buck_controller_t *controller, float kp, float ki)
+void controller_set_gains(buck_controller_t *controller, float kp, float ki, float feedforward_gain)
 {
-    controller->kp = kp;
-    controller->ki = ki;
+    controller->kp               = kp;
+    controller->ki               = ki;
+    controller->feedforward_gain = feedforward_gain;
 }
 
 void controller_set_ts(buck_controller_t *controller, float ts)
@@ -49,8 +52,13 @@ void controller_reset(buck_controller_t *controller)
 float controller_update(buck_controller_t *controller, float vin, float vout)
 {
     // Feedforward: the ideal steady-state duty cycle of a synchronous buck is
-    // Vout/Vin. Guard against a missing/zero DC-link measurement.
-    controller->feedforward = (vin > 0.0f) ? (controller->vout_ref / vin) : 0.0f;
+    // Vout/Vin, scaled by feedforward_gain to set how much of it is applied
+    // open-loop (0 = none, 1 = all of it). Guard against a missing/zero DC-link
+    // measurement. What is stored is the term actually applied - the anti-windup
+    // headroom below and the telemetry both need the scaled value.
+    controller->feedforward = (vin > 0.0f)
+                            ? (controller->feedforward_gain * controller->vout_ref / vin)
+                            : 0.0f;
 
     // Proportional term on the output-voltage error
     controller->error = controller->vout_ref - vout;

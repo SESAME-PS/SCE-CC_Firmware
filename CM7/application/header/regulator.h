@@ -9,6 +9,20 @@
  * PWM_Init()/PWM_Start() (pwm.h) and init_SPI() (ADC.h) must already have run
  * before Regulator_Update() is called.
  *
+ * SETPOINT SOURCE:
+ *   Two things can drive the output-voltage setpoint, and exactly one of them
+ *   owns it at a time:
+ *     - the static setpoint CM4 publishes in SHARED.vout_setpoint, applied by
+ *       Regulator_ApplyConfig() at 100 Hz. This is the default.
+ *     - the setpoint function generator (waveform.h), evaluated by
+ *       Regulator_Update() once per control-loop iteration. It takes over as
+ *       soon as CM4 selects a non-zero SHARED.waveform_mode, and while it runs
+ *       Regulator_ApplyConfig() stops writing the setpoint. Each point is
+ *       generated at the END of the previous iteration, once the duty cycle has
+ *       been applied, so the generator stays out of the ADC-to-PWM path; the
+ *       first point is primed by Regulator_Enable().
+ *   Either way the reference in force is published in SHARED.vout_setpoint_active.
+ *
  * Created: 21/7/2026
  *  Author: Sofian.jafar
  */
@@ -19,27 +33,39 @@
 /* Configures the controller gains/limits/setpoint. Call once, after PWM_Init(). */
 void Regulator_Init(void);
 
-/* Changes the regulated output voltage setpoint, in Volts */
+/* Changes the regulated output voltage setpoint, in Volts. Has no lasting effect
+ * while the function generator is running - it owns the setpoint then. */
 void Regulator_SetSetpoint(float vout_setpoint);
 
-/* Changes the PI gains at runtime (e.g. from a tuning/CLI interface), instead
- * of only the REGULATOR_KP/REGULATOR_KI values Regulator_Init() starts with */
-void Regulator_SetGains(float kp, float ki);
+/* Changes the gains at runtime (e.g. from a tuning/CLI interface), instead of
+ * only the REGULATOR_KP/REGULATOR_KI/REGULATOR_FEEDFORWARD_GAIN values
+ * Regulator_Init() starts with. feedforward_gain scales the feedforward duty
+ * term, duty_ff = gain * Vout_ref / Vin: 1.0 applies the full ideal buck duty
+ * open-loop, 0.0 disables the feedforward and leaves a pure PI loop. It is the
+ * one value sanitized here - NaN and negatives are treated as 0 and it is capped
+ * at REGULATOR_FEEDFORWARD_GAIN_MAX. */
+void Regulator_SetGains(float kp, float ki, float feedforward_gain);
 
 /* Sets the control-loop sample period ts (seconds) used by the PI integrator.
  * Normally managed automatically by Regulator_ApplyConfig() from the ADC/PWM
  * divider and the CM4-set regulation multiplier M. */
 void Regulator_SetPeriod(float ts);
 
-/* Housekeeping: pull the CM4-commanded configuration (setpoint, PI gains and the
- * regulation multiplier M) from shared memory and apply it to the controller,
- * recompute the loop sample period Ts = M*N/F_PWM, and publish it back
- * (SHARED.regulator_ts). Call periodically from a slow task (~100 Hz) - it does
- * all the floating-point/shared-memory work so the fast ADC ISR does not. */
+/* Housekeeping: pull the CM4-commanded configuration (setpoint, PI gains, the
+ * feedforward gain, the regulation multiplier M and the waveform parameters)
+ * from shared memory and apply it to the controller, recompute the loop sample
+ * period Ts = M*N/F_PWM,
+ * and publish it back (SHARED.regulator_ts). Call periodically from a slow task
+ * (~100 Hz) - it does all the floating-point/shared-memory work so the fast ADC
+ * ISR does not, including converting the waveform frequency and starting phase
+ * into the fixed-point increments the control loop consumes. */
 void Regulator_ApplyConfig(void);
 
 /* Enables/disables the closed voltage loop. Disabling leaves PWM1 at its last
- * commanded duty cycle; enabling clears the controller's integrator state. */
+ * commanded duty cycle; enabling clears the controller's integrator state and
+ * restarts the waveform generator from its configured starting phase. Thread
+ * context only - enabling evaluates the generator once to prime the first
+ * reference, which is only safe while the loop is still stopped. */
 void Regulator_Enable(void);
 void Regulator_Disable(void);
 

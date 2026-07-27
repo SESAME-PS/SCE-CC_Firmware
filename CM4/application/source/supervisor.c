@@ -125,6 +125,10 @@ static void readSharedData(void)
     REGS.byName.PI_PROPORTIONAL = SHARED.proportional;
     REGS.byName.PI_INTEGRAL     = SHARED.integrator;
 
+    // Reference the loop is actually tracking: the waveform generator output
+    // while a waveform is selected, otherwise V_PS_SETPOINT.
+    REGS.byName.ACTIVE_SETPOINT = SHARED.vout_setpoint_active;
+
     // Actual HRTIM frequencies CM7 computed from the boot config (constant after
     // startup - CM7 publishes them once in HRTIM_ApplyBootConfig).
     REGS.byName.PWM_FREQUENCY        = SHARED.pwm_frequency;
@@ -133,9 +137,15 @@ static void readSharedData(void)
 }
 
 /*
- * Push the operator-set output-voltage setpoint and PI gains from the datastream
- * registers out to CM7's regulator via shared memory. Single 32-bit stores; CM4
- * is the only writer of these shared fields (KD is a placeholder, not used yet).
+ * Push the operator-set output-voltage setpoint, PI/feedforward gains and
+ * setpoint-waveform parameters from the datastream registers out to CM7's
+ * regulator via shared memory. Single 32-bit stores; CM4 is the only writer of
+ * these shared fields (KD is a placeholder, not used yet).
+ *
+ * The waveform itself is generated on CM7, at the control-loop rate - this poll
+ * only runs at 100 Hz, so it carries parameters, never samples. While
+ * WAVEFORM_MODE is non-zero CM7 ignores vout_setpoint and follows the waveform.
+ *
  * Note: regulation_divider is initialized at boot from PARS.byName.REGULATION_FREQ_DIVIDER
  * in CM4/Core/Src/main.c and is not re-written after that.
  */
@@ -144,6 +154,20 @@ static void writeSharedData(void)
     SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
     SHARED.kp                 = REGS.byName.KP;
     SHARED.ki                 = REGS.byName.KI;
+
+    // Scales CM7's feedforward duty term (1 = full Vout_ref/Vin, 0 = pure PI).
+    // Seeded to 1.0 in dsInitializeRegisters(); CM7 clamps it to [0, 2].
+    SHARED.feedforward_gain   = REGS.byName.FEEDFORWARD_GAIN;
+
+    SHARED.waveform_mode      = REGS.byName.WAVEFORM_MODE;
+    SHARED.waveform_amplitude = REGS.byName.WAVEFORM_AMPLITUDE;
+    SHARED.waveform_offset    = REGS.byName.WAVEFORM_OFFSET;
+    SHARED.waveform_frequency = REGS.byName.WAVEFORM_FREQUENCY;
+    SHARED.waveform_phase     = REGS.byName.WAVEFORM_PHASE;
+
+    // Upper clamp CM7 applies to the generated reference, so a mis-set waveform
+    // amplitude/offset cannot command its way past the over-voltage interlock.
+    SHARED.vout_setpoint_max  = REGS.byName.V_PS_INTERLOCK_VAL;
 }
 
 static void checkInterlocks(void)

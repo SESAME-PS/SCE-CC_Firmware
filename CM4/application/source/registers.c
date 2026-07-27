@@ -238,6 +238,11 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.KI                         = PARS.byName.KI ;
     regList->byName.KD                         = PARS.byName.KD ;
 
+    // Scales CM7's feedforward duty term. No flash parameter backs it yet, so it
+    // boots at the full ideal Vout_ref/Vin feedforward; leaving it at 0 would
+    // silently boot the supply as a pure PI loop.
+    regList->byName.FEEDFORWARD_GAIN           = PARS.byName.FEEDFORWARD_GAIN ;
+
     regList->byName.DI_DT_MAX                          = PARS.byName.DI_DT_MAX ;
     regList->byName.TRIG_PERIOD                        = PARS.byName.TRIG_PERIOD ;
 

@@ -39,7 +39,11 @@ void PWM1_SetDutyCycle(float dutyCycle)
   // applied symmetrically around the center value (center-aligned PWM)
   uint32_t compareValue = (uint32_t)(HRTIM1_Period_Value * dutyCycle / 2.0f);
 
-  // Set new compare values for Timer A outputs 1 and 2
+  // Set new compare values for Timer A outputs 1 and 2. Timer A's compare
+  // registers are preloaded (HRTIM_ApplyBootConfig sets PREEN + TRSTU), so these
+  // two writes go to the shadow registers and transfer together on the next
+  // counter roll-over. That makes the pair atomic and the duty change aligned to
+  // a period boundary, so this may be called at any point in the PWM period.
   hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP1xR = HRTIM1_Center_Value - compareValue;
   hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP2xR = HRTIM1_Center_Value + compareValue;
 }

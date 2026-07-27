@@ -435,6 +435,7 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.KP                         = 0.03;
     parList->byName.KI                         = 0.01;
     parList->byName.KD                         = 0;
+    parList->byName.FEEDFORWARD_GAIN           = 1.0f;
 
     parList->byName.I_PS_INTERLOCK_VAL                = 8.5f;
     parList->byName.V_PS_INTERLOCK_VAL                = 6.0f;
@@ -509,8 +510,8 @@ void dsInitializeParameters(ds_parameters_t * parList)
     //   ADC_FREQ_DIVIDER_POWER= N = 2^this ; 6 => N = 64 (ADC rate = F_PWM/64)
     //   REGULATION_FREQ_DIVIDER = M ; run the voltage loop every M ADC samples
     parList->byName.PWM_FREQ_MULTIPLIER                = 0;
-    parList->byName.ADC_FREQ_DIVIDER_POWER            = 6;
-    parList->byName.REGULATION_FREQ_DIVIDER            = 4;
+    parList->byName.ADC_FREQ_DIVIDER_POWER            = 4;
+    parList->byName.REGULATION_FREQ_DIVIDER            = REGULATION_DIVIDER_DEFAULT;
 
 //    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
     parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;

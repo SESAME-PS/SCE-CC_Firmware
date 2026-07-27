@@ -1,0 +1,9 @@
+# Build products and generated output - regenerate with ./build.sh
+tw
+tw_ramp50
+tw_tbl256
+tw_tbl1024
+*.exe
+waveform_cycle.csv
+out.txt
+build_out.txt

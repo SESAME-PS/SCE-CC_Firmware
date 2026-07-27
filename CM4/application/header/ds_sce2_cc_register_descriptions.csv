@@ -25,13 +25,15 @@ V_DC_LINK,V,RO,Measured DC-link (bus) voltage.
 RESISTANCE,Ω,RO,Calculated load resistance (V_PS_MEAS / I_PS_MEAS).
 PI_PROPORTIONAL,,RO,Proportional term contribution of the PI(D) regulator.
 PI_INTEGRAL,,RO,Integral term contribution of the PI(D) regulator.
-PI_FEEDFORWARD,,RO,Feed-forward term contribution of the regulator.
+PI_FEEDFORWARD,,RO,Feed-forward term contribution of the regulator (duty cycle) as applied: FEEDFORWARD_GAIN x ACTIVE_SETPOINT / V_DC_LINK.
 PWM_DUTY,V,RO,Regulator output command / PWM duty applied to the power stage.
 PWM_FREQUENCY,Hz,RO,Buck PWM switching frequency (computed at boot from the prescaler config).
 ADC_FREQUENCY,Hz,RO,AD7606 sample rate (computed at boot from the PWM frequency and ADC divider).
 REGULATION_FREQUENCY,Hz,RO,Voltage-regulator control-loop update frequency (F_ADC / regulation_divider).
+ACTIVE_SETPOINT,V,RO,Output voltage reference the regulator is actually tracking: the waveform generator output when WAVEFORM_MODE is set, otherwise V_PS_SETPOINT.
 I_PS_SETPOINT,A,RW,Target power-supply output current.
 V_PS_SETPOINT,V,RW,Target power-supply output voltage.
+FEEDFORWARD_GAIN,,RW,Scales the regulator feed-forward duty term (duty_ff = this x setpoint / V_DC_LINK). 1 applies the full ideal buck duty open-loop; 0 disables the feed-forward and leaves a pure PI loop. Clamped to 0-2. Defaults to 1.
 KP,,RW,Proportional gain of the current regulator.
 KI,,RW,Integral gain of the current regulator.
 KD,,RW,Derivative gain of the current regulator.
@@ -46,6 +48,11 @@ RESISTANCE_LOW_INTERLOCK_VAL,Ω,RW,Lower load-resistance interlock threshold (sh
 INTERLOCKS_MASK,,RW,Enable/disable bitmask applied to interlocks; a cleared bit ignores that interlock.
 ADC_OFFSET,V,RW,Calibration offset added to raw ADC channel [0-7].
 ADC_GAIN,,RW,Calibration gain multiplier for ADC channel [0-7].
+WAVEFORM_MODE,,RW,Shape of the setpoint waveform generator (0=OFF 1=SINE 2=SQUARE 3=TRIANGLE 4=SAWTOOTH_UP 5=SAWTOOTH_DOWN 6=TRAPEZOID). While non-zero the generator replaces V_PS_SETPOINT as the regulator reference.
+WAVEFORM_AMPLITUDE,V,RW,Peak amplitude of the setpoint waveform - peak-to-peak swing is twice this. Ignored while WAVEFORM_MODE is OFF.
+WAVEFORM_OFFSET,V,RW,DC level the setpoint waveform is centred on. Takes the place of V_PS_SETPOINT while the generator runs.
+WAVEFORM_FREQUENCY,Hz,RW,Setpoint waveform frequency. Clamped to a quarter of REGULATION_FREQUENCY; stay near a tenth of it for clean square and trapezoid edges.
+WAVEFORM_PHASE,deg,RW,Starting phase of the setpoint waveform (0-360). Latched when the generator starts - changing it while running has no effect until WAVEFORM_MODE is cycled back through OFF.
 OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger source.
 OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
 OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).

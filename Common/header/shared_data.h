@@ -72,6 +72,10 @@ typedef struct
     volatile float    vout_setpoint;      // output voltage setpoint, Volts
     volatile float    kp;                 // PI proportional gain, duty per Volt
     volatile float    ki;                 // PI integral gain, duty per (Volt*second)
+    volatile float    feedforward_gain;   // scales the feedforward duty term:
+                                          // duty_ff = this * Vout_ref / Vin.
+                                          // 1 = full ideal duty, 0 = pure PI.
+                                          // CM7 clamps it to [0, 2].
     volatile float    duty_min;           // minimum duty-cycle limit, [0, 1]
     volatile float    duty_max;           // maximum duty-cycle limit, [0, 1]
     volatile uint32_t regulation_divider; // M: run the voltage loop every M ADC
@@ -89,6 +93,23 @@ typedef struct
                                               // N = 2^this (Timer B runs this many
                                               // prescaler steps coarser than Timer A).
 
+    /* Setpoint function generator. While waveform_mode is non-zero CM7 synthesises
+     * the output-voltage reference from these instead of using vout_setpoint:
+     *     ref = waveform_offset + waveform_amplitude * shape(theta)
+     * The waveform is generated on CM7 because the reference must be updated at
+     * the control-loop rate (~1-4 kHz) and this block is only refreshed at the
+     * CM4 supervisor's 100 Hz poll. See CM7/application/header/waveform.h. */
+    volatile uint32_t waveform_mode;      // waveform_mode_t: 0=off, 1=sine, 2=square,
+                                          // 3=triangle, 4=saw up, 5=saw down, 6=trapezoid
+    volatile float    waveform_amplitude; // peak amplitude (peak-to-peak is twice this), Volts
+    volatile float    waveform_offset;    // DC level the shape is centred on, Volts
+    volatile float    waveform_frequency; // waveform frequency, Hz
+    volatile float    waveform_phase;     // starting phase, degrees; latched when the
+                                          // generator starts, not applied while running
+    volatile float    vout_setpoint_max;  // upper clamp on the generated reference, Volts
+                                          // (mirrored from the over-voltage interlock
+                                          // threshold). 0 => CM7 uses its own default.
+
     /* ================================================================
      * CM7 -> CM4 : regulator measurements and status (telemetry)
      * (written by CM7's control loop, read by CM4 for monitoring)
@@ -100,10 +121,14 @@ typedef struct
 
     /* PI control-loop internals, published each iteration for monitoring/tuning */
     volatile float    error;              // output-voltage error, vout_setpoint - vout_measured, Volts
-    volatile float    feedforward;        // feedforward duty term, Vout_ref / Vin
+    volatile float    feedforward;        // feedforward duty term as applied,
+                                          // feedforward_gain * Vout_ref / Vin
     volatile float    proportional;       // proportional duty term, kp * error
     volatile float    integrator;         // integrator duty term
     volatile float    regulator_ts;       // actual control-loop sample period, seconds
+    volatile float    vout_setpoint_active; // reference the loop is actually tracking:
+                                          // the waveform output, or vout_setpoint when
+                                          // the generator is off. Volts.
 
     /* Actual achieved frequencies, computed by CM7 from the boot config above and
      * published once at startup (HRTIM_ApplyBootConfig). CM4 mirrors these into

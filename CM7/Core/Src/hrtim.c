@@ -356,6 +356,42 @@ void HRTIM_ApplyBootConfig(void)
   SHARED.pwm_frequency        = f_pwm;
   SHARED.adc_frequency        = f_adc;
   SHARED.regulation_frequency = f_reg;
+
+  // ---- Timer A compare preload -------------------------------------------
+  // Make PWM1_SetDutyCycle()'s compare writes latch at the period boundary
+  // instead of taking effect the instant they are written.
+  //
+  // TA1 is set on CMP1 and reset on CMP2, so an unpreloaded write landing while
+  // the output is high, with a new CMP2 already behind the counter, loses the
+  // reset event for that period - the pulse runs on to the NEXT period's CMP2,
+  // about 1.5x the intended on-time into the buck. The two compare writes are
+  // also not atomic with respect to each other, so the counter can land between
+  // them and produce one asymmetric pulse. The control loop runs from the ADC
+  // DMA-complete ISR, which lands at an arbitrary point in some later PWM period
+  // (~15-20 us of conversion + SPI transfer after CONVST), so neither case is a
+  // corner case - both are reachable on any regulation update.
+  //   PREEN: enable the shadow registers.
+  //   TRSTU: transfer shadow -> active on the counter reset / roll-over event.
+  // Costs up to one PWM period of actuation delay (~4 us), negligible against
+  // the control-loop period Ts (hundreds of us) and deterministic, which the
+  // previous behaviour was not.
+  //
+  // MUST be done here, at the END of the boot config: PERxR is preloaded too, so
+  // enabling this any earlier would strand MX_HRTIM_Init()'s and this function's
+  // own period writes in the shadow registers, with the counters stopped and no
+  // update event to transfer them. By this point all static configuration is in
+  // the active registers, and PWM_Start() has not run yet.
+  //
+  // Deliberately NOT applied to Timer B (CONVST): its period and CMP1 are written
+  // once at boot and never at runtime, so preload would only add that same
+  // boot-transfer problem for no benefit.
+  //
+  // NOTE: this is why MX_HRTIM_Init() above still has
+  // pTimerCfg.PreloadEnable = HRTIM_PRELOAD_DISABLED - that line is CubeMX
+  // generated and would be overwritten on the next regen, so the setting is
+  // applied here, inside a USER CODE block, instead.
+  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].TIMxCR |=
+      (HRTIM_TIMCR_PREEN | HRTIM_TIMCR_TRSTU);
 }
 
 /* USER CODE END 1 */
