@@ -61,7 +61,8 @@ typedef struct PACKED
     uint32_t        MAC_ADDR[6];
     uint32_t        DEVICE_ID;
     float           FILTER_COEFFS[5];
-    uint32_t        PWM_FREQ_MULTIPLIER;
+    uint32_t        PWM_CLOCK_PRESCALER;
+    uint32_t        PWM_PERIOD_COUNTS;
     uint32_t        ADC_FREQ_DIVIDER_POWER;
     uint32_t        REGULATION_FREQ_DIVIDER;
 

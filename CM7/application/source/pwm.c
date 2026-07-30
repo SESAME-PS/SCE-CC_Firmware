@@ -9,16 +9,21 @@
 
 #include "pwm.h"
 #include "hrtim.h"
+#include "application_config.h"
 
 #include <math.h>
 
-static uint16_t HRTIM1_Period_Value = 0xFFFF;
-static uint16_t HRTIM1_Center_Value = 0x7FFF;
+static uint16_t HRTIM1_Period_Value = PWM_PERIOD_COUNTS_DEFAULT;
+static uint16_t HRTIM1_Center_Value = PWM_PERIOD_COUNTS_DEFAULT / 2u;
 
 void PWM_Init(void)
 {
-  HRTIM1_Period_Value = hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].PERxR; // Get the period value of Timer A
-  HRTIM1_Center_Value = HRTIM1_Period_Value / 2; // Set the center value to half of the period
+  // Take the period from the HRTIM module rather than reading PERxR back.
+  // HRTIM_ApplyBootConfig() runs before this and enables the compare preload
+  // (PREEN), after which a read of PERxR returns the shadow register rather than
+  // the active one - so a read-back here could silently scale every duty cycle.
+  HRTIM1_Period_Value = (uint16_t)HRTIM_GetPeriodTicks();
+  HRTIM1_Center_Value = HRTIM1_Period_Value / 2u; // center-aligned: pulse straddles the midpoint
 }
 
 void PWM_Start(void)
@@ -33,7 +38,9 @@ void PWM_Start(void)
 
 void PWM1_SetDutyCycle(float dutyCycle)
 {
-  dutyCycle = fmaxf(0.05f, fminf(dutyCycle, 0.95f));
+  // Limits shared with application_config.h, where they also bound the shortest
+  // legal PWM period (HRTIM_PERIOD_COUNTS_MIN).
+  dutyCycle = fmaxf(PWM_DUTY_MIN, fminf(dutyCycle, PWM_DUTY_MAX));
 
   // Compare value derived from the duty cycle (0.0-1.0), halved because it is
   // applied symmetrically around the center value (center-aligned PWM)

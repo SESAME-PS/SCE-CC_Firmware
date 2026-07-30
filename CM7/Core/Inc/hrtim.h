@@ -45,12 +45,21 @@ void HAL_HRTIM_MspPostInit(HRTIM_HandleTypeDef *hhrtim);
 /* USER CODE BEGIN Prototypes */
 
 /* Apply the boot-time PWM/ADC frequency configuration that CM4 placed in shared
- * memory: sets the HRTIM Timer A (PWM) and Timer B (ADC CONVST) prescalers from
- * SHARED.pwm_freq_multiplier / SHARED.adc_freq_divider_power, then computes and
- * publishes the actual PWM / ADC / regulation frequencies back into shared
- * memory. Call once at startup, after the shared block is ready and after
- * MX_HRTIM_Init(), but BEFORE the HRTIM counters are started (PWM_Start). */
+ * memory: sets the HRTIM Timer A (PWM) and Timer B (ADC CONVST) prescalers and
+ * period from SHARED.pwm_clock_prescaler / pwm_period_counts /
+ * adc_freq_divider_power, then computes and publishes the actual PWM / ADC /
+ * regulation frequencies back into shared memory. Out-of-range values fall back
+ * to the compile-time defaults in application_config.h rather than failing, so a
+ * bad stored parameter cannot stop the controller booting; the published
+ * frequencies show what was actually applied.
+ * Call once at startup, after the shared block is ready and after MX_HRTIM_Init(),
+ * but BEFORE the HRTIM counters are started (PWM_Start). */
 void HRTIM_ApplyBootConfig(void);
+
+/* Timer A period actually in force, in count-clock ticks. Use this instead of
+ * reading PERxR: once HRTIM_ApplyBootConfig() has enabled the compare preload,
+ * a read of PERxR returns the shadow register rather than the active one. */
+uint32_t HRTIM_GetPeriodTicks(void);
 
 /* USER CODE END Prototypes */
 

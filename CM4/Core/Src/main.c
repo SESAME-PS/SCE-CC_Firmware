@@ -448,7 +448,8 @@ int main(void)
    * configuration from the parameters and publish the ready flag LAST. Publishing
    * here is what releases CM7 from its wait, so CM7 does not start the PWM until
    * CM4 has finished its own initialization and handed over a valid config. */
-  SHARED.pwm_freq_multiplier    = PARS.byName.PWM_FREQ_MULTIPLIER;
+  SHARED.pwm_clock_prescaler    = PARS.byName.PWM_CLOCK_PRESCALER;
+  SHARED.pwm_period_counts      = PARS.byName.PWM_PERIOD_COUNTS;
   SHARED.adc_freq_divider_power = PARS.byName.ADC_FREQ_DIVIDER_POWER;
   SHARED.regulation_divider     = PARS.byName.REGULATION_FREQ_DIVIDER;
 

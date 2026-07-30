@@ -85,13 +85,20 @@ typedef struct
 
     /* Boot-time PWM/ADC frequency configuration. Written ONCE by CM4 before it
      * releases CM7 (from the datastream parameters); CM7 applies them to the
-     * HRTIM at startup and never re-reads them. See HRTIM_ApplyBootConfig(). */
-    volatile uint32_t pwm_freq_multiplier;    // HRTIM Timer A PrescalerRatio, 0..5
-                                              // (0=MUL32 fastest ... 5=DIV1). Sets
-                                              // F_PWM = f_HRTIM*32 / (2^this * period).
+     * HRTIM at startup and never re-reads them. See HRTIM_ApplyBootConfig().
+     * The full chain is documented in application_config.h:
+     *   f_HRCK = f_CPU*32 / 2^prescaler ; F_PWM = f_HRCK / period
+     *   F_ADC  = F_PWM / 2^adc_power    ; F_REG = F_ADC  / regulation_divider  */
+    volatile uint32_t pwm_clock_prescaler;    // HRTIM Timer A CKPSC, 0..7
+                                              // (0=MUL32 ... 5=DIV1 ... 7=DIV4).
+                                              // Sets the count clock, i.e. the duty
+                                              // resolution - NOT the frequency.
+    volatile uint32_t pwm_period_counts;      // HRTIM Timer A period, in count-clock
+                                              // ticks. This is what sets F_PWM.
     volatile uint32_t adc_freq_divider_power; // ADC sample rate = F_PWM / N, with
                                               // N = 2^this (Timer B runs this many
-                                              // prescaler steps coarser than Timer A).
+                                              // prescaler steps coarser than Timer A,
+                                              // so pwm_clock_prescaler + this <= 7).
 
     /* Setpoint function generator. While waveform_mode is non-zero CM7 synthesises
      * the output-voltage reference from these instead of using vout_setpoint:
