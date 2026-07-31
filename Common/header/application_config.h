@@ -139,7 +139,7 @@
  * The division is done purely in HRTIM hardware, by running Timer B this many
  * prescaler steps coarser than Timer A, so N is always a power of two and the
  * combined Timer B prescaler (Timer A + this) must stay <= 7 (DIV4). */
-#define ADC_FREQ_DIVIDER_POWER_DEFAULT  4u
+#define ADC_FREQ_DIVIDER_POWER_DEFAULT  5u
 
 /* Regulation multiplier M: the voltage loop runs every M ADC samples. */
 #define REGULATION_DIVIDER_DEFAULT      4u

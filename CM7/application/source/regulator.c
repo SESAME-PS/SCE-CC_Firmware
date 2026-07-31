@@ -198,7 +198,7 @@ void Regulator_Update(void)
     }
 
     float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN,  REGULATOR_ADC_AVERAGE_SAMPLES*10) * REGULATOR_VIN_SCALE;
-    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT, REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VOUT_SCALE;
+    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT, REGULATOR_ADC_AVERAGE_SAMPLES*10) * REGULATOR_VOUT_SCALE;
 
     float duty = controller_update(&m_controller, vin, vout);
 
