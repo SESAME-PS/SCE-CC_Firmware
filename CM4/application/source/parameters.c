@@ -432,8 +432,28 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.TRIG_PERIOD                        = 1;
     parList->byName.DI_DT_MAX                          = 0.0125f;
     
-    parList->byName.KP                         = 0.03;
-    parList->byName.KI                         = 0.01;
+    /* Voltage-loop tuning. These are the values CM7's PI actually runs on - the
+     * REGULATOR_KP/KI in CM7's regulator.c only apply for the ~10 ms before the
+     * first Regulator_ApplyConfig() pulls these across.
+     *
+     * Sized against the measured plant (L = 4.7 uH, C = 33.5 uF, synchronous buck
+     * in forced CCM, Vin ~ 5.1 V). At crossover the plant is a pure gain of Vin,
+     * because the 1875 Hz loop rate caps crossover near 190 Hz while f_LC is
+     * 12.7 kHz. So:
+     *   KI = 2*pi*f_c / Vin   -> f_c ~ 100 Hz at KI = 123
+     *   KP chosen for KP*Vin ~ 1.5, putting the PI zero below crossover.
+     *
+     * KP is deliberately NOT pushed to the ~2.0 that a decade-below-crossover zero
+     * would give: the output filter is lightly damped (Q ~ 12 with real DCR/ESR)
+     * and its 12.7 kHz resonance aliases to ~1450 Hz at the 1875 Hz sample rate,
+     * right at the edge of the control band. High proportional gain acting on that
+     * folded content is the likely instability mode on this stage.
+     *
+     * NOTE: raise KI in stages on new hardware (1 -> 10 -> 50 -> 123), watching for
+     * ring. The previous value of 0.01 gave a ~20 second integral time constant,
+     * which is what made the output step rather than regulate. */
+    parList->byName.KP                         = 0.3f;
+    parList->byName.KI                         = 123.0f;
     parList->byName.KD                         = 0;
     parList->byName.FEEDFORWARD_GAIN           = 1.0f;
 
@@ -510,8 +530,8 @@ void dsInitializeParameters(ds_parameters_t * parList)
     // fallbacks will drift apart:
     //   f_HRCK = f_CPU*32 / 2^PWM_CLOCK_PRESCALER   (count clock / duty resolution)
     //   F_PWM  = f_HRCK / PWM_PERIOD_COUNTS         (240.000 kHz at the defaults)
-    //   F_ADC  = F_PWM  / 2^ADC_FREQ_DIVIDER_POWER  ( 15.000 kHz)
-    //   F_REG  = F_ADC  / REGULATION_FREQ_DIVIDER   (  3.750 kHz)
+    //   F_ADC  = F_PWM  / 2^ADC_FREQ_DIVIDER_POWER  (  7.500 kHz)
+    //   F_REG  = F_ADC  / REGULATION_FREQ_DIVIDER   (  1.875 kHz)
     parList->byName.PWM_CLOCK_PRESCALER                = PWM_CLOCK_PRESCALER_DEFAULT;
     parList->byName.PWM_PERIOD_COUNTS                  = PWM_PERIOD_COUNTS_DEFAULT;
     parList->byName.ADC_FREQ_DIVIDER_POWER             = ADC_FREQ_DIVIDER_POWER_DEFAULT;

@@ -26,7 +26,29 @@
 // ADC channels (see ADC.h/application_config.h): DC link on ADC0, output on ADC1
 #define REGULATOR_ADC_CHANNEL_VIN      0
 #define REGULATOR_ADC_CHANNEL_VOUT     1
-#define REGULATOR_ADC_AVERAGE_SAMPLES  4
+
+/* Boxcar length for the feedback measurement, in ADC samples. This is an
+ * ANTI-ALIAS filter, not just a noise filter, and that is what sets its length.
+ *
+ * The output LC (4.7 uH / 33.5 uF) resonates at 12.7 kHz and is only lightly
+ * damped - Q ~ 12 once real DCR and ESR are counted, and far higher on paper at
+ * light load. Sampled at the 1875 Hz loop rate that resonance folds to ~1450 Hz,
+ * i.e. straight into the DC-1 kHz band the loop is supposed to regulate. Whatever
+ * the boxcar does not attenuate at 12.7 kHz, the loop will chase as if it were a
+ * real in-band disturbance.
+ *
+ * Boxcar attenuation at 12.7 kHz, sampling at 7.5 kHz (sinc, so it is lumpy -
+ * these are not monotonic in N):
+ *     N =  4  -> -14.1 dB, group delay 0.20 ms
+ *     N =  8  -> -16.5 dB, group delay 0.47 ms
+ *     N = 16  -> -33.6 dB, group delay 1.00 ms
+ *     N = 40  -> -32.6 dB, group delay 2.60 ms   (the previous value)
+ *
+ * N = 16 gets essentially all of N = 40's rejection for 40% of the delay. The
+ * 1.0 ms of group delay costs ~36 degrees of phase at a 100 Hz crossover, which
+ * is budgeted for in the KP/KI choice. If the assembled filter measures better
+ * damped than Q ~ 12, N = 8 buys back 19 degrees. */
+#define REGULATOR_ADC_AVERAGE_SAMPLES  16
 
 // read_ADC() returns Volts at the ADC input; multiply by the sense-divider
 // ratio to get the actual DC link / output voltage. DC link is 5V and Vout is
@@ -48,13 +70,15 @@
 #define REGULATOR_DEFAULT_TS_S \
     ((float)REGULATION_DIVIDER_DEFAULT * (float)ADC_PWM_DIVIDER_N_DEFAULT / PWM_FREQUENCY_HZ_DEFAULT)
 
-// Tuning, used as the initial gains on Regulator_Init(); overridden at runtime
-// by Regulator_SetGains(), which the housekeeping task feeds from CM4's KP / KI /
-// FEEDFORWARD_GAIN registers. TODO: tune against the real power stage.
+// Tuning, used as the initial gains on Regulator_Init() and in force only for the
+// ~10 ms until the first Regulator_ApplyConfig() pulls CM4's KP / KI /
+// FEEDFORWARD_GAIN across. The values that actually run the loop are CM4's, set in
+// dsInitializeParameters() (parameters.c) - these are kept in step with them so the
+// handover is not a step change.
 // The feedforward gain scales the Vout_ref/Vin duty term: 1.0 = the full ideal
 // duty, 0 = pure PI.
-#define REGULATOR_KP                   (float)0.01
-#define REGULATOR_KI                   (float)0.5
+#define REGULATOR_KP                   (float)0.3
+#define REGULATOR_KI                   (float)123.0
 #define REGULATOR_FEEDFORWARD_GAIN     (float)1.0
 
 // Upper clamp on the CM4-commanded feedforward gain. Anything above 1 commands
@@ -197,8 +221,8 @@ void Regulator_Update(void)
         return;
     }
 
-    float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN,  REGULATOR_ADC_AVERAGE_SAMPLES*10) * REGULATOR_VIN_SCALE;
-    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT, REGULATOR_ADC_AVERAGE_SAMPLES*10) * REGULATOR_VOUT_SCALE;
+    float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN,  REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VIN_SCALE;
+    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT, REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VOUT_SCALE;
 
     float duty = controller_update(&m_controller, vin, vout);
 
