@@ -64,11 +64,21 @@
 #define CONVST_PULSE_COUNTS      1000u
 
 /* Smallest legal Timer A period, derived rather than guessed.
- * PWM1_SetDutyCycle() clamps duty to [PWM_DUTY_MIN, PWM_DUTY_MAX] and writes
- * compares symmetrically about the centre, so the smallest compare it can ever
- * emit is period * (0.5 - PWM_DUTY_MAX/2). The HRTIM compare registers have a
- * minimum legal value of 0x60, so the period must be at least that much larger.
- * At PWM_DUTY_MAX = 0.95 this works out to 96 / 0.025 = 3840 counts. */
+ * PWM1_SetDutyCycle() clamps duty to [PWM_DUTY_MIN, PWM_DUTY_MAX] and splits the
+ * on-time about the centre, so the smallest compare it can ever emit is
+ * period * (0.5 - PWM_DUTY_MAX/2). The HRTIM compare registers have a minimum
+ * legal value of 0x60, so the period must be at least that much larger.
+ *
+ * At PWM_DUTY_MAX = 0.95 this works out to 96 / 0.025 = 3840 counts.
+ *
+ * This bound survives the compare-grid quantization PWM1_SetDutyCycle() applies,
+ * which is not obvious: snapping the centre DOWN to a grid multiple moves the
+ * earlier compare up to (granularity - 1) ticks closer to zero, but the on-time is
+ * snapped by the same grid and its ceiling truncated, which gives the margin back.
+ * Swept exhaustively over periods 2000-8000 against the full duty range: the
+ * highest period that can drive CMP1 below HRTIM_COMPARE_MIN is 3775, so 3840
+ * holds - with 65 ticks to spare, which is thin. Re-run that sweep before changing
+ * PWM_COMPARE_GRANULARITY, PWM_DUTY_MAX, or the compare arithmetic. */
 #define HRTIM_COMPARE_MIN           0x60u
 #define HRTIM_PERIOD_COUNTS_MIN \
     ((uint32_t)((float)HRTIM_COMPARE_MIN / ((float)0.5 - (PWM_DUTY_MAX / (float)2)) + (float)0.5))

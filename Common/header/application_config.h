@@ -111,10 +111,12 @@
  * (HRTIM_ApplyBootConfig) and publishes the achieved frequencies back.
  *
  * The two PWM knobs are independent, and this is the part worth understanding:
- * the PRESCALER sets how fine the counter ticks are (duty resolution, and how low
- * a frequency is still reachable within the 16-bit period), while the PERIOD sets
- * the frequency. At the 240 kHz default: MUL32 -> 64000 counts of duty resolution,
- * MUL16 -> 32000, MUL8 -> 16000.
+ * the PRESCALER sets how fine the counter ticks are (and how low a frequency is
+ * still reachable within the 16-bit period), while the PERIOD sets the frequency.
+ *
+ * DUTY RESOLUTION IS NOT THE PERIOD COUNT. See PWM_COMPARE_GRANULARITY below: the
+ * compare registers only take effect on a 32-count grid on this part, so 64000
+ * period counts is really 2000 usable steps.
  */
 
 /* HRTIM Timer A prescaler, CKPSC[2:0]. Sets the count clock:
@@ -124,15 +126,37 @@
  * The H7 HAL only defines DIV1(5)/DIV2(6)/DIV4(7), IS_HRTIM_PRESCALERRATIO()
  * rejects everything else, and the STM32H747 CMSIS header has no DLLCR register
  * (which is what enables the x32 clock on the F334/G4 HRTIM). Writing 0 passes
- * only because USE_FULL_ASSERT is off. It has been VERIFIED BY MEASUREMENT on this
- * hardware - the x32 multiplier does work. Do NOT "correct" this to DIV1: that
- * silently divides every frequency in the system by 32. */
+ * only because USE_FULL_ASSERT is off. The resulting COUNT RATE has been verified by
+ * measurement - the period behaves as x32, which is what makes 240 kHz come out
+ * exactly. Do NOT "correct" this to DIV1: that silently divides every frequency in
+ * the system by 32.
+ *
+ * What does NOT work is the sub-tick placement - see PWM_COMPARE_GRANULARITY. */
 #define PWM_CLOCK_PRESCALER_DEFAULT     0u
+
+/* Compare-register granularity, in count-clock ticks. MEASURED ON THIS HARDWARE
+ * (branch test/pwm-compare-resolution): the PWM edges only move when a compare
+ * value crosses a multiple of 32. Intermediate values do nothing.
+ *
+ * The x32 mode is really a coarse counter at the kernel clock plus 5 DLL-driven
+ * fine bits. The H7 has no DLLCR, so those 5 bits are inert: what survives is the
+ * coarse behaviour, a 480 MHz counter with the compare registers scaled x32. At
+ * PWM_PERIOD_COUNTS_DEFAULT that is 2000 real steps per period, not 64000.
+ *
+ * Note this is invisible in the PWM frequency, because 64000 is itself a multiple
+ * of 32 - measuring 240 kHz exactly does not prove the fine bits work. It shows up
+ * only in the duty cycle, which is why it went unnoticed.
+ *
+ * PWM1_SetDutyCycle() snaps to this grid explicitly rather than letting the
+ * hardware truncate, so the duty it computes is the duty that is applied. */
+#define PWM_COMPARE_GRANULARITY         32u
 
 /* HRTIM Timer A period, in count-clock ticks. This is the direct frequency knob:
  *   15.36 GHz / 64000 = 240.000 kHz exactly.
  * Bounded below by the duty clamp in PWM1_SetDutyCycle() - see
- * HRTIM_PERIOD_COUNTS_MIN in hrtim.c - and above by the 16-bit period register. */
+ * HRTIM_PERIOD_COUNTS_MIN in hrtim.c - and above by the 16-bit period register.
+ * Keep it a multiple of PWM_COMPARE_GRANULARITY, or the achieved period and the
+ * compare grid stop lining up. */
 #define PWM_PERIOD_COUNTS_DEFAULT       64000u
 
 /* ADC divider exponent: the AD7606C converts once every N = 2^this PWM periods.
