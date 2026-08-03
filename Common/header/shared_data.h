@@ -49,6 +49,13 @@
  * Value is arbitrary but distinctive (unlikely to be left in undefined SRAM). */
 #define SHARED_DATA_READY_MAGIC  0x5EEDBEEFu
 
+/* Number of ADC channels the calibration arrays below cover. Kept as a literal
+ * rather than including application_config.h, which drags in main.h and (on CM4)
+ * FreeRTOSConfig.h - far too much for a header both cores include everywhere.
+ * The two are tied together by a _Static_assert in each core's ADC-facing file,
+ * where ADC_CHANNELS is genuinely in scope. */
+#define SHARED_ADC_CHANNELS      8u
+
 /* Block of cross-core 32-bit registers. Group fields by their single writer.
  * Add new registers here - 32-bit, 4-byte-aligned types only. */
 typedef struct
@@ -116,6 +123,22 @@ typedef struct
     volatile float    vout_setpoint_max;  // upper clamp on the generated reference, Volts
                                           // (mirrored from the over-voltage interlock
                                           // threshold). 0 => CM7 uses its own default.
+
+    /* ADC offset/gain calibration, mirrored from CM4's ADC_OFFSET / ADC_GAIN
+     * registers (which are flash-backed via PARS and produced at commissioning).
+     * CM7's read_ADC() applies them as:
+     *     volts = (raw_volts - adc_offset[ch]) * adc_gain[ch]
+     * The AD7606C's own gain error is around 0.5% - 5000 ppm - so for any accuracy
+     * target in the ppm range this correction is the dominant term, well ahead of
+     * ADC resolution or PWM duty quantization.
+     *
+     * MUST be seeded before shared_data_publish_ready(), not only from the 100 Hz
+     * supervisor poll: the block is zeroed at boot, and a gain of 0 would make CM7
+     * read every channel as 0 V - Vout included - which winds the integrator
+     * straight to the duty limit. CM7 additionally treats a non-positive gain as
+     * uncalibrated and falls back to unity. */
+    volatile float    adc_offset[SHARED_ADC_CHANNELS];  // Volts, subtracted first
+    volatile float    adc_gain[SHARED_ADC_CHANNELS];    // dimensionless multiplier
 
     /* ================================================================
      * CM7 -> CM4 : regulator measurements and status (telemetry)

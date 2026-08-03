@@ -453,6 +453,17 @@ int main(void)
   SHARED.adc_freq_divider_power = PARS.byName.ADC_FREQ_DIVIDER_POWER;
   SHARED.regulation_divider     = PARS.byName.REGULATION_FREQ_DIVIDER;
 
+  /* ADC offset/gain calibration. The supervisor refreshes these at 100 Hz, but they
+   * MUST also be seeded here: the shared block is zeroed at boot, and CM7 starts
+   * regulating as soon as the ready flag goes up - well before the supervisor task
+   * has run a single pass. A gain of 0 in that window reads every channel as 0 V,
+   * which drives the loop to its duty limit. See shared_data.h. */
+  for (uint32_t i = 0; i < SHARED_ADC_CHANNELS; i++)
+  {
+      SHARED.adc_offset[i] = PARS.byName.ADC_OFFSET[i];
+      SHARED.adc_gain[i]   = PARS.byName.ADC_GAIN[i];
+  }
+
   shared_data_publish_ready();
 
   // Initialize FreeRTOS+TCP

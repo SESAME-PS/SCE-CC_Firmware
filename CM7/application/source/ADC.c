@@ -19,6 +19,12 @@
 #include "filter.h"
 #include "AD7606.h"
 #include "regulator.h"
+#include "shared_data.h"
+
+/* shared_data.h keeps its own channel count so it does not have to pull in
+ * application_config.h. This is where the two are actually tied together. */
+_Static_assert(ADC_CHANNELS == SHARED_ADC_CHANNELS,
+               "SHARED_ADC_CHANNELS must match ADC_CHANNELS");
 
 /* set SEMAPHORE 1 as the semaphore for ADC readings */
 #ifndef HSEM_ADC
@@ -327,8 +333,24 @@ float read_ADC(uint32_t channel, int32_t average_samples)
 
     validValue = (average * ADC_BIT_RESOLUTION) ;
 
-    // compensate offset and gain
-//    validValue = (validValue - REGS.byName.ADC_OFFSET[channel]) * REGS.byName.ADC_GAIN[channel];
-	
+    // Compensate offset and gain from the coefficients CM4 publishes in shared
+    // memory (CM7 cannot see REGS, which is why they travel through SHARED). The
+    // AD7606C's own gain error is around 0.5%, so this is the dominant accuracy
+    // term for any ppm-class target - well ahead of ADC resolution or PWM duty
+    // quantization.
+    //
+    // A non-positive gain means "not calibrated yet" - most importantly during the
+    // boot window, when the shared block has been zeroed but CM4 has not seeded it.
+    // Falling back to unity there matters: a gain of 0 would report every channel
+    // as 0 V, and a Vout of 0 winds the regulator's integrator to the duty limit.
+    if (channel < SHARED_ADC_CHANNELS)
+    {
+        float gain = SHARED.adc_gain[channel];
+        if (gain > 0.0f)
+        {
+            validValue = (validValue - SHARED.adc_offset[channel]) * gain;
+        }
+    }
+
     return validValue;
 }
