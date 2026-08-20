@@ -25,3 +25,6 @@ tags
 
 # Local scratch log of uncommitted changes, used to author commit messages
 PENDING_CHANGES.md
+
+# Local scratch working directory
+.scratch/

@@ -68,7 +68,7 @@
 // M comes from CM4 (SHARED.regulation_divider); this is the Ts used at init,
 // with the default M, and is kept in sync with M at runtime by controller_set_ts().
 #define REGULATOR_DEFAULT_TS_S \
-    ((float)REGULATION_DIVIDER_DEFAULT * (float)ADC_PWM_DIVIDER_N_DEFAULT / PWM_FREQUENCY_HZ_DEFAULT)
+    ((float)REGULATION_DIVIDER_DEFAULT * (float)ADC_FREQ_DIVIDER_DEFAULT / PWM_FREQUENCY_HZ_DEFAULT)
 
 // Tuning, used as the initial gains on Regulator_Init() and in force only for the
 // ~10 ms until the first Regulator_ApplyConfig() pulls CM4's KP / KI /

@@ -27,8 +27,8 @@ PI_PROPORTIONAL,,RO,Proportional term contribution of the PI(D) regulator.
 PI_INTEGRAL,,RO,Integral term contribution of the PI(D) regulator.
 PI_FEEDFORWARD,,RO,Feed-forward term contribution of the regulator (duty cycle) as applied: FEEDFORWARD_GAIN x ACTIVE_SETPOINT / V_DC_LINK.
 PWM_DUTY,V,RO,Regulator output command / PWM duty applied to the power stage.
-PWM_FREQUENCY,Hz,RO,Buck PWM switching frequency actually achieved. Set at boot as (CPU clock x 32 / 2^PWM_CLOCK_PRESCALER) / PWM_PERIOD_COUNTS; if either parameter was out of range this shows the fallback default that was applied instead.
-ADC_FREQUENCY,Hz,RO,AD7606C sample rate actually achieved: PWM_FREQUENCY / 2^ADC_FREQ_DIVIDER_POWER.
+PWM_FREQUENCY,Hz,RO,Buck PWM switching frequency actually achieved. Set at boot as (CPU clock / 2^PWM_CLOCK_DIVIDER_POWER) / PWM_PERIOD_COUNTS; if either parameter was out of range this shows the fallback default that was applied instead.
+ADC_FREQUENCY,Hz,RO,AD7606C sample rate actually achieved: PWM_FREQUENCY / ADC_FREQ_DIVIDER.
 REGULATION_FREQUENCY,Hz,RO,Voltage-regulator control-loop update rate actually achieved: ADC_FREQUENCY / REGULATION_FREQ_DIVIDER.
 ACTIVE_SETPOINT,V,RO,Output voltage reference the regulator is actually tracking: the waveform generator output when WAVEFORM_MODE is set, otherwise V_PS_SETPOINT.
 I_PS_SETPOINT,A,RW,Target power-supply output current.

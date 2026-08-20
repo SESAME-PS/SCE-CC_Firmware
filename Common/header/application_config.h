@@ -96,101 +96,15 @@
 /**********************************************
  ***** PWM <-> ADC <-> regulation timing  *****
  **********************************************/
-/* The whole timing chain, from the CPU clock down to the control loop:
+/* The whole timing chain - its defaults, its limits, and the hardware constants
+ * behind them - lives in timebase_config.h, which is deliberately free of every
+ * HAL and RTOS dependency so the pure timing modules and the host test harness
+ * can share it. Included here so both cores keep seeing those names through
+ * application_config.h exactly as they did before.
  *
- *   f_HRCK = HRTIM_KERNEL_CLOCK_HZ * 32 / 2^PWM_CLOCK_PRESCALER   (HRTIM count clock)
- *   F_PWM  = f_HRCK / PWM_PERIOD_COUNTS                           (buck switching rate)
- *   F_ADC  = F_PWM  / N,   N = 2^ADC_FREQ_DIVIDER_POWER           (AD7606C sample rate)
- *   F_REG  = F_ADC  / M,   M = REGULATION_FREQ_DIVIDER            (voltage loop rate)
- *
- * The four values below are the ONE definition of the defaults. CM4 seeds its
- * datastream parameters from them (dsInitializeParameters) and CM7 falls back to
- * them when the shared block has not been populated yet, so the runtime defaults
- * and the compile-time fallbacks cannot drift apart. At runtime the operator sets
- * the parameters, CM4 publishes them in SHARED, and CM7 applies them once at boot
- * (HRTIM_ApplyBootConfig) and publishes the achieved frequencies back.
- *
- * The two PWM knobs are independent, and this is the part worth understanding:
- * the PRESCALER sets how fine the counter ticks are (and how low a frequency is
- * still reachable within the 16-bit period), while the PERIOD sets the frequency.
- *
- * DUTY RESOLUTION IS NOT THE PERIOD COUNT. See PWM_COMPARE_GRANULARITY below: the
- * compare registers only take effect on a 32-count grid on this part, so 64000
- * period counts is really 2000 usable steps.
- */
-
-/* HRTIM Timer A prescaler, CKPSC[2:0]. Sets the count clock:
- *   0=MUL32  1=MUL16  2=MUL8  3=MUL4  4=MUL2  5=DIV1  6=DIV2  7=DIV4
- *
- * NOTE - MUL32 (0) IS DELIBERATE AND IS NOT DOCUMENTED FOR THE STM32H7.
- * The H7 HAL only defines DIV1(5)/DIV2(6)/DIV4(7), IS_HRTIM_PRESCALERRATIO()
- * rejects everything else, and the STM32H747 CMSIS header has no DLLCR register
- * (which is what enables the x32 clock on the F334/G4 HRTIM). Writing 0 passes
- * only because USE_FULL_ASSERT is off. The resulting COUNT RATE has been verified by
- * measurement - the period behaves as x32, which is what makes 240 kHz come out
- * exactly. Do NOT "correct" this to DIV1: that silently divides every frequency in
- * the system by 32.
- *
- * What does NOT work is the sub-tick placement - see PWM_COMPARE_GRANULARITY. */
-#define PWM_CLOCK_PRESCALER_DEFAULT     0u
-
-/* Compare-register granularity, in count-clock ticks. MEASURED ON THIS HARDWARE
- * (branch test/pwm-compare-resolution): the PWM edges only move when a compare
- * value crosses a multiple of 32. Intermediate values do nothing.
- *
- * The x32 mode is really a coarse counter at the kernel clock plus 5 DLL-driven
- * fine bits. The H7 has no DLLCR, so those 5 bits are inert: what survives is the
- * coarse behaviour, a 480 MHz counter with the compare registers scaled x32. At
- * PWM_PERIOD_COUNTS_DEFAULT that is 2000 real steps per period, not 64000.
- *
- * Note this is invisible in the PWM frequency, because 64000 is itself a multiple
- * of 32 - measuring 240 kHz exactly does not prove the fine bits work. It shows up
- * only in the duty cycle, which is why it went unnoticed.
- *
- * PWM1_SetDutyCycle() snaps to this grid explicitly rather than letting the
- * hardware truncate, so the duty it computes is the duty that is applied. */
-#define PWM_COMPARE_GRANULARITY         32u
-
-/* HRTIM Timer A period, in count-clock ticks. This is the direct frequency knob:
- *   15.36 GHz / 64000 = 240.000 kHz exactly.
- * Bounded below by the duty clamp in PWM1_SetDutyCycle() - see
- * HRTIM_PERIOD_COUNTS_MIN in hrtim.c - and above by the 16-bit period register.
- * Keep it a multiple of PWM_COMPARE_GRANULARITY, or the achieved period and the
- * compare grid stop lining up. */
-#define PWM_PERIOD_COUNTS_DEFAULT       64000u
-
-/* ADC divider exponent: the AD7606C converts once every N = 2^this PWM periods.
- * The division is done purely in HRTIM hardware, by running Timer B this many
- * prescaler steps coarser than Timer A, so N is always a power of two and the
- * combined Timer B prescaler (Timer A + this) must stay <= 7 (DIV4). */
-#define ADC_FREQ_DIVIDER_POWER_DEFAULT  5u
-
-/* Regulation multiplier M: the voltage loop runs every M ADC samples. */
-#define REGULATION_DIVIDER_DEFAULT      4u
-
-// HRTIM kernel clock, Hz (RCC_HRTIM1CLK_CPUCLK => CPU clock, see hrtim.c).
-#define HRTIM_KERNEL_CLOCK_HZ      ((float)480000000)
-
-/* Hard duty-cycle limits applied by PWM1_SetDutyCycle(), independent of (and on
- * top of) the regulator's own limits. These also bound how short the PWM period
- * may be: at PWM_DUTY_MAX the smallest compare written is
- * period * (0.5 - PWM_DUTY_MAX/2), and the HRTIM compare registers have a minimum
- * legal value - see HRTIM_PERIOD_COUNTS_MIN in hrtim.c. */
-#define PWM_DUTY_MIN                ((float)0.05)
-#define PWM_DUTY_MAX                ((float)0.95)
-
-/* ---- Derived from the four defaults above. Do not give these their own literals. ---- */
-
-// N, the ADC divider, as a count rather than an exponent.
-#define ADC_PWM_DIVIDER_N_DEFAULT   (1u << ADC_FREQ_DIVIDER_POWER_DEFAULT)
-
-// Nominal buck PWM frequency, Hz. Compile-time fallback only; the actual F_PWM is
-// set at boot from SHARED and published in SHARED.pwm_frequency. Used to derive the
-// control-loop sample period Ts = M * N / PWM_FREQUENCY_HZ_DEFAULT before the boot
-// config has landed.
-#define PWM_FREQUENCY_HZ_DEFAULT \
-    (HRTIM_KERNEL_CLOCK_HZ * (float)32 / (float)(1u << PWM_CLOCK_PRESCALER_DEFAULT) \
-     / (float)PWM_PERIOD_COUNTS_DEFAULT)
+ * The arithmetic that turns those parameters into HRTIM register values, and the
+ * validation and fallback rules around them, live in CM7's timebase.c. */
+#include "timebase_config.h"
 
 /************************
  ***** DAC Settings *****

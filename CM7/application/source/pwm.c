@@ -31,71 +31,59 @@ void PWM_Start(void)
   // Start the PWM outputs (TA1/TA2) and the ADC CONVST output (TB2/PA8) together.
   HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2 | HRTIM_OUTPUT_TB2);
   // Start Timer A (PWM) and Timer B (CONVST) counters in a single register write
-  // so they start on the same cycle and stay phase-locked (Timer B period is an
-  // exact N x multiple of Timer A's - see hrtim.c).
+  // so they start on the same cycle and stay phase-locked (Timer B's period is an
+  // exact N x multiple of Timer A's - see timebase.h).
   HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A | HRTIM_TIMERID_TIMER_B);
 }
 
 void PWM1_SetDutyCycle(float dutyCycle)
 {
-  // Limits shared with application_config.h, where they also bound the shortest
-  // legal PWM period (HRTIM_PERIOD_COUNTS_MIN).
+  // Limits shared with timebase_config.h, where they also bound the shortest
+  // legal PWM period (timebase_period_counts_min).
   dutyCycle = fmaxf(PWM_DUTY_MIN, fminf(dutyCycle, PWM_DUTY_MAX));
 
-  // Total on-time in count-clock ticks, snapped to the grid the compare registers
-  // actually resolve (PWM_COMPARE_GRANULARITY - the fine bits are inert on this
-  // part). Rounding to nearest rather than truncating halves the mean duty error.
-  uint32_t width = (uint32_t)((HRTIM1_Period_Value * dutyCycle
-                               / (float)PWM_COMPARE_GRANULARITY) + 0.5f)
-                   * PWM_COMPARE_GRANULARITY;
+  // Total on-time in count-clock ticks. Every count is a real tick now, so this
+  // is a plain rounding to the nearest tick - rounding to nearest rather than
+  // truncating halves the mean duty error.
+  uint32_t width = (uint32_t)((float)HRTIM1_Period_Value * dutyCycle + 0.5f);
 
-  // Rounding to NEAREST above can land half a grid step outside the duty clamp -
-  // 0.025% of the period at the default, but 0.3% at the shortest legal period.
-  // Only the ceiling is re-applied here, and the asymmetry is deliberate:
+  // Rounding to NEAREST above can land half a tick outside the duty clamp. Only
+  // the ceiling is re-applied, and the asymmetry is deliberate:
   //
   //   MAX is hard. Over-shooting it is the direction that puts extra energy into
-  //   the power stage, so the grid multiple is truncated and the achieved duty is
-  //   guaranteed <= PWM_DUTY_MAX (up to one grid step below it at worst).
+  //   the power stage, so the on-time is truncated and the achieved duty is
+  //   guaranteed <= PWM_DUTY_MAX (up to one tick below it at worst).
   //
-  //   MIN is honoured to within half a grid step. Forcing it exactly is not worth
-  //   it: PWM_DUTY_MIN is a float32 fractionally ABOVE 0.05, so rounding the floor
-  //   up costs a whole extra grid step at the default period for no benefit. The
-  //   things the floor actually protects - a compare above HRTIM_COMPARE_MIN and a
-  //   non-degenerate pulse - are guaranteed by HRTIM_PERIOD_COUNTS_MIN instead, and
-  //   rounding down can only make the pulse narrower, which relaxes both.
-  uint32_t width_max = ((uint32_t)(HRTIM1_Period_Value * PWM_DUTY_MAX)
-                        / PWM_COMPARE_GRANULARITY) * PWM_COMPARE_GRANULARITY;
+  //   MIN is honoured to within half a tick. Forcing it exactly is not worth it:
+  //   PWM_DUTY_MIN is a float32 fractionally ABOVE 0.05, so rounding the floor up
+  //   costs a whole extra tick for no benefit. The things the floor actually
+  //   protects - a compare above the register minimum and a non-degenerate pulse -
+  //   are guaranteed by timebase_period_counts_min() instead, and rounding down
+  //   can only make the pulse narrower, which relaxes both.
+  uint32_t width_max = (uint32_t)((float)HRTIM1_Period_Value * PWM_DUTY_MAX);
   if (width > width_max) { width = width_max; }
 
-  // Split the on-time either side of the centre. Both halves must land on the
-  // grid independently, or the hardware truncates them and the width we get is
-  // not the width we computed.
+  // Split the on-time either side of the centre.
   //
   // Splitting as (floor, ceil) of half the width - rather than forcing both
-  // halves equal - is what buys the extra bit of duty resolution. Equal halves
-  // can only ever produce EVEN multiples of the grid, so the duty quantum would
-  // be 2 * PWM_COMPARE_GRANULARITY; allowing the two sides to differ by one grid
-  // step makes odd multiples reachable too, halving the quantum to
-  // PWM_COMPARE_GRANULARITY / period.
+  // halves equal - is what buys the last bit of duty resolution. Equal halves can
+  // only ever produce EVEN widths, so the duty quantum would be two ticks;
+  // allowing the two sides to differ by one tick makes odd widths reachable too,
+  // halving the quantum to one tick in the period.
   //
-  // The cost is that odd widths sit off-centre by half a grid step - 16 ticks,
-  // about 1 ns in a 4.17 us period. That is deliberate, and far cheaper than
-  // moving only one edge: a true single-edge scheme would walk the switching
-  // transition towards the period boundary, which is where Timer B fires the ADC
-  // CONVST precisely because it is the quiet zone (see hrtim.c).
-  uint32_t half_grids  = (width / PWM_COMPARE_GRANULARITY) / 2u;
-  uint32_t before      = half_grids * PWM_COMPARE_GRANULARITY;
-  uint32_t after       = width - before;
-
-  // The centre itself has to be on the grid for the two sums below to stay on it.
-  uint32_t centre = (HRTIM1_Center_Value / PWM_COMPARE_GRANULARITY)
-                    * PWM_COMPARE_GRANULARITY;
+  // The cost is that odd widths sit off-centre by half a tick - about 1 ns in a
+  // 4.17 us period. That is deliberate, and far cheaper than moving only one
+  // edge: a true single-edge scheme would walk the switching transition towards
+  // the period boundary, which is where Timer B fires the ADC CONVST precisely
+  // because it is the quiet zone (see hrtim.c).
+  uint32_t before = width / 2u;
+  uint32_t after  = width - before;
 
   // Set new compare values for Timer A outputs 1 and 2. Timer A's compare
   // registers are preloaded (HRTIM_ApplyBootConfig sets PREEN + TRSTU), so these
   // two writes go to the shadow registers and transfer together on the next
   // counter roll-over. That makes the pair atomic and the duty change aligned to
   // a period boundary, so this may be called at any point in the PWM period.
-  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP1xR = centre - before;
-  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP2xR = centre + after;
+  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP1xR = HRTIM1_Center_Value - before;
+  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP2xR = HRTIM1_Center_Value + after;
 }

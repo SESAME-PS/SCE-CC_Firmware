@@ -23,20 +23,18 @@
 /* USER CODE BEGIN 0 */
 #include "application_config.h"
 #include "shared_data.h"
+#include "timebase.h"
 
 /* ---------------------------------------------------------------------------
  * ADC CONVST time base (HRTIM Timer B, output TB2 on PA8 = HRTIM_CHB2).
  *
  * Timer B is a second HRTIM time base, phase-locked to the buck PWM (Timer A),
- * that generates the AD7606C CONVST pulse once every N = 2^ADC_FREQ_DIVIDER_POWER
- * PWM periods. The division is done purely in hardware, by running Timer B N x
- * slower than Timer A - each coarser prescaler step halves the count rate - while
- * both timers carry the SAME period value, so their period-ends coincide exactly
- * and never drift apart.
- *
- * That is also why the ADC divider has to live on the prescaler rather than on
- * Timer B's period: a period of N x Timer A's would be 64000 * 16 = 1024000 at the
- * defaults, far past the 16-bit period register.
+ * that generates the AD7606C CONVST pulse once every N PWM periods. The division
+ * is done purely in hardware, by giving Timer B a PERIOD of N x Timer A's, so
+ * their period ends coincide exactly and never drift apart. When that product
+ * will not fit the 16-bit period register, Timer B additionally counts coarser
+ * than Timer A and its period is shifted down to match - see timebase.h, which
+ * owns all of that arithmetic.
  *
  * The CONVST output is SET on Timer B period-end and RESET on CMP1, i.e. it
  * pulses high at the PWM period boundary. The center-aligned PWM pulse straddles
@@ -44,45 +42,23 @@
  * samples (on CONVST's rising edge) away from the switching edges.
  * ---------------------------------------------------------------------------*/
 
-/* Boot-time prescalers used by MX_HRTIM_Init(), before the shared block is read.
- * HRTIM_ApplyBootConfig() overrides both from SHARED. The defaults live in
- * application_config.h - see the note there on why MUL32 (0) is deliberate
- * despite being undocumented for the H7. */
-#define PWM_TIMER_PRESCALER_BOOT    PWM_CLOCK_PRESCALER_DEFAULT
-#define CONVST_TIMER_PRESCALER \
-    (PWM_CLOCK_PRESCALER_DEFAULT + ADC_FREQ_DIVIDER_POWER_DEFAULT)
+/* Boot-time register values used by MX_HRTIM_Init(), before the shared block is
+ * readable. HRTIM_ApplyBootConfig() overrides every one of them from SHARED
+ * before the counters are started, so these only have to be legal, not correct.
+ * They are the defaults, which keeps the two consistent when SHARED holds the
+ * defaults too. */
+#define PWM_TIMER_CKPSC_BOOT     (HRTIM_CKPSC_DIV1 + PWM_CLOCK_DIVIDER_POWER_DEFAULT)
+#define CONVST_TIMER_CKPSC_BOOT  PWM_TIMER_CKPSC_BOOT
+#define CONVST_PERIOD_COUNTS_BOOT     (PWM_PERIOD_COUNTS_DEFAULT * ADC_FREQ_DIVIDER_DEFAULT)
+#define CONVST_PULSE_COUNTS_BOOT     (CONVST_PULSE_NS * (HRTIM_KERNEL_CLOCK_HZ / 1000000u) / 1000u)
 
-/* CKPSC is a 3-bit field: Timer B's combined prescaler must still fit. This is the
- * real constraint behind "N is limited by the Timer A prescaler". */
-#if (CONVST_TIMER_PRESCALER > 7)
-#error "PWM_CLOCK_PRESCALER_DEFAULT + ADC_FREQ_DIVIDER_POWER_DEFAULT exceeds CKPSC max (7 = DIV4)"
+/* The defaults have to survive the derivation untouched, or every boot would
+ * silently run on a fallback. timebase.c guarantees this for the CONVST fit; the
+ * two checks it cannot make at compile time are that the default period fits the
+ * register and that the default CONVST period does too. */
+#if (CONVST_PERIOD_COUNTS_BOOT > TIMEBASE_PERIOD_COUNTS_MAX)
+#error "PWM_PERIOD_COUNTS_DEFAULT x ADC_FREQ_DIVIDER_DEFAULT will not fit Timer B's period register"
 #endif
-
-// CONVST high time, in Timer B counts (reset compare). At the defaults Timer B
-// counts at 15.36 GHz / 16 = 960 MHz, so 1000 counts is ~1.04 us - comfortably
-// above the AD7606C minimum CONVST high time.
-#define CONVST_PULSE_COUNTS      1000u
-
-/* Smallest legal Timer A period, derived rather than guessed.
- * PWM1_SetDutyCycle() clamps duty to [PWM_DUTY_MIN, PWM_DUTY_MAX] and splits the
- * on-time about the centre, so the smallest compare it can ever emit is
- * period * (0.5 - PWM_DUTY_MAX/2). The HRTIM compare registers have a minimum
- * legal value of 0x60, so the period must be at least that much larger.
- *
- * At PWM_DUTY_MAX = 0.95 this works out to 96 / 0.025 = 3840 counts.
- *
- * This bound survives the compare-grid quantization PWM1_SetDutyCycle() applies,
- * which is not obvious: snapping the centre DOWN to a grid multiple moves the
- * earlier compare up to (granularity - 1) ticks closer to zero, but the on-time is
- * snapped by the same grid and its ceiling truncated, which gives the margin back.
- * Swept exhaustively over periods 2000-8000 against the full duty range: the
- * highest period that can drive CMP1 below HRTIM_COMPARE_MIN is 3775, so 3840
- * holds - with 65 ticks to spare, which is thin. Re-run that sweep before changing
- * PWM_COMPARE_GRANULARITY, PWM_DUTY_MAX, or the compare arithmetic. */
-#define HRTIM_COMPARE_MIN           0x60u
-#define HRTIM_PERIOD_COUNTS_MIN \
-    ((uint32_t)((float)HRTIM_COMPARE_MIN / ((float)0.5 - (PWM_DUTY_MAX / (float)2)) + (float)0.5))
-#define HRTIM_PERIOD_COUNTS_MAX     0xFFFFu
 
 // PA8/HRTIM_CHB2 alternate function.
 // TODO VERIFY against the STM32H747 datasheet / CubeMX: PA8's HRTIM1 AF number
@@ -118,7 +94,7 @@ void MX_HRTIM_Init(void)
   }
   pTimeBaseCfg.Period = PWM_PERIOD_COUNTS_DEFAULT;
   pTimeBaseCfg.RepetitionCounter = 0x00;
-  pTimeBaseCfg.PrescalerRatio = PWM_TIMER_PRESCALER_BOOT;
+  pTimeBaseCfg.PrescalerRatio = PWM_TIMER_CKPSC_BOOT;
   pTimeBaseCfg.Mode = HRTIM_MODE_CONTINUOUS;
   if (HAL_HRTIM_TimeBaseConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_A, &pTimeBaseCfg) != HAL_OK)
   {
@@ -204,12 +180,13 @@ void MX_HRTIM_Init(void)
   {
     Error_Handler();
   }
-  pTimeBaseCfg.PrescalerRatio = CONVST_TIMER_PRESCALER;
+  pTimeBaseCfg.Period = CONVST_PERIOD_COUNTS_BOOT;
+  pTimeBaseCfg.PrescalerRatio = CONVST_TIMER_CKPSC_BOOT;
   if (HAL_HRTIM_TimeBaseConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_B, &pTimeBaseCfg) != HAL_OK)
   {
     Error_Handler();
   }
-  pCompareCfg.CompareValue = CONVST_PULSE_COUNTS;
+  pCompareCfg.CompareValue = CONVST_PULSE_COUNTS_BOOT;
   if (HAL_HRTIM_WaveformCompareConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_B, HRTIM_COMPAREUNIT_1, &pCompareCfg) != HAL_OK)
   {
     Error_Handler();
@@ -310,105 +287,87 @@ void HAL_HRTIM_MspDeInit(HRTIM_HandleTypeDef* hrtimHandle)
 
 /* USER CODE BEGIN 1 */
 
-/* Timer A period actually programmed, in count-clock ticks. Cached rather than
- * read back from PERxR, because by the time anything wants it the compare preload
- * (PREEN) is enabled and a read of PERxR returns the shadow register, not the
- * active one. Seeded with the compile-time default so it is valid even if
+/* The time base actually in force. Cached rather than read back from the
+ * registers, because by the time anything wants it the compare preload (PREEN)
+ * is enabled and a read of PERxR returns the shadow register, not the active
+ * one. Seeded with the compile-time defaults so it is valid even if
  * HRTIM_ApplyBootConfig() has not run. */
-static uint32_t m_period_ticks = PWM_PERIOD_COUNTS_DEFAULT;
+static timebase_t m_timebase;
+static uint8_t    m_timebase_valid = 0u;
+
+const timebase_t *HRTIM_GetTimebase(void)
+{
+  if (!m_timebase_valid)
+  {
+    timebase_request_t defaults = { PWM_CLOCK_DIVIDER_POWER_DEFAULT,
+                                    PWM_PERIOD_COUNTS_DEFAULT,
+                                    ADC_FREQ_DIVIDER_DEFAULT,
+                                    REGULATION_DIVIDER_DEFAULT };
+    timebase_derive(&defaults, &m_timebase);
+    m_timebase_valid = 1u;
+  }
+  return &m_timebase;
+}
 
 uint32_t HRTIM_GetPeriodTicks(void)
 {
-  return m_period_ticks;
+  return HRTIM_GetTimebase()->period_counts;
 }
 
 void HRTIM_ApplyBootConfig(void)
 {
-  // Boot-time frequency configuration placed in shared memory by CM4 (from the
-  // datastream parameters), read ONCE here.
-  //   pwm_clock_prescaler    -> HRTIM Timer A CKPSC, 0..7. Sets the count clock,
-  //                             i.e. the duty resolution - not the frequency.
-  //   pwm_period_counts      -> HRTIM Timer A period. THIS is what sets F_PWM.
-  //   adc_freq_divider_power -> ADC divider exponent: N = 2^power. Timer B runs
-  //                             `power` prescaler steps coarser than Timer A, so
-  //                             it rolls over once every N PWM periods.
-  uint32_t pwm_presc = SHARED.pwm_clock_prescaler;
-  uint32_t adc_power = SHARED.adc_freq_divider_power;
-  uint32_t period    = SHARED.pwm_period_counts;
+  // Boot-time timing configuration placed in shared memory by CM4 (from the
+  // datastream parameters), read ONCE here. All of the arithmetic, validation
+  // and fallback logic lives in timebase.c; this function is the adapter that
+  // programs what comes back and publishes the result.
+  timebase_request_t request;
+  request.clock_divider_power = SHARED.pwm_clock_divider_power;
+  request.period_counts       = SHARED.pwm_period_counts;
+  request.adc_divider         = SHARED.adc_freq_divider;
+  request.regulation_divider  = SHARED.regulation_divider;
 
-  // Validate, and fall back to the compile-time defaults rather than refusing to
-  // boot. These values originate in flash-backed parameters, so a bad one must not
-  // be able to brick the controller - and the operator can see what actually took
-  // in the PWM_FREQUENCY / ADC_FREQUENCY registers published at the end of this
-  // function.
-  //
-  // CKPSC is a 3-bit field, so Timer A must be 0..7 AND Timer B's coarser
-  // prescaler (Timer A + power) must still fit in it - that second condition is
-  // what really limits N for a given Timer A prescaler.
-  if ((pwm_presc > HRTIM_PRESCALERRATIO_DIV4) ||
-      ((pwm_presc + adc_power) > HRTIM_PRESCALERRATIO_DIV4))
-  {
-    pwm_presc = PWM_CLOCK_PRESCALER_DEFAULT;
-    adc_power = ADC_FREQ_DIVIDER_POWER_DEFAULT;
-  }
+  timebase_derive(&request, &m_timebase);
+  m_timebase_valid = 1u;
 
-  // The period must fit the 16-bit register, must leave the duty clamp enough
-  // room to emit a legal compare (see HRTIM_PERIOD_COUNTS_MIN), and must exceed
-  // the CONVST pulse width or Timer B's output would never be reset.
-  if ((period < HRTIM_PERIOD_COUNTS_MIN) ||
-      (period > HRTIM_PERIOD_COUNTS_MAX) ||
-      (period <= CONVST_PULSE_COUNTS))
-  {
-    period = PWM_PERIOD_COUNTS_DEFAULT;
-  }
-
-  uint32_t timerA_presc = pwm_presc;
-  uint32_t timerB_presc = pwm_presc + adc_power;
-
-  // Re-apply both time bases with the requested prescaler and period, in
-  // continuous mode as MX_HRTIM_Init() did. Both timers get the SAME period value
-  // - that is what makes their period-ends coincide, with Timer B's coarser
-  // prescaler providing the exact N x division. Safe here because the counters are
-  // still stopped (PWM_Start runs later) and TimeBaseConfig does not touch the
-  // output/compare setup.
-  m_period_ticks = period;   // cached for PWM1_SetDutyCycle (see HRTIM_GetPeriodTicks)
-
+  // Re-apply both time bases, in continuous mode as MX_HRTIM_Init() did. Timer B
+  // carries a period of N x Timer A's, which is what makes their period ends
+  // coincide. Safe here because the counters are still stopped (PWM_Start runs
+  // later) and TimeBaseConfig does not touch the output/compare setup.
   HRTIM_TimeBaseCfgTypeDef pTimeBaseCfg = {0};
-  pTimeBaseCfg.Period            = period;
   pTimeBaseCfg.RepetitionCounter = 0x00;
   pTimeBaseCfg.Mode              = HRTIM_MODE_CONTINUOUS;
 
-  pTimeBaseCfg.PrescalerRatio = timerA_presc;
+  pTimeBaseCfg.Period         = m_timebase.pwm_period;
+  pTimeBaseCfg.PrescalerRatio = m_timebase.pwm_ckpsc;
   if (HAL_HRTIM_TimeBaseConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_A, &pTimeBaseCfg) != HAL_OK)
   {
     Error_Handler();
   }
-  pTimeBaseCfg.PrescalerRatio = timerB_presc;
+
+  pTimeBaseCfg.Period         = m_timebase.convst_period;
+  pTimeBaseCfg.PrescalerRatio = m_timebase.convst_ckpsc;
   if (HAL_HRTIM_TimeBaseConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_B, &pTimeBaseCfg) != HAL_OK)
   {
     Error_Handler();
   }
 
-  // Compute the ACTUAL achieved frequencies and publish them for CM4 to display.
-  //   f_HRCK = f_HRTIM * 32 / 2^CKPSC   (finer prescaler => faster count clock)
-  //   F_PWM  = f_HRCK / period
-  //   ADC    = F_PWM / N,   N = 2^adc_power
-  //   REG    = ADC   / M,   M = regulation_divider (0 => firmware default)
-  float f_hrck   = HRTIM_KERNEL_CLOCK_HZ * 32.0f / (float)(1u << timerA_presc);
-  float f_pwm    = f_hrck / (float)period;
-  uint32_t n_adc = (1u << adc_power);
-  float f_adc    = f_pwm / (float)n_adc;
-
-  uint32_t m_reg = SHARED.regulation_divider;
-  if (m_reg == 0u)
+  // CONVST high time. Expressed in nanoseconds and converted by timebase.c using
+  // Timer B's own count clock, which varies with the divider steps the CONVST
+  // period search chose.
+  HRTIM_CompareCfgTypeDef pCompareCfg = {0};
+  pCompareCfg.CompareValue = m_timebase.convst_compare;
+  if (HAL_HRTIM_WaveformCompareConfig(&hhrtim, HRTIM_TIMERINDEX_TIMER_B,
+                                      HRTIM_COMPAREUNIT_1, &pCompareCfg) != HAL_OK)
   {
-    m_reg = REGULATION_DIVIDER_DEFAULT;
+    Error_Handler();
   }
-  float f_reg = f_adc / (float)m_reg;
 
-  SHARED.pwm_frequency        = f_pwm;
-  SHARED.adc_frequency        = f_adc;
-  SHARED.regulation_frequency = f_reg;
+  // Publish the ACHIEVED frequencies for CM4 to display. When something was
+  // rejected these are the fallback's frequencies, which is the whole point:
+  // they show what took, not what was asked for.
+  SHARED.pwm_frequency        = m_timebase.pwm_frequency;
+  SHARED.adc_frequency        = m_timebase.adc_frequency;
+  SHARED.regulation_frequency = m_timebase.regulation_frequency;
 
   // ---- Timer A compare preload -------------------------------------------
   // Make PWM1_SetDutyCycle()'s compare writes latch at the period boundary

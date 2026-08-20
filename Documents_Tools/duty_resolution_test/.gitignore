@@ -1,0 +1,8 @@
+# Build products and generated output - regenerate with ./build.sh
+dr
+dr_div2
+dr_p1000
+*.exe
+modulator_sequence.csv
+out.txt
+build_out.txt

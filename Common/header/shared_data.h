@@ -90,22 +90,26 @@ typedef struct
                                           // 0 => CM7 uses REGULATION_DIVIDER_DEFAULT.
                                           // Seeded at boot from REGULATION_FREQ_DIVIDER.
 
-    /* Boot-time PWM/ADC frequency configuration. Written ONCE by CM4 before it
-     * releases CM7 (from the datastream parameters); CM7 applies them to the
-     * HRTIM at startup and never re-reads them. See HRTIM_ApplyBootConfig().
-     * The full chain is documented in application_config.h:
-     *   f_HRCK = f_CPU*32 / 2^prescaler ; F_PWM = f_HRCK / period
-     *   F_ADC  = F_PWM / 2^adc_power    ; F_REG = F_ADC  / regulation_divider  */
-    volatile uint32_t pwm_clock_prescaler;    // HRTIM Timer A CKPSC, 0..7
-                                              // (0=MUL32 ... 5=DIV1 ... 7=DIV4).
-                                              // Sets the count clock, i.e. the duty
-                                              // resolution - NOT the frequency.
-    volatile uint32_t pwm_period_counts;      // HRTIM Timer A period, in count-clock
-                                              // ticks. This is what sets F_PWM.
-    volatile uint32_t adc_freq_divider_power; // ADC sample rate = F_PWM / N, with
-                                              // N = 2^this (Timer B runs this many
-                                              // prescaler steps coarser than Timer A,
-                                              // so pwm_clock_prescaler + this <= 7).
+    /* Boot-time timing configuration. Written ONCE by CM4 before it releases CM7
+     * (from the datastream parameters); CM7 applies it to the HRTIM at startup
+     * and never re-reads it. See HRTIM_ApplyBootConfig() and timebase.h.
+     * The full chain is documented in timebase_config.h:
+     *   count clock = 480 MHz / 2^p  ;  F_PWM = count clock / period counts
+     *   F_ADC       = F_PWM / N      ;  F_REG = F_ADC / M                     */
+    volatile uint32_t pwm_clock_divider_power; // p: count clock = kernel / 2^p,
+                                               // 0..2. Sets how coarse a count-clock
+                                               // tick is - NOT the frequency. Zero is
+                                               // the undivided clock, so an
+                                               // unconfigured block is already right.
+    volatile uint32_t pwm_period_counts;       // HRTIM Timer A period, in count-clock
+                                               // ticks. This is what sets F_PWM, and
+                                               // it is also the number of duty steps.
+    volatile uint32_t adc_freq_divider;        // N: the ADC converts once every N PWM
+                                               // periods, so F_ADC = F_PWM / N. A
+                                               // plain count, 1..128 - it lives on
+                                               // Timer B's period register, not on a
+                                               // clock divider, so it is not confined
+                                               // to powers of two.
 
     /* Setpoint function generator. While waveform_mode is non-zero CM7 synthesises
      * the output-voltage reference from these instead of using vout_setpoint:

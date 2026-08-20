@@ -528,13 +528,13 @@ void dsInitializeParameters(ds_parameters_t * parList)
     // application_config.h, which are the single definition of these defaults -
     // do NOT write literals here, or the runtime defaults and CM7's compile-time
     // fallbacks will drift apart:
-    //   f_HRCK = f_CPU*32 / 2^PWM_CLOCK_PRESCALER   (count clock / duty resolution)
-    //   F_PWM  = f_HRCK / PWM_PERIOD_COUNTS         (240.000 kHz at the defaults)
-    //   F_ADC  = F_PWM  / 2^ADC_FREQ_DIVIDER_POWER  (  7.500 kHz)
-    //   F_REG  = F_ADC  / REGULATION_FREQ_DIVIDER   (  1.875 kHz)
-    parList->byName.PWM_CLOCK_PRESCALER                = PWM_CLOCK_PRESCALER_DEFAULT;
+    //   count clock = 480 MHz / 2^PWM_CLOCK_DIVIDER_POWER  (480 MHz at the defaults)
+    //   F_PWM  = count clock / PWM_PERIOD_COUNTS           (240.000 kHz)
+    //   F_ADC  = F_PWM  / ADC_FREQ_DIVIDER                 (  7.500 kHz)
+    //   F_REG  = F_ADC  / REGULATION_FREQ_DIVIDER          (  1.875 kHz)
+    parList->byName.PWM_CLOCK_DIVIDER_POWER            = PWM_CLOCK_DIVIDER_POWER_DEFAULT;
     parList->byName.PWM_PERIOD_COUNTS                  = PWM_PERIOD_COUNTS_DEFAULT;
-    parList->byName.ADC_FREQ_DIVIDER_POWER             = ADC_FREQ_DIVIDER_POWER_DEFAULT;
+    parList->byName.ADC_FREQ_DIVIDER                   = ADC_FREQ_DIVIDER_DEFAULT;
     parList->byName.REGULATION_FREQ_DIVIDER            = REGULATION_DIVIDER_DEFAULT;
 
 //    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
