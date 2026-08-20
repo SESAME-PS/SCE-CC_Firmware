@@ -40,6 +40,18 @@ harness_family_t *harness_family(const char *id, const char *title)
     return f;
 }
 
+int harness_verdict(void)
+{
+    for (int i = 0; i < g_family_count; i++)
+    {
+        if (g_families[i].failed != 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int harness_report(void)
 {
     long total_ran = 0, total_failed = 0;

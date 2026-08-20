@@ -31,6 +31,7 @@ PWM_FREQUENCY,Hz,RO,Buck PWM switching frequency actually achieved. Set at boot 
 ADC_FREQUENCY,Hz,RO,AD7606C sample rate actually achieved: PWM_FREQUENCY / ADC_FREQ_DIVIDER.
 REGULATION_FREQUENCY,Hz,RO,Voltage-regulator control-loop update rate actually achieved: ADC_FREQUENCY / REGULATION_FREQ_DIVIDER.
 ACTIVE_SETPOINT,V,RO,Output voltage reference the regulator is actually tracking: the waveform generator output when WAVEFORM_MODE is set, otherwise V_PS_SETPOINT.
+MODULATOR_UNDERRUNS,,RO,PWM periods in which the duty modulator did not run and the hardware repeated the previous applied duty. Counted since the regulator was last enabled. Expected to be zero; a growing value means the modulator is being starved and the converter is losing duty resolution with no other symptom.
 I_PS_SETPOINT,A,RW,Target power-supply output current.
 V_PS_SETPOINT,V,RW,Target power-supply output voltage.
 FEEDFORWARD_GAIN,,RW,Scales the regulator feed-forward duty term (duty_ff = this x setpoint / V_DC_LINK). 1 applies the full ideal buck duty open-loop; 0 disables the feed-forward and leaves a pure PI loop. Clamped to 0-2. Defaults to 1.

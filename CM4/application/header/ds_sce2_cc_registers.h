@@ -62,6 +62,7 @@ typedef struct PACKED
     float           ADC_FREQUENCY;    /* Hz */
     float           REGULATION_FREQUENCY;    /* Hz */
     float           ACTIVE_SETPOINT;    /* V */
+    uint32_t        MODULATOR_UNDERRUNS;
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */

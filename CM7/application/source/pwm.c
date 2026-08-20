@@ -1,7 +1,8 @@
 /*
  * pwm.c
  *
- * Application-level control of the HRTIM PWM output (Timer A, channels TA1/TA2).
+ * Application-level control of the HRTIM PWM output (Timer A, channels TA1/TA2),
+ * and the duty modulator that runs on top of it.
  *
  * Created: 21/7/2026
  *  Author: Sofian.jafar
@@ -10,11 +11,86 @@
 #include "pwm.h"
 #include "hrtim.h"
 #include "application_config.h"
+#include "duty_modulator.h"
 
 #include <math.h>
 
-static uint16_t HRTIM1_Period_Value = PWM_PERIOD_COUNTS_DEFAULT;
-static uint16_t HRTIM1_Center_Value = PWM_PERIOD_COUNTS_DEFAULT / 2u;
+#define PWM_TIMER   HRTIM_TIMERINDEX_TIMER_A
+
+static uint32_t m_period_counts = PWM_PERIOD_COUNTS_DEFAULT;
+
+/* ---------------------------------------------------------------------------
+ * Control loop -> modulator handoff
+ *
+ * Two slots and one index. The control loop fills the slot the modulator is NOT
+ * reading and then stores the index, which is a single aligned 32-bit write and
+ * therefore the commit point: the modulator either sees the old index and the
+ * old slot, or the new index and the fully-written new slot, and never a mixture.
+ * No critical section, so the control loop never has to disable the interrupt
+ * that is doing the actuating.
+ *
+ * Two slots are enough because a control iteration is 128 PWM periods apart at
+ * the defaults - the writer cannot lap the reader.
+ * ---------------------------------------------------------------------------*/
+static duty_command_t     m_command[2];
+static volatile uint32_t  m_command_index = 0u;
+
+static duty_modulator_t   m_modulator;
+
+/* Which command the interrupt programmed the leading compare for. The leading
+ * compare only changes when the control loop publishes a new command, so this
+ * saves a register write on the other 127 periods out of 128 - and, more to the
+ * point, keeps the two compares consistent with each other: writing the leading
+ * one from the control loop and the trailing one from the interrupt would let a
+ * period start with one duty's leading edge and another duty's trailing edge. */
+static uint32_t m_command_index_applied = 0xFFFFFFFFu;
+
+/* Modulator progress, for underrun accounting. m_periods_serviced is written by
+ * the modulator interrupt and read by the control loop; a single aligned 32-bit
+ * word, so the read is atomic and needs no lock. The other two are touched only
+ * by the control loop. */
+static volatile uint32_t m_periods_serviced = 0u;
+static uint32_t          m_periods_previous = 0u;
+static uint32_t          m_underruns        = 0u;
+static uint8_t           m_accounting_primed = 0u;
+
+/* ---------------------------------------------------------------------------
+ * Interrupt priorities
+ *
+ * The whole preemption ordering for the fast path, in one place. The HAL's own
+ * MX_*_Init() functions set their own priorities from the .ioc, and this
+ * deliberately overrides them: keeping the ordering in four generated files
+ * would mean the next CubeMX regeneration silently reshuffles the control path.
+ *
+ *   0  modulator (HRTIM Timer A repetition)   - must never be starved; it has
+ *      one PWM period to run in, and the control loop below it occupies the CPU
+ *      for a significant fraction of one.
+ *   1  ADC DMA complete, ADC busy             - the control loop itself
+ *   2  SPI2                                   - the ADC transfer
+ *
+ * The relative order of the ADC and SPI interrupts is unchanged; they have both
+ * moved down one level to make room at the top.
+ * ---------------------------------------------------------------------------*/
+#define PWM_IRQ_PRIORITY_MODULATOR   0u
+#define PWM_IRQ_PRIORITY_ADC         1u
+#define PWM_IRQ_PRIORITY_SPI         2u
+
+static void PWM_ApplyInterruptPriorities(void)
+{
+  HAL_NVIC_SetPriority(HRTIM1_TIMA_IRQn, PWM_IRQ_PRIORITY_MODULATOR, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, PWM_IRQ_PRIORITY_ADC, 0);
+  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, PWM_IRQ_PRIORITY_ADC, 0);
+  HAL_NVIC_SetPriority(EXTI1_IRQn, PWM_IRQ_PRIORITY_ADC, 0);
+  HAL_NVIC_SetPriority(SPI2_IRQn, PWM_IRQ_PRIORITY_SPI, 0);
+}
+
+/* Programs both compares from a command directly, for use while the modulator
+ * interrupt is not yet running. */
+static void PWM_WriteCompares(const duty_command_t *command)
+{
+  hhrtim.Instance->sTimerxRegs[PWM_TIMER].CMP1xR = command->cmp_lead;
+  hhrtim.Instance->sTimerxRegs[PWM_TIMER].CMP2xR = command->cmp_trail_base;
+}
 
 void PWM_Init(void)
 {
@@ -22,14 +98,26 @@ void PWM_Init(void)
   // HRTIM_ApplyBootConfig() runs before this and enables the compare preload
   // (PREEN), after which a read of PERxR returns the shadow register rather than
   // the active one - so a read-back here could silently scale every duty cycle.
-  HRTIM1_Period_Value = (uint16_t)HRTIM_GetPeriodTicks();
-  HRTIM1_Center_Value = HRTIM1_Period_Value / 2u; // center-aligned: pulse straddles the midpoint
+  m_period_counts = HRTIM_GetPeriodTicks();
+
+  PWM_ApplyInterruptPriorities();
+
+  duty_modulator_reset(&m_modulator);
+  m_periods_serviced  = 0u;
+  m_periods_previous  = 0u;
+  m_underruns         = 0u;
+  m_accounting_primed = 0u;
 
   // Leave the compare registers holding the narrowest legal pulse rather than
   // the placeholder values MX_HRTIM_Init() wrote. Nothing switches on them until
   // PWM_EnableOutputs(), but if anything ever does, it should be a duty this
-  // firmware chose.
-  PWM1_SetDutyCycle(PWM_DUTY_MIN);
+  // firmware chose. The modulator interrupt is not running yet, so the compares
+  // are programmed directly here.
+  duty_command_from_duty(m_period_counts, PWM_DUTY_MIN, &m_command[0]);
+  m_command[1] = m_command[0];
+  m_command_index = 0u;
+  m_command_index_applied = 0u;
+  PWM_WriteCompares(&m_command[0]);
 }
 
 void PWM_Start(void)
@@ -42,6 +130,21 @@ void PWM_Start(void)
   // so they start on the same cycle and stay phase-locked (Timer B's period is an
   // exact N x multiple of Timer A's - see timebase.h).
   HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A | HRTIM_TIMERID_TIMER_B);
+
+  // Run the modulator from Timer A's repetition event. The repetition counter is
+  // 0, so this fires once per PWM period.
+  //
+  // An interrupt rather than a DMA-fed pattern buffer: it costs more CPU on a
+  // core that is otherwise idle, and buys a FIXED one-period actuation latency
+  // instead of a variable multi-period one, no DMA stream, no refill race, and a
+  // resolution that is not capped by a pattern length. See
+  // docs/adr/0002-modulate-the-duty-in-an-interrupt-not-a-dma-pattern.md.
+  //
+  // Enabled here, in application code, rather than in the generated interrupt
+  // file: the NVIC enable already lives in a user-code block in hrtim.c, and the
+  // code generator produces no handler for this event.
+  __HAL_HRTIM_TIMER_CLEAR_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
+  __HAL_HRTIM_TIMER_ENABLE_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
 }
 
 void PWM_EnableOutputs(void)
@@ -60,54 +163,105 @@ void PWM_DisableOutputs(void)
   HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
 }
 
+void PWM_ResetModulator(void)
+{
+  // The modulator interrupt has been running since PWM_Start() - it does not
+  // wait for the regulator - so it owns m_modulator and the period count while
+  // it is enabled. Mask it rather than reset underneath it: a torn reset would
+  // leave a stale residue, which is harmless for the excursion bound but means
+  // the reset silently did not happen.
+  //
+  // Masking for the few instructions below costs at most one unmodulated PWM
+  // period, and the buck outputs are still off at this point - Regulator_Enable()
+  // turns them on after this returns.
+  __HAL_HRTIM_TIMER_DISABLE_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
+
+  duty_modulator_reset(&m_modulator);
+
+  // Restart the underrun accounting with it. The count is per-run rather than
+  // cumulative: what it is for is spotting a change that starts starving the
+  // modulator, and a figure that carries across every enable/disable cycle since
+  // boot makes that harder to see, not easier.
+  m_periods_previous  = m_periods_serviced;
+  m_underruns         = 0u;
+  m_accounting_primed = 0u;
+
+  __HAL_HRTIM_TIMER_CLEAR_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
+  __HAL_HRTIM_TIMER_ENABLE_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
+}
+
+uint32_t PWM_CheckModulatorProgress(uint32_t regulation_divider)
+{
+  uint32_t now     = m_periods_serviced;      // single atomic read
+  uint32_t elapsed = now - m_periods_previous; // wrap-safe
+  m_periods_previous = now;
+
+  // The first iteration after a reset has no previous count to compare against -
+  // the loop starts at an arbitrary point in the ADC window.
+  if (!m_accounting_primed)
+  {
+    m_accounting_primed = 1u;
+    return m_underruns;
+  }
+
+  // One control iteration should span exactly N x M PWM periods: N per ADC
+  // sample, M samples per iteration.
+  uint32_t expected = HRTIM_GetTimebase()->adc_divider * regulation_divider;
+
+  if (elapsed < expected)
+  {
+    m_underruns += (expected - elapsed);
+  }
+  return m_underruns;
+}
+
 void PWM1_SetDutyCycle(float dutyCycle)
 {
-  // Limits shared with timebase_config.h, where they also bound the shortest
-  // legal PWM period (timebase_period_counts_min).
-  dutyCycle = fmaxf(PWM_DUTY_MIN, fminf(dutyCycle, PWM_DUTY_MAX));
+  // Turn the commanded duty into the compare values and the modulator's
+  // fractional input. The duty clamp - including the margin that keeps every
+  // INDIVIDUAL pulse inside the limits rather than only their average - is
+  // applied in here, at command time, so it costs the interrupt nothing.
+  uint32_t next = 1u - m_command_index;
 
-  // Total on-time in count-clock ticks. Every count is a real tick now, so this
-  // is a plain rounding to the nearest tick - rounding to nearest rather than
-  // truncating halves the mean duty error.
-  uint32_t width = (uint32_t)((float)HRTIM1_Period_Value * dutyCycle + 0.5f);
+  duty_command_from_duty(m_period_counts, dutyCycle, &m_command[next]);
 
-  // Rounding to NEAREST above can land half a tick outside the duty clamp. Only
-  // the ceiling is re-applied, and the asymmetry is deliberate:
-  //
-  //   MAX is hard. Over-shooting it is the direction that puts extra energy into
-  //   the power stage, so the on-time is truncated and the achieved duty is
-  //   guaranteed <= PWM_DUTY_MAX (up to one tick below it at worst).
-  //
-  //   MIN is honoured to within half a tick. Forcing it exactly is not worth it:
-  //   PWM_DUTY_MIN is a float32 fractionally ABOVE 0.05, so rounding the floor up
-  //   costs a whole extra tick for no benefit. The things the floor actually
-  //   protects - a compare above the register minimum and a non-degenerate pulse -
-  //   are guaranteed by timebase_period_counts_min() instead, and rounding down
-  //   can only make the pulse narrower, which relaxes both.
-  uint32_t width_max = (uint32_t)((float)HRTIM1_Period_Value * PWM_DUTY_MAX);
-  if (width > width_max) { width = width_max; }
+  // Publishing the index is the commit. Everything the modulator will read has
+  // been written by the time this store lands.
+  m_command_index = next;
+}
 
-  // Split the on-time either side of the centre.
-  //
-  // Splitting as (floor, ceil) of half the width - rather than forcing both
-  // halves equal - is what buys the last bit of duty resolution. Equal halves can
-  // only ever produce EVEN widths, so the duty quantum would be two ticks;
-  // allowing the two sides to differ by one tick makes odd widths reachable too,
-  // halving the quantum to one tick in the period.
-  //
-  // The cost is that odd widths sit off-centre by half a tick - about 1 ns in a
-  // 4.17 us period. That is deliberate, and far cheaper than moving only one
-  // edge: a true single-edge scheme would walk the switching transition towards
+/* ---------------------------------------------------------------------------
+ * The modulator interrupt.
+ *
+ * Fires on Timer A's repetition event, once per PWM period, at the period
+ * boundary - which is also the moment the preloaded compares transfer from the
+ * shadow to the active registers. So what is written here takes effect at the
+ * NEXT boundary: a fixed one-period actuation delay, 4.17 us at the default
+ * switching frequency, known in advance rather than varying with when the
+ * control loop happened to run.
+ *
+ * Defined here rather than in stm32h7xx_it.c because that file is generated and
+ * the code generator produces no handler for this event.
+ * ---------------------------------------------------------------------------*/
+void HRTIM1_TIMA_IRQHandler(void)
+{
+  hhrtim.Instance->sTimerxRegs[PWM_TIMER].TIMxICR = HRTIM_TIM_IT_REP;
+
+  uint32_t index = m_command_index;             // single atomic read
+  const duty_command_t *command = &m_command[index];
+
+  if (index != m_command_index_applied)
+  {
+    m_command_index_applied = index;
+    hhrtim.Instance->sTimerxRegs[PWM_TIMER].CMP1xR = command->cmp_lead;
+  }
+
+  // Only the trailing edge is modulated. That keeps the moving edge away from
   // the period boundary, which is where Timer B fires the ADC CONVST precisely
-  // because it is the quiet zone (see hrtim.c).
-  uint32_t before = width / 2u;
-  uint32_t after  = width - before;
+  // because it is the quiet zone between centre-aligned switching edges. The
+  // cost is that the pulse centre wobbles by at most half a count.
+  hhrtim.Instance->sTimerxRegs[PWM_TIMER].CMP2xR =
+      duty_modulator_step(&m_modulator, command);
 
-  // Set new compare values for Timer A outputs 1 and 2. Timer A's compare
-  // registers are preloaded (HRTIM_ApplyBootConfig sets PREEN + TRSTU), so these
-  // two writes go to the shadow registers and transfer together on the next
-  // counter roll-over. That makes the pair atomic and the duty change aligned to
-  // a period boundary, so this may be called at any point in the PWM period.
-  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP1xR = HRTIM1_Center_Value - before;
-  hhrtim.Instance->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CMP2xR = HRTIM1_Center_Value + after;
+  m_periods_serviced++;
 }

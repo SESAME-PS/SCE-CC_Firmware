@@ -33,7 +33,34 @@ void PWM_EnableOutputs(void);
 void PWM_DisableOutputs(void);
 
 /* Sets the center-aligned duty cycle (0.0-1.0) on Timer A outputs TA1/TA2.
- * Clamped internally to [PWM_DUTY_MIN, PWM_DUTY_MAX]. */
+ *
+ * The duty is a REAL number, not a whole number of counter ticks: the duty
+ * modulator varies the applied duty from one PWM period to the next so that
+ * their average is what was asked for, which is what lets the voltage loop
+ * settle instead of hunting between two adjacent tick values. See
+ * duty_modulator.h.
+ *
+ * Clamped internally to [PWM_DUTY_MIN, PWM_DUTY_MAX], with the modulator's
+ * excursion reserved at each end, so the limits bound every individual pulse and
+ * not merely their average.
+ *
+ * May be called at any point in the PWM period, from any context. */
 void PWM1_SetDutyCycle(float dutyCycle);
+
+/* Clears the modulator's residues, so a restart does not inherit the previous
+ * run's state, and restarts the underrun accounting. Call alongside the
+ * controller reset when the regulator is enabled. */
+void PWM_ResetModulator(void);
+
+/* Underrun accounting. Call once per control-loop iteration, passing the
+ * regulation divider M in force; returns the running count of PWM periods the
+ * modulator did not get to service since the last PWM_ResetModulator().
+ *
+ * A missed period costs a fraction of a duty quantum and does not accumulate, so
+ * nothing observable happens until many are missed - which is exactly why it is
+ * counted. Without this, a future change that lengthens a critical section or
+ * adds interrupt work would erode the resolution the modulator provides with no
+ * symptom to trace it by. */
+uint32_t PWM_CheckModulatorProgress(uint32_t regulation_divider);
 
 #endif /* PWM_H_ */

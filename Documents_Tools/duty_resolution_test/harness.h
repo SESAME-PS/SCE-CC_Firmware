@@ -35,6 +35,10 @@ harness_family_t *harness_family(const char *id, const char *title);
 /* Prints the per-family table. Returns 0 if every check passed. */
 int harness_report(void);
 
+/* The same verdict without the table, for the variant runs whose output is one
+ * summary line inside a comparison the table would bury. */
+int harness_verdict(void);
+
 /* Records one check. Prints nothing while it passes; prints the caller's
  * description for the first HARNESS_FAILURES_SHOWN failures in the family, then
  * only counts, so an exhaustive sweep that goes wrong does not bury the others. */

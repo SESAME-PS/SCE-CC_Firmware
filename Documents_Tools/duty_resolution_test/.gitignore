@@ -2,6 +2,9 @@
 dr
 dr_div2
 dr_p1000
+dr_o1
+dr_nodither
+dr_o1_nodither
 *.exe
 modulator_sequence.csv
 out.txt

@@ -164,6 +164,14 @@ typedef struct
                                           // the waveform output, or vout_setpoint when
                                           // the generator is off. Volts.
 
+    /* PWM periods in which the duty modulator did not get to run, so the hardware
+     * repeated the previous applied duty. Counted since the regulator was last
+     * enabled, not since boot. A missed period costs a fraction of a duty quantum
+     * and does not accumulate, so this staying at zero is the only evidence that
+     * the modulator is keeping up - and a non-zero value that grows is the only
+     * warning that something has started starving it. See pwm.h. */
+    volatile uint32_t modulator_underruns;
+
     /* Actual achieved frequencies, computed by CM7 from the boot config above and
      * published once at startup (HRTIM_ApplyBootConfig). CM4 mirrors these into
      * the PWM_FREQUENCY / ADC_FREQUENCY / REGULATION_FREQUENCY datastream

@@ -193,6 +193,10 @@ static void Regulator_AdvanceSetpoint(void)
 void Regulator_Enable(void)
 {
     controller_reset(&m_controller);
+    // The duty modulator carries state between PWM periods just as the
+    // integrator does, and for the same reason it must not inherit the previous
+    // run's residues.
+    PWM_ResetModulator();
     // Resume the waveform from its configured starting phase rather than from
     // wherever it happened to be when regulation was last stopped.
     waveform_restart(&m_waveform);
@@ -255,6 +259,10 @@ void Regulator_Update(void)
     SHARED.feedforward   = m_controller.feedforward;
     SHARED.proportional  = m_controller.proportional;
     SHARED.integrator    = m_controller.integrator;
+
+    // How many PWM periods the modulator missed since the loop was enabled. Zero
+    // is the expected value and the only reassuring one - see pwm.h.
+    SHARED.modulator_underruns = PWM_CheckModulatorProgress(m_active_divider);
 
     // The reference actually being tracked - the waveform output while the
     // generator runs, CM4's static setpoint otherwise.

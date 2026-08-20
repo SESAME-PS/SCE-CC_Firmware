@@ -139,6 +139,12 @@ static void readSharedData(void)
     REGS.byName.PWM_FREQUENCY        = SHARED.pwm_frequency;
     REGS.byName.ADC_FREQUENCY        = SHARED.adc_frequency;
     REGS.byName.REGULATION_FREQUENCY = SHARED.regulation_frequency;
+
+    // PWM periods the duty modulator did not get to service since the regulator
+    // was enabled. Expected to sit at zero; a value that grows means something on
+    // CM7 is starving the modulator, which shows up as lost duty resolution and
+    // nothing else. See CM7/application/header/pwm.h.
+    REGS.byName.MODULATOR_UNDERRUNS = SHARED.modulator_underruns;
 }
 
 /*
