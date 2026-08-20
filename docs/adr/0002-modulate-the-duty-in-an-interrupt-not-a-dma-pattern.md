@@ -1,0 +1,123 @@
+# 0002 — Modulate the duty in an interrupt, not a DMA pattern buffer
+
+Status: accepted
+Date: 2026-08-21
+
+## Context
+
+The buck's actuator is 33 times coarser than its sensor. One duty quantum is
+2.5 mV at the 5 V DC link; the AD7606C resolves 76.3 µV. There is no reachable
+duty that zeroes the error, so the integrator hunts between two adjacent applied
+duties at control-loop speed, and the wander lands inside the band the loop is
+supposed to regulate.
+
+The fix is to stop discarding the rounding remainder and instead vary the applied
+duty from one PWM period to the next so their average is the commanded duty,
+shaping the residual error to frequencies the output LC removes. That needs
+something to write a new trailing compare **every PWM period** — 240,000 times a
+second — while the control loop runs at 1.875 kHz.
+
+Two mechanisms can do that on this part.
+
+## Decision
+
+Run the modulator from HRTIM Timer A's repetition event as an **interrupt**, at
+the top preemption priority, writing one compare register per period.
+
+Second-order error feedback with dither, per the spec. Only the trailing compare
+is modulated; the leading one is fixed for the whole control period.
+
+## Alternatives rejected
+
+**A DMA-fed pattern buffer.** The control loop precomputes a block of applied
+duties and a DMA stream feeds them to the compare register on the repetition
+event, with no CPU involvement per period.
+
+Roughly five times cheaper on CPU. Rejected anyway, on four counts:
+
+- *Actuation latency becomes variable.* A new duty command can only take effect
+  when the DMA reaches the end of the current block, so the delay between the
+  loop commanding a duty and the converter applying it varies from one period to
+  a whole block. Phase budget is what the loop has least of here — the feedback
+  boxcar already spends 1.0 ms of group delay, about 36° at a 100 Hz crossover.
+  A variable delay cannot be compensated; a fixed one can. The interrupt gives a
+  fixed one-period delay, 4.17 µs, which is negligible and known.
+- *A refill race.* The loop has to write the next block while DMA reads the
+  current one, with correctness resting on the loop always winning. It usually
+  would. The failure mode when it does not is a stale block of duties applied to
+  a live power stage, and it would be load-dependent and hard to reproduce.
+- *It consumes a DMA stream.* Two are already spent on the ADC's SPI transfer.
+- *Resolution capped by pattern length.* The achievable sub-count resolution
+  becomes 1/(block length) rather than something the modulator's own arithmetic
+  sets.
+
+The CPU cost that the DMA option would have saved does not matter. CM7 runs the
+ADC transfer and the voltage loop and is otherwise idle; CM4 owns everything
+operator-facing. Spending a few percent of an idle core to make the actuation
+delay deterministic is the right way round.
+
+**First-order error feedback instead of second.** Simpler, and the excursion
+bound falls from three counts to two, which would shrink the clamp margin. The
+harness measures the cost of the simplification: an undithered first-order
+modulator holding certain constant duties parks an idle tone on the LC resonance,
+where the filter's Q amplifies rather than removes it — 0.476 counts² after the
+filter, against 0.0057 for second order. Second order is 83x better on exactly
+the metric that matters.
+
+**Modulating both edges.** Would keep the pulse perfectly centred. Rejected
+because it walks the switching transition towards the period boundary, and the
+period boundary is where Timer B fires the ADC CONVST **precisely because** it is
+the quiet zone between centre-aligned switching edges. Moving one edge costs half
+a count of centre wobble and keeps the sample instant clean.
+
+## Consequences
+
+- The modulator interrupt takes priority 0. The ADC DMA and ADC-busy interrupts
+  move to 1 and SPI2 to 2, preserving their relative order. This was necessary,
+  not cosmetic: the control loop previously occupied the top priority and runs
+  for a significant fraction of a PWM period, so it could have starved the thing
+  doing its actuating.
+- All four priorities are now set in `PWM_ApplyInterruptPriorities()` rather than
+  in four CubeMX-generated files, so a regeneration cannot silently reshuffle the
+  control path.
+- The handler is defined in `pwm.c`, not in the generated `stm32h7xx_it.c`: the
+  code generator produces no handler for this event, and the NVIC enable already
+  lives in a user-code block.
+- CPU cost, from the release build's disassembly: 26 instructions in the handler
+  (23 on the 127 periods out of 128 where the leading compare does not change)
+  plus 33 in `duty_modulator_step`, all single-precision VFP with no libm call
+  and one conditional branch. With Cortex-M7 exception entry and exit and the
+  lazy floating-point stacking the handler triggers, that is an estimated
+  130–140 cycles, about 285 ns, or roughly 7% of the core at a 4.17 µs period.
+  **This is an instruction count, not a measurement** — the on-rig procedure
+  covers measuring it.
+- Because the modulator degrades silently, the periods it services are counted
+  and the control loop checks that count advanced by exactly N × M. A running
+  underrun total is published as `MODULATOR_UNDERRUNS`.
+
+## The dither is the weak part of this decision
+
+The spec called for dither, on the grounds that a modulator with a constant input
+emits a strictly periodic pattern and that pattern can land on the LC resonance.
+Against the first-order baseline the harness confirms it: dither takes the worst
+amplified tone from 0.476 counts² to 0.0184, a factor of 26.
+
+But second order **alone** does better than dither does, and adding dither on top
+of second order makes every measured figure worse:
+
+| order | dither | worst in-band tone | worst amplified tone | seen by the loop |
+|---:|---|---|---|---|
+| 1 | off | 2.98e-08 | 4.760e-01 | 0.0215 |
+| 1 | on | 9.11e-05 | 1.835e-02 | 0.0637 |
+| 2 | off | 8.48e-09 | 5.721e-03 | 0.0092 |
+| 2 | **on** (shipped) | 8.83e-05 | 1.239e-02 | 0.0620 |
+
+Units are counts²; the last column is counts RMS. Once the second integrator is
+present, the dither's broadband noise floor costs more than the tones it
+suppresses — 2.2x worse at the resonance and 6.7x worse in what the loop sees.
+
+The spec's configuration ships, because reversing a documented design decision on
+the strength of a simulation is not a call to make inside the commit that
+implements it. Turning the dither off is `-DDUTY_MODULATOR_DITHER=0` and nothing
+else. The numbers above, and the rig measurement the procedure calls for, are
+what that decision should rest on.
