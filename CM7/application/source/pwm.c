@@ -24,16 +24,40 @@ void PWM_Init(void)
   // the active one - so a read-back here could silently scale every duty cycle.
   HRTIM1_Period_Value = (uint16_t)HRTIM_GetPeriodTicks();
   HRTIM1_Center_Value = HRTIM1_Period_Value / 2u; // center-aligned: pulse straddles the midpoint
+
+  // Leave the compare registers holding the narrowest legal pulse rather than
+  // the placeholder values MX_HRTIM_Init() wrote. Nothing switches on them until
+  // PWM_EnableOutputs(), but if anything ever does, it should be a duty this
+  // firmware chose.
+  PWM1_SetDutyCycle(PWM_DUTY_MIN);
 }
 
 void PWM_Start(void)
 {
-  // Start the PWM outputs (TA1/TA2) and the ADC CONVST output (TB2/PA8) together.
-  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2 | HRTIM_OUTPUT_TB2);
+  // Start the ADC CONVST output (TB2/PA8) ONLY. The buck outputs stay inactive
+  // until the regulator enables them - see PWM_EnableOutputs(). Sampling has to
+  // run first so the loop has fresh measurements the moment it starts.
+  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TB2);
   // Start Timer A (PWM) and Timer B (CONVST) counters in a single register write
   // so they start on the same cycle and stay phase-locked (Timer B's period is an
   // exact N x multiple of Timer A's - see timebase.h).
   HAL_HRTIM_WaveformCounterStart(&hhrtim, HRTIM_TIMERID_TIMER_A | HRTIM_TIMERID_TIMER_B);
+}
+
+void PWM_EnableOutputs(void)
+{
+  // Timer A keeps counting whether or not its outputs are enabled, so the duty
+  // last commanded is already in the active compare registers by now - the
+  // preload transfers on every roll-over, one PWM period after the write.
+  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
+}
+
+void PWM_DisableOutputs(void)
+{
+  // Both outputs go to their inactive level, which turns both switches off and
+  // leaves the phase node floating. Timer A keeps running, so CONVST stays
+  // phase-locked and the ADC keeps sampling with the power stage quiet.
+  HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
 }
 
 void PWM1_SetDutyCycle(float dutyCycle)

@@ -18,11 +18,22 @@
  * by PWM1_SetDutyCycle(). Call once after MX_HRTIM_Init(). */
 void PWM_Init(void);
 
-/* Starts the Timer A waveform outputs (TA1/TA2) and the Timer A counter. */
+/* Starts both counters and the ADC CONVST output (TB2/PA8) - but NOT the buck
+ * outputs, which stay inactive until PWM_EnableOutputs(). Sampling therefore
+ * runs before the power stage does, so the control loop has fresh measurements
+ * the moment it starts. */
 void PWM_Start(void);
 
+/* Enables and disables the buck outputs (TA1/TA2). The regulator owns these:
+ * enabling the loop enables the outputs, disabling it turns them off, so "off"
+ * means the power stage has stopped rather than frozen at its last duty.
+ * Disabled, both outputs sit at their inactive level - both switches off - while
+ * the counters and the ADC keep running. */
+void PWM_EnableOutputs(void);
+void PWM_DisableOutputs(void);
+
 /* Sets the center-aligned duty cycle (0.0-1.0) on Timer A outputs TA1/TA2.
- * Clamped internally to [0.05, 0.95]. */
+ * Clamped internally to [PWM_DUTY_MIN, PWM_DUTY_MAX]. */
 void PWM1_SetDutyCycle(float dutyCycle);
 
 #endif /* PWM_H_ */

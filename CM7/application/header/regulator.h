@@ -61,11 +61,15 @@ void Regulator_SetPeriod(float ts);
  * into the fixed-point increments the control loop consumes. */
 void Regulator_ApplyConfig(void);
 
-/* Enables/disables the closed voltage loop. Disabling leaves PWM1 at its last
- * commanded duty cycle; enabling clears the controller's integrator state and
- * restarts the waveform generator from its configured starting phase. Thread
- * context only - enabling evaluates the generator once to prime the first
- * reference, which is only safe while the loop is still stopped. */
+/* Enables/disables the closed voltage loop AND the buck outputs with it.
+ * Enabling clears the controller's integrator state, restarts the waveform
+ * generator from its configured starting phase, commands the narrowest legal
+ * pulse, and only then lets the power stage switch. Disabling stops the loop and
+ * turns the outputs off, so the power stage stops rather than freezing at its
+ * last commanded duty. The ADC keeps sampling either way - it is started by
+ * PWM_Start() and never gated on the regulator. Thread context only - enabling
+ * evaluates the generator once to prime the first reference, which is only safe
+ * while the loop is still stopped. */
 void Regulator_Enable(void);
 void Regulator_Disable(void);
 

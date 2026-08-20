@@ -202,16 +202,34 @@ void Regulator_Enable(void)
     // leftover setpoint and the whole waveform would shift one Ts late.
     // Calling the generator from thread context is safe only here: m_enabled is
     // still 0, so Regulator_OnAdcSample() bails out and the ADC ISR cannot be
-    // inside waveform_next() concurrently. Keep m_enabled = 1 last.
+    // inside waveform_next() concurrently - which is why m_enabled is set below
+    // this and not above it.
     Regulator_AdvanceSetpoint();
 
     m_sample_count = 0;
-    m_enabled      = 1;
+
+    // Command the narrowest legal pulse before the power stage goes live, so the
+    // first switching period runs on a duty this function chose rather than on
+    // whatever the compare registers were left holding by the previous run.
+    PWM1_SetDutyCycle(PWM_DUTY_MIN);
+
+    m_enabled = 1;
+
+    // LAST: let the power stage switch. Everything the loop needs is in place by
+    // now, and the ADC has been sampling since PWM_Start(), so the first loop
+    // iteration acts on a fresh measurement rather than on a stale one.
+    PWM_EnableOutputs();
 }
 
 void Regulator_Disable(void)
 {
+    // Stop the loop first, so no iteration can re-enable a duty behind us.
     m_enabled = 0;
+
+    // Then stop the power stage. Without this, disabling the regulator left the
+    // buck switching open-loop at its last commanded duty indefinitely - "off"
+    // that kept delivering power.
+    PWM_DisableOutputs();
 }
 
 void Regulator_Update(void)
