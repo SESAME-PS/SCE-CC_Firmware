@@ -93,6 +93,6 @@ typedef struct PACKED
     uint32_t        OSCILLOSCOPE_TRIG_POS;    /* % */
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    42
+#define DS_REGISTERS_READ_ONLY_COUNT    43
 
 #endif /* DS_REGISTER_NAMES_H_ */
