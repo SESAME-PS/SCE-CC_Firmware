@@ -11,34 +11,24 @@
  * enough for an interrupt that runs every PWM period, and deterministic, which
  * is what makes a run repeatable.
  *
- * Taking bits 31..8 and scaling by 2^-24 gives a value in [0,1) exactly - 2^24
- * distinct values, which is precisely what a float32 mantissa holds, so no
- * rounding happens here. Subtracting a half centres it on [-1/2, 1/2). */
+ * The raw LCG output IS the dither, read as a Q32 fraction. Taken as a signed
+ * 32-bit value it spans exactly [-1/2, 1/2) in the units the recurrence works
+ * in, so there is no scaling step and no rounding. */
 #if (DUTY_MODULATOR_DITHER != 0u)
-static float duty_modulator_dither(duty_modulator_t *modulator)
+static int32_t duty_modulator_dither(duty_modulator_t *modulator)
 {
     modulator->dither_state = modulator->dither_state * 1664525u + 1013904223u;
-    return ((float)(modulator->dither_state >> 8) * (1.0f / 16777216.0f)) - 0.5f;
+
+    /* Reinterpret the top half of the range as negative, without relying on
+     * implementation-defined conversion of an out-of-range unsigned value. */
+    return (int32_t)(modulator->dither_state ^ 0x80000000u) - (int32_t)0x7FFFFFFF - 1;
 }
 #endif
 
-/* floor(), without pulling in libm. A cast truncates toward zero, which is the
- * wrong direction for the negative values u takes. */
-static int32_t duty_modulator_floor(float u)
-{
-    int32_t whole = (int32_t)u;
-
-    if (u < (float)whole)
-    {
-        whole--;
-    }
-    return whole;
-}
-
 void duty_modulator_reset(duty_modulator_t *modulator)
 {
-    modulator->e1 = 0.0f;
-    modulator->e2 = 0.0f;
+    modulator->e1 = 0u;
+    modulator->e2 = 0u;
 
     /* Any non-zero seed will do; the LCG's period does not depend on it. Fixed
      * rather than time-derived so two runs of the same commanded duty produce
@@ -58,7 +48,8 @@ void duty_command_from_duty(uint32_t period_counts, float duty, duty_command_t *
      * is now at least that far inside the limits.
      *
      * Done here, at command time, rather than in the interrupt - so it costs
-     * nothing per PWM period. */
+     * nothing per PWM period. This function runs in the control loop, which is
+     * also why it is the one that may use floating point. */
     float lowest  = period * PWM_DUTY_MIN + margin;
     float highest = period * PWM_DUTY_MAX - margin;
 
@@ -82,6 +73,11 @@ void duty_command_from_duty(uint32_t period_counts, float duty, duty_command_t *
     uint32_t whole = (uint32_t)width;
     float    frac  = width - (float)whole;
 
+    /* Convert to the Q32 fraction the recurrence runs in. frac is in [0,1), so
+     * scaling by 2^32 and truncating lands in [0, 2^32) - the whole unsigned
+     * range, one representation per Q32 value, no clamping needed. */
+    out->frac_q32 = (uint32_t)(frac * 4294967296.0f);
+
     /* Split the on-time about the counter midpoint, as the unmodulated path
      * does. Only the trailing compare will move afterwards. */
     uint32_t centre = period_counts / 2u;
@@ -89,31 +85,40 @@ void duty_command_from_duty(uint32_t period_counts, float duty, duty_command_t *
 
     out->cmp_lead       = centre - before;
     out->cmp_trail_base = centre + (whole - before);
-    out->frac           = frac;
 }
 
 uint32_t duty_modulator_step(duty_modulator_t *modulator, const duty_command_t *command)
 {
-    /* Error feedback. The residues carry forward the part of the commanded width
-     * that the previous periods could not express, and the coefficients are what
-     * shape the resulting error away from DC - see the order and dither notes in
-     * duty_modulator.h. */
-    float u = command->frac;
+    /* Error feedback, in Q32 fixed point. The residues carry forward the part of
+     * the commanded width the previous periods could not express, and the
+     * coefficients are what shape the resulting error away from DC - see the
+     * order and dither notes in duty_modulator.h.
+     *
+     * 64-bit because u spans roughly (-3/2, 7/2) in Q32 units, which needs three
+     * bits above the fraction. No floating point anywhere: this runs 240,000
+     * times a second, and on this core every floating-point instruction in an
+     * interrupt drags in the lazy FPU context save as well as the arithmetic. */
+    int64_t u = (int64_t)(uint64_t)command->frac_q32;
 
 #if (DUTY_MODULATOR_ORDER >= 2u)
-    u += 2.0f * modulator->e1 - modulator->e2;
+    u += 2 * (int64_t)(uint64_t)modulator->e1 - (int64_t)(uint64_t)modulator->e2;
 #else
-    u += modulator->e1;
+    u += (int64_t)(uint64_t)modulator->e1;
 #endif
 
 #if (DUTY_MODULATOR_DITHER != 0u)
-    u += duty_modulator_dither(modulator);
+    u += (int64_t)duty_modulator_dither(modulator);
 #endif
 
-    int32_t applied = duty_modulator_floor(u);
+    /* This is the part fixed point gets exactly right and floating point only
+     * approximately: an arithmetic right shift by 32 IS floor(u) for negative u
+     * as well as positive, and the low 32 bits ARE u - floor(u). The residue is
+     * therefore exact and provably in the half-open [0,1), with no rounding step
+     * that could push it to one. */
+    int32_t applied = (int32_t)(u >> 32);
 
     modulator->e2 = modulator->e1;
-    modulator->e1 = u - (float)applied;
+    modulator->e1 = (uint32_t)((uint64_t)u & 0xFFFFFFFFu);
 
     /* The trailing compare carries the modulation; the leading one does not
      * move. `applied` is small and negative values are reachable, so the

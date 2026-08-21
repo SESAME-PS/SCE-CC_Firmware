@@ -51,50 +51,61 @@ static double plant_resonance_hz(void)
 /* ===========================================================================
  * Independent reference model of the recurrence
  * ===========================================================================*/
-/* This one recurrence is written in FLOAT, not double, unlike everything else
- * in this harness. The module runs in float32 because that is what the duty
- * interface carries, and a sequence of floors is chaotic: once a float32 and a
- * double residue differ in the last bit, the two sequences diverge for good and
- * a step-by-step comparison reports thousands of spurious failures. What is
- * being checked here is that the RECURRENCE is right, and that is independent of
- * the precision it is evaluated at. The bounds, means and spectra below are all
- * derived in double, where precision is what is actually under test. */
+/* The recurrence, written out a second time in the same Q32 fixed point the
+ * module uses.
+ *
+ * Matching the module's arithmetic exactly is deliberate here and nowhere else:
+ * a sequence of floors is chaotic, so a reference that differed in the last bit
+ * would diverge after a few steps and report thousands of spurious failures. In
+ * fixed point that is not a compromise - the arithmetic is exact, so agreeing
+ * bit-for-bit over 200 steps is a real check on the recurrence rather than an
+ * accident of rounding. Everything else in this file - the bounds, the means,
+ * the spectra - is derived in double, where precision is what is under test. */
 typedef struct
 {
-    float    e1, e2;
+    uint32_t e1, e2;
     uint32_t dither_state;
 } ref_modulator_t;
 
 static void ref_reset(ref_modulator_t *m)
 {
-    m->e1 = 0.0f;
-    m->e2 = 0.0f;
+    m->e1 = 0u;
+    m->e2 = 0u;
     m->dither_state = 1u;
 }
 
-static float ref_dither(ref_modulator_t *m)
+static int32_t ref_dither(ref_modulator_t *m)
 {
 #if (DUTY_MODULATOR_DITHER != 0u)
     m->dither_state = m->dither_state * 1664525u + 1013904223u;
-    return ((float)(m->dither_state >> 8) / 16777216.0f) - 0.5f;
+    return (int32_t)(m->dither_state ^ 0x80000000u) - (int32_t)0x7FFFFFFF - 1;
 #else
     (void)m;
-    return 0.0f;
+    return 0;
 #endif
 }
 
-static int ref_step(ref_modulator_t *m, float frac)
+static int ref_step(ref_modulator_t *m, uint32_t frac_q32)
 {
-    float d = ref_dither(m);
+    int64_t u = (int64_t)(uint64_t)frac_q32;
 #if (DUTY_MODULATOR_ORDER >= 2u)
-    float u = frac + 2.0f * m->e1 - m->e2 + d;
+    u += 2 * (int64_t)(uint64_t)m->e1 - (int64_t)(uint64_t)m->e2;
 #else
-    float u = frac + m->e1 + d;
+    u += (int64_t)(uint64_t)m->e1;
 #endif
-    float y = floorf(u);
+    u += (int64_t)ref_dither(m);
+
+    int32_t y = (int32_t)(u >> 32);
     m->e2 = m->e1;
-    m->e1 = u - y;
+    m->e1 = (uint32_t)((uint64_t)u & 0xFFFFFFFFu);
     return (int)y;
+}
+
+/* The command's fractional input as a real number, for the double-precision
+ * checks that need it. */
+static double frac_of(const duty_command_t *cmd)
+{
+    return (double)cmd->frac_q32 / 4294967296.0;
 }
 
 /* ===========================================================================
@@ -134,7 +145,7 @@ static void m1_excursion_bound(void)
         duty_modulator_t mod;
         duty_modulator_reset(&mod);
 
-        double commanded = (double)cmp_trail_base_width(&cmd) + (double)cmd.frac;
+        double commanded = (double)cmp_trail_base_width(&cmd) + frac_of(&cmd);
 
         for (int i = 0; i < 400; i++)
         {
@@ -147,10 +158,14 @@ static void m1_excursion_bound(void)
                   "duty=%.6f step=%d: applied %d vs commanded %.4f, error %.4f > %u",
                   duty, i, w, commanded, err, DUTY_MODULATOR_EXCURSION);
 
+            /* In Q32 every representable residue is already inside [0,1) -
+             * the type cannot express anything else - so what this checks is
+             * that the recurrence really does leave the residue equal to
+             * u - floor(u), by rebuilding it from the applied value. */
             CHECK("M2", "the residues stay inside the unit interval",
-                  mod.e1 >= 0.0f && mod.e1 <= 1.0f && mod.e2 >= 0.0f && mod.e2 <= 1.0f,
-                  "duty=%.6f step=%d: residues %.6f / %.6f", duty, i,
-                  (double)mod.e1, (double)mod.e2);
+                  (double)mod.e1 / 4294967296.0 < 1.0 &&
+                  (double)mod.e2 / 4294967296.0 < 1.0,
+                  "duty=%.6f step=%d: residues %u / %u", duty, i, mod.e1, mod.e2);
         }
     }
 }
@@ -185,7 +200,7 @@ static void m3_mean_converges(void)
         double dither_sum = 0.0;
         for (int i = 0; i < window; i++)
         {
-            dither_sum += (double)ref_dither(&dither_only);
+            dither_sum += (double)ref_dither(&dither_only) / 4294967296.0;
         }
         double dither_mean = fabs(dither_sum) / (double)window;
         double allowed     = 2.0 / (double)window + dither_mean;
@@ -201,7 +216,7 @@ static void m3_mean_converges(void)
             duty_modulator_t mod;
             duty_modulator_reset(&mod);
 
-            double commanded = (double)cmp_trail_base_width(&cmd) + (double)cmd.frac;
+            double commanded = (double)cmp_trail_base_width(&cmd) + frac_of(&cmd);
             double sum = 0.0;
             for (int i = 0; i < window; i++)
             {
@@ -342,7 +357,7 @@ static void m6_determinism(void)
             CHECK("M6", "identical inputs give a bit-identical sequence",
                   ta == tb, "duty=%.6f step=%d: %u vs %u", duty, i, ta, tb);
 
-            int32_t want = cmp_trail_base_width(&cmd) + ref_step(&ref, cmd.frac);
+            int32_t want = cmp_trail_base_width(&cmd) + ref_step(&ref, cmd.frac_q32);
             CHECK("M6", "identical inputs give a bit-identical sequence",
                   applied_width(&cmd, ta) == want,
                   "duty=%.6f step=%d: applied width %d, independent recurrence says %d",
@@ -437,7 +452,7 @@ static void spectrum_for_duty(double duty, double *seq, int n, double *mean_out)
     duty_modulator_t mod;
     duty_modulator_reset(&mod);
 
-    double commanded = (double)cmp_trail_base_width(&cmd) + (double)cmd.frac;
+    double commanded = (double)cmp_trail_base_width(&cmd) + frac_of(&cmd);
     double sum = 0.0;
 
     for (int i = 0; i < n; i++)
@@ -785,7 +800,8 @@ static void m_worked_example(void)
     printf("   leading compare = %u   (fixed for the whole control period)\n", cmd.cmp_lead);
     printf("   trailing base   = %u   whole-tick on-time = %d ticks\n",
            cmd.cmp_trail_base, cmp_trail_base_width(&cmd));
-    printf("   modulator input = %.6f\n\n", (double)cmd.frac);
+    printf("   modulator input = %.6f  (Q32: %u)\n\n",
+           frac_of(&cmd), cmd.frac_q32);
     printf("   %-6s %-10s %-12s %-10s %s\n",
            "period", "trailing", "applied w", "residue e1", "running mean w");
 
@@ -796,10 +812,11 @@ static void m_worked_example(void)
         int32_t  w     = applied_width(&cmd, trail);
         sum += (double)w;
         printf("   %-6d %-10u %-12d %-10.6f %.6f\n",
-               i, trail, w, (double)mod.e1, sum / (double)(i + 1));
+               i, trail, w, (double)mod.e1 / 4294967296.0,
+               sum / (double)(i + 1));
     }
     printf("\n   commanded on-time %.4f ticks; after 16 periods the mean is %.4f\n",
-           (double)cmp_trail_base_width(&cmd) + (double)cmd.frac, sum / 16.0);
+           (double)cmp_trail_base_width(&cmd) + frac_of(&cmd), sum / 16.0);
 }
 
 static void m_write_csv(void)

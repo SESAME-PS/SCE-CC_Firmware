@@ -25,15 +25,13 @@
  *
  * STABILITY
  *   Unconditionally stable by construction. The residues start at zero and the
- *   recurrence keeps them in [0,1] by induction, so there is no overload case,
+ *   recurrence keeps them in [0,1) by induction, so there is no overload case,
  *   no saturation logic, and no operating point at which it can misbehave.
  *
- *   The mathematical bound is the half-open [0,1): a residue is u - floor(u).
- *   The interval is written closed because the subtraction is done in float32,
- *   which can round a residue a hair below one up to exactly one. That costs
- *   nothing - the excursion below is derived for the closed interval and comes
- *   out the same either way - but claiming the open interval would be claiming
- *   something the arithmetic does not deliver.
+ *   The interval is exactly half-open, not approximately so. The recurrence runs
+ *   in Q32 fixed point, where an arithmetic right shift by 32 IS floor and the
+ *   low 32 bits ARE the remainder, so no rounding step exists that could push a
+ *   residue up to one.
  *
  * EXCURSION AND THE CLAMP MARGIN
  *   A single applied duty may sit up to DUTY_MODULATOR_EXCURSION ticks either
@@ -96,15 +94,16 @@ typedef struct
 {
     uint32_t cmp_lead;          /* leading compare, constant over the command */
     uint32_t cmp_trail_base;    /* trailing compare for the whole-tick on-time */
-    float    frac;              /* the leftover fraction of a tick, [0,1) */
+    uint32_t frac_q32;          /* leftover fraction of a tick, as a Q32 fraction:
+                                 * the value divided by 2^32, so [0,1) exactly */
 } duty_command_t;
 
 /* The modulator's whole state. Small enough to live in the interrupt handler's
  * cache line and cheap enough to reset. */
 typedef struct
 {
-    float    e1;                /* residue from the previous period */
-    float    e2;                /* residue from the one before that */
+    uint32_t e1;                /* residue from the previous period, Q32 */
+    uint32_t e2;                /* residue from the one before that, Q32 */
     uint32_t dither_state;      /* LCG state; a fixed seed makes runs repeatable */
 } duty_modulator_t;
 
@@ -122,7 +121,13 @@ void duty_modulator_reset(duty_modulator_t *modulator);
 void duty_command_from_duty(uint32_t period_counts, float duty, duty_command_t *out);
 
 /* Advances the modulator by one PWM period and returns the trailing compare to
- * program for it. Called from the modulator interrupt, once per period. */
+ * program for it. Called from the modulator interrupt, once per period.
+ *
+ * Integer arithmetic only. This runs 240,000 times a second, and a single
+ * floating-point instruction here would cost the Cortex-M7's lazy FPU context
+ * save - seventeen words stacked and unstacked per interrupt - on top of the
+ * arithmetic itself. duty_command_from_duty() is where the floating point lives,
+ * and it runs in the control loop. */
 uint32_t duty_modulator_step(duty_modulator_t *modulator, const duty_command_t *command);
 
 #endif /* DUTY_MODULATOR_H_ */

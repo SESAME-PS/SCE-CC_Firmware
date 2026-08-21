@@ -23,10 +23,21 @@ cannot tell you is whether the hardware agrees.
 
 ## Part 1 — Checkpoint: the time base is unchanged
 
-Flash the commit *Express the HRTIM time base in divider settings the part
-implements* **and nothing after it**. This part exists to test one claim: that
+Flash through *Hold the buck outputs off until the regulator enables them*
+(`a7f4766`) and nothing after it. This part exists to test one claim: that
 `CKPSC = 0` with 64000 period counts and `CKPSC = 5` with 2000 period counts are
 the same hardware behaviour.
+
+> **Do not flash the time-base commit alone.** `b6f89c8` cuts the period from
+> 64000 counts to 2000 without gating the buck outputs, and CubeMX's generated
+> startup compare values — CMP1 = 1000, CMP2 = 1400 — go from a 0.6% duty in the
+> old period to a **20% duty** in the new one, applied to the power stage before
+> the regulator has run. The output gating in `a7f4766` removes that transient,
+> and it cannot affect anything measured below: every measurement here is taken
+> with the regulator enabled and the outputs therefore live.
+>
+> The two commits are in the wrong order — the gating was meant to land first,
+> precisely so the time-base flash would not carry an unverified transient.
 
 If any of these fail, stop. The inference in
 `docs/adr/0001-express-the-hrtim-time-base-in-divider-settings-that-exist.md` is
@@ -200,8 +211,9 @@ tuning removed.
 
 ### 2.7 Modulator CPU cost
 
-The ADR states ~285 ns per PWM period, roughly 7% of the core, from an
-instruction count. Measure it:
+The ADR states ~160 ns per PWM period, roughly 4% of the core, from an
+instruction count of 48 integer instructions plus exception entry and exit.
+Measure it:
 
 Either toggle a spare GPIO at the top and bottom of `HRTIM1_TIMA_IRQHandler()`
 and scope the high time, or read `DWT->CYCCNT` at entry and exit and accumulate

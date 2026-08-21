@@ -70,6 +70,55 @@ period boundary is where Timer B fires the ADC CONVST **precisely because** it i
 the quiet zone between centre-aligned switching edges. Moving one edge costs half
 a count of centre wobble and keeps the sample instant clean.
 
+## Fixed point, and why the interrupt does no floating point
+
+The recurrence runs in Q32: the fractional input and both residues are unsigned
+32-bit fractions of a count, and the accumulator is 64-bit signed.
+
+The obvious reason is cost. This interrupt fires 240,000 times a second, and on
+Cortex-M7 a single floating-point instruction in a handler pulls in the lazy FPU
+context save — seventeen words stacked on entry and unstacked on exit — on top of
+the arithmetic. The first implementation was float32 and cost about 285 ns a
+period; in fixed point it is about 160 ns, and `duty_modulator_step` fell from 33
+instructions to 22 with no branches left in it.
+
+The better reason is exactness. In Q32 an arithmetic right shift by 32 **is**
+`floor(u)`, for negative `u` as well as positive, and the low 32 bits **are**
+`u - floor(u)`. So the residue is exact and provably in the half-open [0,1), with
+no rounding step anywhere in the loop. The float32 version could round a residue
+a hair below one up to exactly one, which forced the stability argument to be
+made over the closed interval [0,1] instead — harmless, since the excursion bound
+comes out the same, but it was a claim about the arithmetic rather than about the
+mathematics. The fixed-point version does not need the caveat.
+
+`duty_command_from_duty()` still uses floating point. It runs once per control
+iteration, in the control loop, not in the interrupt.
+
+## Why the duty limits bound every pulse, not their average
+
+A modulated duty is only meaningful as an average, so it would have been natural
+to let the duty limits be a statement about the average too. They are not: every
+individual pulse honours them.
+
+The limits protect the power stage. A limit that holds on average permits an
+individual pulse outside it, and the power stage is exposed to individual pulses,
+not to their average — so an average-only guarantee would protect nothing that
+needs protecting. The alternative, clamping inside the interrupt, would put the
+comparison in the one place that runs 240,000 times a second.
+
+Instead the excursion bound does the work. Because the recurrence bounds a single
+applied duty to `DUTY_MODULATOR_EXCURSION` counts either side of the commanded
+one — three, for second order with dither — reserving exactly that at each end of
+the range at command time makes the per-pulse guarantee fall out for free. The
+reservation is provably sufficient rather than a guessed margin, and it costs the
+interrupt nothing.
+
+What it costs instead is duty range: three counts at each end of a 2000-count
+period, so the commandable duty narrows from 5.00%–95.00% to 5.15%–94.85%. That
+is 0.3% of duty, about 15 mV of output range at the 5 V DC link, and it is 0.33%
+of the range the regulator previously had. Turning the dither off would return a
+third of it, since the excursion falls from three counts to two.
+
 ## Consequences
 
 - The modulator interrupt takes priority 0. The ADC DMA and ADC-busy interrupts
@@ -85,12 +134,11 @@ a count of centre wobble and keeps the sample instant clean.
   lives in a user-code block.
 - CPU cost, from the release build's disassembly: 26 instructions in the handler
   (23 on the 127 periods out of 128 where the leading compare does not change)
-  plus 33 in `duty_modulator_step`, all single-precision VFP with no libm call
-  and one conditional branch. With Cortex-M7 exception entry and exit and the
-  lazy floating-point stacking the handler triggers, that is an estimated
-  130–140 cycles, about 285 ns, or roughly 7% of the core at a 4.17 µs period.
-  **This is an instruction count, not a measurement** — the on-rig procedure
-  covers measuring it.
+  plus 22 in `duty_modulator_step`, integer throughout, branch-free, no libm
+  call. With Cortex-M7 exception entry and exit that is an estimated ~77 cycles,
+  about 160 ns, or roughly 4% of the core at a 4.17 µs period. **This is an
+  instruction count, not a measurement** — the on-rig procedure covers measuring
+  it.
 - Because the modulator degrades silently, the periods it services are counted
   and the control loop checks that count advanced by exactly N × M. A running
   underrun total is published as `MODULATOR_UNDERRUNS`.

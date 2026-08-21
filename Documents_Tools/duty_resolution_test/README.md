@@ -95,13 +95,14 @@ two; these are ours.
   one, so failures printed while the summary said zero. It lives in `harness.c`
   now.
 
-- **Compare the recurrence at the module's precision, not at double.** Everything
-  here is derived in double — except `ref_step()`, which is written in float. The
-  module runs in float32 because that is what the duty interface carries, and a
-  sequence of floors is chaotic: once a float32 and a double residue differ in
-  the last bit the two sequences diverge for good, and a step-by-step comparison
-  reports thousands of spurious failures. What M6 checks is that the *recurrence*
-  is right, and that is independent of the precision it runs at.
+- **Compare the recurrence in the module's own arithmetic, not in double.**
+  Everything here is derived in double — except `ref_step()`, which is written in
+  the same Q32 fixed point the module uses. A sequence of floors is chaotic: once
+  a reference and the module differ in the last bit the two sequences diverge for
+  good, and a step-by-step comparison reports thousands of spurious failures.
+  This was a real compromise while the module was float32; now that both are
+  fixed point the arithmetic is exact, so agreeing bit-for-bit over 200 steps is
+  a genuine check on the recurrence rather than an accident of rounding.
 
 - **The applied width is the duty measure; the leading compare is not part of
   it.** M4 walks the commanded duty up in 1/50-count steps and asserts the mean
