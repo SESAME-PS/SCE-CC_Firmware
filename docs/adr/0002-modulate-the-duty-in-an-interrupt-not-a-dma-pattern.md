@@ -116,6 +116,13 @@ Units are counts²; the last column is counts RMS. Once the second integrator is
 present, the dither's broadband noise floor costs more than the tones it
 suppresses — 2.2x worse at the resonance and 6.7x worse in what the loop sees.
 
+There is also a headroom argument. The amplified tone scales linearly with the
+output filter's Q, and Q is an estimate — about 12, higher at light load. Holding
+the modulator to a quarter of a duty quantum of added ripple, the shipped
+configuration exhausts that budget at **Q ≈ 27**; without the dither it holds to
+**Q ≈ 40**. The dither is spending margin against the one figure in this design
+that is least well known.
+
 The spec's configuration ships, because reversing a documented design decision on
 the strength of a simulation is not a call to make inside the commit that
 implements it. Turning the dither off is `-DDUTY_MODULATOR_DITHER=0` and nothing

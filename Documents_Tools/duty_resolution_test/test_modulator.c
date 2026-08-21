@@ -35,7 +35,9 @@
  * ===========================================================================*/
 #define PLANT_L_H          4.7e-6
 #define PLANT_C_F          33.5e-6
+#ifndef PLANT_Q_NOMINAL
 #define PLANT_Q_NOMINAL    12.0
+#endif
 
 static double plant_resonance_hz(void)
 {
@@ -666,8 +668,6 @@ static void m10_idle_tone_sweep(int quiet, int gate,
     const double   f_pwm  = (double)HRTIM_KERNEL_CLOCK_HZ
                             / (double)(1u << PWM_CLOCK_DIVIDER_POWER_DEFAULT)
                             / (double)period;
-    const double   f_res  = plant_resonance_hz();
-
     int band_bin_max = (int)(CONTROL_BAND_HZ / f_pwm * (double)SWEEP_N);
 
     /* The filter's gain, precomputed per bin. The amplified tone is looked for
@@ -719,7 +719,6 @@ static void m10_idle_tone_sweep(int quiet, int gate,
             }
         }
     }
-    (void)f_res;
 
     if (!quiet)
     {

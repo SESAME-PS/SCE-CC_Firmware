@@ -19,6 +19,12 @@
 
 static uint32_t m_period_counts = PWM_PERIOD_COUNTS_DEFAULT;
 
+/* N, cached at init. The underrun accounting needs it once per control-loop
+ * iteration, which runs in the ADC interrupt - and reaching into the HRTIM
+ * module from there would put a lazily-initialised cross-module call in the
+ * control path for a value that cannot change after boot. */
+static uint32_t m_adc_divider = ADC_FREQ_DIVIDER_DEFAULT;
+
 /* ---------------------------------------------------------------------------
  * Control loop -> modulator handoff
  *
@@ -53,6 +59,7 @@ static volatile uint32_t m_periods_serviced = 0u;
 static uint32_t          m_periods_previous = 0u;
 static uint32_t          m_underruns        = 0u;
 static uint8_t           m_accounting_primed = 0u;
+static uint32_t          m_divider_previous = 0u;
 
 /* ---------------------------------------------------------------------------
  * Interrupt priorities
@@ -98,7 +105,8 @@ void PWM_Init(void)
   // HRTIM_ApplyBootConfig() runs before this and enables the compare preload
   // (PREEN), after which a read of PERxR returns the shadow register rather than
   // the active one - so a read-back here could silently scale every duty cycle.
-  m_period_counts = HRTIM_GetPeriodTicks();
+  m_period_counts = HRTIM_GetTimebase()->period_counts;
+  m_adc_divider   = HRTIM_GetTimebase()->adc_divider;
 
   PWM_ApplyInterruptPriorities();
 
@@ -185,6 +193,7 @@ void PWM_ResetModulator(void)
   m_periods_previous  = m_periods_serviced;
   m_underruns         = 0u;
   m_accounting_primed = 0u;
+  m_divider_previous  = 0u;
 
   __HAL_HRTIM_TIMER_CLEAR_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
   __HAL_HRTIM_TIMER_ENABLE_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
@@ -196,17 +205,29 @@ uint32_t PWM_CheckModulatorProgress(uint32_t regulation_divider)
   uint32_t elapsed = now - m_periods_previous; // wrap-safe
   m_periods_previous = now;
 
-  // The first iteration after a reset has no previous count to compare against -
-  // the loop starts at an arbitrary point in the ADC window.
+  // Two iterations are exempt from the check, because in both the expected span
+  // is genuinely not N x M and counting it would put a fabricated underrun into
+  // the one number whose whole value is that it reads zero:
+  //   - the first after a reset, which starts at an arbitrary point in the ADC
+  //     window and so has no previous count to compare against;
+  //   - the first after the operator changes M, which straddles the old value
+  //     and the new one.
+  uint32_t previous_divider = m_divider_previous;
+  m_divider_previous = regulation_divider;
+
   if (!m_accounting_primed)
   {
     m_accounting_primed = 1u;
     return m_underruns;
   }
+  if (regulation_divider != previous_divider)
+  {
+    return m_underruns;
+  }
 
-  // One control iteration should span exactly N x M PWM periods: N per ADC
+  // Otherwise one control iteration spans exactly N x M PWM periods: N per ADC
   // sample, M samples per iteration.
-  uint32_t expected = HRTIM_GetTimebase()->adc_divider * regulation_divider;
+  uint32_t expected = m_adc_divider * regulation_divider;
 
   if (elapsed < expected)
   {

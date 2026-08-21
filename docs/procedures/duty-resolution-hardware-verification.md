@@ -146,20 +146,41 @@ come from the rig.
 With the loop closed at a fixed setpoint, measure output ripple with the scope
 AC-coupled, bandwidth-limited, differential across the output capacitor.
 
-- The modulator's contribution sits around the **LC resonance, 12.7 kHz**, not at
-  the switching frequency.
-- Predicted at Q = 12: **≈ 278 µV RMS worst case** across the duty range, from a
-  worst amplified tone of 1.24e-2 counts².
-- Predicted at Q = 24: **≈ 390 µV**; at Q = 48: **≈ 550 µV**.
+The modulator's contribution sits around the **LC resonance, 12.7 kHz**, not at
+the switching frequency. Measured on the harness, worst case across the duty
+range, for the shipped second-order dithered modulator:
 
-Take the measurement at light load as well as at full load — light load is where
-Q is highest and this is worst.
+| Q | worst amplified tone | as output ripple |
+|---:|---|---|
+| 6 | 3.74e-3 counts² | 153 µV RMS |
+| 12 (estimated) | 1.24e-2 counts² | 278 µV RMS |
+| 24 | 4.77e-2 counts² | 546 µV RMS |
+| 48 | 1.66e-1 counts² | 1019 µV RMS |
 
-Compare against the same measurement with the modulator disabled (build with
-`DUTY_MODULATOR_ORDER=1` and `DUTY_MODULATOR_DITHER=0`, which is the closest
-thing to "off" that still functions). If the ripple increase is much larger than
-the figures above, the real Q is higher than assumed and the loop's anti-alias
-boxcar should be re-sized.
+It scales linearly in Q, as amplification at a resonance does. **Take the
+measurement at light load as well as at full load** — light load is where Q is
+highest and this is worst.
+
+### This is where the budget can run out
+
+The harness holds the modulator to a quarter of a duty quantum RMS — 625 µV — and
+at the estimated Q of 12 it passes with 2.2x margin. That margin is gone by
+**Q ≈ 27**, and at Q = 48 the modulator alone exceeds the budget.
+
+So this measurement is not just a characterisation, it is a decision point:
+
+- **Q below ~27** — as designed, nothing to do.
+- **Q between ~27 and ~40** — turn the dither off (`-DDUTY_MODULATOR_DITHER=0`).
+  That drops the amplified tone by 2.2x and moves the limit to Q ≈ 40, and by
+  every other measure it is an improvement too — see
+  `docs/adr/0002-modulate-the-duty-in-an-interrupt-not-a-dma-pattern.md`.
+- **Q above ~40** — the filter is more lightly damped than this design assumed.
+  Damp it, or re-size the loop's anti-alias boxcar, before relying on the
+  resolution the modulator provides.
+
+Compare against the same measurement with the modulator effectively off (build
+with `DUTY_MODULATOR_ORDER=1` and `DUTY_MODULATOR_DITHER=0`) to separate the
+modulator's contribution from the ripple that was always there.
 
 ### 2.5 Settling — what an operator will actually notice
 

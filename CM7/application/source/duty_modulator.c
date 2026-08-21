@@ -14,11 +14,13 @@
  * Taking bits 31..8 and scaling by 2^-24 gives a value in [0,1) exactly - 2^24
  * distinct values, which is precisely what a float32 mantissa holds, so no
  * rounding happens here. Subtracting a half centres it on [-1/2, 1/2). */
+#if (DUTY_MODULATOR_DITHER != 0u)
 static float duty_modulator_dither(duty_modulator_t *modulator)
 {
     modulator->dither_state = modulator->dither_state * 1664525u + 1013904223u;
     return ((float)(modulator->dither_state >> 8) * (1.0f / 16777216.0f)) - 0.5f;
 }
+#endif
 
 /* floor(), without pulling in libm. A cast truncates toward zero, which is the
  * wrong direction for the negative values u takes. */
