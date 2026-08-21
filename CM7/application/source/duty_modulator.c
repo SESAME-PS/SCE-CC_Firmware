@@ -79,12 +79,19 @@ void duty_command_from_duty(uint32_t period_counts, float duty, duty_command_t *
     out->frac_q32 = (uint32_t)(frac * 4294967296.0f);
 
     /* Split the on-time about the counter midpoint, as the unmodulated path
-     * does. Only the trailing compare will move afterwards. */
+     * does. Only the trailing compare will move afterwards.
+     *
+     * The trailing compare is the leading one plus the whole on-time, which is
+     * worth writing that way rather than as centre + (whole - before): it says
+     * the width is exactly `whole` instead of leaving the reader to work out
+     * that the two halves add back up. That the split is (floor, ceil) rather
+     * than even is what makes odd widths reachable, and it costs half a tick of
+     * centre offset. */
     uint32_t centre = period_counts / 2u;
     uint32_t before = whole / 2u;
 
     out->cmp_lead       = centre - before;
-    out->cmp_trail_base = centre + (whole - before);
+    out->cmp_trail_base = out->cmp_lead + whole;
 }
 
 uint32_t duty_modulator_step(duty_modulator_t *modulator, const duty_command_t *command)
