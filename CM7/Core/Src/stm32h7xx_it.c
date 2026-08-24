@@ -223,7 +223,7 @@ void EXTI1_IRQHandler(void)
   /* USER CODE END EXTI1_IRQn 0 */
   HAL_GPIO_EXTI_IRQHandler(ADC_BUSY_Pin);
   /* USER CODE BEGIN EXTI1_IRQn 1 */
-  ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_EXTI1);
+  ISR_PROFILE_SCOPE_END(profile, g_prof_exti1);
   /* USER CODE END EXTI1_IRQn 1 */
 }
 
@@ -241,7 +241,7 @@ void DMA1_Stream0_IRQHandler(void)
   /* USER CODE END DMA1_Stream0_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_spi2_rx);
   /* USER CODE BEGIN DMA1_Stream0_IRQn 1 */
-  ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_DMA1_S0);
+  ISR_PROFILE_SCOPE_END(profile, g_prof_dma1_s0);
   /* USER CODE END DMA1_Stream0_IRQn 1 */
 }
 
@@ -258,7 +258,7 @@ void DMA1_Stream1_IRQHandler(void)
   /* USER CODE END DMA1_Stream1_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_spi2_tx);
   /* USER CODE BEGIN DMA1_Stream1_IRQn 1 */
-  ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_DMA1_S1);
+  ISR_PROFILE_SCOPE_END(profile, g_prof_dma1_s1);
   /* USER CODE END DMA1_Stream1_IRQn 1 */
 }
 

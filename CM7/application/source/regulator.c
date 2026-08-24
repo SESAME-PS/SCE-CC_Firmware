@@ -285,7 +285,7 @@ void Regulator_Update(void)
     // duty and error, not the one the next iteration will use.
     Regulator_AdvanceSetpoint();
 
-    ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_REGULATOR);
+    ISR_PROFILE_SCOPE_END(profile, g_prof_regulator);
 }
 
 void Regulator_OnAdcSample(void)

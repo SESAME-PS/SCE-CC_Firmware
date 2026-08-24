@@ -234,84 +234,86 @@ and the meaning of each field are in `CM7/application/header/isr_profile.h`.
 > the repetition counter at 0, so the event coincides with the counter rolling
 > over — reading `CNTxR` as the first statement of the handler returns the ticks
 > between the hardware event and the first instruction directly. That is what
-> `ISR_PROFILE_MOD_LATENCY` records. No pin, no scope, and no dependency on
+> `g_prof_mod_latency` records. No pin, no scope, and no dependency on
 > which pads happen to be routed on this board.
 
-**Before reading anything, check `g_isr_profile_dwt_ok == 1`.** `TRCENA` alone
+**Before reading anything, check `g_prof_dwt_ok == 1`.** `TRCENA` alone
 does not always start the DWT counter on Cortex-M7. If it is 0 the counter never
 ran, every statistic below reads zero, and it looks exactly like a firmware bug.
 
 #### 2.7.1 Baseline the idle counter
 
-With the regulator disabled and before `PWM_Start()`, record `g_idle_rate`
+With the regulator disabled and before `PWM_Start()`, record `g_prof_idle_rate`
 (latched at 1 Hz). This is the zero-load reference for everything in 2.7.3.
 
 #### 2.7.2 Per-interrupt cost
 
-Enable the regulator and let it settle. For each slot in `g_isr_profile[]`:
+Enable the regulator and let it settle. For each of the `g_prof_*` statistics:
 
 | Field | Read it as |
 |---|---|
-| `count` | invocations. `ISR_PROFILE_MODULATOR` must advance at 240 kHz |
+| `count` | invocations. `g_prof_modulator` must advance at 240 kHz |
 | `max` | worst-case **self** time, cycles. The CPU budget number |
 | `sum / count` | mean self time, cycles |
 | `elapsed_max` | worst case **including** preemption. The deadline number |
 | `interference_max` | worst case stolen by the modulator |
 | `preempts_max` | modulator preemptions in one invocation |
 
-At 480 MHz, 1 cycle = 2.083 ns. **Compare against the measured baseline** — these
-are the figures from the 18.6 minute reference run, not predictions:
+At 480 MHz, 1 cycle = 2.083 ns. **Compare against the measured baseline** —
+these are from the 823 s reference run, after the ADC semaphore removal, not
+predictions:
 
-| slot | mean | worst |
-|---|---|---|
-| `ISR_PROFILE_MODULATOR` | 33.29 cyc / 69.4 ns | 57 cyc |
-| `ISR_PROFILE_MOD_LATENCY` | 33.88 cyc / 70.6 ns | 54 cyc |
-| `ISR_PROFILE_DMA1_S0` | 890.5 cyc / 1.855 µs | 29,731 cyc / 61.9 µs |
-| `ISR_PROFILE_HSEM_WAIT` | 35.06 cyc / 73.0 ns | 29,198 cyc / 60.8 µs |
-| `ISR_PROFILE_REGULATOR` | 1080.1 cyc / 2.250 µs | 1114 cyc |
-| `ISR_PROFILE_EXTI1` | 293.7 cyc / 612 ns | 332 cyc |
-| `ISR_PROFILE_DMA1_S1` | 205.5 cyc / 428 ns | 257 cyc |
+| statistic | mean | worst | f max |
+|---|---|---|---|
+| `g_prof_modulator` | 33.43 cyc / 69.6 ns | 51 cyc | 9.41 MHz |
+| `g_prof_mod_latency` | 34.00 cyc / 70.8 ns | 54 cyc | — |
+| `g_prof_dma1_s0` | 860.5 cyc / 1.79 us | 2,080 cyc / 4.33 us | 231 kHz |
+| `g_prof_sample_publish` | 286.3 cyc / 597 ns | 578 cyc / 1.20 us | 830 kHz |
+| `g_prof_regulator` | 1093.2 cyc / 2.28 us | 1,234 cyc / 2.57 us | 389 kHz |
+| `g_prof_exti1` | 300.1 cyc / 625 ns | 331 cyc / 690 ns | 1.45 MHz |
+| `g_prof_dma1_s1` | 193.5 cyc / 403 ns | 244 cyc / 508 ns | 1.97 MHz |
+
+Total core load 6.04%. Full analysis, including what the `f max` column does and
+does not account for, is in `Documents_Tools/isr_profiling/README.md`.
 
 Reading them:
 
-- `ISR_PROFILE_MODULATOR` is the **body only**. Production cost is body + entry
-  latency + ~11 cycles of exception exit ≈ 78 cycles ≈ 163 ns ≈ 3.91% of the
-  core. The bracket itself sits outside the measured span, so this figure needs
-  no correction — but note the instrumented build burns ~5.1% on the modulator
-  where production burns 3.91%.
-- `ISR_PROFILE_MOD_LATENCY` is in Timer A counts; at the default clock divider
-  power `p = 0` one count is one core cycle. It saturates at `period_counts`
-  (2000). **Take it only from a run with no debugger halts** — the HRTIM counter
-  keeps running while the core is stopped, so the first interrupt after a resume
-  reads a spurious large value. An early run reported 1082 for exactly this
-  reason.
-- `ISR_PROFILE_DMA1_S0` and `ISR_PROFILE_REGULATOR` must stay well inside
-  133.3 µs (32,000 cyc) and 533.3 µs (256,000 cyc) respectively.
-- `ISR_PROFILE_HSEM_WAIT` — **the known problem.** Mean is trivial; the tail is
-  not, and it has not converged: the worst case rose from 24,928 cycles over an
-  82 s window to 29,198 over 1117 s, and `preempts_max` preserves a ~92 µs event,
-  69% of the ADC deadline. Roughly one contended event a minute. This is CM4
-  holding `HSEM_ADC` while a priority-1 interrupt spins on it. **A larger number
-  here is expected, not a regression** — a *smaller* one, or a plateau, would be
-  the news.
+- `g_prof_modulator` is the **body only**. Production cost is body + entry
+  latency + ~11 cycles of exception exit = 78.4 cycles = 163 ns = 3.92% of the
+  core. The bracket sits outside the measured span so this needs no correction,
+  but the instrumented build burns ~5.1% where production burns 3.92%.
+- `g_prof_mod_latency` is in Timer A counts; at the default clock divider power
+  `p = 0` one count is one core cycle. It saturates at `period_counts` (2000).
+  **Take it only from a run with no debugger halts** - the HRTIM counter keeps
+  running while the core is stopped, so the first interrupt after a resume reads
+  a spurious large value. An early run reported 1082 for exactly this reason;
+  every free-running run since has read 54.
+- `g_prof_dma1_s0` **contains** `g_prof_sample_publish` and `g_prof_regulator` -
+  do not add them when totalling. It must stay well inside 133.3 us
+  (64,000 cyc); the regulator inside 533.3 us (256,000 cyc).
+- `g_prof_dma1_s0`'s worst case is now its own scheduled work: a plain call
+  (~588) plus the regulator iteration (~1093) plus one modulator preemption
+  (79) = ~1760, against 2,001 measured. It read **2,001 at both 240 s and
+  823 s** - it has plateaued. A value that starts growing with observation time
+  again means something external has re-entered the path.
 - `SHARED.modulator_underruns` must stay at 0 throughout. If the instrumentation
   itself pushes the modulator past its period, this is where it shows.
 
 #### 2.7.3 Total CPU, and correcting the overhead constant
 
-Read `g_idle_rate` under load. Utilisation is `1 - (loaded / baseline)`.
+Read `g_prof_idle_rate` under load. Utilisation is `1 - (loaded / baseline)`.
 
 This also gives the complete per-invocation modulator cost, exception entry and
-exit included — which is what `g_isr_profile_overhead_cycles` needs in order to
+exit included — which is what `g_prof_overhead_cycles` needs in order to
 be right. Toggle the modulator interrupt off and on, and:
 
 ```
 total_cycles_per_invocation = utilisation_delta * 480e6 / 240e3
 overhead                    = total_cycles_per_invocation
-                              - (ISR_PROFILE_MODULATOR sum / count)
+                              - (g_prof_modulator sum / count)
 ```
 
-Write that into `g_isr_profile_overhead_cycles` from the debugger; every
+Write that into `g_prof_overhead_cycles` from the debugger; every
 self-time computed afterwards uses the corrected value, with no rebuild.
 
 The compiled-in default is a boot-time calibration plus a 22-cycle estimate for
@@ -319,7 +321,7 @@ exception entry and exit, and it is the weakest number in the chain. **It is
 known to be too low.** It lands at 46, but entry alone measures 33.88, so it
 should be roughly 69 (24 bracket + 34 entry + ~11 exit). Preemption is therefore
 under-charged and the `self` figures for the preempted slots are slightly
-over-stated — by about 500 cycles (1 µs) on `ISR_PROFILE_DMA1_S0`'s worst case.
+over-stated — by about 500 cycles (1 µs) on `g_prof_dma1_s0`'s worst case.
 Correct it before quoting self-times to better than a microsecond.
 
 #### 2.7.4 Cross-check, and what would invalidate all of it

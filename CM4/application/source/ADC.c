@@ -21,11 +21,9 @@
 #include "dsregisters.h"
 #include "dsparameters.h"
 
-/* set SEMAPHORE 1 as the semaphore for ADC readings 
-   must match definition in CM4 */
-#ifndef HSEM_ADC
-#define HSEM_ADC (1U) /* HW semaphore 1*/
-#endif
+/* HSEM 1 used to guard buff_index here and on CM7. Removed - see ADC_data.h for
+ * why it excluded nothing. HSEM 0 is still used for the CM4/CM7 boot handshake
+ * in main.c and is unaffected. */
 
 // Scaling factors for various measurements
 volatile float    ADC_I_PS_scale, ADC_V_PS_scale;
@@ -44,11 +42,11 @@ void init_ADC(void)
 
 void copy_ADC_sample(uint16_t * address)
 {
-    // Take the semaphore for accessing buff_index
-    while (HAL_HSEM_FastTake(HSEM_ADC) == 1){}
+    // No lock. buff_index is written only by CM7 and is a naturally aligned
+    // 16-bit object, so this read is single-copy atomic - see ADC_data.h. The
+    // semaphore that used to be here cost CM7's ADC interrupt up to 60 us of
+    // spinning and excluded nothing.
     int32_t buff_end = buff_index - 1;
-    // Release the semaphore
-    HAL_HSEM_Release(HSEM_ADC, 0);
 
 	if (buff_end < 0 )
     {
@@ -64,13 +62,11 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     float       sum             = 0;
     float       average         = 0;
     
-    // Take the semaphore for accessing buff_index
-    while (HAL_HSEM_FastTake(HSEM_ADC) == 1){}
+    // No lock - see copy_ADC_sample() above and ADC_data.h. Note this only ever
+    // made the index read consistent; the ADC_buff reads below were always
+    // outside it, so nothing about the sample data changes here.
     int32_t     buff_end        = buff_index - 1;
-    
-    // Release the semaphore
-    HAL_HSEM_Release(HSEM_ADC, 0);
-    
+
     if (buff_end < 0 )
     {
         buff_end = ADC_BUFFER_LENGTH - 1;

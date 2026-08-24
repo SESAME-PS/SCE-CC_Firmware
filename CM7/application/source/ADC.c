@@ -27,10 +27,13 @@
 _Static_assert(ADC_CHANNELS == SHARED_ADC_CHANNELS,
                "SHARED_ADC_CHANNELS must match ADC_CHANNELS");
 
-/* set SEMAPHORE 1 as the semaphore for ADC readings */
-#ifndef HSEM_ADC
-#define HSEM_ADC (1U) /* HW semaphore 1*/
-#endif
+/* Orders the sample stores before the index store that publishes them. Spelled
+ * out rather than using CMSIS __DMB() to match Common/Src/shared_data.c and
+ * CM7/application/source/waveform.c, and to keep the include set light.
+ *
+ * This replaced a hardware semaphore around the index update. See ADC_data.h
+ * for why no lock is needed and why this barrier is. */
+#define ADC_PUBLISH_DMB()  __asm volatile ("dmb 0xF" ::: "memory")
 
 // If the order is changed all filter coeffecients need to be changed
 #define IIR_ORDER     2
@@ -98,32 +101,43 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     /* ADC Receive completed 
        increment buffer counter in preparation for next ADC reading */
     
-    for (int16_t i = 0; i < ADC_CHANNELS; i++) 
+    // Everything that touches the shared buffer, bracketed together: this used
+    // to be dominated by a spin on a hardware semaphore that CM4 could hold for
+    // tens of microseconds inside this priority-1 interrupt.
+    ISR_PROFILE_SCOPE(publish_profile);
+
+    for (int16_t i = 0; i < ADC_CHANNELS; i++)
     {
         ADC_buff[buff_index][i] = (int32_t)(ADC_reading[i] << 14) >> 14;
     }
 
-    // Take the semaphore.
+    // Publish the row by advancing the index.
     //
-    // Bracketed on its own because this is the only unbounded wait on the fast
-    // path: CM4 takes the same semaphore from task context, and nothing here
-    // bounds how long this priority-1 interrupt spins waiting for it to be
-    // released. A worst case of a handful of cycles is uncontended; anything
-    // large is CM4 contention showing up as jitter in the voltage loop, and
-    // there is currently no other way to see it.
-    ISR_PROFILE_SCOPE(hsem_profile);
-    while (HAL_HSEM_FastTake(HSEM_ADC) == 1){}
-    ISR_PROFILE_SCOPE_END(hsem_profile, ISR_PROFILE_HSEM_WAIT);
-
-    buff_index++;
-
-    // If index is beyond buffer reset the index
-    if (buff_index >= ADC_BUFFER_LENGTH)
+    // No lock. CM7 is the only writer of buff_index and CM4 only ever reads it,
+    // a naturally aligned 16-bit object, so that read is single-copy atomic and
+    // cannot tear - a mutex between one writer and one atomic reader excludes
+    // nothing. The semaphore that used to be here did not protect the sample
+    // data either: CM4 reads ADC_buff outside it. See ADC_data.h.
+    //
+    // The barrier is NOT optional, and is the one thing the semaphore was
+    // genuinely providing - by accident, because its register access sat
+    // between these two stores. `volatile` orders the compiler, not the M7's
+    // store buffer. Without this, CM4 could see an index pointing at a row that
+    // is still being written.
+    uint16_t next = buff_index + 1u;
+    if (next >= ADC_BUFFER_LENGTH)
     {
-        buff_index = 0;
+        next = 0u;
     }
-    // Release the semaphore
-    HAL_HSEM_Release(HSEM_ADC, 0);
+
+    ADC_PUBLISH_DMB();
+
+    // Single store, so the index never transiently holds an out-of-range value
+    // the way an increment-then-wrap does. The same commit-by-publishing-an-
+    // index pattern as the control loop -> modulator handoff in pwm.c.
+    buff_index = next;
+
+    ISR_PROFILE_SCOPE_END(publish_profile, g_prof_sample_publish);
 
     // One ADC sample is now in the buffer. Drive the control loop: this runs
     // Regulator_Update() once every M samples (M = SHARED.regulation_divider,
