@@ -32,6 +32,21 @@
     #define CONF_BOARD_ENABLE_CACHE
 #endif
 
+/* Enable DWT cycle instrumentation of the CM7 fast-path interrupts. CM7 only;
+ * CM4 ignores it. Read the results in the CubeIDE live-expression view - they
+ * never reach shared memory or the datastream registers. See isr_profile.h.
+ *
+ * OFF by default, and it must stay off in production. Measured on Release -O3,
+ * the bracket takes HRTIM1_TIMA_IRQHandler from 32 instructions to 76 - it more
+ * than doubles the handler it is measuring. That is survivable (both are far
+ * inside the 2000-cycle PWM period) and the overhead is calibrated out at boot
+ * rather than assumed - see g_isr_profile_overhead_cycles - but it is not
+ * something to carry in a shipping build, and it is why the idle-counter
+ * cross-check matters: that one perturbs nothing.
+ *
+ * Measure on Release. Debug is -Og and its numbers mean nothing. */
+#define ENABLE_ISR_PROFILING        0
+
 /****************************************************
  ********** Power On reset definitions **************
  ****************************************************/

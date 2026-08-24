@@ -16,6 +16,7 @@
 #include "pwm.h"
 #include "shared_data.h"
 #include "application_config.h"
+#include "isr_profile.h"
 
 /* ---------------------------------------------------------------------------
  * Power stage configuration. These are placeholders and MUST be reviewed
@@ -243,6 +244,13 @@ void Regulator_Update(void)
         return;
     }
 
+    // Profiled separately from the interrupt that dispatches it: this body runs
+    // only every M-th ADC sample, so folding it into the DMA1_Stream0 figure
+    // would average the expensive iteration together with the M-1 cheap ones
+    // and hide what the PI loop actually costs. Placed after the enabled check
+    // so a disabled loop records no invocations at all.
+    ISR_PROFILE_SCOPE(profile);
+
     float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN,  REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VIN_SCALE;
     float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT, REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VOUT_SCALE;
 
@@ -276,6 +284,8 @@ void Regulator_Update(void)
     // and the published setpoint has to be the one that produced this iteration's
     // duty and error, not the one the next iteration will use.
     Regulator_AdvanceSetpoint();
+
+    ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_REGULATOR);
 }
 
 void Regulator_OnAdcSample(void)

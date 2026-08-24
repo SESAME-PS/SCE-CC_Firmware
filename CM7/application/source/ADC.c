@@ -20,6 +20,7 @@
 #include "AD7606.h"
 #include "regulator.h"
 #include "shared_data.h"
+#include "isr_profile.h"
 
 /* shared_data.h keeps its own channel count so it does not have to pull in
  * application_config.h. This is where the two are actually tied together. */
@@ -102,8 +103,18 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
         ADC_buff[buff_index][i] = (int32_t)(ADC_reading[i] << 14) >> 14;
     }
 
-    // Take the semaphore
+    // Take the semaphore.
+    //
+    // Bracketed on its own because this is the only unbounded wait on the fast
+    // path: CM4 takes the same semaphore from task context, and nothing here
+    // bounds how long this priority-1 interrupt spins waiting for it to be
+    // released. A worst case of a handful of cycles is uncontended; anything
+    // large is CM4 contention showing up as jitter in the voltage loop, and
+    // there is currently no other way to see it.
+    ISR_PROFILE_SCOPE(hsem_profile);
     while (HAL_HSEM_FastTake(HSEM_ADC) == 1){}
+    ISR_PROFILE_SCOPE_END(hsem_profile, ISR_PROFILE_HSEM_WAIT);
+
     buff_index++;
 
     // If index is beyond buffer reset the index

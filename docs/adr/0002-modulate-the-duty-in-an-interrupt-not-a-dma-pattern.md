@@ -56,6 +56,11 @@ ADC transfer and the voltage loop and is otherwise idle; CM4 owns everything
 operator-facing. Spending a few percent of an idle core to make the actuation
 delay deterministic is the right way round.
 
+This has since been measured rather than assumed: the modulator costs 3.91% of
+the core and the entire CM7 fast path — modulator, ADC chain, control loop and
+both DMA interrupts — comes to about 6.1%. The core is 94% idle. See
+`Documents_Tools/isr_profiling/README.md`.
+
 **First-order error feedback instead of second.** Simpler, and the excursion
 bound falls from three counts to two, which would shrink the clamp margin. The
 harness measures the cost of the simplification: an undithered first-order
@@ -78,9 +83,11 @@ The recurrence runs in Q32: the fractional input and both residues are unsigned
 The obvious reason is cost. This interrupt fires 240,000 times a second, and on
 Cortex-M7 a single floating-point instruction in a handler pulls in the lazy FPU
 context save — seventeen words stacked on entry and unstacked on exit — on top of
-the arithmetic. The first implementation was float32 and cost about 285 ns a
-period; in fixed point it is about 160 ns, and `duty_modulator_step` fell from 33
-instructions to 22 with no branches left in it.
+the arithmetic. The first implementation was float32 and cost an estimated 285 ns
+a period; in fixed point it **measures 163 ns**, and `duty_modulator_step` fell
+from 33 instructions to 22 with no branches left in it. Only the fixed-point
+figure has been measured — the float32 one was never run on the rig, so the
+saving is a comparison of an estimate against a measurement.
 
 The better reason is exactness. In Q32 an arithmetic right shift by 32 **is**
 `floor(u)`, for negative `u` as well as positive, and the low 32 bits **are**
@@ -132,13 +139,23 @@ third of it, since the excursion falls from three counts to two.
 - The handler is defined in `pwm.c`, not in the generated `stm32h7xx_it.c`: the
   code generator produces no handler for this event, and the NVIC enable already
   lives in a user-code block.
-- CPU cost, from the release build's disassembly: 26 instructions in the handler
-  (23 on the 127 periods out of 128 where the leading compare does not change)
-  plus 22 in `duty_modulator_step`, integer throughout, branch-free, no libm
-  call. With Cortex-M7 exception entry and exit that is an estimated ~77 cycles,
-  about 160 ns, or roughly 4% of the core at a 4.17 µs period. **This is an
-  instruction count, not a measurement** — the on-rig procedure covers measuring
-  it.
+- CPU cost, **measured on the rig**: **163 ns per PWM period, 3.91% of the core**
+  at a 4.17 µs period. From an 18.6 minute Release run at 480 MHz — 33.88 cycles
+  of exception entry latency, a 33.29 cycle body, and ~11 cycles of exception
+  exit, 78.2 in total. Confirmed independently from the preempted side: one
+  modulator preemption costs the ADC interrupt 79.0 cycles, measured by a
+  different handler through a different mechanism. Full results and method in
+  `Documents_Tools/isr_profiling/README.md`.
+
+  The prediction this replaces came from the release build's disassembly: 26
+  instructions in the handler (23 on the 127 periods out of 128 where the leading
+  compare does not change) plus 22 in `duty_modulator_step`, integer throughout,
+  branch-free, no libm call, which with Cortex-M7 exception entry and exit gave
+  an estimated ~77 cycles and ~160 ns. The measurement matched it to within 2% —
+  but for partly offsetting reasons, which is worth knowing before trusting the
+  same method again. The body is *cheaper* than 48 instructions implies, because
+  the M7 dual-issues out of zero-wait ITCM; exception entry is *dearer* than the
+  usual ~12–14 cycle figure, measuring 33.88. The two errors happened to cancel.
 - Because the modulator degrades silently, the periods it services are counted
   and the control loop checks that count advanced by exactly N × M. A running
   underrun total is published as `MODULATOR_UNDERRUNS`.

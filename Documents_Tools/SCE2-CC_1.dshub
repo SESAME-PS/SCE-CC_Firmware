@@ -1,0 +1,2922 @@
+{
+  "dshub_profile": 1,
+  "name": "SCE2-CC",
+  "exportedAt": "2026-08-24T06:22:44.418Z",
+  "maps": {
+    "registers": "// SCE2-CC register map — converted from ds_sce2_cc_registers.h\n// Trailing C-style unit comments were removed here (the map parser only\n// strips \"//\" comments); units live in the profile's registersMetadata\n// instead. Array line comments were removed too, for consistency.\n\n/***** read only registers *****/\nfloat FIRMWARE_VERSION;\nuint32_t MACHINE_STATE;\nuint32_t PS_STATE;\nuint32_t REGULATOR_STATE;\nuint32_t LOGGER_STATE;\nuint32_t LOG_DUMP_STATE;\nuint32_t SUPERVISOR_STATE;\nuint32_t CONTROL_MODE;\nuint32_t INTERLOCKS;\nuint32_t FIRST_INTERLOCK;\nuint32_t SECOND_INTERLOCK;\nuint32_t WARNINGS;\nuint32_t PS_STATUS;\nfloat ERROR;\nuint32_t TRIGGER_COUNT;\nuint32_t DIG_INPUTS;\nfloat ADC[8];\nfloat DAC_VALUE[4];\nfloat CC_TEMPERATURE;\nfloat ANA_TEMPERATURE;\nfloat V_PS_MEAS;\nfloat I_PS_MEAS;\nfloat V_DC_LINK;\nfloat RESISTANCE;\nfloat PI_PROPORTIONAL;\nfloat PI_INTEGRAL;\nfloat PI_FEEDFORWARD;\nfloat PWM_DUTY;\nfloat PWM_FREQUENCY;\nfloat ADC_FREQUENCY;\nfloat REGULATION_FREQUENCY;\nfloat ACTIVE_SETPOINT;\nuint32_t MODULATOR_UNDERRUNS;\n\n/***** read/write registers *****/\nfloat I_PS_SETPOINT;\nfloat V_PS_SETPOINT;\nfloat FEEDFORWARD_GAIN;\nfloat KP;\nfloat KI;\nfloat KD;\nfloat TRIG_PERIOD;\nfloat DI_DT_MAX;\nuint32_t DIG_OUTPUTS;\nfloat DAC_SETPOINT[4];\nfloat I_PS_INTERLOCK_VAL;\nfloat V_PS_INTERLOCK_VAL;\nfloat RESISTANCE_HIGH_INTERLOCK_VAL;\nfloat RESISTANCE_LOW_INTERLOCK_VAL;\nuint32_t INTERLOCKS_MASK;\nfloat ADC_OFFSET[8];\nfloat ADC_GAIN[8];\nuint32_t WAVEFORM_MODE;\nfloat WAVEFORM_AMPLITUDE;\nfloat WAVEFORM_OFFSET;\nfloat WAVEFORM_FREQUENCY;\nfloat WAVEFORM_PHASE;\nuint32_t OSCILLOSCOPE_TRIG_CHANNEL;\nfloat OSCILLOSCOPE_TRIG_LEVEL;\nuint32_t OSCILLOSCOPE_TRIG_DIR;\nuint32_t OSCILLOSCOPE_TRIG_POS;\n",
+    "parameters": "// SCE2-CC parameter map — converted from ds_sce2_cc_parameters.h\n// Trailing C-style unit comments were removed here (the map parser only\n// strips \"//\" comments); units live in the profile's parametersMetadata\n// instead.\n\nfloat I_PS_MAX;\nfloat I_PS_MIN;\nfloat V_PS_MAX;\nfloat V_PS_MIN;\nfloat I_PS_SETPOINT;\nfloat V_PS_SETPOINT;\nfloat TRIG_PERIOD;\nfloat DI_DT_MAX;\nfloat FEEDFORWARD_GAIN;\nfloat KP;\nfloat KI;\nfloat KD;\nfloat I_PS_INTERLOCK_VAL;\nfloat V_PS_INTERLOCK_VAL;\nfloat RESISTANCE_HIGH_INTERLOCK_VAL;\nfloat RESISTANCE_LOW_INTERLOCK_VAL;\nuint32_t INTERLOCKS_MASK;\nuint32_t I_PS_ADC_CH;\nuint32_t V_PS_ADC_CH;\nuint32_t I_GUN_ADC_CH;\nuint32_t DAC1_FB_ADC_CH;\nuint32_t DAC2_FB_ADC_CH;\nuint32_t DAC3_FB_ADC_CH;\nuint32_t DAC4_FB_ADC_CH;\nuint32_t ADC_AVERAGE_SAMPLES;\nfloat ADC_OFFSET[8];\nfloat ADC_GAIN[8];\nuint32_t I_PS_DAC_CH;\nuint32_t V_PS_DAC_CH;\nuint32_t USES_DHCP;\nuint32_t IP_ADDR[4];\nuint32_t GATEWAY_ADDR[4];\nuint32_t DNS_SERVER_ADDR[4];\nuint32_t NET_MASK[4];\nuint32_t MAC_ADDR[6];\nuint32_t DEVICE_ID;\nfloat FILTER_COEFFS[5];\nuint32_t PWM_CLOCK_DIVIDER_POWER;\nuint32_t PWM_PERIOD_COUNTS;\nuint32_t ADC_FREQ_DIVIDER;\nuint32_t REGULATION_FREQ_DIVIDER;\n",
+    "sysCommands": [],
+    "systemRegisters": "// System registers are library-managed and read-only from the protocol.\n// Accessed via command byte 6 (READ_SYSTEM_REGISTER).\n// Defined in ds_system_register_names.h from the datastream library.\n\nuint32_t            DS_PACKET_COUNT;\nuint32_t            DS_ERROR_COUNT;\nuint32_t            CONTROL_INTERFACE;\nuint32_t            COUNTER_1HZ;\n"
+  },
+  "metadata": {
+    "registers": {
+      "FIRMWARE_VERSION": {
+        "description": "Firmware version reported by the controller."
+      },
+      "MACHINE_STATE": {
+        "description": "Top-level machine state machine. Placeholder — state codes are not yet finalized in firmware; treat the Dashboard labels for this value as TBD."
+      },
+      "PS_STATE": {
+        "description": "Power stage state machine. Placeholder — state codes are not yet finalized in firmware; treat the Dashboard labels for this value as TBD."
+      },
+      "REGULATOR_STATE": {
+        "description": "Regulation (PI) loop state machine. Placeholder — state codes are not yet finalized in firmware."
+      },
+      "LOGGER_STATE": {
+        "description": "Data logger state machine. Placeholder — state codes are not yet finalized in firmware."
+      },
+      "LOG_DUMP_STATE": {
+        "description": "Logged-data dump/transfer state machine. Placeholder — state codes are not yet finalized in firmware."
+      },
+      "SUPERVISOR_STATE": {
+        "description": "Supervisory/safety state machine. Placeholder — state codes are not yet finalized in firmware."
+      },
+      "CONTROL_MODE": {
+        "description": "Who is in command of setpoints. Assumed 0 = Local (front panel), 1 = Remote (host/datastream) — confirm the numeric mapping against firmware.",
+        "valueList": [
+          {
+            "value": "0",
+            "label": "Local"
+          },
+          {
+            "value": "1",
+            "label": "Remote"
+          }
+        ]
+      },
+      "INTERLOCKS": {
+        "description": "Combined interlock bitfield. 0 = all clear, nonzero = one or more interlocks tripped. Individual bit meanings are not named yet — see the named-bitfields feature request (.scratch/named-bitfields)."
+      },
+      "FIRST_INTERLOCK": {
+        "description": "Code/bit of the first interlock that tripped, latched for fault diagnosis. Bit/code meanings are not named yet."
+      },
+      "SECOND_INTERLOCK": {
+        "description": "Code/bit of the second interlock that tripped. Bit/code meanings are not named yet."
+      },
+      "WARNINGS": {
+        "description": "Combined warning bitfield (non-tripping conditions). 0 = clear. Individual bit meanings are not named yet."
+      },
+      "PS_STATUS": {
+        "description": "Power stage status bitfield. 0 = nominal. Individual bit meanings are not named yet."
+      },
+      "ERROR": {
+        "unit": "A",
+        "description": "Instantaneous regulation error (setpoint minus measured current)."
+      },
+      "TRIGGER_COUNT": {
+        "description": "Running count of trigger events."
+      },
+      "DIG_INPUTS": {
+        "description": "Digital input bitfield. Individual bit meanings are not named yet — see the named-bitfields feature request."
+      },
+      "ADC": {
+        "unit": "V",
+        "description": "Raw measured voltage on each ADC channel (0–7), after offset/gain calibration."
+      },
+      "DAC_VALUE": {
+        "unit": "V",
+        "description": "Live output value of each of the 4 DAC channels."
+      },
+      "CC_TEMPERATURE": {
+        "unit": "°C",
+        "description": "Control-card (digital) board temperature. Normal operating range is approximately 20–60°C."
+      },
+      "ANA_TEMPERATURE": {
+        "unit": "°C",
+        "description": "Analog board temperature. Normal operating range is approximately 20–60°C."
+      },
+      "V_PS_MEAS": {
+        "unit": "V",
+        "description": "Measured power supply output voltage. Device range is ±48V."
+      },
+      "I_PS_MEAS": {
+        "unit": "A",
+        "description": "Measured power supply output current. Device range is ±15A."
+      },
+      "V_DC_LINK": {
+        "unit": "V",
+        "description": "DC link (bus) voltage feeding the output stage. Nominal range 24–48V."
+      },
+      "RESISTANCE": {
+        "unit": "Ω",
+        "description": "Computed load resistance (V_PS_MEAS / I_PS_MEAS) — tracks load/filament health. Expected operating range 1–100Ω."
+      },
+      "PI_PROPORTIONAL": {
+        "description": "Live proportional term of the regulation loop."
+      },
+      "PI_INTEGRAL": {
+        "description": "Live integral term of the regulation loop."
+      },
+      "PI_FEEDFORWARD": {
+        "description": "Live feedforward term of the regulation loop."
+      },
+      "PWM_DUTY": {
+        "description": "Output stage PWM duty cycle, as a 0–1 fraction (not volts, despite the firmware header’s own unit comment)."
+      },
+      "PWM_FREQUENCY": {
+        "unit": "Hz",
+        "description": "Output stage PWM switching frequency."
+      },
+      "ADC_FREQUENCY": {
+        "unit": "Hz",
+        "description": "ADC sampling frequency."
+      },
+      "REGULATION_FREQUENCY": {
+        "unit": "Hz",
+        "description": "Regulation (control) loop update frequency."
+      },
+      "ACTIVE_SETPOINT": {
+        "unit": "V",
+        "description": "The setpoint value currently being tracked by the active regulation loop."
+      },
+      "MODULATOR_UNDERRUNS": {
+        "description": "Count of PWM modulator underrun events (a missed control deadline)."
+      },
+      "I_PS_SETPOINT": {
+        "unit": "A",
+        "description": "Live output current setpoint (volatile — lost on power-off; see the I_PS_SETPOINT Parameter for the power-on default)."
+      },
+      "V_PS_SETPOINT": {
+        "unit": "V",
+        "description": "Live output voltage setpoint (volatile — see the V_PS_SETPOINT Parameter for the power-on default)."
+      },
+      "FEEDFORWARD_GAIN": {
+        "description": "Live feedforward gain (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "KP": {
+        "description": "Live proportional gain (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "KI": {
+        "description": "Live integral gain (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "KD": {
+        "description": "Live derivative gain (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "TRIG_PERIOD": {
+        "unit": "s",
+        "description": "Live trigger period (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "DI_DT_MAX": {
+        "unit": "A/s",
+        "description": "Live maximum current slew rate (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "DIG_OUTPUTS": {
+        "description": "Digital output bitfield. Individual bit meanings are not named yet — see the named-bitfields feature request."
+      },
+      "DAC_SETPOINT": {
+        "unit": "V",
+        "description": "Commanded setpoint for each of the 4 DAC channels."
+      },
+      "I_PS_INTERLOCK_VAL": {
+        "unit": "A",
+        "description": "Live current interlock trip level (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "V_PS_INTERLOCK_VAL": {
+        "unit": "V",
+        "description": "Live voltage interlock trip level (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "RESISTANCE_HIGH_INTERLOCK_VAL": {
+        "unit": "Ω",
+        "description": "Live upper resistance interlock trip level (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "RESISTANCE_LOW_INTERLOCK_VAL": {
+        "unit": "Ω",
+        "description": "Live lower resistance interlock trip level (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "INTERLOCKS_MASK": {
+        "description": "Live mask of which interlocks are enabled (volatile — see the Parameter of the same name for the power-on default). Individual bit meanings are not named yet."
+      },
+      "ADC_OFFSET": {
+        "unit": "V",
+        "description": "Live per-channel ADC offset calibration (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "ADC_GAIN": {
+        "description": "Live per-channel ADC gain calibration (volatile — see the Parameter of the same name for the power-on default)."
+      },
+      "WAVEFORM_MODE": {
+        "description": "Waveform generator mode. Code meanings are not yet confirmed against firmware."
+      },
+      "WAVEFORM_AMPLITUDE": {
+        "description": "Waveform generator amplitude."
+      },
+      "WAVEFORM_OFFSET": {
+        "description": "Waveform generator DC offset."
+      },
+      "WAVEFORM_FREQUENCY": {
+        "unit": "Hz",
+        "description": "Waveform generator frequency."
+      },
+      "WAVEFORM_PHASE": {
+        "description": "Waveform generator phase."
+      },
+      "OSCILLOSCOPE_TRIG_CHANNEL": {
+        "description": "Oscilloscope/logger trigger source channel."
+      },
+      "OSCILLOSCOPE_TRIG_LEVEL": {
+        "unit": "V",
+        "description": "Oscilloscope/logger trigger level."
+      },
+      "OSCILLOSCOPE_TRIG_DIR": {
+        "description": "Oscilloscope/logger trigger direction/edge. Code meanings are not yet confirmed against firmware (commonly 0 = rising, 1 = falling)."
+      },
+      "OSCILLOSCOPE_TRIG_POS": {
+        "unit": "%",
+        "description": "Oscilloscope/logger trigger position within the capture buffer."
+      }
+    },
+    "parameters": {
+      "I_PS_MAX": {
+        "unit": "A",
+        "description": "Upper software limit for the output current setpoint. Device range is ±15A."
+      },
+      "I_PS_MIN": {
+        "unit": "A",
+        "description": "Lower software limit for the output current setpoint. Device range is ±15A."
+      },
+      "V_PS_MAX": {
+        "unit": "V",
+        "description": "Upper software limit for the output voltage setpoint. Device range is ±48V."
+      },
+      "V_PS_MIN": {
+        "unit": "V",
+        "description": "Lower software limit for the output voltage setpoint. Device range is ±48V."
+      },
+      "I_PS_SETPOINT": {
+        "unit": "A",
+        "description": "Output current setpoint applied at power-on (persisted default for the live I_PS_SETPOINT Register)."
+      },
+      "V_PS_SETPOINT": {
+        "unit": "V",
+        "description": "Output voltage setpoint applied at power-on (persisted default for the live V_PS_SETPOINT Register)."
+      },
+      "TRIG_PERIOD": {
+        "unit": "s",
+        "description": "Trigger period applied at power-on (persisted default for the live TRIG_PERIOD Register)."
+      },
+      "DI_DT_MAX": {
+        "unit": "A/s",
+        "description": "Maximum current slew rate applied at power-on (persisted default for the live DI_DT_MAX Register)."
+      },
+      "FEEDFORWARD_GAIN": {
+        "description": "Feedforward gain applied at power-on (persisted default for the live FEEDFORWARD_GAIN Register)."
+      },
+      "KP": {
+        "description": "Proportional gain applied at power-on (persisted default for the live KP Register)."
+      },
+      "KI": {
+        "description": "Integral gain applied at power-on (persisted default for the live KI Register)."
+      },
+      "KD": {
+        "description": "Derivative gain applied at power-on (persisted default for the live KD Register)."
+      },
+      "I_PS_INTERLOCK_VAL": {
+        "unit": "A",
+        "description": "Current interlock trip level applied at power-on (persisted default for the live Register)."
+      },
+      "V_PS_INTERLOCK_VAL": {
+        "unit": "V",
+        "description": "Voltage interlock trip level applied at power-on (persisted default for the live Register)."
+      },
+      "RESISTANCE_HIGH_INTERLOCK_VAL": {
+        "unit": "Ω",
+        "description": "Upper resistance interlock trip level applied at power-on (persisted default). Expected operating range is 1–100Ω."
+      },
+      "RESISTANCE_LOW_INTERLOCK_VAL": {
+        "unit": "Ω",
+        "description": "Lower resistance interlock trip level applied at power-on (persisted default). Expected operating range is 1–100Ω."
+      },
+      "INTERLOCKS_MASK": {
+        "description": "Which interlocks are enabled, applied at power-on. Individual bit meanings are not named yet — see the named-bitfields feature request."
+      },
+      "I_PS_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to the output current measurement."
+      },
+      "V_PS_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to the output voltage measurement."
+      },
+      "I_GUN_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to the load current measurement, independent of the supply’s own current sense."
+      },
+      "DAC1_FB_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to DAC channel 1’s feedback."
+      },
+      "DAC2_FB_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to DAC channel 2’s feedback."
+      },
+      "DAC3_FB_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to DAC channel 3’s feedback."
+      },
+      "DAC4_FB_ADC_CH": {
+        "description": "ADC channel index (0–7) wired to DAC channel 4’s feedback."
+      },
+      "ADC_AVERAGE_SAMPLES": {
+        "description": "Number of raw samples averaged per ADC reading."
+      },
+      "ADC_OFFSET": {
+        "unit": "V",
+        "description": "Per-channel ADC offset calibration applied at power-on (persisted default for the live Register)."
+      },
+      "ADC_GAIN": {
+        "description": "Per-channel ADC gain calibration applied at power-on (persisted default for the live Register)."
+      },
+      "I_PS_DAC_CH": {
+        "description": "DAC channel index (0–3) used to command the output current."
+      },
+      "V_PS_DAC_CH": {
+        "description": "DAC channel index (0–3) used to command the output voltage."
+      },
+      "USES_DHCP": {
+        "description": "Whether the Device obtains its network address via DHCP (1) or the static IP_ADDR/GATEWAY_ADDR/NET_MASK parameters (0)."
+      },
+      "IP_ADDR": {
+        "description": "Static IPv4 address, one octet per array entry."
+      },
+      "GATEWAY_ADDR": {
+        "description": "Static IPv4 gateway address, one octet per array entry."
+      },
+      "DNS_SERVER_ADDR": {
+        "description": "Static IPv4 DNS server address, one octet per array entry."
+      },
+      "NET_MASK": {
+        "description": "Static IPv4 subnet mask, one octet per array entry."
+      },
+      "MAC_ADDR": {
+        "description": "Device MAC address, one octet per array entry."
+      },
+      "DEVICE_ID": {
+        "description": "Unique identifier for this Device."
+      },
+      "FILTER_COEFFS": {
+        "description": "Coefficients of the measurement filter."
+      },
+      "PWM_CLOCK_DIVIDER_POWER": {
+        "description": "PWM clock divider, as a power-of-two exponent."
+      },
+      "PWM_PERIOD_COUNTS": {
+        "description": "PWM period, in timer counts."
+      },
+      "ADC_FREQ_DIVIDER": {
+        "description": "Clock divider setting the ADC sampling frequency."
+      },
+      "REGULATION_FREQ_DIVIDER": {
+        "description": "Clock divider setting the regulation loop update frequency."
+      }
+    }
+  },
+  "dashboards": {
+    "dashboards": [
+      {
+        "id": "dashboard_operator",
+        "name": "Operator",
+        "widgets": [
+          {
+            "id": "w1",
+            "kind": "deviceInfo",
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "w": 3,
+              "h": 3
+            },
+            "config": {
+              "label": "Device"
+            }
+          },
+          {
+            "id": "w2",
+            "kind": "gauge",
+            "layout": {
+              "x": 3,
+              "y": 0,
+              "w": 2,
+              "h": 4
+            },
+            "config": {
+              "label": "Output Voltage",
+              "binding": {
+                "space": "register",
+                "address": 30
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t1",
+                  "comparator": "<=",
+                  "value": -48,
+                  "role": "error"
+                },
+                {
+                  "id": "t2",
+                  "comparator": "<=",
+                  "value": -45,
+                  "role": "warn"
+                },
+                {
+                  "id": "t3",
+                  "comparator": ">=",
+                  "value": 48,
+                  "role": "error"
+                },
+                {
+                  "id": "t4",
+                  "comparator": ">=",
+                  "value": 45,
+                  "role": "warn"
+                }
+              ],
+              "min": -48,
+              "max": 48,
+              "unit": "V"
+            }
+          },
+          {
+            "id": "w3",
+            "kind": "gauge",
+            "layout": {
+              "x": 5,
+              "y": 0,
+              "w": 2,
+              "h": 4
+            },
+            "config": {
+              "label": "Output Current",
+              "binding": {
+                "space": "register",
+                "address": 31
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t5",
+                  "comparator": "<=",
+                  "value": -15,
+                  "role": "error"
+                },
+                {
+                  "id": "t6",
+                  "comparator": "<=",
+                  "value": -14,
+                  "role": "warn"
+                },
+                {
+                  "id": "t7",
+                  "comparator": ">=",
+                  "value": 15,
+                  "role": "error"
+                },
+                {
+                  "id": "t8",
+                  "comparator": ">=",
+                  "value": 14,
+                  "role": "warn"
+                }
+              ],
+              "min": -15,
+              "max": 15,
+              "unit": "A"
+            }
+          },
+          {
+            "id": "w4",
+            "kind": "gauge",
+            "layout": {
+              "x": 9,
+              "y": 0,
+              "w": 3,
+              "h": 3
+            },
+            "config": {
+              "label": "DC Link Voltage",
+              "binding": {
+                "space": "register",
+                "address": 32
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t9",
+                  "comparator": "<",
+                  "value": 20,
+                  "role": "error"
+                },
+                {
+                  "id": "t10",
+                  "comparator": "<",
+                  "value": 24,
+                  "role": "warn"
+                },
+                {
+                  "id": "t11",
+                  "comparator": ">",
+                  "value": 55,
+                  "role": "error"
+                },
+                {
+                  "id": "t12",
+                  "comparator": ">",
+                  "value": 48,
+                  "role": "warn"
+                }
+              ],
+              "min": 0,
+              "max": 60,
+              "unit": "V"
+            }
+          },
+          {
+            "id": "w5",
+            "kind": "gauge",
+            "layout": {
+              "x": 0,
+              "y": 3,
+              "w": 3,
+              "h": 3
+            },
+            "config": {
+              "label": "CC Board Temp",
+              "binding": {
+                "space": "register",
+                "address": 28
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t13",
+                  "comparator": ">",
+                  "value": 65,
+                  "role": "error"
+                },
+                {
+                  "id": "t14",
+                  "comparator": ">",
+                  "value": 55,
+                  "role": "warn"
+                }
+              ],
+              "min": 0,
+              "max": 80,
+              "unit": "°C"
+            }
+          },
+          {
+            "id": "w6",
+            "kind": "gauge",
+            "layout": {
+              "x": 3,
+              "y": 4,
+              "w": 3,
+              "h": 3
+            },
+            "config": {
+              "label": "Analog Board Temp",
+              "binding": {
+                "space": "register",
+                "address": 29
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t15",
+                  "comparator": ">",
+                  "value": 65,
+                  "role": "error"
+                },
+                {
+                  "id": "t16",
+                  "comparator": ">",
+                  "value": 55,
+                  "role": "warn"
+                }
+              ],
+              "min": 0,
+              "max": 80,
+              "unit": "°C"
+            }
+          },
+          {
+            "id": "w7",
+            "kind": "gauge",
+            "layout": {
+              "x": 6,
+              "y": 4,
+              "w": 2,
+              "h": 4
+            },
+            "config": {
+              "label": "Load Resistance",
+              "binding": {
+                "space": "register",
+                "address": 33
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t17",
+                  "comparator": "<",
+                  "value": 1,
+                  "role": "error"
+                },
+                {
+                  "id": "t18",
+                  "comparator": "<",
+                  "value": 5,
+                  "role": "warn"
+                },
+                {
+                  "id": "t19",
+                  "comparator": ">",
+                  "value": 100,
+                  "role": "error"
+                },
+                {
+                  "id": "t20",
+                  "comparator": ">",
+                  "value": 90,
+                  "role": "warn"
+                }
+              ],
+              "min": 0,
+              "max": 110,
+              "unit": "Ω"
+            }
+          },
+          {
+            "id": "w8",
+            "kind": "alarmList",
+            "layout": {
+              "x": 9,
+              "y": 3,
+              "w": 3,
+              "h": 4
+            },
+            "config": {
+              "label": "Active Alarms",
+              "alarms": [
+                {
+                  "label": "Interlocks",
+                  "binding": {
+                    "space": "register",
+                    "address": 8
+                  },
+                  "format": "decimal",
+                  "thresholds": [
+                    {
+                      "id": "t21",
+                      "comparator": ">=",
+                      "value": 1,
+                      "role": "error"
+                    }
+                  ]
+                },
+                {
+                  "label": "First Interlock",
+                  "binding": {
+                    "space": "register",
+                    "address": 9
+                  },
+                  "format": "decimal",
+                  "thresholds": [
+                    {
+                      "id": "t22",
+                      "comparator": ">=",
+                      "value": 1,
+                      "role": "error"
+                    }
+                  ]
+                },
+                {
+                  "label": "Second Interlock",
+                  "binding": {
+                    "space": "register",
+                    "address": 10
+                  },
+                  "format": "decimal",
+                  "thresholds": [
+                    {
+                      "id": "t23",
+                      "comparator": ">=",
+                      "value": 1,
+                      "role": "error"
+                    }
+                  ]
+                },
+                {
+                  "label": "Warnings",
+                  "binding": {
+                    "space": "register",
+                    "address": 11
+                  },
+                  "format": "decimal",
+                  "thresholds": [
+                    {
+                      "id": "t24",
+                      "comparator": ">=",
+                      "value": 1,
+                      "role": "warn"
+                    }
+                  ]
+                },
+                {
+                  "label": "PS Status",
+                  "binding": {
+                    "space": "register",
+                    "address": 12
+                  },
+                  "format": "decimal",
+                  "thresholds": [
+                    {
+                      "id": "t25",
+                      "comparator": ">=",
+                      "value": 1,
+                      "role": "warn"
+                    }
+                  ]
+                }
+              ],
+              "showInactive": true
+            }
+          },
+          {
+            "id": "w9",
+            "kind": "stateLED",
+            "layout": {
+              "x": 0,
+              "y": 6,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Machine State",
+              "binding": {
+                "space": "register",
+                "address": 1
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t26",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Idle (TBD)"
+                },
+                {
+                  "id": "t27",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "Active (TBD)"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w10",
+            "kind": "stateLED",
+            "layout": {
+              "x": 3,
+              "y": 7,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Power Stage State",
+              "binding": {
+                "space": "register",
+                "address": 2
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t28",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Off (TBD)"
+                },
+                {
+                  "id": "t29",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "On (TBD)"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w11",
+            "kind": "stateLED",
+            "layout": {
+              "x": 6,
+              "y": 11,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Control Mode",
+              "binding": {
+                "space": "register",
+                "address": 7
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t30",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Local"
+                },
+                {
+                  "id": "t31",
+                  "comparator": "==",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "Remote"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w12",
+            "kind": "stateLED",
+            "layout": {
+              "x": 9,
+              "y": 7,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Regulator State",
+              "binding": {
+                "space": "register",
+                "address": 3
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t32",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Disabled (TBD)"
+                },
+                {
+                  "id": "t33",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "Enabled (TBD)"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w13",
+            "kind": "valueWrite",
+            "layout": {
+              "x": 0,
+              "y": 7,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Current Setpoint",
+              "binding": {
+                "space": "register",
+                "address": 43
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w14",
+            "kind": "valueWrite",
+            "layout": {
+              "x": 3,
+              "y": 8,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Voltage Setpoint",
+              "binding": {
+                "space": "register",
+                "address": 44
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w15",
+            "kind": "valueRead",
+            "layout": {
+              "x": 6,
+              "y": 12,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Active Setpoint",
+              "binding": {
+                "space": "register",
+                "address": 41
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w16",
+            "kind": "valueRead",
+            "layout": {
+              "x": 9,
+              "y": 8,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Regulation Error",
+              "binding": {
+                "space": "register",
+                "address": 13
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t34",
+                  "comparator": "<=",
+                  "value": -3,
+                  "role": "error"
+                },
+                {
+                  "id": "t35",
+                  "comparator": "<=",
+                  "value": -1,
+                  "role": "warn"
+                },
+                {
+                  "id": "t36",
+                  "comparator": ">=",
+                  "value": 3,
+                  "role": "error"
+                },
+                {
+                  "id": "t37",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "warn"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "dashboard_engineer",
+        "name": "Engineer",
+        "widgets": [
+          {
+            "id": "w17",
+            "kind": "valueRead",
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Firmware Version",
+              "binding": {
+                "space": "register",
+                "address": 0
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w18",
+            "kind": "valueRead",
+            "layout": {
+              "x": 3,
+              "y": 0,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Trigger Count",
+              "binding": {
+                "space": "register",
+                "address": 14
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w19",
+            "kind": "stateLED",
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Logger State",
+              "binding": {
+                "space": "register",
+                "address": 4
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t38",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Idle (TBD)"
+                },
+                {
+                  "id": "t39",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "Active (TBD)"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w20",
+            "kind": "stateLED",
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Log Dump State",
+              "binding": {
+                "space": "register",
+                "address": 5
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t40",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Idle (TBD)"
+                },
+                {
+                  "id": "t41",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "Active (TBD)"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w21",
+            "kind": "stateLED",
+            "layout": {
+              "x": 10,
+              "y": 0,
+              "w": 2,
+              "h": 1
+            },
+            "config": {
+              "label": "Supervisor State",
+              "binding": {
+                "space": "register",
+                "address": 6
+              },
+              "format": "decimal",
+              "thresholds": [
+                {
+                  "id": "t42",
+                  "comparator": "==",
+                  "value": 0,
+                  "role": "idle",
+                  "label": "Idle (TBD)"
+                },
+                {
+                  "id": "t43",
+                  "comparator": ">=",
+                  "value": 1,
+                  "role": "ok",
+                  "label": "Active (TBD)"
+                }
+              ]
+            }
+          },
+          {
+            "id": "w22",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Regulation Loop",
+              "rows": [
+                {
+                  "label": "Feedforward Gain",
+                  "binding": {
+                    "space": "register",
+                    "address": 45
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "KP",
+                  "binding": {
+                    "space": "register",
+                    "address": 46
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "KI",
+                  "binding": {
+                    "space": "register",
+                    "address": 47
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "KD",
+                  "binding": {
+                    "space": "register",
+                    "address": 48
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "P Term",
+                  "binding": {
+                    "space": "register",
+                    "address": 34
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "I Term",
+                  "binding": {
+                    "space": "register",
+                    "address": 35
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "FF Term",
+                  "binding": {
+                    "space": "register",
+                    "address": 36
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Regulation Error",
+                  "binding": {
+                    "space": "register",
+                    "address": 13
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w23",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 2,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "PWM & Sampling",
+              "rows": [
+                {
+                  "label": "PWM Frequency",
+                  "binding": {
+                    "space": "register",
+                    "address": 38
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC Frequency",
+                  "binding": {
+                    "space": "register",
+                    "address": 39
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Regulation Frequency",
+                  "binding": {
+                    "space": "register",
+                    "address": 40
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Modulator Underruns",
+                  "binding": {
+                    "space": "register",
+                    "address": 42
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w24",
+            "kind": "encoderDisplay",
+            "layout": {
+              "x": 8,
+              "y": 2,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "PWM Duty Cycle",
+              "binding": {
+                "space": "register",
+                "address": 37
+              },
+              "format": "decimal",
+              "thresholds": [],
+              "conversionFactor": 100,
+              "primaryUnit": "%",
+              "decimals": 1
+            }
+          },
+          {
+            "id": "w25",
+            "kind": "valueWrite",
+            "layout": {
+              "x": 0,
+              "y": 6,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Trigger Period",
+              "binding": {
+                "space": "register",
+                "address": 49
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w26",
+            "kind": "valueWrite",
+            "layout": {
+              "x": 3,
+              "y": 6,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Max dI/dt",
+              "binding": {
+                "space": "register",
+                "address": 50
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w27",
+            "kind": "valueWrite",
+            "layout": {
+              "x": 6,
+              "y": 6,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Digital Outputs (word)",
+              "binding": {
+                "space": "register",
+                "address": 51
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w28",
+            "kind": "valueRead",
+            "layout": {
+              "x": 9,
+              "y": 6,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Digital Inputs (word)",
+              "binding": {
+                "space": "register",
+                "address": 15
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w29",
+            "kind": "statusMatrix",
+            "layout": {
+              "x": 0,
+              "y": 8,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "Interlocks Bits",
+              "binding": {
+                "space": "register",
+                "address": 8
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w30",
+            "kind": "statusMatrix",
+            "layout": {
+              "x": 4,
+              "y": 8,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "Warnings Bits",
+              "binding": {
+                "space": "register",
+                "address": 11
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w31",
+            "kind": "statusMatrix",
+            "layout": {
+              "x": 8,
+              "y": 8,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "PS Status Bits",
+              "binding": {
+                "space": "register",
+                "address": 12
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w32",
+            "kind": "statusMatrix",
+            "layout": {
+              "x": 0,
+              "y": 11,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "Digital Inputs Bits",
+              "binding": {
+                "space": "register",
+                "address": 15
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w33",
+            "kind": "statusMatrix",
+            "layout": {
+              "x": 4,
+              "y": 11,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "Digital Outputs Bits",
+              "binding": {
+                "space": "register",
+                "address": 51
+              },
+              "format": "binary",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w34",
+            "kind": "miniPlot",
+            "layout": {
+              "x": 8,
+              "y": 11,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "Output Current Trend",
+              "series": {
+                "space": "register",
+                "address": 31
+              },
+              "pollInterval": 250,
+              "timeSpan": 60
+            }
+          },
+          {
+            "id": "w35",
+            "kind": "miniPlot",
+            "layout": {
+              "x": 0,
+              "y": 14,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "Output Voltage Trend",
+              "series": {
+                "space": "register",
+                "address": 30
+              },
+              "pollInterval": 250,
+              "timeSpan": 60
+            }
+          },
+          {
+            "id": "w36",
+            "kind": "miniPlot",
+            "layout": {
+              "x": 4,
+              "y": 14,
+              "w": 4,
+              "h": 3
+            },
+            "config": {
+              "label": "CC Board Temp Trend",
+              "series": {
+                "space": "register",
+                "address": 28
+              },
+              "pollInterval": 250,
+              "timeSpan": 60
+            }
+          },
+          {
+            "id": "w37",
+            "kind": "valueRead",
+            "layout": {
+              "x": 8,
+              "y": 14,
+              "w": 3,
+              "h": 2
+            },
+            "config": {
+              "label": "Active Setpoint",
+              "binding": {
+                "space": "register",
+                "address": 41
+              },
+              "format": "decimal",
+              "thresholds": []
+            }
+          },
+          {
+            "id": "w38",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 17,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "ADC Channels (raw)",
+              "rows": [
+                {
+                  "label": "ADC [0]",
+                  "binding": {
+                    "space": "register",
+                    "address": 16
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [1]",
+                  "binding": {
+                    "space": "register",
+                    "address": 17
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [2]",
+                  "binding": {
+                    "space": "register",
+                    "address": 18
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [3]",
+                  "binding": {
+                    "space": "register",
+                    "address": 19
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [4]",
+                  "binding": {
+                    "space": "register",
+                    "address": 20
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [5]",
+                  "binding": {
+                    "space": "register",
+                    "address": 21
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [6]",
+                  "binding": {
+                    "space": "register",
+                    "address": 22
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC [7]",
+                  "binding": {
+                    "space": "register",
+                    "address": 23
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w39",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 17,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "DAC Outputs (live)",
+              "rows": [
+                {
+                  "label": "DAC [0]",
+                  "binding": {
+                    "space": "register",
+                    "address": 24
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC [1]",
+                  "binding": {
+                    "space": "register",
+                    "address": 25
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC [2]",
+                  "binding": {
+                    "space": "register",
+                    "address": 26
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC [3]",
+                  "binding": {
+                    "space": "register",
+                    "address": 27
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w40",
+            "kind": "dataTable",
+            "layout": {
+              "x": 8,
+              "y": 17,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "DAC Setpoints",
+              "rows": [
+                {
+                  "label": "DAC [0]",
+                  "binding": {
+                    "space": "register",
+                    "address": 52
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC [1]",
+                  "binding": {
+                    "space": "register",
+                    "address": 53
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC [2]",
+                  "binding": {
+                    "space": "register",
+                    "address": 54
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC [3]",
+                  "binding": {
+                    "space": "register",
+                    "address": 55
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w41",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 21,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "ADC Calibration (live) — Offset",
+              "rows": [
+                {
+                  "label": "Offset Ch [0]",
+                  "binding": {
+                    "space": "register",
+                    "address": 61
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [1]",
+                  "binding": {
+                    "space": "register",
+                    "address": 62
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [2]",
+                  "binding": {
+                    "space": "register",
+                    "address": 63
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [3]",
+                  "binding": {
+                    "space": "register",
+                    "address": 64
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [4]",
+                  "binding": {
+                    "space": "register",
+                    "address": 65
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [5]",
+                  "binding": {
+                    "space": "register",
+                    "address": 66
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [6]",
+                  "binding": {
+                    "space": "register",
+                    "address": 67
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [7]",
+                  "binding": {
+                    "space": "register",
+                    "address": 68
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w42",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 21,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "ADC Calibration (live) — Gain",
+              "rows": [
+                {
+                  "label": "Gain Ch [0]",
+                  "binding": {
+                    "space": "register",
+                    "address": 69
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [1]",
+                  "binding": {
+                    "space": "register",
+                    "address": 70
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [2]",
+                  "binding": {
+                    "space": "register",
+                    "address": 71
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [3]",
+                  "binding": {
+                    "space": "register",
+                    "address": 72
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [4]",
+                  "binding": {
+                    "space": "register",
+                    "address": 73
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [5]",
+                  "binding": {
+                    "space": "register",
+                    "address": 74
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [6]",
+                  "binding": {
+                    "space": "register",
+                    "address": 75
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [7]",
+                  "binding": {
+                    "space": "register",
+                    "address": 76
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w43",
+            "kind": "dataTable",
+            "layout": {
+              "x": 8,
+              "y": 21,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Interlock & Limit Registers (live)",
+              "rows": [
+                {
+                  "label": "Current Interlock",
+                  "binding": {
+                    "space": "register",
+                    "address": 56
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Voltage Interlock",
+                  "binding": {
+                    "space": "register",
+                    "address": 57
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Resistance High Interlock",
+                  "binding": {
+                    "space": "register",
+                    "address": 58
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Resistance Low Interlock",
+                  "binding": {
+                    "space": "register",
+                    "address": 59
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Interlocks Mask",
+                  "binding": {
+                    "space": "register",
+                    "address": 60
+                  },
+                  "format": "binary",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w44",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 25,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Waveform Generator",
+              "rows": [
+                {
+                  "label": "Mode",
+                  "binding": {
+                    "space": "register",
+                    "address": 77
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Amplitude",
+                  "binding": {
+                    "space": "register",
+                    "address": 78
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset",
+                  "binding": {
+                    "space": "register",
+                    "address": 79
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Frequency",
+                  "binding": {
+                    "space": "register",
+                    "address": 80
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Phase",
+                  "binding": {
+                    "space": "register",
+                    "address": 81
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w45",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 25,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Oscilloscope Trigger",
+              "rows": [
+                {
+                  "label": "Channel",
+                  "binding": {
+                    "space": "register",
+                    "address": 82
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Level",
+                  "binding": {
+                    "space": "register",
+                    "address": 83
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Direction",
+                  "binding": {
+                    "space": "register",
+                    "address": 84
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Position",
+                  "binding": {
+                    "space": "register",
+                    "address": 85
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w46",
+            "kind": "dataTable",
+            "layout": {
+              "x": 8,
+              "y": 25,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "PID Gains — Persisted Defaults",
+              "rows": [
+                {
+                  "label": "Feedforward Gain",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 8
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "KP",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 9
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "KI",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 10
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "KD",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 11
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "dashboard_install",
+        "name": "Install & Calibration",
+        "widgets": [
+          {
+            "id": "w47",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Network Addressing",
+              "rows": [
+                {
+                  "label": "IP Address [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 44
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "IP Address [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 45
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "IP Address [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 46
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "IP Address [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 47
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gateway [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 48
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gateway [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 49
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gateway [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 50
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gateway [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 51
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DNS Server [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 52
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DNS Server [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 53
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DNS Server [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 54
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DNS Server [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 55
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Subnet Mask [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 56
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Subnet Mask [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 57
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Subnet Mask [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 58
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Subnet Mask [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 59
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w48",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Network Identity",
+              "rows": [
+                {
+                  "label": "Uses DHCP",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 43
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Device ID",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 66
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "MAC Address [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 60
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "MAC Address [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 61
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "MAC Address [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 62
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "MAC Address [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 63
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "MAC Address [4]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 64
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "MAC Address [5]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 65
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w49",
+            "kind": "dataTable",
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Channel Mapping",
+              "rows": [
+                {
+                  "label": "I_PS ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 17
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "V_PS ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 18
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gun Current ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 19
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC1 Feedback ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 20
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC2 Feedback ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 21
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC3 Feedback ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 22
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "DAC4 Feedback ADC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 23
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "I_PS DAC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 41
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "V_PS DAC Channel",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 42
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w50",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 4,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "ADC Calibration — Offset (persisted)",
+              "rows": [
+                {
+                  "label": "Offset Ch [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 25
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 26
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 27
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 28
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [4]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 29
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [5]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 30
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [6]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 31
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Offset Ch [7]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 32
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w51",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 4,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "ADC Calibration — Gain (persisted)",
+              "rows": [
+                {
+                  "label": "Gain Ch [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 33
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 34
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 35
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 36
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [4]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 37
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [5]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 38
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [6]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 39
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Gain Ch [7]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 40
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w52",
+            "kind": "dataTable",
+            "layout": {
+              "x": 8,
+              "y": 4,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Sampling & Filtering",
+              "rows": [
+                {
+                  "label": "ADC Average Samples",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 24
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Filter Coeff [0]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 67
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Filter Coeff [1]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 68
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Filter Coeff [2]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 69
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Filter Coeff [3]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 70
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Filter Coeff [4]",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 71
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w53",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 8,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Timing / Clock Dividers",
+              "rows": [
+                {
+                  "label": "PWM Clock Divider (power)",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 72
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "PWM Period Counts",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 73
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "ADC Frequency Divider",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 74
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Regulation Frequency Divider",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 75
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w54",
+            "kind": "dataTable",
+            "layout": {
+              "x": 4,
+              "y": 8,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Output Limits",
+              "rows": [
+                {
+                  "label": "I_PS Max",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 0
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "I_PS Min",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 1
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "V_PS Max",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 2
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "V_PS Min",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 3
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w55",
+            "kind": "dataTable",
+            "layout": {
+              "x": 8,
+              "y": 8,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Power-On Defaults",
+              "rows": [
+                {
+                  "label": "Current Setpoint",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 4
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Voltage Setpoint",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 5
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Trigger Period",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 6
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Max dI/dt",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 7
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "w56",
+            "kind": "dataTable",
+            "layout": {
+              "x": 0,
+              "y": 12,
+              "w": 4,
+              "h": 4
+            },
+            "config": {
+              "label": "Interlock Defaults (persisted)",
+              "rows": [
+                {
+                  "label": "Current Interlock",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 12
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Voltage Interlock",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 13
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Resistance High Interlock",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 14
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Resistance Low Interlock",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 15
+                  },
+                  "format": "decimal",
+                  "thresholds": []
+                },
+                {
+                  "label": "Interlocks Mask",
+                  "binding": {
+                    "space": "parameter",
+                    "address": 16
+                  },
+                  "format": "binary",
+                  "thresholds": []
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

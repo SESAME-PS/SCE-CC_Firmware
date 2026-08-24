@@ -32,6 +32,7 @@
 #include "pwm.h"
 #include "regulator.h"
 #include "shared_data.h"
+#include "isr_profile.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -194,6 +195,13 @@ int main(void)
 
   // Initialize inter-core communication (CM7 side)
 //  inter_core_comm_init(INTER_CORE_CM7);
+
+  // Start the cycle counter and calibrate the instrumentation overhead. Must
+  // run before PWM_Start() enables the modulator interrupt: the calibration
+  // needs an uninterrupted core, and every bracket below depends on the counter
+  // already running. Compiles away when ENABLE_ISR_PROFILING is 0.
+  isr_profile_init();
+
   PWM_Init();
   PWM_Start();
 
@@ -218,6 +226,17 @@ int main(void)
     // ISR; here we only do slow, non-time-critical work off the HAL tick.
     static uint32_t last_housekeeping_tick = 0;
     static uint32_t last_led_tick          = 0;
+#if (ENABLE_ISR_PROFILING == 1)
+    static uint32_t last_idle_tick         = 0;
+#endif
+
+    // Total CPU utilisation, measured with no instrumentation inside any
+    // interrupt at all: this loop only runs on cycles the interrupts left
+    // behind, so its rate is proportional to the core's spare capacity. It is
+    // the cross-check on the per-interrupt DWT figures - if those do not sum to
+    // what this reports, one of them is wrong. See isr_profile.h.
+    ISR_PROFILE_IDLE_TICK();
+
     uint32_t now = HAL_GetTick();
 
     // 100 Hz: pull CM4-commanded setpoint / PI gains / regulation multiplier from
@@ -234,6 +253,16 @@ int main(void)
         last_led_tick = now;
         HAL_GPIO_TogglePin(LED_B_GPIO_Port, LED_B_Pin);
     }
+
+#if (ENABLE_ISR_PROFILING == 1)
+    // 1 Hz: latch the idle rate. A separate branch from the LED rather than a
+    // division of it, so g_idle_rate reads directly as loops per second.
+    if ((now - last_idle_tick) >= 1000u)
+    {
+        last_idle_tick = now;
+        ISR_PROFILE_IDLE_LATCH();
+    }
+#endif
   }
   /* USER CODE END 3 */
 }

@@ -211,25 +211,150 @@ tuning removed.
 
 ### 2.7 Modulator CPU cost
 
-The ADR states ~160 ns per PWM period, roughly 4% of the core, from an
-instruction count of 48 integer instructions plus exception entry and exit.
-Measure it:
+**This has been measured. The result is 163 ns per PWM period, 3.91% of the
+core** — see `Documents_Tools/isr_profiling/README.md` for the full run and
+`docs/adr/0002-modulate-the-duty-in-an-interrupt-not-a-dma-pattern.md` for what
+it replaced. The ADR's original ~160 ns was an instruction count; it turned out
+to be right to within 2%.
 
-Either toggle a spare GPIO at the top and bottom of `HRTIM1_TIMA_IRQHandler()`
-and scope the high time, or read `DWT->CYCCNT` at entry and exit and accumulate
-the difference. The GPIO method is easier and includes the interrupt entry cost,
-which is the figure that matters.
+What follows is therefore no longer an open action item but a **regression
+check**: how to retake the measurement after a change to the handler, the time
+base, or anything that shares the bus with it.
 
-Record the result — it is what future work on this core gets planned against, and
-it is currently an estimate.
+The instrumentation for this is in the tree: set `ENABLE_ISR_PROFILING` to 1 in
+`Common/header/application_config.h` and build **Release**. Debug is `-Og` and
+its numbers mean nothing. Read everything below in the CubeIDE live-expression
+view — none of it reaches shared memory or the datastream registers. The design
+and the meaning of each field are in `CM7/application/header/isr_profile.h`.
+
+> A note on an earlier version of this section, which proposed toggling a spare
+> GPIO and scoping the high time "because it includes the interrupt entry cost,
+> which is the figure that matters". The entry cost is real and does matter, but
+> it does not need a pin. The modulator fires on Timer A's repetition event with
+> the repetition counter at 0, so the event coincides with the counter rolling
+> over — reading `CNTxR` as the first statement of the handler returns the ticks
+> between the hardware event and the first instruction directly. That is what
+> `ISR_PROFILE_MOD_LATENCY` records. No pin, no scope, and no dependency on
+> which pads happen to be routed on this board.
+
+**Before reading anything, check `g_isr_profile_dwt_ok == 1`.** `TRCENA` alone
+does not always start the DWT counter on Cortex-M7. If it is 0 the counter never
+ran, every statistic below reads zero, and it looks exactly like a firmware bug.
+
+#### 2.7.1 Baseline the idle counter
+
+With the regulator disabled and before `PWM_Start()`, record `g_idle_rate`
+(latched at 1 Hz). This is the zero-load reference for everything in 2.7.3.
+
+#### 2.7.2 Per-interrupt cost
+
+Enable the regulator and let it settle. For each slot in `g_isr_profile[]`:
+
+| Field | Read it as |
+|---|---|
+| `count` | invocations. `ISR_PROFILE_MODULATOR` must advance at 240 kHz |
+| `max` | worst-case **self** time, cycles. The CPU budget number |
+| `sum / count` | mean self time, cycles |
+| `elapsed_max` | worst case **including** preemption. The deadline number |
+| `interference_max` | worst case stolen by the modulator |
+| `preempts_max` | modulator preemptions in one invocation |
+
+At 480 MHz, 1 cycle = 2.083 ns. **Compare against the measured baseline** — these
+are the figures from the 18.6 minute reference run, not predictions:
+
+| slot | mean | worst |
+|---|---|---|
+| `ISR_PROFILE_MODULATOR` | 33.29 cyc / 69.4 ns | 57 cyc |
+| `ISR_PROFILE_MOD_LATENCY` | 33.88 cyc / 70.6 ns | 54 cyc |
+| `ISR_PROFILE_DMA1_S0` | 890.5 cyc / 1.855 µs | 29,731 cyc / 61.9 µs |
+| `ISR_PROFILE_HSEM_WAIT` | 35.06 cyc / 73.0 ns | 29,198 cyc / 60.8 µs |
+| `ISR_PROFILE_REGULATOR` | 1080.1 cyc / 2.250 µs | 1114 cyc |
+| `ISR_PROFILE_EXTI1` | 293.7 cyc / 612 ns | 332 cyc |
+| `ISR_PROFILE_DMA1_S1` | 205.5 cyc / 428 ns | 257 cyc |
+
+Reading them:
+
+- `ISR_PROFILE_MODULATOR` is the **body only**. Production cost is body + entry
+  latency + ~11 cycles of exception exit ≈ 78 cycles ≈ 163 ns ≈ 3.91% of the
+  core. The bracket itself sits outside the measured span, so this figure needs
+  no correction — but note the instrumented build burns ~5.1% on the modulator
+  where production burns 3.91%.
+- `ISR_PROFILE_MOD_LATENCY` is in Timer A counts; at the default clock divider
+  power `p = 0` one count is one core cycle. It saturates at `period_counts`
+  (2000). **Take it only from a run with no debugger halts** — the HRTIM counter
+  keeps running while the core is stopped, so the first interrupt after a resume
+  reads a spurious large value. An early run reported 1082 for exactly this
+  reason.
+- `ISR_PROFILE_DMA1_S0` and `ISR_PROFILE_REGULATOR` must stay well inside
+  133.3 µs (32,000 cyc) and 533.3 µs (256,000 cyc) respectively.
+- `ISR_PROFILE_HSEM_WAIT` — **the known problem.** Mean is trivial; the tail is
+  not, and it has not converged: the worst case rose from 24,928 cycles over an
+  82 s window to 29,198 over 1117 s, and `preempts_max` preserves a ~92 µs event,
+  69% of the ADC deadline. Roughly one contended event a minute. This is CM4
+  holding `HSEM_ADC` while a priority-1 interrupt spins on it. **A larger number
+  here is expected, not a regression** — a *smaller* one, or a plateau, would be
+  the news.
+- `SHARED.modulator_underruns` must stay at 0 throughout. If the instrumentation
+  itself pushes the modulator past its period, this is where it shows.
+
+#### 2.7.3 Total CPU, and correcting the overhead constant
+
+Read `g_idle_rate` under load. Utilisation is `1 - (loaded / baseline)`.
+
+This also gives the complete per-invocation modulator cost, exception entry and
+exit included — which is what `g_isr_profile_overhead_cycles` needs in order to
+be right. Toggle the modulator interrupt off and on, and:
+
+```
+total_cycles_per_invocation = utilisation_delta * 480e6 / 240e3
+overhead                    = total_cycles_per_invocation
+                              - (ISR_PROFILE_MODULATOR sum / count)
+```
+
+Write that into `g_isr_profile_overhead_cycles` from the debugger; every
+self-time computed afterwards uses the corrected value, with no rebuild.
+
+The compiled-in default is a boot-time calibration plus a 22-cycle estimate for
+exception entry and exit, and it is the weakest number in the chain. **It is
+known to be too low.** It lands at 46, but entry alone measures 33.88, so it
+should be roughly 69 (24 bracket + 34 entry + ~11 exit). Preemption is therefore
+under-charged and the `self` figures for the preempted slots are slightly
+over-stated — by about 500 cycles (1 µs) on `ISR_PROFILE_DMA1_S0`'s worst case.
+Correct it before quoting self-times to better than a microsecond.
+
+#### 2.7.4 Cross-check, and what would invalidate all of it
+
+Sum `mean x rate` over every slot and compare against 2.7.3's utilisation. They
+should agree to a few percent. **A large gap means real CPU cost that nothing
+here is instrumenting** — HAL flag scans, DMA bus contention, or an interrupt
+not on the list — and the per-slot numbers should not be trusted until it is
+explained. The idle counter is the honest one: it perturbs nothing.
+
+Finally, soak for several minutes at a fixed setpoint and confirm the `max`
+fields stop growing.
+
+Record the results in `Documents_Tools/isr_profiling/README.md` alongside the
+reference run, noting the run length — two of these are tail statistics and a
+short window understates them.
+
+Clear the statistics with `isr_profile_reset()` rather than zeroing fields by
+hand in Live Expressions: individual writes leave the fields covering different
+windows, which shows up as `max` and `elapsed_max` disagreeing even though both
+are written from the same value on the same line.
+
+Set `ENABLE_ISR_PROFILING` back to 0 before committing.
 
 ---
 
 ## What to record
 
 Enter the measured values against the predictions above, and note the load and
-DC-link conditions for each. The two figures the harness explicitly could not
-supply are:
+DC-link conditions for each.
+
+Section 2.7 (modulator CPU cost) is **closed** — measured at 163 ns per period,
+3.91% of the core, recorded in `Documents_Tools/isr_profiling/README.md`. It
+remains here as a regression check. The two figures the harness explicitly could
+not supply are still open:
 
 1. **The output filter's Q** (section 2.4), which sets the added ripple.
 2. **The ADC's effective noise floor after the loop's averaging**, assumed at

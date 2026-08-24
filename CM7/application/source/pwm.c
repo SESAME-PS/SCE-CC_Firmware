@@ -12,10 +12,32 @@
 #include "hrtim.h"
 #include "application_config.h"
 #include "duty_modulator.h"
+#include "isr_profile.h"
 
 #include <math.h>
 
 #define PWM_TIMER   HRTIM_TIMERINDEX_TIMER_A
+
+/* Exception entry latency for the modulator, without a debug pin.
+ *
+ * The interrupt fires on Timer A's repetition event and the repetition counter
+ * is 0 (see PWM_Start), so the event coincides with the counter rolling over to
+ * zero. Reading CNTxR as the FIRST statement of the handler therefore returns
+ * the count-clock ticks that elapsed between the hardware event and the first
+ * instruction of this firmware - the exception entry cost, which DWT->CYCCNT
+ * cannot see because it only starts counting once already inside the handler.
+ *
+ * At the default clock divider power p = 0 (timebase_config.h) the count clock
+ * is 480 MHz, identical to the core clock, so one count is exactly one core
+ * cycle. At p > 0 the reading is still correct in count-clock ticks but is no
+ * longer 1:1 with cycles. The value saturates at period_counts (2000 = 4.167 us
+ * at the defaults), which is the entire range of interest - a latency longer
+ * than one PWM period would already be showing up as a modulator underrun. */
+#if (ENABLE_ISR_PROFILING == 1)
+    #define PWM_PROFILE_LATENCY_READ()  (hhrtim.Instance->sTimerxRegs[PWM_TIMER].CNTxR)
+#else
+    #define PWM_PROFILE_LATENCY_READ()  0u
+#endif
 
 static uint32_t m_period_counts = PWM_PERIOD_COUNTS_DEFAULT;
 
@@ -266,6 +288,12 @@ void PWM1_SetDutyCycle(float dutyCycle)
  * ---------------------------------------------------------------------------*/
 void HRTIM1_TIMA_IRQHandler(void)
 {
+  // Must stay the first two statements: the counter read measures how late this
+  // handler started, so anything placed above it is counted as latency it did
+  // not cause. Both compile away entirely when ENABLE_ISR_PROFILING is 0.
+  uint32_t profile_latency = PWM_PROFILE_LATENCY_READ();
+  uint32_t profile_entry   = isr_profile_mod_begin();
+
   hhrtim.Instance->sTimerxRegs[PWM_TIMER].TIMxICR = HRTIM_TIM_IT_REP;
 
   uint32_t index = m_command_index;             // single atomic read
@@ -285,4 +313,9 @@ void HRTIM1_TIMA_IRQHandler(void)
       duty_modulator_step(&m_modulator, command);
 
   m_periods_serviced++;
+
+  // Records this invocation's self time and publishes the running cycle total
+  // that every lower-priority handler subtracts to separate its own CPU cost
+  // from time it merely spent preempted. See isr_profile.h.
+  isr_profile_mod_end(profile_entry, profile_latency);
 }

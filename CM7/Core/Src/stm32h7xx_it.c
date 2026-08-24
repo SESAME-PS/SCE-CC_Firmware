@@ -22,6 +22,7 @@
 #include "stm32h7xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "isr_profile.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -213,11 +214,16 @@ void SysTick_Handler(void)
 void EXTI1_IRQHandler(void)
 {
   /* USER CODE BEGIN EXTI1_IRQn 0 */
-
+  /* Profiling brackets live in the USER CODE blocks so they survive a CubeMX
+   * regeneration of this file. They are placed at the HANDLER boundary rather
+   * than around the callback so that the HAL dispatch cost is included - that
+   * dispatch is real CPU time and omitting it would flatter the measurement.
+   * All of this compiles away when ENABLE_ISR_PROFILING is 0. */
+  ISR_PROFILE_SCOPE(profile);
   /* USER CODE END EXTI1_IRQn 0 */
   HAL_GPIO_EXTI_IRQHandler(ADC_BUSY_Pin);
   /* USER CODE BEGIN EXTI1_IRQn 1 */
-
+  ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_EXTI1);
   /* USER CODE END EXTI1_IRQn 1 */
 }
 
@@ -227,11 +233,15 @@ void EXTI1_IRQHandler(void)
 void DMA1_Stream0_IRQHandler(void)
 {
   /* USER CODE BEGIN DMA1_Stream0_IRQn 0 */
-
+  /* The heavy one: the whole voltage loop hangs off this handler via
+   * ADC_DMA_RX_Complete_Callback -> Regulator_OnAdcSample. At priority 1 it is
+   * preempted by the 240 kHz modulator several times per invocation, so its
+   * elapsed time and its CPU cost are different numbers - see isr_profile.h. */
+  ISR_PROFILE_SCOPE(profile);
   /* USER CODE END DMA1_Stream0_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_spi2_rx);
   /* USER CODE BEGIN DMA1_Stream0_IRQn 1 */
-
+  ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_DMA1_S0);
   /* USER CODE END DMA1_Stream0_IRQn 1 */
 }
 
@@ -241,11 +251,14 @@ void DMA1_Stream0_IRQHandler(void)
 void DMA1_Stream1_IRQHandler(void)
 {
   /* USER CODE BEGIN DMA1_Stream1_IRQn 0 */
-
+  /* No user callback is installed on the TX stream, so this should be HAL
+   * bookkeeping and nothing else. Instrumented to confirm that rather than
+   * assume it, and to close the utilisation budget. */
+  ISR_PROFILE_SCOPE(profile);
   /* USER CODE END DMA1_Stream1_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_spi2_tx);
   /* USER CODE BEGIN DMA1_Stream1_IRQn 1 */
-
+  ISR_PROFILE_SCOPE_END(profile, ISR_PROFILE_DMA1_S1);
   /* USER CODE END DMA1_Stream1_IRQn 1 */
 }
 
