@@ -65,6 +65,7 @@ typedef struct PACKED
     uint32_t        PWM_PERIOD_COUNTS;
     uint32_t        ADC_FREQ_DIVIDER;
     uint32_t        REGULATION_FREQ_DIVIDER;
+    uint32_t        FEEDBACK_FILTER_DIVIDER;
 
 }ds_parameter_names_t;
 

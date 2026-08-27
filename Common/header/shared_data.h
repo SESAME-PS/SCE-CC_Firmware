@@ -128,6 +128,27 @@ typedef struct
                                           // (mirrored from the over-voltage interlock
                                           // threshold). 0 => CM7 uses its own default.
 
+    /* Feedback anti-alias filter corner, as the DIVISOR of the ADC sample rate:
+     * the corner sits at F_ADC / this. CM7 snaps it to the nearest entry of the
+     * biquad coefficient table, which runs fs/4 to fs/512 in roughly half-octave
+     * steps (see CM7/application/header/biquad.h).
+     *
+     *   0 => AUTO: CM7 applies the F_ADC/(8M) rule, which holds the crossover
+     *        phase lag near 36 degrees whatever the regulation divider is. This
+     *        is the behaviour to leave in place unless there is a measured
+     *        reason not to - ADR 0003 sized the loop's phase budget around it.
+     *
+     * A wider corner (smaller divisor) costs less phase and rejects less; a
+     * narrower one costs more phase and rejects more, and enough of it will
+     * destabilise the loop. CM7 reports what it actually applied in
+     * feedback_filter_frequency below.
+     *
+     * Only applied when the regulator starts a run and at the 100 Hz
+     * housekeeping poll, never underneath the ADC interrupt - see
+     * ADC_SetFilterCorner(). A change while running is bump-free: CM7 re-primes
+     * each section from its current output. */
+    volatile uint32_t feedback_filter_divisor;
+
     /* ADC offset/gain calibration, mirrored from CM4's ADC_OFFSET / ADC_GAIN
      * registers (which are flash-backed via PARS and produced at commissioning).
      * CM7's read_ADC() applies them as:
@@ -179,6 +200,12 @@ typedef struct
     volatile float    pwm_frequency;        // buck PWM switching frequency, Hz
     volatile float    adc_frequency;        // AD7606 sample rate, Hz
     volatile float    regulation_frequency; // control-loop rate, Hz
+
+    /* Feedback anti-alias filter corner CM7 actually applied, Hz. The request in
+     * feedback_filter_divisor is snapped to a table entry, so this is the only
+     * way to see what came of it - and it moves with F_ADC, because the corner
+     * is stored as a ratio of the sample rate rather than as a frequency. */
+    volatile float    feedback_filter_frequency;
 
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;

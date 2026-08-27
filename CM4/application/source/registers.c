@@ -246,6 +246,12 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.DI_DT_MAX                          = PARS.byName.DI_DT_MAX ;
     regList->byName.TRIG_PERIOD                        = PARS.byName.TRIG_PERIOD ;
 
+    // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
+    // 0 selects the automatic F_ADC/(8M) rule and is what the loop was tuned
+    // around; CM7 reports whatever it actually applied in
+    // FEEDBACK_FILTER_FREQUENCY.
+    regList->byName.FEEDBACK_FILTER_DIVIDER            = PARS.byName.FEEDBACK_FILTER_DIVIDER ;
+
     // read calibration factors
     memcpy(regList->byName.ADC_OFFSET, PARS.byName.ADC_OFFSET, sizeof(PARS.byName.ADC_OFFSET));
     memcpy(regList->byName.ADC_GAIN, PARS.byName.ADC_GAIN, sizeof(PARS.byName.ADC_GAIN));

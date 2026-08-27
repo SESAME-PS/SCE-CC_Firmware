@@ -28,28 +28,78 @@
 #define REGULATOR_ADC_CHANNEL_VIN      0
 #define REGULATOR_ADC_CHANNEL_VOUT     1
 
-/* Boxcar length for the feedback measurement, in ADC samples. This is an
- * ANTI-ALIAS filter, not just a noise filter, and that is what sets its length.
+/* THE FEEDBACK FILTER
  *
- * The output LC (4.7 uH / 33.5 uF) resonates at 12.7 kHz and is only lightly
- * damped - Q ~ 12 once real DCR and ESR are counted, and far higher on paper at
- * light load. Sampled at the 1875 Hz loop rate that resonance folds to ~1450 Hz,
- * i.e. straight into the DC-1 kHz band the loop is supposed to regulate. Whatever
- * the boxcar does not attenuate at 12.7 kHz, the loop will chase as if it were a
- * real in-band disturbance.
+ * The filter on this loop's measurement is an ANTI-ALIAS filter, not a noise
+ * filter, and that is what sizes it. It no longer lives here: read_ADC() returns
+ * a value that a second-order Butterworth section has already filtered, once per
+ * ADC sample, in the ADC DMA-complete interrupt. See ADC.c and biquad.h; the
+ * decision is docs/adr/0003-filter-the-feedback-with-a-biquad-at-the-adc-rate.md.
  *
- * Boxcar attenuation at 12.7 kHz, sampling at 7.5 kHz (sinc, so it is lumpy -
- * these are not monotonic in N):
- *     N =  4  -> -14.1 dB, group delay 0.20 ms
- *     N =  8  -> -16.5 dB, group delay 0.47 ms
- *     N = 16  -> -33.6 dB, group delay 1.00 ms
- *     N = 40  -> -32.6 dB, group delay 2.60 ms   (the previous value)
+ * WHAT IS BEING REJECTED, AND WHERE IT LANDS
+ *   The output LC (4.7 uH / 33.5 uF) resonates at 12.7 kHz and is only lightly
+ *   damped - Q ~ 12 once real DCR and ESR are counted, and far higher on paper at
+ *   light load. It reaches the loop through two folds, not one:
  *
- * N = 16 gets essentially all of N = 40's rejection for 40% of the delay. The
- * 1.0 ms of group delay costs ~36 degrees of phase at a 100 Hz crossover, which
- * is budgeted for in the KP/KI choice. If the assembled filter measures better
- * damped than Q ~ 12, N = 8 buys back 19 degrees. */
-#define REGULATOR_ADC_AVERAGE_SAMPLES  16
+ *       12700 Hz sampled at 7500 Hz    ->  |12700 - 2*7500|  =  2300 Hz
+ *        2300 Hz decimated to 1875 Hz  ->  |2300  - 1875|    =   425 Hz
+ *
+ *   425 Hz, four times the crossover. The comment that stood here said ~1450 Hz,
+ *   which is above the 937.5 Hz loop Nyquist and therefore cannot be an alias
+ *   frequency at all. Its conclusion was right and understated: the disturbance
+ *   lands NEARER the crossover than was thought. Whatever the filter does not
+ *   attenuate at the resonance, the loop chases as if it were real.
+ *
+ * WHAT IT COSTS, AND WHY THAT NUMBER DID NOT MOVE
+ *   The section's corner is F_ADC/32 - 234.4 Hz at the default dividers - and it
+ *   lags 36.3 degrees at a 100 Hz crossover. The 16-sample boxcar it replaced
+ *   lagged 36.0. That is deliberate: the entire improvement is banked as
+ *   rejection, which goes from -20.1 dB to -35.9 dB worst-case fold-in, and the
+ *   phase budget the KP/KI choice was made against is left exactly where it was.
+ *   In-band droop at the crossover is -0.14 dB, against the boxcar's -0.66.
+ *
+ *   So the step response should look the same after this change as before it. If
+ *   it does not, something is wrong with the change rather than with the tuning.
+ *
+ *   Those figures are for the default M of 4, but the phase claim is not. By
+ *   default the corner is re-selected from the M in force under the rule "use
+ *   the entry at F_ADC/(8M)", which holds the corner at one eighth of the LOOP
+ *   rate whatever M is, and with it the lag at the crossover: 34.7 / 36.0 /
+ *   36.3 / 36.4 / 36.4 degrees for M = 1 / 2 / 4 / 8 / 16. ADR 0003 tabulates it
+ *   and the host harness gates the table.
+ *
+ * THE OPERATOR CAN OVERRIDE THE CORNER, AND THEN NONE OF THE ABOVE HOLDS
+ *   SHARED.feedback_filter_divisor (the FEEDBACK_FILTER_DIVIDER register) asks
+ *   for a corner at F_ADC/divisor, snapped to the nearest of the fifteen table
+ *   entries; zero means the automatic rule above. Regulator_FilterCorner()
+ *   resolves it and Regulator_ApplyConfig() installs any change at 100 Hz,
+ *   bump-free - each section is re-primed from its own current output, so the
+ *   feedback the loop reads is continuous and only its bandwidth moves.
+ *
+ *   Every phase and rejection figure in this comment describes the AUTOMATIC
+ *   corner. A wider override costs less phase and rejects less; a narrower one
+ *   costs more phase and rejects more, and enough of it will take the loop's
+ *   margin away entirely. The register is there so commissioning can move the
+ *   corner against measurements instead of against a rebuild - it is not a
+ *   range that has been shown to be safe, and the gains here were not chosen
+ *   for any of it. SHARED.feedback_filter_frequency reports what was applied.
+ *
+ * THE PHASE THIS MAKES AVAILABLE IS DELIBERATELY UNSPENT
+ *   Held at the boxcar's rejection instead of its phase, the section would need
+ *   only 14.0 degrees against the boxcar's 36.0 - about 22 degrees of margin that
+ *   could be spent on crossover. Spending it means new gains on both cores and a
+ *   fresh stability argument against a measured plant, and it should start from
+ *   rig measurements rather than from this comment. See
+ *   docs/procedures/feedback-anti-alias-hardware-verification.md.
+ *
+ * WHERE NOTHING HELPS
+ *   15.0 kHz is exactly 2 x F_ADC, so a resonance there aliases to DC and no
+ *   digital filter on this stream can tell it from a real offset. The +-20% band
+ *   the output LC can actually occupy reaches 15.9 kHz, so this is not
+ *   hypothetical - measure the assembled filter's resonance before believing any
+ *   of the figures above. Likewise 240 kHz is exactly 32 x F_ADC, so the
+ *   switching ripple aliases to DC by construction, and what that offset is
+ *   depends on where CONVST falls in the switching period, not on any filter. */
 
 // read_ADC() returns Volts at the ADC input; multiply by the sense-divider
 // ratio to get the actual DC link / output voltage. DC link is 5V and Vout is
@@ -177,6 +227,31 @@ void Regulator_SetPeriod(float ts)
     controller_set_ts(&m_controller, ts);
 }
 
+/* Which entry of the feedback filter's coefficient table to run.
+ *
+ * SHARED.feedback_filter_divisor is the operator's request, expressed as the
+ * divisor of the ADC sample rate that the corner should sit at - so 32 asks for
+ * F_ADC/32, and CM7 snaps it to the nearest table entry. ZERO IS NOT
+ * "unconfigured" here so much as a real choice: it selects the automatic
+ * F_ADC/(8M) rule, which holds the crossover phase lag near 36 degrees whatever
+ * the regulation divider is, and which is what ADR 0003 sized this loop's phase
+ * budget around.
+ *
+ * Read in thread context only - the housekeeping poll and Regulator_Enable().
+ * The ADC interrupt never looks at any of this; it is handed a corner that is
+ * already installed. */
+static biquad_corner_t Regulator_FilterCorner(void)
+{
+    uint32_t request = SHARED.feedback_filter_divisor;
+
+    if (request == 0u)
+    {
+        return biquad_corner_for_regulation_divider(m_active_divider);
+    }
+
+    return biquad_corner_for_divisor(request);
+}
+
 /* Evaluates the setpoint function generator for the NEXT control-loop iteration
  * and installs the result as the controller reference. A no-op while the
  * generator is off, so CM4's static setpoint (applied by Regulator_ApplyConfig)
@@ -198,6 +273,17 @@ void Regulator_Enable(void)
     // integrator does, and for the same reason it must not inherit the previous
     // run's residues.
     PWM_ResetModulator();
+    // And so does the feedback filter. PRIMED, not zeroed: the ADC has been
+    // sampling since PWM_Start(), so the newest raw count is the truth, and
+    // starting the section there makes its first output that count exactly. From
+    // zero state it would instead present Vout climbing from 0 V over about
+    // 10 ms while the anti-windup clamp let the integrator chase it - which is a
+    // startup transient invented by the measurement rather than by the plant.
+    //
+    // Takes the corner because this is where the run's filter is installed:
+    // whatever the operator asked for, or the fs/(8M) rule when they have not
+    // asked. Safe here because the loop is stopped and the outputs are off.
+    ADC_PrimeFilters(Regulator_FilterCorner());
     // Resume the waveform from its configured starting phase rather than from
     // wherever it happened to be when regulation was last stopped.
     waveform_restart(&m_waveform);
@@ -251,8 +337,8 @@ void Regulator_Update(void)
     // so a disabled loop records no invocations at all.
     ISR_PROFILE_SCOPE(profile);
 
-    float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN,  REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VIN_SCALE;
-    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT, REGULATOR_ADC_AVERAGE_SAMPLES) * REGULATOR_VOUT_SCALE;
+    float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN)  * REGULATOR_VIN_SCALE;
+    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT) * REGULATOR_VOUT_SCALE;
 
     float duty = controller_update(&m_controller, vin, vout);
 
@@ -351,6 +437,26 @@ void Regulator_ApplyConfig(void)
 
     // Publish the actual control-loop sample period back to CM4 for monitoring.
     SHARED.regulator_ts = ts;
+
+    // ---- Feedback anti-alias filter corner ------------------------------
+    // The operator can move it while the supply runs, so this poll is where a
+    // change is noticed and installed. ADC_SetFilterCorner() returns immediately
+    // when nothing changed, and re-primes each section from its current output
+    // when something did, so the feedback the loop reads is continuous across
+    // the change - only its bandwidth moves.
+    //
+    // MUST come after m_active_divider is updated above: with no operator
+    // request the corner is derived from M, and applying it against the previous
+    // M would install the wrong entry for one poll.
+    biquad_corner_t corner = Regulator_FilterCorner();
+    ADC_SetFilterCorner(corner);
+
+    // Report the corner actually in force, in Hz. The request is snapped to a
+    // table entry, so this is the only way an operator can see what came of it -
+    // and it moves with F_ADC, because the corner is a ratio of the sample rate.
+    uint32_t divisor = biquad_corner_divisor(ADC_FilterCorner());
+    SHARED.feedback_filter_frequency =
+        (adc_rate > 0.0f) ? (adc_rate / (float)divisor) : 0.0f;
 
     // ---- Setpoint function generator -------------------------------------
     // All of the parameter conversion happens here, in thread context: the

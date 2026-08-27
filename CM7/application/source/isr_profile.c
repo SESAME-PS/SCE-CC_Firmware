@@ -18,6 +18,7 @@ volatile isr_profile_stat_t g_prof_modulator;
 volatile isr_profile_stat_t g_prof_mod_latency;
 volatile isr_profile_stat_t g_prof_dma1_s0;
 volatile isr_profile_stat_t g_prof_sample_publish;
+volatile isr_profile_stat_t g_prof_adc_filter;
 volatile isr_profile_stat_t g_prof_regulator;
 volatile isr_profile_stat_t g_prof_exti1;
 volatile isr_profile_stat_t g_prof_dma1_s1;
@@ -36,6 +37,7 @@ static volatile isr_profile_stat_t * const m_all_stats[] = {
     &g_prof_mod_latency,
     &g_prof_dma1_s0,
     &g_prof_sample_publish,
+    &g_prof_adc_filter,
     &g_prof_regulator,
     &g_prof_exti1,
     &g_prof_dma1_s1,

@@ -16,8 +16,8 @@
 #include "spi.h"
 
 #include "application_config.h"
-#include "filter.h"
 #include "AD7606.h"
+#include "biquad.h"
 #include "regulator.h"
 #include "shared_data.h"
 #include "isr_profile.h"
@@ -35,24 +35,55 @@ _Static_assert(ADC_CHANNELS == SHARED_ADC_CHANNELS,
  * for why no lock is needed and why this barrier is. */
 #define ADC_PUBLISH_DMB()  __asm volatile ("dmb 0xF" ::: "memory")
 
-// If the order is changed all filter coeffecients need to be changed
-#define IIR_ORDER     2
-#define IIR_NUMSTAGES (IIR_ORDER/2)
-#define IIR_COEFFS_50HZ   {2.4136e-04,  4.8272e-04, 2.4136e-04, 1.9556e+00, -9.5654e-01}
-#define IIR_COEFFS_100HZ  {9.4469e-04,  1.8894e-03, 9.4469e-04, 1.9112e+00, -9.1498e-01}
-#define IIR_COEFFS_200HZ  {3.6217e-03,  7.2434e-03, 3.6217e-03, 1.8227e+00, -8.3718e-01}
-#define IIR_COEFFS_300HZ  {7.8202e-03,  1.5640e-02, 7.8202e-03, 1.7347e+00, -7.6601e-01}
-#define IIR_COEFFS_400HZ  {0.013359,    0.026718,   0.013359,   1.647460,   -0.700897}
-#define IIR_COEFFS_500HZ  {0.020083,    0.040167,   0.020083,   1.561018,   -0.641352}
-#define IIR_COEFFS_600HZ  {0.027860,    0.055720,   0.027860,   1.475480,   -0.586920}
-#define IIR_COEFFS_700HZ  {0.036575,    0.073150,   0.036575,   1.390895,   -0.537195}
-#define IIR_COEFFS_800HZ  {0.046132,    0.092264,   0.046132,   1.307285,   -0.491812}
-#define IIR_COEFFS_900HZ  {0.056448,    0.112897,   0.056448,   1.224652,   -0.450445}
-#define IIR_COEFFS_1000HZ {0.067455,    0.134911,   0.067455,   1.142981,   -0.412802}
-
-static float m_biquad_coeffs[5*IIR_NUMSTAGES] = IIR_COEFFS_1000HZ;
-
-volatile arm_biquad_cascade_df2T_instance_f32 iir_inst[ADC_CHANNELS];
+/* ---------------------------------------------------------------------------
+ * The feedback anti-alias filter
+ *
+ * One second-order Butterworth section per channel, stepped once per ADC sample
+ * in the DMA-complete handler below. This is what the voltage loop measures; it
+ * replaced a 16-sample boxcar that read_ADC() recomputed over the shared ring on
+ * every call. See biquad.h for the module and
+ * docs/adr/0003-filter-the-feedback-with-a-biquad-at-the-adc-rate.md for why.
+ *
+ * WHY THERE IS NO `volatile` HERE, when the file around it is full of it
+ *   Both arrays are written and read entirely inside DMA1_Stream0_IRQHandler.
+ *   The filter is stepped by ADC_DMA_RX_Complete_Callback and read by
+ *   read_ADC(), which the regulator only ever calls from Regulator_Update(),
+ *   which Regulator_OnAdcSample() dispatches from that same handler. There is no
+ *   second context, so there is nothing to order and nothing to protect - the
+ *   concurrency argument in ADC_data.h is about ADC_buff, which CM4 reads, and
+ *   does not apply to these.
+ *
+ *   The one exception is ADC_PrimeFilters(), which runs in thread context from
+ *   Regulator_Enable(). It masks the ADC interrupt for the few hundred
+ *   nanoseconds it takes, for the same reason PWM_ResetModulator() masks the
+ *   modulator - see the note there.
+ *
+ * WHEN THE CORNER IS CHOSEN
+ *   The regulator picks it - from the fs/(8M) rule by default, or from the
+ *   operator's register when that is set - and hands it here. Two entry points
+ *   apply it, and BOTH mask the ADC interrupt while they do:
+ *
+ *     ADC_PrimeFilters()    once per run, from Regulator_Enable()
+ *     ADC_SetFilterCorner() at the 100 Hz housekeeping poll, when it changed
+ *
+ *   The mask is what makes it safe. Selecting a corner rewrites five
+ *   coefficients, and doing that underneath a running interrupt is the handoff
+ *   problem ADR 0003 avoided by making the corner a ratio in the first place -
+ *   the ratio removed the need to compute them, not the need to install them
+ *   atomically. Masking for a few hundred nanoseconds is the whole answer, and
+ *   it costs the per-sample path nothing: there is no branch in the interrupt.
+ *
+ *   init_SPI_ADC() loads the default so the filter is sane from boot, before the
+ *   regulator has ever been enabled.
+ *
+ * WHY m_filtered_counts IS NAMED FOR COUNTS
+ *   It holds filtered RAW COUNTS. read_ADC() applies the scaling and CM4's
+ *   calibration on the way out. That distinction is load-bearing - see the
+ *   comment on the step in the interrupt - so it is in the name.
+ * ---------------------------------------------------------------------------*/
+static biquad_t        m_filter[ADC_CHANNELS];
+static float           m_filtered_counts[ADC_CHANNELS];
+static biquad_corner_t m_filter_corner = BIQUAD_CORNER_DEFAULT;
 
 // Memory to store ADC readings, must be polaced in DMA accessible memory
 static volatile uint32_t  ADC_reading[ADC_CHANNELS] __attribute__((section(".ram_data")));
@@ -106,9 +137,13 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     // tens of microseconds inside this priority-1 interrupt.
     ISR_PROFILE_SCOPE(publish_profile);
 
+    // The row being filled, read once. It is also the row the filter reads back
+    // below, after this row has been published.
+    const uint16_t row = buff_index;
+
     for (int16_t i = 0; i < ADC_CHANNELS; i++)
     {
-        ADC_buff[buff_index][i] = (int32_t)(ADC_reading[i] << 14) >> 14;
+        ADC_buff[row][i] = (int32_t)(ADC_reading[i] << 14) >> 14;
     }
 
     // Publish the row by advancing the index.
@@ -139,6 +174,37 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
 
     ISR_PROFILE_SCOPE_END(publish_profile, g_prof_sample_publish);
 
+    // Anti-alias the feedback, one section per channel, one sample at a time.
+    //
+    // AFTER the publish above, deliberately. The raw ring's publication has
+    // ordering guarantees to CM4 and is profiled as its own site; interleaving
+    // new work into it would blur both. Nothing here touches shared memory.
+    //
+    // On all ADC_CHANNELS rather than only the regulator's two: eight channels
+    // cost 148 instructions and two cost about 40, against a 588-cycle handler
+    // and a 64,000-cycle deadline, so a per-channel enable would buy a branch in
+    // the interrupt and a configuration surface for nothing measurable.
+    //
+    // Raw counts in, filtered counts out - the gain and offset calibration stays
+    // in read_ADC(). Filtering calibrated volts would let a coefficient CM4
+    // publishes step the filter's state, which is a transient injected into the
+    // feedback by a housekeeping write.
+    //
+    // The sign-extended row is read back out of ADC_buff rather than carried in
+    // locals from the publish loop above. That is eight volatile loads, and they
+    // are deliberate: keeping the values live across the barrier would put eight
+    // more registers in flight through the publication and blur the boundary
+    // between the two profiled sites. The loads are inside the 148 instructions
+    // this loop is budgeted at.
+    ISR_PROFILE_SCOPE(filter_profile);
+
+    for (int16_t i = 0; i < ADC_CHANNELS; i++)
+    {
+        m_filtered_counts[i] = biquad_step(&m_filter[i], (float)ADC_buff[row][i]);
+    }
+
+    ISR_PROFILE_SCOPE_END(filter_profile, g_prof_adc_filter);
+
     // One ADC sample is now in the buffer. Drive the control loop: this runs
     // Regulator_Update() once every M samples (M = SHARED.regulation_divider,
     // set by CM4). Runs here in the DMA-complete ISR context.
@@ -159,16 +225,20 @@ static void init_SPI_ADC(void)
     
     buff_index = 0;
 
-    // initialize filter coefficients from parameters
+    // Load the feedback filters with the corner the DEFAULT regulation divider
+    // pairs with - the F_ADC/32 entry at the default M of 4, 234.4 Hz at the
+    // default sample rate. The regulator installs the corner actually wanted as
+    // soon as it runs; this is only so the filter is sane from boot, before that
+    // has ever happened.
+    //
+    // Zeroed state, not primed: the ADC has not converted anything yet, so there
+    // is nothing to prime from.
+    m_filter_corner = biquad_corner_for_regulation_divider(REGULATION_DIVIDER_DEFAULT);
+
     for (uint16_t i = 0; i < ADC_CHANNELS; i++)
     {
-        iir_inst[i].coeffs = (arm_biquad_Coeffs)IIR_COEFFS_100HZ;
-        // TODO: Find a good way to read these from shared memory
-        // iir_inst[i].coeffs.b0   = PARS.byName.FILTER_COEFFS[0];
-        // iir_inst[i].coeffs.b1   = PARS.byName.FILTER_COEFFS[1];
-        // iir_inst[i].coeffs.b2   = PARS.byName.FILTER_COEFFS[2];
-        // iir_inst[i].coeffs.a1   = PARS.byName.FILTER_COEFFS[3];
-        // iir_inst[i].coeffs.a2   = PARS.byName.FILTER_COEFFS[4];
+        biquad_init(&m_filter[i], m_filter_corner);
+        m_filtered_counts[i] = 0.0f;
     }
 
     // ADC_CONVST (PA8) is driven by HRTIM Timer B as an alternate-function output
@@ -332,31 +402,102 @@ void  copy_ADC_sample(uint16_t * address)
     memcpy(address, (void *)ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
 }
 
-float read_ADC(uint32_t channel, int32_t average_samples)
+int32_t read_ADC_raw_count(uint32_t channel)
 {
-    float       validValue      = 0;
-    float       sum             = 0;
-    float       average         = 0;
-    int32_t     buff_end        = buff_index - 1;
-    
-    
-    if (buff_end < 0 )
+    // The newest COMPLETE row is the one before the write index - see ADC_data.h.
+    int32_t buff_end = buff_index - 1;
+
+    if (buff_end < 0)
     {
         buff_end = ADC_BUFFER_LENGTH - 1;
     }
 
-    for(int i = 0; i < average_samples; i++)
-    {
-        if ((buff_end - i) < 0)
-        {
-            buff_end = ADC_BUFFER_LENGTH - 1 + i;
-        }
-        sum += (float) ADC_buff[buff_end - i][channel];
-    }
-    
-    average = sum / average_samples;
+    return ADC_buff[buff_end][channel];
+}
 
-    validValue = (average * ADC_BIT_RESOLUTION) ;
+biquad_corner_t ADC_FilterCorner(void)
+{
+    return m_filter_corner;
+}
+
+void ADC_SetFilterCorner(biquad_corner_t corner)
+{
+    // Nothing to do is the overwhelmingly common case - this is called at 100 Hz
+    // and the corner changes when an operator types. Bail before the mask, so
+    // the steady state costs one comparison and no interrupt latency at all.
+    if (corner == m_filter_corner)
+    {
+        return;
+    }
+
+    HAL_NVIC_DisableIRQ(DMA1_Stream0_IRQn);
+
+    // Re-prime each section from its OWN CURRENT OUTPUT rather than from the
+    // newest raw sample. That is what makes the change bump-free: the next
+    // filtered value is the one the loop just read, and only the rate at which
+    // it moves from there changes. Priming from the raw sample instead would
+    // step the feedback by whatever the filter was currently attenuating, which
+    // on a live loop is a disturbance the operator did not ask for.
+    for (uint16_t i = 0; i < ADC_CHANNELS; i++)
+    {
+        biquad_init(&m_filter[i], corner);
+        biquad_prime(&m_filter[i], m_filtered_counts[i]);
+    }
+
+    m_filter_corner = corner;
+
+    HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
+}
+
+void ADC_PrimeFilters(biquad_corner_t corner)
+{
+    // The ADC interrupt has been running since PWM_Start() - it does not wait for
+    // the regulator - so it owns m_filter and m_filtered_counts while it is enabled.
+    // Mask it rather than prime underneath it: priming writes two state words per
+    // channel, and a sample landing between them leaves the section holding one
+    // primed word and one stepped one. That is neither the old state nor the new
+    // one, and for a section starting from rest the resulting first output is off
+    // by (b2 + a2)*x - three quarters of the reading. It is exactly the transient
+    // priming exists to avoid, arriving by a different route.
+    //
+    // Same hazard and same remedy as PWM_ResetModulator(), which masks the
+    // modulator interrupt for the same reason. This is why it is a critical
+    // section and not a comment about m_enabled: what makes the race is the ISR
+    // WRITING this state, not the loop reading it.
+    //
+    // Disabling at the NVIC leaves the pending bit set, so a conversion that
+    // completes while this runs is delayed by the few hundred nanoseconds it
+    // takes, not lost - which matters, because dropping it would also drop a row
+    // from the ring CM4 reads. The next CONVST is 133 us away at the default
+    // sample rate. CMSIS's NVIC disable carries its own DSB/ISB, so the mask is
+    // in force before the first store below.
+    HAL_NVIC_DisableIRQ(DMA1_Stream0_IRQn);
+
+    // Install the corner under the same mask. biquad_init() zeroes the state and
+    // the prime below fills it, so this is a clean start rather than the
+    // continuity ADC_SetFilterCorner() provides - which is right here, because
+    // the loop has not read anything yet.
+    m_filter_corner = corner;
+
+    for (uint16_t i = 0; i < ADC_CHANNELS; i++)
+    {
+        float newest = (float)read_ADC_raw_count(i);
+
+        biquad_init(&m_filter[i], corner);
+        biquad_prime(&m_filter[i], newest);
+        m_filtered_counts[i] = newest;
+    }
+
+    HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
+}
+
+float read_ADC(uint32_t channel)
+{
+    // The anti-alias filtered count for this channel, stepped once per ADC
+    // sample in ADC_DMA_RX_Complete_Callback. No averaging here: the filtering
+    // is a property of the measurement now, not an argument the caller passes,
+    // so two callers cannot disagree about what "the measurement" is.
+    float validValue = m_filtered_counts[channel] * ADC_BIT_RESOLUTION;
 
     // Compensate offset and gain from the coefficients CM4 publishes in shared
     // memory (CM7 cannot see REGS, which is why they travel through SHARED). The

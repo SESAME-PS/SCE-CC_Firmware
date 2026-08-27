@@ -74,13 +74,21 @@ extern volatile isr_profile_stat_t g_prof_mod_latency;
 
 /* DMA1_Stream0_IRQHandler - the ADC DMA completion, and with it the whole
  * voltage loop. 7.5 kHz, priority 1, 133.3 us deadline (64,000 cycles).
- * CONTAINS g_prof_sample_publish and g_prof_regulator - do not add those to it
- * when totalling, they are already inside. */
+ * CONTAINS g_prof_sample_publish, g_prof_adc_filter and g_prof_regulator - do
+ * not add those to it when totalling, they are already inside. */
 extern volatile isr_profile_stat_t g_prof_dma1_s0;
 
 /* Copying one row into ADC_buff and publishing the index, inside the above.
  * Was a spin on a hardware semaphore until that was removed; see ADC_data.h. */
 extern volatile isr_profile_stat_t g_prof_sample_publish;
+
+/* Stepping the anti-alias biquad on all ADC_CHANNELS, inside g_prof_dma1_s0 and
+ * after the publish above. Every ADC sample, unlike g_prof_regulator which runs
+ * on one in M - so this is the work the change to the feedback filter ADDED to
+ * the interrupt, against roughly 250 cycles of boxcar it removed from
+ * g_prof_regulator. Comparing the two is the point; see
+ * docs/procedures/feedback-anti-alias-hardware-verification.md. */
+extern volatile isr_profile_stat_t g_prof_adc_filter;
 
 /* Regulator_Update() - the float PI loop, every M-th ADC sample.
  * 1.875 kHz, 533.3 us deadline (256,000 cycles). Inside g_prof_dma1_s0. */

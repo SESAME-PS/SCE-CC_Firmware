@@ -145,6 +145,11 @@ static void readSharedData(void)
     // CM7 is starving the modulator, which shows up as lost duty resolution and
     // nothing else. See CM7/application/header/pwm.h.
     REGS.byName.MODULATOR_UNDERRUNS = SHARED.modulator_underruns;
+
+    // The feedback anti-alias filter corner CM7 actually applied, in Hz. The
+    // operator's request in FEEDBACK_FILTER_DIVIDER is snapped to a table entry,
+    // so this is the only place the result of that snap is visible.
+    REGS.byName.FEEDBACK_FILTER_FREQUENCY = SHARED.feedback_filter_frequency;
 }
 
 /*
@@ -179,6 +184,13 @@ static void writeSharedData(void)
     // Upper clamp CM7 applies to the generated reference, so a mis-set waveform
     // amplitude/offset cannot command its way past the over-voltage interlock.
     SHARED.vout_setpoint_max  = REGS.byName.V_PS_INTERLOCK_VAL;
+
+    // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
+    // Zero means automatic and is what the loop was tuned around; anything else
+    // is the operator overriding it. CM7 validates and snaps it, applies it only
+    // at points where the ADC interrupt is not mid-sample, and reports the
+    // result in FEEDBACK_FILTER_FREQUENCY.
+    SHARED.feedback_filter_divisor = REGS.byName.FEEDBACK_FILTER_DIVIDER;
 
     // ADC offset/gain calibration for CM7's control-loop measurements. Seeded at
     // boot in main() before the cores handshake - see shared_data.h for why that

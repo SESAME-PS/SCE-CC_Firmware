@@ -452,8 +452,8 @@ void dsInitializeParameters(ds_parameters_t * parList)
      * NOTE: raise KI in stages on new hardware (1 -> 10 -> 50 -> 123), watching for
      * ring. The previous value of 0.01 gave a ~20 second integral time constant,
      * which is what made the output step rather than regulate. */
-    parList->byName.KP                         = 0.3f;
-    parList->byName.KI                         = 123.0f;
+    parList->byName.KP                         = 0.1f;
+    parList->byName.KI                         = 20.0f;
     parList->byName.KD                         = 0;
     parList->byName.FEEDFORWARD_GAIN           = 1.0f;
 
@@ -535,7 +535,14 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.PWM_CLOCK_DIVIDER_POWER            = PWM_CLOCK_DIVIDER_POWER_DEFAULT;
     parList->byName.PWM_PERIOD_COUNTS                  = PWM_PERIOD_COUNTS_DEFAULT;
     parList->byName.ADC_FREQ_DIVIDER                   = ADC_FREQ_DIVIDER_DEFAULT;
-    parList->byName.REGULATION_FREQ_DIVIDER            = REGULATION_DIVIDER_DEFAULT;
+    parList->byName.REGULATION_FREQ_DIVIDER            = 1;
+
+    // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
+    // ZERO IS THE MEANINGFUL DEFAULT here, not an unconfigured value: it selects
+    // the automatic F_ADC/(8M) rule, which is what the loop's phase budget was
+    // designed around (ADR 0003). A non-zero value overrides it, and CM7 snaps
+    // the request to the nearest entry of its coefficient table.
+    parList->byName.FEEDBACK_FILTER_DIVIDER            = 0u;
 
 //    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
     parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;

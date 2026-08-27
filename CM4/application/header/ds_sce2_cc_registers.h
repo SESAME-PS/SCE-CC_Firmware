@@ -63,6 +63,8 @@ typedef struct PACKED
     float           REGULATION_FREQUENCY;    /* Hz */
     float           ACTIVE_SETPOINT;    /* V */
     uint32_t        MODULATOR_UNDERRUNS;
+    /** Corner the feedback anti-alias filter is actually running at */
+    float           FEEDBACK_FILTER_FREQUENCY;    /* Hz */
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */
@@ -91,8 +93,15 @@ typedef struct PACKED
     float           OSCILLOSCOPE_TRIG_LEVEL;    /* V */
     uint32_t        OSCILLOSCOPE_TRIG_DIR;
     uint32_t        OSCILLOSCOPE_TRIG_POS;    /* % */
+    /** Feedback anti-alias filter corner, as the divisor of the ADC sample rate:
+     *  the corner sits at ADC_FREQUENCY / this, snapped to the nearest entry of
+     *  the coefficient table (4..512, roughly half-octave steps).
+     *  0 = automatic, which is ADC_FREQUENCY/(8 * REGULATION_FREQ_DIVIDER) and
+     *  holds the loop's phase budget where it was designed. Read back what was
+     *  actually applied in FEEDBACK_FILTER_FREQUENCY. */
+    uint32_t        FEEDBACK_FILTER_DIVIDER;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    43
+#define DS_REGISTERS_READ_ONLY_COUNT    44
 
 #endif /* DS_REGISTER_NAMES_H_ */
