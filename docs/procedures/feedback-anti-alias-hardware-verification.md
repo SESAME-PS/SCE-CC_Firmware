@@ -8,7 +8,7 @@ What it cannot tell you is whether the hardware agrees, and it cannot tell you
 the one thing the whole decision is sized against — where the assembled output
 filter actually resonates.
 
-Five parts. **Part 1 is a checkpoint and must come first**: it measures the
+Six parts. **Part 0 comes before everything**, and **part 1 is a checkpoint**: it measures the
 premise, and if the premise is wrong the rest of the numbers are answers to the
 wrong question.
 
@@ -21,6 +21,58 @@ wrong question.
 - The datastream interface, for `V_PS_MEAS`, `PWM_DUTY` and the loop telemetry
   CM7 publishes: `SHARED.vout_measured`, `SHARED.error`, `SHARED.integrator`.
 - A debugger session with the CubeIDE **Live Expressions** view for part 3.
+
+---
+
+## Part 0 — Break the ground loop before you measure anything
+
+**Do this first. It costs five minutes and it invalidated two days of analysis
+when it was skipped.**
+
+A scope and the target both plugged into the same PC share a ground path through
+the mains and the USB shields. That path carries current, and the resulting
+common-mode voltage appears at the probe tip as a signal that is real, stable,
+and entirely manufactured by the measuring set-up.
+
+On this rig it appeared as a **38 kHz component at 130 mV p-p** on the output —
+ten times the buck's own predicted switching ripple. It was chased through a full
+alias analysis, produced a ticket, and turned out to be a ground loop between the
+PicoScope and the Portenta through the PC. It vanished when the Portenta was
+powered from a different source.
+
+### The tests that do NOT catch this
+
+All three of these were run, all three gave the right answer to the question
+asked, and none of them touches the actual problem:
+
+| test | what it rules out | what it does not |
+|---|---|---|
+| Change the scope's sample rate; does the frequency move? | scope aliasing | a ground loop — the signal is genuinely at the probe tip |
+| Confirm the scope samples far above the frequency (80 MHz here) | scope aliasing | same |
+| Change `ADC_FREQ_DIVIDER` and see whether the component follows F_ADC | the controller generating it | anything outside the controller, including the measurement path |
+
+The third is the seductive one: it correctly proves "not ours", and it is very
+easy to read that as "therefore on the DC bus".
+
+### The test that does
+
+**Change the power and ground topology, and see whether the component survives.**
+
+- Power the target from a supply that does not share a ground with the scope — a
+  bench supply on a separate outlet, or a battery.
+- Or use a battery-powered / mains-isolated scope.
+- Or use a differential probe with the ground lead disconnected.
+
+Any one of these. If the component disappears, it was never there.
+
+### While you are at it
+
+- Keep the probe ground lead short. A long lead is a loop antenna, and at tens of
+  kHz it will pick up the switching currents you are trying to measure around.
+- Probe the DC bus and the output with the same technique, so a component present
+  on both is not an artefact common to both measurements.
+- Record which power/ground arrangement each capture was taken with. A trace
+  without that note cannot be compared against one taken later.
 
 ---
 
