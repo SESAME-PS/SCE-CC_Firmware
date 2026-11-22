@@ -28,6 +28,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "application_commands.h"
 #include "LED.h"
@@ -268,6 +269,72 @@ static int initPMIC(void)
 
   return 0;		//OK
 }
+
+void config_SCE2_ANA18b_GPIO()
+{
+  #define ADC_RST 0
+  
+  #define ADC1_SE 0x1
+  #define ADC2_SE 0x1
+  #define ADC3_SE 0x1
+  #define ADC4_SE 0x1
+  #define ADC5_SE 0x1
+  #define ADC6_SE 0x1
+  #define ADC7_SE 0x1
+  #define ADC8_SE 0x1
+
+  #define ADC_CAL_2V5_GND 0x0
+
+  #define ADC_CAL 0x1
+  
+  #define DAC_RST 0x0
+  #define DAC_TC_SB 0x0
+  #define DAC_M_Z 0x0
+  #define GPIO_14 0x0
+  #define GPIO_15 0x0
+  
+  #define PORT0_OUTPUTS ADC_RST << 0 | \
+                        ADC1_SE << 1 | \
+                        ADC2_SE << 2 | \
+                        ADC3_SE << 3 | \
+                        ADC4_SE << 4 | \
+                        ADC5_SE << 5 | \
+                        ADC6_SE << 6 | \
+                        ADC7_SE << 7
+
+  #define PORT1_OUTPUTS ADC8_SE << 0 | \
+                        ADC_CAL_2V5_GND << 1 | \
+                        ADC_CAL << 2 | \
+                        DAC_RST << 3 | \
+                        DAC_TC_SB << 4 | \
+                        DAC_M_Z << 5 | \
+                        GPIO_14 << 6 | \
+                        GPIO_15 << 7
+  
+  /* test talking to TCA9555 */
+  uint8_t data[2];
+  uint8_t address = 0x20;
+  
+  // Configure port 0 to output
+  data[0]=0x06;
+  data[1]=0x0;
+  HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, sizeof(data), 100);
+
+  // Configure port 1 to output
+  data[0]=0x07;
+  data[1]=0x0;
+  HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, sizeof(data), 100);
+
+  // set port 0 outputs
+  data[0]=0x02;
+  data[1]=PORT0_OUTPUTS;
+  HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, sizeof(data), 100);
+  // set port 1 outputs
+  data[0]=0x03;
+  data[1]=PORT1_OUTPUTS;
+  HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, sizeof(data), 100);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -393,6 +460,10 @@ int main(void)
   HAL_Delay(10);
 
   initPMIC();
+
+  HAL_Delay(10);
+
+  config_SCE2_ANA18b_GPIO();
 
   // This must be initialized after initializing sdram
   QSPI_Init();

@@ -402,9 +402,9 @@ static void _os_show_statistics(void)
 
     // print ADC readings
     str_write("ADC Readings:\r\n");
-    str_write("CH1\t\tCH2\t\tCH3\t\tCH4\t\tCH5\t\tCH6\r\n");
-    // sprintf(szList2, "%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\r\n\n", read_ADC(0, 1), read_ADC(1, 1), read_ADC(2, 1), read_ADC(3, 1), read_ADC(4, 1), read_ADC(5, 1));
-    // str_write(szList2);
+    str_write("CH1\t\tCH2\t\tCH3\t\tCH4\t\tCH5\t\tCH6\t\tCH7\t\tCH8\r\n");
+    sprintf(szList2, "%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\r\n\n", read_ADC(0, 1), read_ADC(1, 1), read_ADC(2, 1), read_ADC(3, 1), read_ADC(4, 1), read_ADC(5, 1), read_ADC(6, 1), read_ADC(7, 1));
+    str_write(szList2);
 
     #if (ADC_CHANNELS == 12)
         str_write("CH7\t\tCH8\t\tCH9\t\tCH10\t\tCH11\t\tCH12\r\n");
