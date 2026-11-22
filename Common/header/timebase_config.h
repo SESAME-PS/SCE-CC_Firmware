@@ -88,7 +88,7 @@
  * upper bound is a sanity limit, not a hardware one - at M = 65535 the loop
  * would run at 0.1 Hz. */
 #ifndef REGULATION_DIVIDER_DEFAULT
-#define REGULATION_DIVIDER_DEFAULT      4u
+#define REGULATION_DIVIDER_DEFAULT      1u
 #endif
 #ifndef REGULATION_DIVIDER_MAX
 #define REGULATION_DIVIDER_MAX          65535u
