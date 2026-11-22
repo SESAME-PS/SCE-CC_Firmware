@@ -21,6 +21,8 @@
 /* Includes ------------------------------------------------------------------*/
 #include "string.h"
 
+
+
 #if defined (__GNUC__)
   #if defined (CM7_BOOT_COMBINED_FLASH)
     #if defined (DEBUG)
