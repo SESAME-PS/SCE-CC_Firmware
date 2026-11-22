@@ -18,8 +18,8 @@
 #include "parameters.h"
 #include "registers.h"
 
-#include "dsregisters.h"
-#include "dsparameters.h"
+#include "dsRegisters.h"
+#include "dsParameters.h"
 
 /* HSEM 1 used to guard buff_index here and on CM7. Removed - see ADC_data.h for
  * why it excluded nothing. HSEM 0 is still used for the CM4/CM7 boot handshake
