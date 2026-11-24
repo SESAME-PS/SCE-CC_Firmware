@@ -49,6 +49,8 @@ typedef struct PACKED
     float           ADC[8];    /* V */
     float           DAC_VALUE[4];    /* V */
     float           CC_TEMPERATURE;    /* °C */
+    /** ADC (ANA18b) board temperature from its TMP117, refreshed once a second.
+     *  NaN when the sensor did not answer or has not finished a conversion. */
     float           ANA_TEMPERATURE;    /* °C */
     float           V_PS_MEAS;    /* V */
     float           I_PS_MEAS;    /* A */
@@ -100,6 +102,11 @@ typedef struct PACKED
      *  holds the loop's phase budget where it was designed. Read back what was
      *  actually applied in FEEDBACK_FILTER_FREQUENCY. */
     uint32_t        FEEDBACK_FILTER_DIVIDER;
+    /** ADC (ANA18b) board TCA9555 outputs, bits 0-7 port 0, bits 8-15 port 1:
+     *  0 ADC_RST, 1-8 ADC1..ADC8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST,
+     *  12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Applied within 100 ms of a write.
+     *  Boots at 0x05FE; see ana_board.h. */
+    uint32_t        ANA_GPIO_OUTPUTS;
 
 }ds_register_names_t;
 #define DS_REGISTERS_READ_ONLY_COUNT    44

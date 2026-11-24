@@ -19,7 +19,9 @@
 #include <string.h>
 
 /* Other includes. */
+#include <math.h>
 #include "printf.h"
+#include "ana_board.h"
 #include "application_config.h"
 #include "dsParameters.h"
 #include "application_commands.h"
@@ -267,6 +269,11 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.SECOND_INTERLOCK                   = NO_INTERLOCKS;
 
     regList->byName.WARNINGS                           = NO_WARNINGS;
+
+    // ADC board: expander outputs start at the state ana_board_init() drove at
+    // boot, and the temperature reads NaN until the TMP117 first answers.
+    regList->byName.ANA_GPIO_OUTPUTS                   = ANA_GPIO_OUTPUTS_DEFAULT;
+    regList->byName.ANA_TEMPERATURE                    = NAN;
 
     vRegisterRegisters_CLICommands();
 }

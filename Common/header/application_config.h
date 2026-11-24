@@ -320,6 +320,14 @@
     // Task name
     #define SUPERVISOR_TASK_NAME            "[A] Supervisor"
 
+/**************** ANA board (I2C1) **********************/
+    // Task Priority - slow housekeeping, below everything that matters to regulation
+    #define ANA_BOARD_TASK_PRIORITY         tskIDLE_PRIORITY + 2
+    // Task stack size
+    #define ANA_BOARD_TASK_STACK_SIZE       2 * configMINIMAL_STACK_SIZE
+    // Task name
+    #define ANA_BOARD_TASK_NAME             "[A] ANA Board"
+
 /**************** PS **********************/
     // Task Priority
     #define PS_TASK_PRIORITY           tskIDLE_PRIORITY + 3

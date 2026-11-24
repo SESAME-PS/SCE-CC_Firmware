@@ -18,7 +18,7 @@ DIG_INPUTS,,RO,Digital input pin states as a bitmask.
 ADC,V,RO,Raw measured voltage on ADC channel [0-7] after offset/gain calibration.
 DAC_VALUE,V,RO,Actual output voltage currently driven on DAC channel [0-3].
 CC_TEMPERATURE,°C,RO,Controller-card board temperature.
-ANA_TEMPERATURE,°C,RO,Analog front-end board temperature.
+ANA_TEMPERATURE,°C,RO,ADC (ANA18b) board temperature from its TMP117; NaN if the sensor is not answering.
 V_PS_MEAS,V,RO,Measured power-supply output voltage.
 I_PS_MEAS,A,RO,Measured power-supply output current.
 V_DC_LINK,V,RO,Measured DC-link (bus) voltage.
@@ -58,3 +58,4 @@ OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger
 OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
 OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
 OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).
+ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare."
