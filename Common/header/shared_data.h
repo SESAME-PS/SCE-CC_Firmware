@@ -207,6 +207,27 @@ typedef struct
      * is stored as a ratio of the sample rate rather than as a frequency. */
     volatile float    feedback_filter_frequency;
 
+    /* AD7606C configuration result, published by CM7 each time it programs the
+     * chip (at boot, before CONVST starts). Raw values; decode with
+     * ad7606c_settings.h and the datasheet.
+     *   adc_config_status : ad7606c_status_t. Zero = never attempted.
+     *   adc_config_detail : register address a VERIFY_FAILED / INVALID_SETTINGS
+     *                       refers to, else 0.
+     *   adc_id            : ID register - device ID [7:4] (3 = AD7606C-18),
+     *                       silicon revision [3:0].
+     *   the rest          : the chip's STATUS and error registers as read right
+     *                       after configuring. They are not refreshed while
+     *                       converting - reading registers stops the conversion
+     *                       output - so they describe the configuration pass. */
+    volatile uint32_t adc_config_status;
+    volatile uint32_t adc_config_detail;
+    volatile uint32_t adc_id;
+    volatile uint32_t adc_status_reg;
+    volatile uint32_t adc_digital_diag_err;
+    volatile uint32_t adc_open_detected;
+    volatile uint32_t adc_ov_err;
+    volatile uint32_t adc_uv_err;
+
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;
 

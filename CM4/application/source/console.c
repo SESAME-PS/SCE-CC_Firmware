@@ -32,6 +32,8 @@
 #include "ps.h"
 #include "dsRegisters.h"
 #include "QSPI.h"
+#include "shared_data.h"
+#include "ad7606c_settings.h"
 
 /* Dimensions the buffer into which input characters are placed. */
 #define cmdUART_MAX_INPUT_SIZE	60
@@ -399,6 +401,14 @@ static void _os_show_statistics(void)
     FreeRTOS_inet_ntoa( ulDNSServerAddress, cBuffer );
     str_write(cBuffer);
     str_write("\n\n\r");
+
+    // AD7606C configuration result, as CM7 left it at boot (see ad7606c_settings.h)
+    sprintf(szList2, "AD7606C: %s  detail 0x%02lX  ID 0x%02lX  STATUS 0x%02lX  DIAG_ERR 0x%02lX  OPEN 0x%02lX  OV 0x%02lX  UV 0x%02lX\r\n\n",
+            ad7606c_status_string(SHARED.adc_config_status),
+            SHARED.adc_config_detail, SHARED.adc_id, SHARED.adc_status_reg,
+            SHARED.adc_digital_diag_err, SHARED.adc_open_detected,
+            SHARED.adc_ov_err, SHARED.adc_uv_err);
+    str_write(szList2);
 
     // print ADC readings
     str_write("ADC Readings:\r\n");

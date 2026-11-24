@@ -16,7 +16,7 @@
 #include "spi.h"
 
 #include "application_config.h"
-#include "AD7606.h"
+#include "ad7606c.h"
 #include "biquad.h"
 #include "regulator.h"
 #include "shared_data.h"
@@ -294,56 +294,43 @@ static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t
 }
 
 
-struct ad7606_dev AD7606C;
-struct ad7606_init_param AD7606C_param;
+/*
+ * Program the AD7606C from the compiled defaults and publish what happened.
+ *
+ * Runs before the BUSY interrupt and CONVST are enabled, which is what makes
+ * the register access safe - see ad7606c.h. If it fails the chip is left as it
+ * was (power-on state) and acquisition still starts: the result is visible to
+ * the operator through shared memory rather than stopping the controller.
+ */
+static void configure_AD7606C(void)
+{
+  static const ad7606c_settings_t settings = AD7606C_SETTINGS_DEFAULT;
+
+  ad7606c_result_t r = ad7606c_configure(&hspi2, &settings);
+
+  SHARED.adc_config_detail    = r.detail;
+  SHARED.adc_id               = r.id;
+  SHARED.adc_status_reg       = r.status_reg;
+  SHARED.adc_digital_diag_err = r.digital_diag_err;
+  SHARED.adc_open_detected    = r.open_detected;
+  SHARED.adc_ov_err           = r.ov_err;
+  SHARED.adc_uv_err           = r.uv_err;
+  SHARED.adc_config_status    = (uint32_t)r.status;   // last: the others are now valid
+}
+
 void init_SPI(void)
 {
-  // reset ADC using pin
+  // Full reset: the pulse is far longer than the 3 us that separates a full
+  // reset from a partial one. It returns every register to its default.
   HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 0);
   HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 1);
   HAL_Delay(1);
   HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 0);
-  
-  // setup ADC pparameters
-	/** Device ID */
-  AD7606C_param.device_id = ID_AD7606C_18;
-	/** SPI Handle */
-	AD7606C_param.spi_desc = &hspi2;
-	/** Oversampling settings */
-  AD7606C_param.oversampling.os_pad = 0;
-	AD7606C_param.oversampling.os_ratio = AD7606_OSR_4;
-	/** Whether the device is running in hardware or software mode */
-	AD7606C_param.sw_mode = true;
-	/** Configuration register settings */
-	AD7606C_param.config.op_mode     = AD7606_NORMAL;
-  AD7606C_param.config.dout_format = AD7606_1_DOUT;
-  AD7606C_param.config.ext_os_clock = false;
-  AD7606C_param.config.status_header = false;
-	/** Digital diagnostics register settings */
-	AD7606C_param.digital_diag_enable.rom_crc_err_en         = true;
-  AD7606C_param.digital_diag_enable.mm_crc_err_en          = false;
-  AD7606C_param.digital_diag_enable.int_crc_err_en         = false;
-  AD7606C_param.digital_diag_enable.spi_write_err_en       = false;
-  AD7606C_param.digital_diag_enable.spi_read_err_en        = false;
-  AD7606C_param.digital_diag_enable.busy_stuck_high_err_en = false;
-  AD7606C_param.digital_diag_enable.clk_fs_os_counter_en   = false;
-  AD7606C_param.digital_diag_enable.interface_check_en     = false;
-	/** Channel offset calibration */
-	// AD7606C_param.offset_ch[AD7606_MAX_CHANNELS] = ;
-	/** Channel phase calibration */
-	// AD7606C_param.phase_ch[AD7606_MAX_CHANNELS] = ;
-	/** Channel gain calibration */
-	// AD7606C_param.gain_ch[AD7606_MAX_CHANNELS] = ;
-	/** Channel operating range */
-	for (uint16_t i = 0; i < AD7606_MAX_CHANNELS; i++)
-  {
-    AD7606C_param.range_ch[i].min = -10000;
-    AD7606C_param.range_ch[i].max = 10000;
-    AD7606C_param.range_ch[i].differential = false;
-  }
 
-  // not working yet
-  // ad7606_init(&AD7606C, &AD7606C_param);
+  // The chip needs its device-setup time after reset before it accepts SPI.
+  HAL_Delay(2);
+
+  configure_AD7606C();
 
   // initialize pins and scaling factors for ADC
   init_SPI_ADC();
