@@ -320,16 +320,10 @@ static void configure_AD7606C(void)
 
 void init_SPI(void)
 {
-  // Full reset: the pulse is far longer than the 3 us that separates a full
-  // reset from a partial one. It returns every register to its default.
-  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 0);
-  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 1);
-  HAL_Delay(1);
-  HAL_GPIO_WritePin(ADC_RESET_GPIO_Port, ADC_RESET_Pin, 0);
-
-  // The chip needs its device-setup time after reset before it accepts SPI.
-  HAL_Delay(2);
-
+  // No reset here. The AD7606C's RESET pin is ADC_RST on the ANA board's
+  // TCA9555, which CM4 owns; CM4 pulses it in ana_board_init() before it
+  // releases this core, so the chip is already fresh from a full reset. PG7
+  // (ADC_RESET) is not the chip's reset on this board and is left idle.
   configure_AD7606C();
 
   // initialize pins and scaling factors for ADC

@@ -20,6 +20,12 @@
  *   - External OS clk: off. Needs a clock on a pin the board does not drive.
  *   - Operation mode:  normal. Standby/shutdown stop the conversions the
  *                      voltage loop runs on.
+ * RESET: the chip's RESET pin is ADC_RST on the ANA board's TCA9555, which
+ * belongs to CM4 (I2C1). CM4 pulses it at boot before releasing CM7, so CM7
+ * always programs the chip from a full reset. Any later reset - including a
+ * write of ADC_RST through ANA_GPIO_OUTPUTS - silently returns every register
+ * to its power-on default.
+ *
  * Likewise the INT_CRC_ERR_EN bit of DIGITAL_DIAG_ENABLE is rejected: once set,
  * the chip requires a CRC byte on every SPI frame, which neither the register
  * access layer nor the acquisition DMA sends.

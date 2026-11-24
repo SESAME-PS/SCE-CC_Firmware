@@ -58,4 +58,4 @@ OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger
 OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
 OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
 OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).
-ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare."
+ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Bit 0 resets the AD7606C and erases its configuration until the next boot."

@@ -105,6 +105,8 @@ typedef struct PACKED
     /** ADC (ANA18b) board TCA9555 outputs, bits 0-7 port 0, bits 8-15 port 1:
      *  0 ADC_RST, 1-8 ADC1..ADC8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST,
      *  12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Applied within 100 ms of a write.
+     *  Bit 0 is the AD7606C's real reset: setting it erases the chip's
+     *  configuration (ranges, oversampling, calibration) until the next boot.
      *  Boots at 0x05FE; see ana_board.h. */
     uint32_t        ANA_GPIO_OUTPUTS;
 

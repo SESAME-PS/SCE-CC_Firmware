@@ -25,6 +25,11 @@
 #define ANA_TMP117_ADDRESS          0x48u
 
 /* ANA_GPIO_OUTPUTS bit map. Bits 0-7 are TCA9555 port 0, bits 8-15 port 1. */
+/* ADC_RST is the AD7606C's real RESET pin. Setting it - or pulsing it through
+ * the register - wipes every chip register back to its power-on default, and
+ * CM7 does not know it happened: the chip keeps converting at the default
+ * ranges and oversampling instead of the configured ones. ana_board_init()
+ * pulses it once at boot, before CM7 programs the chip. */
 #define ANA_GPIO_ADC_RST            (1u << 0)
 #define ANA_GPIO_ADC1_SE            (1u << 1)
 #define ANA_GPIO_ADC2_SE            (1u << 2)

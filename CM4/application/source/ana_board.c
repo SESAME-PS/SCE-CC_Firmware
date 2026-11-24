@@ -84,9 +84,19 @@ static float tmp117_read_temperature(void)
 
 void ana_board_init(void)
 {
-    /* Result deliberately not acted on here: if the board is absent or the
-     * write fails, the task retries the full configuration on its first pass. */
-    (void)tca9555_configure((uint16_t)ANA_GPIO_OUTPUTS_DEFAULT);
+    /* Full reset of the AD7606C on the way up. ADC_RST on the expander is the
+     * chip's real RESET pin, and only CM4 can drive it, so CM4 does it here -
+     * before it releases CM7, which then programs the chip from a known reset
+     * state. One I2C transfer of high time is ~0.1 ms plus the 1 ms delay, far
+     * past the 3 us that separates a full reset from a partial one. CM7 starts
+     * register access tens of milliseconds later, well after the chip's
+     * device-setup time.
+     *
+     * Results deliberately not acted on here: if the board is absent or a write
+     * fails, the task retries the full configuration on its first pass. */
+    (void)tca9555_configure((uint16_t)(ANA_GPIO_OUTPUTS_DEFAULT | ANA_GPIO_ADC_RST));
+    HAL_Delay(1);
+    (void)tca9555_write_pair(TCA9555_REG_OUTPUT_PORT0, (uint16_t)ANA_GPIO_OUTPUTS_DEFAULT);
 }
 
 void task_app_ana_board_create(void)
