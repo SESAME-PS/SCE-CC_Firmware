@@ -371,6 +371,11 @@ static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t 
 
 bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_t *outValue, reply_t *reply)
 {
+    // None of these commands returns a value. The library passes an
+    // uninitialised variable and sends whatever it holds, so say so here once
+    // rather than in every case.
+    *outValue = 0;
+
     if (dsCheckTaskWritePermission())
     {
         switch ((sys_command_t)command)
