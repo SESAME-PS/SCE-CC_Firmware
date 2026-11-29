@@ -72,6 +72,8 @@ void Regulator_ApplyConfig(void);
  * while the loop is still stopped. */
 void Regulator_Enable(void);
 void Regulator_Disable(void);
+/* Non-zero while the closed loop is running. */
+int  Regulator_IsEnabled(void);
 
 /* Runs one iteration of the voltage loop and updates PWM1's duty cycle. Normally
  * driven by Regulator_OnAdcSample(); a no-op while disabled. */

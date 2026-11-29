@@ -11,6 +11,7 @@
 #include "ADC.h"
 
 #include <math.h>
+#include <stdbool.h>
 #include <string.h>
 
 #include "spi.h"
@@ -21,6 +22,7 @@
 #include "regulator.h"
 #include "shared_data.h"
 #include "isr_profile.h"
+#include "pwm.h"
 
 /* shared_data.h keeps its own channel count so it does not have to pull in
  * application_config.h. This is where the two are actually tied together. */
@@ -85,6 +87,26 @@ static biquad_t        m_filter[ADC_CHANNELS];
 static float           m_filtered_counts[ADC_CHANNELS];
 static biquad_corner_t m_filter_corner = BIQUAD_CORNER_DEFAULT;
 
+/*
+ * Per-channel decoding and scaling, from the range each channel is ACTUALLY
+ * converting at. Written only by configure_AD7606C(), which runs before the BUSY
+ * interrupt is enabled; read by the DMA-complete ISR and read_ADC(). The
+ * initial values are the chip's reset state (+/-10 V, two's complement), which
+ * is also what is left in force if configuring fails.
+ *
+ * m_sign_bit is used as counts = (raw ^ m) - m: the 18-bit sign bit for bipolar
+ * and differential ranges (sign extension), 0 for unipolar ranges (straight
+ * binary passes through). Branch-free, so every channel costs the same in the
+ * interrupt whatever its range.
+ */
+static uint32_t m_sign_bit[ADC_CHANNELS] = {
+    1u << 17, 1u << 17, 1u << 17, 1u << 17, 1u << 17, 1u << 17, 1u << 17, 1u << 17 };
+static float    m_volts_per_lsb[ADC_CHANNELS] = {
+    20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f,
+    20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f };
+
+_Static_assert(ADC_CHANNELS == AD7606C_CHANNELS, "ADC_CHANNELS must match the AD7606C");
+
 // Memory to store ADC readings, must be polaced in DMA accessible memory
 static volatile uint32_t  ADC_reading[ADC_CHANNELS] __attribute__((section(".ram_data")));
 
@@ -141,9 +163,14 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     // below, after this row has been published.
     const uint16_t row = buff_index;
 
+    // Decode each channel by its range: sign-extend two's complement for the
+    // bipolar/differential ranges, pass straight binary through for unipolar
+    // ones. Branch-free - see m_sign_bit.
     for (int16_t i = 0; i < ADC_CHANNELS; i++)
     {
-        ADC_buff[row][i] = (int32_t)(ADC_reading[i] << 14) >> 14;
+        const uint32_t raw = ADC_reading[i] & AD7606C_CODE_MASK;
+        const uint32_t m   = m_sign_bit[i];
+        ADC_buff[row][i] = (int32_t)(raw ^ m) - (int32_t)m;
     }
 
     // Publish the row by advancing the index.
@@ -295,42 +322,90 @@ static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t
 
 
 /*
- * Program the AD7606C from the compiled defaults and publish what happened.
+ * Program the AD7606C from the settings CM4 placed in shared memory, and
+ * publish what happened.
+ *
+ * If a parameter is out of range, the compiled defaults are programmed instead
+ * and the status says INVALID_SETTINGS with the offending register in detail -
+ * the chip always ends up in a known, verified state rather than whatever a bad
+ * parameter would have made it.
  *
  * Runs before the BUSY interrupt and CONVST are enabled, which is what makes
- * the register access safe - see ad7606c.h. If it fails the chip is left as it
- * was (power-on state) and acquisition still starts: the result is visible to
- * the operator through shared memory rather than stopping the controller.
+ * both the register access and the update of the decode tables above safe -
+ * see ad7606c.h. If configuring fails outright the chip is left in its reset
+ * state and acquisition still starts; the result is visible to the operator
+ * rather than stopping the controller.
  */
 static void configure_AD7606C(void)
 {
-  static const ad7606c_settings_t settings = AD7606C_SETTINGS_DEFAULT;
+  static const ad7606c_settings_t defaults = AD7606C_SETTINGS_DEFAULT;
 
-  ad7606c_result_t r = ad7606c_configure(&hspi2, &settings);
+  ad7606c_settings_t requested = SHARED.adc_settings;   // one copy, then never re-read
+  const ad7606c_settings_t *applied = &requested;
+  uint32_t status;
+  uint32_t detail;
 
-  SHARED.adc_config_detail    = r.detail;
+  ad7606c_result_t r = ad7606c_configure(&hspi2, &requested);
+
+  if (r.status == ad7606c_status_INVALID_SETTINGS)
+  {
+    // Nothing was written. Program the defaults, but keep reporting why.
+    detail  = r.detail;
+    applied = &defaults;
+    r       = ad7606c_configure(&hspi2, &defaults);
+    status  = (r.status == ad7606c_status_OK) ? (uint32_t)ad7606c_status_INVALID_SETTINGS
+                                              : (uint32_t)r.status;
+    if (r.status != ad7606c_status_OK)
+    {
+      detail = r.detail;
+    }
+  }
+  else
+  {
+    status = (uint32_t)r.status;
+    detail = r.detail;
+  }
+
+  // The chip only runs `applied` if one of the passes verified. Otherwise -
+  // ID mismatch, SPI failure, or a register that would not read back - treat it
+  // as being in its reset state. After a failure part-way through the writes
+  // that is not guaranteed, but the status already says the configuration
+  // cannot be relied on.
+  const bool verified = (r.status == ad7606c_status_OK);
+
+  for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
+  {
+    uint32_t range = verified ? applied->range[ch] : AD7606C_RANGE_RESET;
+
+    m_sign_bit[ch]              = ad7606c_sign_bit(range);
+    m_volts_per_lsb[ch]         = ad7606c_volts_per_lsb(range);
+    SHARED.adc_range_applied[ch] = range;
+  }
+
+  SHARED.adc_config_detail    = detail;
   SHARED.adc_id               = r.id;
   SHARED.adc_status_reg       = r.status_reg;
   SHARED.adc_digital_diag_err = r.digital_diag_err;
   SHARED.adc_open_detected    = r.open_detected;
   SHARED.adc_ov_err           = r.ov_err;
   SHARED.adc_uv_err           = r.uv_err;
-  SHARED.adc_config_status    = (uint32_t)r.status;   // last: the others are now valid
+  SHARED.adc_config_status    = status;
+
+  // Announce the pass: everything above must be visible to CM4 before the new
+  // count is, since CM4 rebuilds its scale table from adc_range_applied the
+  // moment it sees the count change.
+  ADC_PUBLISH_DMB();
+  SHARED.adc_config_count = SHARED.adc_config_count + 1u;
 }
 
-void init_SPI(void)
+/*
+ * Arm SPI2 and its DMA streams for 18-bit conversion reads, and enable the BUSY
+ * interrupt that starts each read. Used at boot and after every runtime
+ * reconfiguration, because register access (ad7606c_configure) re-initialises
+ * SPI2 through HAL and leaves the DMA requests disabled.
+ */
+static void ADC_StartStreaming(void)
 {
-  // No reset here. The AD7606C's RESET pin is ADC_RST on the ANA board's
-  // TCA9555, which CM4 owns; CM4 pulses it in ana_board_init() before it
-  // releases this core, so the chip is already fresh from a full reset. PG7
-  // (ADC_RESET) is not the chip's reset on this board and is left idle.
-  configure_AD7606C();
-
-  // initialize pins and scaling factors for ADC
-  init_SPI_ADC();
-
-  HAL_Delay(1);
-
   /* Configure communication direction : 2Lines */
   SPI_2LINES(&hspi2);
 
@@ -366,10 +441,90 @@ void init_SPI(void)
   // Enable SPI2
   SET_BIT(hspi2.Instance->CR1, SPI_CR1_SPE);
 
-  // ADC_CONVST is now generated by HRTIM Timer B (TB2/PA8), phase-locked to the
-  // buck PWM and started in PWM_Start() - no TIM1 involved anymore.
-  // Enable EXTI interrupt for reading ADC data on the ADC_BUSY signal (PK1 = EXTI1).
+  // ADC_CONVST is generated by HRTIM Timer B (TB2/PA8), phase-locked to the
+  // buck PWM. Enable EXTI interrupt for reading ADC data on the ADC_BUSY signal
+  // (PK1 = EXTI1).
   HAL_NVIC_EnableIRQ(EXTI1_IRQn);
+}
+
+/* The last adc_config_request value acted on. See ADC_ServiceConfigRequest(). */
+static uint32_t m_config_request_handled = 0u;
+
+void init_SPI(void)
+{
+  // No reset here. The AD7606C's RESET pin is ADC_RST on the ANA board's
+  // TCA9555, which CM4 owns; CM4 pulses it in ana_board_init() before it
+  // releases this core, so the chip is already fresh from a full reset. PG7
+  // (ADC_RESET) is not the chip's reset on this board and is left idle.
+  configure_AD7606C();
+
+  // Anything CM4 queued before boot is covered by the pass above.
+  m_config_request_handled  = SHARED.adc_config_request;
+  SHARED.adc_config_handled = m_config_request_handled;
+
+  // initialize pins and scaling factors for ADC
+  init_SPI_ADC();
+
+  HAL_Delay(1);
+
+  ADC_StartStreaming();
+}
+
+void ADC_ServiceConfigRequest(void)
+{
+  const uint32_t request = SHARED.adc_config_request;
+
+  if (request == m_config_request_handled)
+  {
+    return;
+  }
+
+  // The request is published after the settings (CM4 issues a barrier between
+  // them); this pairs with it, so the copy configure_AD7606C() takes is the one
+  // the request belongs to.
+  ADC_PUBLISH_DMB();
+
+  // 1. Pause the loop. Regulator_Disable() turns the buck outputs off first
+  //    thing, so nothing is driven while the measurement is unavailable.
+  const bool was_regulating = Regulator_IsEnabled();
+  if (was_regulating)
+  {
+    Regulator_Disable();
+  }
+
+  // 2. Stop conversions. CONVST stops (Timer B keeps counting, so the phase lock
+  //    to the PWM is kept), then wait out any conversion and readout already in
+  //    flight - tens of microseconds even at the highest oversampling - before
+  //    taking the BUSY interrupt away from it.
+  PWM_StopConvst();
+  HAL_Delay(1);
+  HAL_NVIC_DisableIRQ(EXTI1_IRQn);
+
+  // 3. Program and verify the chip. Publishes the result and bumps
+  //    adc_config_count, which is what makes CM4 rebuild its scale table.
+  configure_AD7606C();
+
+  // 4. Restart acquisition and let a few samples at the new settings arrive -
+  //    two milliseconds is several samples even at the slowest F_ADC - so that
+  //    whatever is primed next is primed on a real measurement.
+  ADC_StartStreaming();
+  PWM_StartConvst();
+  HAL_Delay(2);
+
+  // 5. Resume. Regulator_Enable() primes the feedback filters itself; when the
+  //    loop was not running, prime them here, since a range change makes the
+  //    filtered counts from before it meaningless.
+  if (was_regulating)
+  {
+    Regulator_Enable();
+  }
+  else
+  {
+    ADC_PrimeFilters(m_filter_corner);
+  }
+
+  m_config_request_handled  = request;
+  SHARED.adc_config_handled = request;
 }
 
 void  copy_ADC_sample(uint16_t * address)
@@ -478,7 +633,8 @@ float read_ADC(uint32_t channel)
     // sample in ADC_DMA_RX_Complete_Callback. No averaging here: the filtering
     // is a property of the measurement now, not an argument the caller passes,
     // so two callers cannot disagree about what "the measurement" is.
-    float validValue = m_filtered_counts[channel] * ADC_BIT_RESOLUTION;
+    // Scaled by the range this channel is actually converting at.
+    float validValue = m_filtered_counts[channel] * m_volts_per_lsb[channel];
 
     // Compensate offset and gain from the coefficients CM4 publishes in shared
     // memory (CM7 cannot see REGS, which is why they travel through SHARED). The

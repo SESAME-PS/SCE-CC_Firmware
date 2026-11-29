@@ -56,6 +56,14 @@
 #define AD7606C_RANGE_DIFF_PM20V    11u
 #define AD7606C_RANGE_MAX           11u
 
+/* What the chip runs on after a reset in software mode, and therefore what CM7
+ * reports as the applied range whenever configuring did not succeed. */
+#define AD7606C_RANGE_RESET         AD7606C_RANGE_PM10V
+
+/* Conversion results are 18-bit. */
+#define AD7606C_CODE_BITS           18u
+#define AD7606C_CODE_MASK           ((1u << AD7606C_CODE_BITS) - 1u)
+
 /* Oversampling ratio code: ratio = 2^code, 1..256. */
 #define AD7606C_OSR_MAX             8u
 #define AD7606C_OS_PAD_MAX          15u
@@ -121,6 +129,112 @@ typedef struct
     .diag_mux            = { 0u },                                                  \
 }
 
+/*
+ * Span of a range in volts (max - min). An unknown code is treated as the reset
+ * range, so a corrupt value can never produce a zero or wild scale.
+ */
+static inline float ad7606c_range_span_volts(uint32_t range)
+{
+    switch (range)
+    {
+        case AD7606C_RANGE_PM2V5:       return 5.0f;
+        case AD7606C_RANGE_PM5V:        return 10.0f;
+        case AD7606C_RANGE_PM6V25:      return 12.5f;
+        case AD7606C_RANGE_PM10V:       return 20.0f;
+        case AD7606C_RANGE_PM12V5:      return 25.0f;
+        case AD7606C_RANGE_0_5V:        return 5.0f;
+        case AD7606C_RANGE_0_10V:       return 10.0f;
+        case AD7606C_RANGE_0_12V5:      return 12.5f;
+        case AD7606C_RANGE_DIFF_PM5V:   return 10.0f;
+        case AD7606C_RANGE_DIFF_PM10V:  return 20.0f;
+        case AD7606C_RANGE_DIFF_PM12V5: return 25.0f;
+        case AD7606C_RANGE_DIFF_PM20V:  return 40.0f;
+        default:                        return 20.0f;   /* AD7606C_RANGE_RESET */
+    }
+}
+
+/* Volts per LSB of a decoded count on a channel running at `range`. */
+static inline float ad7606c_volts_per_lsb(uint32_t range)
+{
+    return ad7606c_range_span_volts(range) / (float)(1u << AD7606C_CODE_BITS);
+}
+
+/*
+ * Sign bit to decode a channel's raw code with: counts = (raw ^ m) - m.
+ * Bipolar and differential ranges output two's complement, so m is the 18-bit
+ * sign bit and this sign-extends. Unipolar ranges output straight binary from
+ * 0 V, so m is 0 and the code passes through unchanged.
+ */
+static inline uint32_t ad7606c_sign_bit(uint32_t range)
+{
+    return ((range >= AD7606C_RANGE_0_5V) && (range <= AD7606C_RANGE_0_12V5))
+           ? 0u : (1u << (AD7606C_CODE_BITS - 1u));
+}
+
+/* Register addresses (software mode). Here rather than in CM7's driver so that
+ * a validation failure can name the register on both cores. */
+#define AD7606C_REG_STATUS              0x01u
+#define AD7606C_REG_CONFIG              0x02u
+#define AD7606C_REG_RANGE_CH1_CH2       0x03u   /* +1 per channel pair, to 0x06 */
+#define AD7606C_REG_BANDWIDTH           0x07u
+#define AD7606C_REG_OVERSAMPLING        0x08u
+#define AD7606C_REG_GAIN_CH1            0x09u   /* +1 per channel, to 0x10 */
+#define AD7606C_REG_OFFSET_CH1          0x11u   /* to 0x18 */
+#define AD7606C_REG_PHASE_CH1           0x19u   /* to 0x20 */
+#define AD7606C_REG_DIGITAL_DIAG_ENABLE 0x21u
+#define AD7606C_REG_DIGITAL_DIAG_ERR    0x22u
+#define AD7606C_REG_OPEN_DETECT_ENABLE  0x23u
+#define AD7606C_REG_OPEN_DETECTED       0x24u
+#define AD7606C_REG_AIN_OV_UV_ENABLE    0x25u
+#define AD7606C_REG_AIN_OV_ERROR        0x26u
+#define AD7606C_REG_AIN_UV_ERROR        0x27u
+#define AD7606C_REG_DIAG_MUX_CH1_CH2    0x28u   /* +1 per channel pair, to 0x2B */
+#define AD7606C_REG_OPEN_DETECT_QUEUE   0x2Cu
+#define AD7606C_REG_ID                  0x2Fu
+
+/*
+ * Range-check a settings block. Returns 0 if every field is legal, otherwise
+ * the address of the register the first bad field belongs to (never 0, since
+ * no setting lives at address 0).
+ *
+ * The one definition of "legal", used by CM4 to refuse a bad configure request
+ * before anything is sent, and by CM7 before it writes a single register.
+ */
+static inline uint32_t ad7606c_validate(const ad7606c_settings_t *s)
+{
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        if (s->range[ch] > AD7606C_RANGE_MAX)      return AD7606C_REG_RANGE_CH1_CH2 + ch / 2u;
+    }
+    if (s->bandwidth > 0xFFu)                      return AD7606C_REG_BANDWIDTH;
+    if ((s->osr > AD7606C_OSR_MAX) ||
+        (s->os_pad > AD7606C_OS_PAD_MAX))          return AD7606C_REG_OVERSAMPLING;
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        if (s->gain[ch] > AD7606C_GAIN_MAX)        return AD7606C_REG_GAIN_CH1 + ch;
+    }
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        if ((s->offset[ch] < AD7606C_OFFSET_MIN) ||
+            (s->offset[ch] > AD7606C_OFFSET_MAX))  return AD7606C_REG_OFFSET_CH1 + ch;
+    }
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        if (s->phase[ch] > AD7606C_PHASE_MAX)      return AD7606C_REG_PHASE_CH1 + ch;
+    }
+    if ((s->digital_diag_enable > 0xFFu) ||
+        (s->digital_diag_enable & AD7606C_DIAG_INT_CRC_ERR_EN))
+                                                   return AD7606C_REG_DIGITAL_DIAG_ENABLE;
+    if (s->open_detect_enable > 0xFFu)             return AD7606C_REG_OPEN_DETECT_ENABLE;
+    if (s->ov_uv_diag_enable > 0xFFu)              return AD7606C_REG_AIN_OV_UV_ENABLE;
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        if (s->diag_mux[ch] > AD7606C_DIAG_MUX_MAX) return AD7606C_REG_DIAG_MUX_CH1_CH2 + ch / 2u;
+    }
+    if (s->open_detect_queue > 0xFFu)              return AD7606C_REG_OPEN_DETECT_QUEUE;
+    return 0u;
+}
+
 /* Outcome of the last attempt to program the chip, published by CM7. */
 typedef enum
 {
@@ -131,8 +245,12 @@ typedef enum
                                                strapped for software mode (OS2:0 = 111) */
     ad7606c_status_VERIFY_FAILED    = 4,    /* a register read back different from what
                                                was written; detail = register address */
-    ad7606c_status_INVALID_SETTINGS = 5,    /* a setting out of range; nothing written;
-                                               detail = offending register address */
+    ad7606c_status_INVALID_SETTINGS = 5,    /* a parameter was out of range, so the
+                                               compiled defaults were programmed and
+                                               verified instead; detail = register
+                                               the bad parameter belongs to */
+    ad7606c_status_BUSY             = 6,    /* a reconfiguration was requested and CM7
+                                               has not finished it yet (set by CM4) */
     ad7606c_status_dummy            = 0x7FFFFFFF  /* keep the enum 32-bit */
 } ad7606c_status_t;
 
@@ -146,6 +264,7 @@ static inline const char *ad7606c_status_string(uint32_t status)
         case ad7606c_status_ID_MISMATCH:      return "ID MISMATCH";
         case ad7606c_status_VERIFY_FAILED:    return "VERIFY FAILED";
         case ad7606c_status_INVALID_SETTINGS: return "INVALID SETTINGS";
+        case ad7606c_status_BUSY:             return "BUSY";
         default:                              return "UNKNOWN";
     }
 }

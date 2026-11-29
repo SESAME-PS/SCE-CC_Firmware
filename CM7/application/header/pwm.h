@@ -31,6 +31,11 @@ void PWM_Start(void);
  * the counters and the ADC keep running. */
 void PWM_EnableOutputs(void);
 void PWM_DisableOutputs(void);
+/* Stop / restart the ADC CONVST output (TB2). Timer B keeps counting, so the
+ * pulse stays phase-locked to the PWM when it resumes. Used to halt conversions
+ * while the AD7606C is reconfigured. */
+void PWM_StopConvst(void);
+void PWM_StartConvst(void);
 
 /* Sets the center-aligned duty cycle (0.0-1.0) on Timer A outputs TA1/TA2.
  *

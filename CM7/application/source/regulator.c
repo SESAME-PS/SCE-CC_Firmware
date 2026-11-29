@@ -323,6 +323,11 @@ void Regulator_Disable(void)
     PWM_DisableOutputs();
 }
 
+int Regulator_IsEnabled(void)
+{
+    return m_enabled != 0u;
+}
+
 void Regulator_Update(void)
 {
     if (!m_enabled)

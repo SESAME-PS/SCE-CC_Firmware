@@ -26,6 +26,7 @@
 #include "application_commands.h"
 #include "main.h"
 #include "Rand.h"
+#include "ad7606c_params.h"
 
 #define PARAMETERS_FLASH_SECTOR FLASH_SECTOR_7
 #define PARAMETERS_FLASH_BANK   FLASH_BANK_2
@@ -543,6 +544,11 @@ void dsInitializeParameters(ds_parameters_t * parList)
     // designed around (ADR 0003). A non-zero value overrides it, and CM7 snaps
     // the request to the nearest entry of its coefficient table.
     parList->byName.FEEDBACK_FILTER_DIVIDER            = 32u;
+
+    // AD7606C chip configuration. The values live in AD7606C_SETTINGS_DEFAULT
+    // (Common/header/ad7606c_settings.h) so that CM7's fallback and these
+    // parameters cannot drift apart - do not write literals here.
+    ad7606c_params_set_defaults(parList);
 
 //    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
     parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;

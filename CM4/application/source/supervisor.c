@@ -150,6 +150,24 @@ static void readSharedData(void)
     // operator's request in FEEDBACK_FILTER_DIVIDER is snapped to a table entry,
     // so this is the only place the result of that snap is visible.
     REGS.byName.FEEDBACK_FILTER_FREQUENCY = SHARED.feedback_filter_frequency;
+
+    // AD7606C configuration result. BUSY while a reconfigure CM4 requested has
+    // not been acted on yet; otherwise whatever CM7 last published.
+    REGS.byName.ADC_CONFIG_STATUS = (SHARED.adc_config_request != SHARED.adc_config_handled)
+                                    ? (uint32_t)ad7606c_status_BUSY
+                                    : SHARED.adc_config_status;
+    REGS.byName.ADC_CONFIG_DETAIL = SHARED.adc_config_detail;
+    REGS.byName.ADC_ID            = SHARED.adc_id;
+    REGS.byName.ADC_CHIP_STATUS   = SHARED.adc_status_reg;
+    REGS.byName.ADC_DIAG_ERR      = SHARED.adc_digital_diag_err;
+    REGS.byName.ADC_OPEN_DETECTED = SHARED.adc_open_detected;
+    REGS.byName.ADC_OV_ERR        = SHARED.adc_ov_err;
+    REGS.byName.ADC_UV_ERR        = SHARED.adc_uv_err;
+    for (uint32_t ch = 0; ch < SHARED_ADC_CHANNELS; ch++)
+    {
+        REGS.byName.ADC_RANGE_APPLIED[ch] = SHARED.adc_range_applied[ch];
+    }
+    REGS.byName.ADC_CONFIG_COUNT  = SHARED.adc_config_count;
 }
 
 /*
@@ -329,7 +347,10 @@ static void prvSupervisorTask( void *pvParameters )
                 setInterlock(SOFT_INTERLOCK_BIT);
                 break;
             case supervisor_message_POLL:
-                
+
+                // Pick up a new per-channel scale if CM7 reconfigured the ADC.
+                ADC_RefreshScaling();
+
                 for (uint32_t i = 0; i < ADC_CHANNELS; i++)
                 {
                     REGS.byName.ADC[i] = read_ADC(i, 1);

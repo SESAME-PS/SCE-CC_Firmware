@@ -67,6 +67,23 @@ typedef struct PACKED
     uint32_t        REGULATION_FREQ_DIVIDER;
     uint32_t        FEEDBACK_FILTER_DIVIDER;
 
+    /* AD7606C chip configuration, programmed by CM7 at boot. Datasheet codes;
+     * see Common/header/ad7606c_settings.h for every value and limit. An
+     * out-of-range value makes CM7 fall back to the compiled defaults and
+     * report INVALID_SETTINGS. */
+    uint32_t        AD7606_RANGE[8];            /* 0-11, 3 = +/-10 V */
+    uint32_t        AD7606_BANDWIDTH;           /* bit per channel, 1 = high */
+    uint32_t        AD7606_OSR;                 /* 0-8, ratio 2^code */
+    uint32_t        AD7606_OS_PAD;              /* 0-15 */
+    uint32_t        AD7606_GAIN_TRIM[8];        /* 0-63 */
+    int32_t         AD7606_OFFSET_TRIM[8];      /* -128..127 LSB */
+    uint32_t        AD7606_PHASE_TRIM[8];       /* 0-255, 1.25 us steps */
+    uint32_t        AD7606_DIAG_ENABLE;         /* DIGITAL_DIAG_ENABLE; bit 2 not allowed */
+    uint32_t        AD7606_OPEN_DETECT_ENABLE;  /* bit per channel */
+    uint32_t        AD7606_OPEN_DETECT_QUEUE;   /* raw register value */
+    uint32_t        AD7606_OV_UV_ENABLE;        /* raw register value */
+    uint32_t        AD7606_DIAG_MUX[8];         /* 0-7, 0 = real input */
+
 }ds_parameter_names_t;
 
 #endif /* DS_PARAMETER_NAMES_H_ */

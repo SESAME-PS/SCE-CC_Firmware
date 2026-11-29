@@ -21,25 +21,25 @@
 
 #include <stdbool.h>
 
-/* Register map (AD7606C datasheet, software mode). */
-#define REG_STATUS              0x01u
-#define REG_CONFIG              0x02u
-#define REG_RANGE_CH1_CH2       0x03u   /* +1 per channel pair, to 0x06 */
-#define REG_BANDWIDTH           0x07u
-#define REG_OVERSAMPLING        0x08u
-#define REG_GAIN_CH1            0x09u   /* +1 per channel, to 0x10 */
-#define REG_OFFSET_CH1          0x11u   /* to 0x18 */
-#define REG_PHASE_CH1           0x19u   /* to 0x20 */
-#define REG_DIGITAL_DIAG_ENABLE 0x21u
-#define REG_DIGITAL_DIAG_ERR    0x22u
-#define REG_OPEN_DETECT_ENABLE  0x23u
-#define REG_OPEN_DETECTED       0x24u
-#define REG_AIN_OV_UV_ENABLE    0x25u
-#define REG_AIN_OV_ERROR        0x26u
-#define REG_AIN_UV_ERROR        0x27u
-#define REG_DIAG_MUX_CH1_CH2    0x28u   /* +1 per channel pair, to 0x2B */
-#define REG_OPEN_DETECT_QUEUE   0x2Cu
-#define REG_ID                  0x2Fu
+/* Register addresses come from ad7606c_settings.h (shared with CM4). */
+#define REG_STATUS              AD7606C_REG_STATUS
+#define REG_CONFIG              AD7606C_REG_CONFIG
+#define REG_RANGE_CH1_CH2       AD7606C_REG_RANGE_CH1_CH2
+#define REG_BANDWIDTH           AD7606C_REG_BANDWIDTH
+#define REG_OVERSAMPLING        AD7606C_REG_OVERSAMPLING
+#define REG_GAIN_CH1            AD7606C_REG_GAIN_CH1
+#define REG_OFFSET_CH1          AD7606C_REG_OFFSET_CH1
+#define REG_PHASE_CH1           AD7606C_REG_PHASE_CH1
+#define REG_DIGITAL_DIAG_ENABLE AD7606C_REG_DIGITAL_DIAG_ENABLE
+#define REG_DIGITAL_DIAG_ERR    AD7606C_REG_DIGITAL_DIAG_ERR
+#define REG_OPEN_DETECT_ENABLE  AD7606C_REG_OPEN_DETECT_ENABLE
+#define REG_OPEN_DETECTED       AD7606C_REG_OPEN_DETECTED
+#define REG_AIN_OV_UV_ENABLE    AD7606C_REG_AIN_OV_UV_ENABLE
+#define REG_AIN_OV_ERROR        AD7606C_REG_AIN_OV_ERROR
+#define REG_AIN_UV_ERROR        AD7606C_REG_AIN_UV_ERROR
+#define REG_DIAG_MUX_CH1_CH2    AD7606C_REG_DIAG_MUX_CH1_CH2
+#define REG_OPEN_DETECT_QUEUE   AD7606C_REG_OPEN_DETECT_QUEUE
+#define REG_ID                  AD7606C_REG_ID
 
 #define FRAME_READ              0x4000u
 #define FRAME_ADDR(a)           (((uint16_t)(a) & 0x3Fu) << 8)
@@ -71,7 +71,25 @@ static bool set_frame_size(SPI_HandleTypeDef *hspi, uint32_t data_size)
         return true;
     }
     hspi->Init.DataSize = data_size;
-    return HAL_SPI_Init(hspi) == HAL_OK;
+    if (HAL_SPI_Init(hspi) != HAL_OK)
+    {
+        return false;
+    }
+
+    /* Clear what the conversion-read path leaves behind. That path starts each
+     * transfer itself and clears EOT/TXTF/SUSP only BEFORE the next one (see the
+     * BUSY handler in ADC.c), so after the last read they are still set, and
+     * disabling SPE does not clear them. HAL's polled transfer does not clear
+     * them on entry either, and with TXTF set the TX FIFO never reports space -
+     * the first register frame times out. At boot SPI2 has never streamed, which
+     * is why only a runtime reconfiguration hit this. */
+    __HAL_SPI_CLEAR_EOTFLAG(hspi);
+    __HAL_SPI_CLEAR_TXTFFLAG(hspi);
+    __HAL_SPI_CLEAR_SUSPFLAG(hspi);
+    __HAL_SPI_CLEAR_OVRFLAG(hspi);
+    __HAL_SPI_CLEAR_UDRFLAG(hspi);
+    __HAL_SPI_CLEAR_MODFFLAG(hspi);
+    return true;
 }
 
 static bool transfer(SPI_HandleTypeDef *hspi, uint16_t tx, uint16_t *rx)
@@ -107,10 +125,10 @@ static bool reg_read(SPI_HandleTypeDef *hspi, uint8_t addr, uint8_t *value)
 /* ------------------------------------------------------------------------ */
 
 /*
- * Range-check the settings and build the register image. Returns 0 if valid,
- * otherwise the address of the first register whose setting is out of range.
+ * Build the register image from settings that ad7606c_validate() has already
+ * accepted, so every field fits its register.
  */
-static uint32_t build_image(const ad7606c_settings_t *s, reg_write_t image[REG_IMAGE_LENGTH])
+static void build_image(const ad7606c_settings_t *s, reg_write_t image[REG_IMAGE_LENGTH])
 {
     uint32_t n = 0;
 
@@ -118,66 +136,38 @@ static uint32_t build_image(const ad7606c_settings_t *s, reg_write_t image[REG_I
 
     for (uint32_t pair = 0; pair < AD7606C_CHANNELS / 2u; pair++)
     {
-        uint32_t lo = s->range[2u * pair];
-        uint32_t hi = s->range[2u * pair + 1u];
-        if ((lo > AD7606C_RANGE_MAX) || (hi > AD7606C_RANGE_MAX))
-        {
-            return REG_RANGE_CH1_CH2 + pair;
-        }
-        image[n++] = (reg_write_t){ (uint8_t)(REG_RANGE_CH1_CH2 + pair), (uint8_t)(lo | (hi << 4)) };
+        image[n++] = (reg_write_t){ (uint8_t)(REG_RANGE_CH1_CH2 + pair),
+                                    (uint8_t)(s->range[2u * pair] | (s->range[2u * pair + 1u] << 4)) };
     }
 
-    if (s->bandwidth > 0xFFu)                                       return REG_BANDWIDTH;
     image[n++] = (reg_write_t){ REG_BANDWIDTH, (uint8_t)s->bandwidth };
-
-    if ((s->osr > AD7606C_OSR_MAX) || (s->os_pad > AD7606C_OS_PAD_MAX)) return REG_OVERSAMPLING;
     image[n++] = (reg_write_t){ REG_OVERSAMPLING, (uint8_t)((s->os_pad << 4) | s->osr) };
 
     for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
     {
-        if (s->gain[ch] > AD7606C_GAIN_MAX)                         return REG_GAIN_CH1 + ch;
         image[n++] = (reg_write_t){ (uint8_t)(REG_GAIN_CH1 + ch), (uint8_t)s->gain[ch] };
     }
     for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
     {
-        if ((s->offset[ch] < AD7606C_OFFSET_MIN) || (s->offset[ch] > AD7606C_OFFSET_MAX))
-        {
-            return REG_OFFSET_CH1 + ch;
-        }
         /* 0x80 is zero offset. */
         image[n++] = (reg_write_t){ (uint8_t)(REG_OFFSET_CH1 + ch), (uint8_t)(s->offset[ch] + 0x80) };
     }
     for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
     {
-        if (s->phase[ch] > AD7606C_PHASE_MAX)                       return REG_PHASE_CH1 + ch;
         image[n++] = (reg_write_t){ (uint8_t)(REG_PHASE_CH1 + ch), (uint8_t)s->phase[ch] };
     }
 
-    if ((s->digital_diag_enable > 0xFFu) ||
-        (s->digital_diag_enable & AD7606C_DIAG_INT_CRC_ERR_EN))     return REG_DIGITAL_DIAG_ENABLE;
     image[n++] = (reg_write_t){ REG_DIGITAL_DIAG_ENABLE, (uint8_t)s->digital_diag_enable };
-
-    if (s->open_detect_enable > 0xFFu)                              return REG_OPEN_DETECT_ENABLE;
     image[n++] = (reg_write_t){ REG_OPEN_DETECT_ENABLE, (uint8_t)s->open_detect_enable };
-
-    if (s->ov_uv_diag_enable > 0xFFu)                               return REG_AIN_OV_UV_ENABLE;
     image[n++] = (reg_write_t){ REG_AIN_OV_UV_ENABLE, (uint8_t)s->ov_uv_diag_enable };
 
     for (uint32_t pair = 0; pair < AD7606C_CHANNELS / 2u; pair++)
     {
-        uint32_t lo = s->diag_mux[2u * pair];
-        uint32_t hi = s->diag_mux[2u * pair + 1u];
-        if ((lo > AD7606C_DIAG_MUX_MAX) || (hi > AD7606C_DIAG_MUX_MAX))
-        {
-            return REG_DIAG_MUX_CH1_CH2 + pair;
-        }
-        image[n++] = (reg_write_t){ (uint8_t)(REG_DIAG_MUX_CH1_CH2 + pair), (uint8_t)(lo | (hi << 3)) };
+        image[n++] = (reg_write_t){ (uint8_t)(REG_DIAG_MUX_CH1_CH2 + pair),
+                                    (uint8_t)(s->diag_mux[2u * pair] | (s->diag_mux[2u * pair + 1u] << 3)) };
     }
 
-    if (s->open_detect_queue > 0xFFu)                               return REG_OPEN_DETECT_QUEUE;
     image[n++] = (reg_write_t){ REG_OPEN_DETECT_QUEUE, (uint8_t)s->open_detect_queue };
-
-    return 0;
 }
 
 /* Talk to the chip in register mode. Assumes 16-bit frames are selected. */
@@ -242,13 +232,14 @@ ad7606c_result_t ad7606c_configure(SPI_HandleTypeDef *hspi, const ad7606c_settin
     ad7606c_result_t r = { .status = ad7606c_status_NOT_CONFIGURED };
     reg_write_t image[REG_IMAGE_LENGTH];
 
-    uint32_t bad = build_image(settings, image);
+    uint32_t bad = ad7606c_validate(settings);
     if (bad != 0u)
     {
         r.status = ad7606c_status_INVALID_SETTINGS;
         r.detail = bad;
         return r;
     }
+    build_image(settings, image);
 
     const uint32_t data_frame_size = hspi->Init.DataSize;
 

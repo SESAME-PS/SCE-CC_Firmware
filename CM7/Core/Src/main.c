@@ -245,6 +245,10 @@ int main(void)
     {
         last_housekeeping_tick = now;
         Regulator_ApplyConfig();
+
+        // Runtime AD7606C reconfiguration requested by CM4, if any. Blocks for
+        // a few milliseconds when it acts; the fast path runs in interrupts.
+        ADC_ServiceConfigRequest();
     }
 
     // ~1 Hz heartbeat LED.

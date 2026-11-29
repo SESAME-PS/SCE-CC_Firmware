@@ -42,6 +42,8 @@ typedef enum
     command_OSCILLOSCOPE_ARM    =   15  ,
     command_OSCILLOSCOPE_STOP   =   16  ,
     command_OSCILLOSCOPE_DISABLE=   17  ,
+    command_ADC_CONFIGURE       =   18  ,   // program the AD7606C from the AD7606_* parameters
+    command_ADC_RESTORE_DEFAULTS=   19  ,   // AD7606_* parameters back to the compiled defaults
     command_RESET_FIRMWARE      =   255
 }sys_command_t;
 

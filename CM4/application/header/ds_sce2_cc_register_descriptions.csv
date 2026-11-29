@@ -30,8 +30,19 @@ PWM_DUTY,V,RO,Regulator output command / PWM duty applied to the power stage.
 PWM_FREQUENCY,Hz,RO,Buck PWM switching frequency actually achieved. Set at boot as (CPU clock / 2^PWM_CLOCK_DIVIDER_POWER) / PWM_PERIOD_COUNTS; if either parameter was out of range this shows the fallback default that was applied instead.
 ADC_FREQUENCY,Hz,RO,AD7606C sample rate actually achieved: PWM_FREQUENCY / ADC_FREQ_DIVIDER.
 REGULATION_FREQUENCY,Hz,RO,Voltage-regulator control-loop update rate actually achieved: ADC_FREQUENCY / REGULATION_FREQ_DIVIDER.
-ACTIVE_SETPOINT,V,RO,Output voltage reference the regulator is actually tracking: the waveform generator output when WAVEFORM_MODE is set, otherwise V_PS_SETPOINT.
+ACTIVE_SETPOINT,V,RO,"Output voltage reference the regulator is actually tracking: the waveform generator output when WAVEFORM_MODE is set, otherwise V_PS_SETPOINT."
 MODULATOR_UNDERRUNS,,RO,PWM periods in which the duty modulator did not run and the hardware repeated the previous applied duty. Counted since the regulator was last enabled. Expected to be zero; a growing value means the modulator is being starved and the converter is losing duty resolution with no other symptom.
+FEEDBACK_FILTER_FREQUENCY,Hz,RO,Corner the feedback anti-alias filter is actually running at.
+ADC_CONFIG_STATUS,,RO,"AD7606C configuration result: 0 not configured, 1 OK, 2 SPI error, 3 ID mismatch, 4 verify failed, 5 invalid settings (defaults applied), 6 busy."
+ADC_CONFIG_DETAIL,,RO,Chip register address a verify failure or invalid setting refers to.
+ADC_ID,,RO,"AD7606C ID register: device ID in bits 7-4 (3 = AD7606C-18), silicon revision in bits 3-0."
+ADC_CHIP_STATUS,,RO,AD7606C STATUS register read after the last configure (bit 7 = reset detected).
+ADC_DIAG_ERR,,RO,AD7606C DIGITAL_DIAG_ERR register read after the last configure.
+ADC_OPEN_DETECTED,,RO,"AD7606C OPEN_DETECTED register read after the last configure, bit per channel."
+ADC_OV_ERR,,RO,AD7606C input over-voltage error register read after the last configure.
+ADC_UV_ERR,,RO,AD7606C input under-voltage error register read after the last configure.
+ADC_RANGE_APPLIED,,RO,Range code each ADC channel is actually converting at (3 = +/-10 V).
+ADC_CONFIG_COUNT,,RO,Completed AD7606C configuration passes since boot; increments on every configure.
 I_PS_SETPOINT,A,RW,Target power-supply output current.
 V_PS_SETPOINT,V,RW,Target power-supply output voltage.
 FEEDFORWARD_GAIN,,RW,Scales the regulator feed-forward duty term (duty_ff = this x setpoint / V_DC_LINK). 1 applies the full ideal buck duty open-loop; 0 disables the feed-forward and leaves a pure PI loop. Clamped to 0-2. Defaults to 1.
@@ -58,4 +69,5 @@ OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger
 OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
 OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
 OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).
+FEEDBACK_FILTER_DIVIDER,,RW,Feedback anti-alias filter corner as a divisor of the ADC rate (0 = automatic).
 ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Bit 0 resets the AD7606C and erases its configuration until the next boot."

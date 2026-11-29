@@ -43,6 +43,8 @@
 
 #include <stdint.h>
 
+#include "ad7606c_settings.h"
+
 /* Sentinel the initializer core publishes in SHARED.init_status once it has
  * zeroed the whole block. The other core spins on shared_data_is_ready() until
  * it observes this value, so it never touches a half-written or stale block.
@@ -165,6 +167,21 @@ typedef struct
     volatile float    adc_offset[SHARED_ADC_CHANNELS];  // Volts, subtracted first
     volatile float    adc_gain[SHARED_ADC_CHANNELS];    // dimensionless multiplier
 
+    /* AD7606C chip configuration, from CM4's AD7606_* parameters. Seeded before
+     * shared_data_publish_ready(); CM7 programs the chip from it at boot. CM7
+     * validates every field and falls back to AD7606C_SETTINGS_DEFAULT if any is
+     * out of range - this block is never trusted as-is. A zeroed block is NOT a
+     * valid configuration (range code 0 is +/-2.5 V), which is one more reason
+     * it must be seeded before the ready flag. */
+    volatile ad7606c_settings_t adc_settings;
+
+    /* Runtime reconfiguration request. CM4 writes adc_settings, then a barrier,
+     * then increments this; CM7 sees it differ from adc_config_handled, programs
+     * the chip from adc_settings and copies the value into adc_config_handled.
+     * While the two differ a request is in flight: CM4 must not touch
+     * adc_settings, and reports the ADC as BUSY. */
+    volatile uint32_t adc_config_request;
+
     /* ================================================================
      * CM7 -> CM4 : regulator measurements and status (telemetry)
      * (written by CM7's control loop, read by CM4 for monitoring)
@@ -228,11 +245,32 @@ typedef struct
     volatile uint32_t adc_ov_err;
     volatile uint32_t adc_uv_err;
 
+    /* Range code each channel is actually converting at: the configured range
+     * after a successful pass (parameters, or defaults after INVALID_SETTINGS),
+     * AD7606C_RANGE_RESET after any other outcome. CM4 scales its readings by
+     * this rather than by its own parameters, so it stays right when the chip is
+     * not running what the parameters say. Meaningful only once
+     * adc_config_status is non-zero; before that, assume AD7606C_RANGE_RESET. */
+    volatile uint32_t adc_range_applied[SHARED_ADC_CHANNELS];
+
+    /* Incremented by CM7 as the LAST step of every configuration pass, after a
+     * barrier, so a reader that sees a new count is guaranteed to see that pass's
+     * status and adc_range_applied. CM4 caches its per-channel scale table and
+     * rebuilds it only when this changes (ADC_RefreshScaling()). Zero = no pass
+     * has finished yet. */
+    volatile uint32_t adc_config_count;
+
+    /* The adc_config_request value CM7 has finished acting on (see above).
+     * Written after adc_config_count for that pass. */
+    volatile uint32_t adc_config_handled;
+
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;
 
 /* Compile-time guard: catches a stray non-32-bit / misaligned field that would
  * break the single-copy-atomicity assumption above. */
+_Static_assert(AD7606C_CHANNELS == SHARED_ADC_CHANNELS,
+               "the AD7606C settings and the shared ADC arrays must agree on channels");
 _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
                "shared_data_t must contain only 4-byte-aligned 32-bit fields");
 

@@ -36,6 +36,8 @@
 #include "main.h"
 
 #include "printf.h"
+#include "shared_data.h"
+#include "ad7606c_params.h"
 
 #include "stdbool.h"
 
@@ -498,6 +500,48 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
             case command_OSCILLOSCOPE_DISABLE:
                 // notify functions with overwrite, this way this notification has superiority over others
                 xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_DISABLE    , eSetValueWithOverwrite);
+                *reply = SYS_COMMAND_OK;
+                return true;
+                break;
+            case command_ADC_CONFIGURE:
+                // Reprogram the AD7606C from the AD7606_* parameters. Allowed
+                // only while the supply is off or interlocked, and refused while
+                // a previous request is still in flight. CM7 pauses the voltage
+                // loop (buck outputs off) for the few milliseconds it takes and
+                // resumes it if it was running. Settings that fail validation
+                // are refused here, before anything is sent, so the chip keeps
+                // its current configuration.
+                {
+                    ad7606c_settings_t settings;
+
+                    if ( ( (REGS.byName.MACHINE_STATE != machine_state_OFF) &&
+                           (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) ) ||
+                         (SHARED.adc_config_request != SHARED.adc_config_handled) )
+                    {
+                        *reply = SYS_COMMAND_ERROR;
+                        return false;
+                    }
+
+                    ad7606c_params_to_settings(&PARS, &settings);
+                    if (ad7606c_validate(&settings) != 0u)
+                    {
+                        *reply = SYS_COMMAND_ERROR;
+                        return false;
+                    }
+
+                    SHARED.adc_settings = settings;
+                    // The settings must be visible to CM7 before the request is.
+                    __asm volatile ("dmb 0xF" ::: "memory");
+                    SHARED.adc_config_request = SHARED.adc_config_request + 1u;
+
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                break;
+            case command_ADC_RESTORE_DEFAULTS:
+                // Parameters only: the chip is untouched until ADC_CONFIGURE,
+                // and flash until WRITE_FLASH.
+                ad7606c_params_set_defaults(&PARS);
                 *reply = SYS_COMMAND_OK;
                 return true;
                 break;

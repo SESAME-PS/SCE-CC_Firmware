@@ -297,7 +297,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         {
                                             offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                         }
-                                        reading = (float) (logger_buff[offsetIndex][channel] * ADC_BIT_RESOLUTION);
+                                        reading = (float) (logger_buff[offsetIndex][channel] * ADC_volts_per_lsb(channel));
                                         sprintf(cOutputBuffer, "%f\n", reading);
                                         lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                     }
@@ -318,21 +318,21 @@ static void prvLogDumpTask( void *pvParameters )
                                 REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
-                                    reading = (float) (logger_buff[index][PARS.byName.I_PS_ADC_CH] * ADC_BIT_RESOLUTION * ADC_I_PS_scale);
+                                    reading = (float) (logger_buff[index][PARS.byName.I_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_PS_ADC_CH) * ADC_I_PS_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                 }
                                 lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
-                                    reading = (float) (logger_buff[index][PARS.byName.V_PS_ADC_CH] * ADC_BIT_RESOLUTION * ADC_V_PS_scale);
+                                    reading = (float) (logger_buff[index][PARS.byName.V_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.V_PS_ADC_CH) * ADC_V_PS_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                 }
                                 lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
                                 {
-                                    reading = (float) (logger_buff[index][PARS.byName.I_GUN_ADC_CH] * ADC_BIT_RESOLUTION * ADC_I_GUN_scale);
+                                    reading = (float) (logger_buff[index][PARS.byName.I_GUN_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_GUN_ADC_CH) * ADC_I_GUN_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
                                 }
@@ -359,7 +359,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         {
                                             offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                         }
-                                        *outputValue = (float) (logger_buff[offsetIndex][channel] * ADC_BIT_RESOLUTION);
+                                        *outputValue = (float) (logger_buff[offsetIndex][channel] * ADC_volts_per_lsb(channel));
                                         lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                     }
                                 }
@@ -384,7 +384,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                     }
                                     
-                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_PS_ADC_CH] * ADC_BIT_RESOLUTION ) * ADC_I_PS_scale);
+                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_PS_ADC_CH) ) * ADC_I_PS_scale);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                 }
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
@@ -395,7 +395,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                     }
 
-                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.V_PS_ADC_CH] * ADC_BIT_RESOLUTION ) * ADC_V_PS_scale);
+                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.V_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.V_PS_ADC_CH) ) * ADC_V_PS_scale);
 									lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                 }
                                 for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
@@ -406,7 +406,7 @@ static void prvLogDumpTask( void *pvParameters )
                                         offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                     }
 
-                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_GUN_ADC_CH] * ADC_BIT_RESOLUTION ) *ADC_I_GUN_scale);
+                                    *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_GUN_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_GUN_ADC_CH) ) *ADC_I_GUN_scale);
                                     lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
                                 }
                                 REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;

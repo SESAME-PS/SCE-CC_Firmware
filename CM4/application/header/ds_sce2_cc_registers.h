@@ -67,6 +67,28 @@ typedef struct PACKED
     uint32_t        MODULATOR_UNDERRUNS;
     /** Corner the feedback anti-alias filter is actually running at */
     float           FEEDBACK_FILTER_FREQUENCY;    /* Hz */
+    /** AD7606C configuration result (ad7606c_status_t): 0 not configured,
+     *  1 OK, 2 SPI error, 3 ID mismatch, 4 verify failed, 5 invalid settings
+     *  (defaults applied), 6 busy (a reconfigure is in progress). */
+    uint32_t        ADC_CONFIG_STATUS;
+    /** Chip register address a VERIFY_FAILED / INVALID_SETTINGS refers to */
+    uint32_t        ADC_CONFIG_DETAIL;
+    /** Chip ID register: device ID [7:4] (3 = AD7606C-18), silicon rev [3:0] */
+    uint32_t        ADC_ID;
+    /** Chip STATUS register after the last configure (bit 7 = RESET_DETECT) */
+    uint32_t        ADC_CHIP_STATUS;
+    /** Chip DIGITAL_DIAG_ERR register after the last configure */
+    uint32_t        ADC_DIAG_ERR;
+    /** Chip OPEN_DETECTED register after the last configure, bit per channel */
+    uint32_t        ADC_OPEN_DETECTED;
+    /** Chip AIN_OV_DIAG_ERROR register after the last configure */
+    uint32_t        ADC_OV_ERR;
+    /** Chip AIN_UV_DIAG_ERROR register after the last configure */
+    uint32_t        ADC_UV_ERR;
+    /** Range code each channel is actually converting at (3 = +/-10 V) */
+    uint32_t        ADC_RANGE_APPLIED[8];
+    /** Completed configuration passes since boot; changes on every configure */
+    uint32_t        ADC_CONFIG_COUNT;
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */
@@ -111,6 +133,6 @@ typedef struct PACKED
     uint32_t        ANA_GPIO_OUTPUTS;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    44
+#define DS_REGISTERS_READ_ONLY_COUNT    61
 
 #endif /* DS_REGISTER_NAMES_H_ */

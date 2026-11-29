@@ -38,6 +38,7 @@
 #include "logger.h"
 #include "supervisor.h"
 #include "ana_board.h"
+#include "ad7606c_params.h"
 #include "regulator.h"
 #include "ps.h"
 #include "FreeRTOSTimer.h"
@@ -470,6 +471,15 @@ int main(void)
   {
       SHARED.adc_offset[i] = PARS.byName.ADC_OFFSET[i];
       SHARED.adc_gain[i]   = PARS.byName.ADC_GAIN[i];
+  }
+
+  /* AD7606C configuration CM7 programs the chip with before CONVST starts. Same
+   * rule as the calibration above: it has to be in place before the ready flag,
+   * because CM7 acts on it immediately. */
+  {
+      ad7606c_settings_t adc_settings;
+      ad7606c_params_to_settings(&PARS, &adc_settings);
+      SHARED.adc_settings = adc_settings;
   }
 
   shared_data_publish_ready();

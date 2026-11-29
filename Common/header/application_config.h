@@ -93,9 +93,8 @@
 #define ADC_CHANNELS                8
 
 #define ADC_BITS                    18
-#define ADC_MIN_VOLTAGE             -10
-#define ADC_MAX_VOLTAGE             10
-#define ADC_BIT_RESOLUTION          (float) (ADC_MAX_VOLTAGE - ADC_MIN_VOLTAGE) / ((1 << ADC_BITS))
+/* No global volts-per-LSB: each channel's scale follows its AD7606C range. Use
+ * ADC_volts_per_lsb(channel) on CM4; CM7 scales inside read_ADC(). */
 #define ADC_CALIBRATION_REFERENCE   (float) 3   // reference voltage for calibration
 #define ADC_CALIBRATION_READINGS    2  // number of average to take, this number is multiplies by 100
 #define ADC_SCALE_REFERENCE_10V     10  //in Volts

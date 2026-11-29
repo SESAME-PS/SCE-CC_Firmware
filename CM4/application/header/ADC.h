@@ -24,6 +24,16 @@ void  copy_ADC_sample(uint16_t * address);
 
 float read_ADC(uint32_t channel, uint32_t average_samples);
 
+/* Volts per count of a decoded ADC_buff sample on `channel`, for the range the
+ * chip is actually running that channel at. A table lookup; the table is
+ * rebuilt by ADC_RefreshScaling(). */
+float ADC_volts_per_lsb(uint32_t channel);
+
+/* Rebuild the scale table if CM7 has finished a configuration pass since the
+ * last call (adc_config_count changed). Cheap when nothing changed - one
+ * compare. Called from the supervisor's 100 Hz poll. */
+void  ADC_RefreshScaling(void);
+
 float read_I_FIL(void);
 float read_V_FIL(void);
 float read_I_HV(void);

@@ -193,6 +193,16 @@ void PWM_DisableOutputs(void)
   HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
 }
 
+void PWM_StopConvst(void)
+{
+  HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TB2);
+}
+
+void PWM_StartConvst(void)
+{
+  HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TB2);
+}
+
 void PWM_ResetModulator(void)
 {
   // The modulator interrupt has been running since PWM_Start() - it does not

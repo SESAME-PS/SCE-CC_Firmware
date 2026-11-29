@@ -20,6 +20,8 @@
 
 #include "dsRegisters.h"
 #include "dsParameters.h"
+#include "shared_data.h"
+#include "ad7606c_settings.h"
 
 /* HSEM 1 used to guard buff_index here and on CM7. Removed - see ADC_data.h for
  * why it excluded nothing. HSEM 0 is still used for the CM4/CM7 boot handshake
@@ -56,6 +58,48 @@ void copy_ADC_sample(uint16_t * address)
     memcpy(address, (void *)ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
 }
 
+/* Orders the adc_config_count read before the reads of the data it publishes.
+ * Same reasoning as ADC_PUBLISH_DMB on CM7, from the reader's side. */
+#define ADC_CONSUME_DMB()  __asm volatile ("dmb 0xF" ::: "memory")
+
+/*
+ * Volts per count for each channel, for the range the chip is actually
+ * converting that channel at. Computed once per CM7 configuration pass by
+ * ADC_RefreshScaling(), not on every read. Starts at the chip's reset range,
+ * which is what it runs until CM7 finishes its first pass.
+ */
+static float    m_volts_per_lsb[SHARED_ADC_CHANNELS] = {
+    20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f,
+    20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f, 20.0f / 262144.0f };
+static uint32_t m_config_count_used = 0u;
+
+void ADC_RefreshScaling(void)
+{
+    uint32_t count = SHARED.adc_config_count;
+
+    if (count == m_config_count_used)
+    {
+        return;
+    }
+
+    ADC_CONSUME_DMB();
+
+    for (uint32_t ch = 0; ch < SHARED_ADC_CHANNELS; ch++)
+    {
+        m_volts_per_lsb[ch] = ad7606c_volts_per_lsb(SHARED.adc_range_applied[ch]);
+    }
+
+    // If CM7 started another pass while the table was being read, the count has
+    // moved on again and the next call rebuilds it from the newer ranges.
+    m_config_count_used = count;
+}
+
+float ADC_volts_per_lsb(uint32_t channel)
+{
+    return (channel < SHARED_ADC_CHANNELS) ? m_volts_per_lsb[channel]
+                                           : ad7606c_volts_per_lsb(AD7606C_RANGE_RESET);
+}
+
 float read_ADC(uint32_t channel, uint32_t average_samples)
 {
     float       validValue      = 0;
@@ -83,7 +127,7 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     
     average = sum / ((float) average_samples);
 
-    validValue = (average * ADC_BIT_RESOLUTION) ;
+    validValue = average * ADC_volts_per_lsb(channel);
 
     // compensate offset and gain
     validValue = (validValue - REGS.byName.ADC_OFFSET[channel]) * REGS.byName.ADC_GAIN[channel];
