@@ -9,6 +9,9 @@
 
 #include "ADC.h"
 
+#include "FreeRTOS.h"
+#include "task.h"
+
 #include <math.h>
 #include <string.h>
 
@@ -129,8 +132,8 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
 
     validValue = average * ADC_volts_per_lsb(channel);
 
-    // compensate offset and gain
-    validValue = (validValue - REGS.byName.ADC_OFFSET[channel]) * REGS.byName.ADC_GAIN[channel];
+    // compensate offset and gain (firmware fine calibration, from parameters)
+    validValue = (validValue - PARS.byName.ADC_OFFSET[channel]) * PARS.byName.ADC_GAIN[channel];
 	
     return validValue;
 }
@@ -138,68 +141,72 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
 float read_I_ps(void)   {return (read_ADC(PARS.byName.I_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_PS_scale);}
 float read_V_ps(void)   {return (read_ADC(PARS.byName.V_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_V_PS_scale);}
 float read_I_GUN(void)   {return (read_ADC(PARS.byName.I_GUN_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_GUN_scale);}
+/*
+ * Measurement helpers for the calibration (adc_cal.c). They read the shared
+ * sample ring raw from the chip - before the firmware ADC_OFFSET/ADC_GAIN -
+ * which is what both the AD7606C's own trims and the firmware fine calibration
+ * are worked out from.
+ */
 
-//void calibrate_ADC(void)
-//{
-//    float measureSum;
-//    float measurement;
-//
-//    // reset calibration factors
-//    memset(REGS.byName.ADC_OFFSET, 0, sizeof(REGS.byName.ADC_OFFSET));
-//
-//    for (uint32_t i = 0; i < ADC_CHANNELS; i++)
-//    {
-//        REGS.byName.ADC_GAIN[i] = 1;
-//    }
-//
-//    // switch ADC inputs to calibration inputs
-//    set_pin(LED_G_GPIO_Port, ADC_CAL, true);
-//
-//    /*** calibrate offset ***/
-//    // set ADC to GND
-//    set_pin(LED_G_GPIO_Port, ADC_3V_GND, false);
-//
-//    vTaskDelay(portTICK_PERIOD_MS * 100);
-//
-//    for (uint32_t i = 0; i < ADC_CHANNELS; i++)
-//    {
-//        measureSum = 0;
-//		for (uint32_t j = 0; j < ADC_CALIBRATION_READINGS; j++)
-//        {
-//            measureSum += read_ADC(i, 400);
-//        }
-//        measurement = measureSum / ADC_CALIBRATION_READINGS;
-//
-//        REGS.byName.ADC_OFFSET[i] = measurement;
-//    }
-//
-//    /*** calibrate gain ***/
-//    // set ADC to 3.0V
-//    set_pin(LED_G_GPIO_Port, ADC_3V_GND, true);
-//
-//    vTaskDelay(portTICK_PERIOD_MS * 100);
-//
-//    for (uint32_t i = 0; i < ADC_CHANNELS; i++)
-//    {
-//        measureSum = 0;
-//		for (uint32_t j = 0; j < ADC_CALIBRATION_READINGS; j++)
-//        {
-//            measureSum += read_ADC(i, 400);
-//        }
-//        measurement = measureSum / ADC_CALIBRATION_READINGS;
-//
-//        REGS.byName.ADC_GAIN[i] = ADC_CALIBRATION_REFERENCE / measurement;
-//    }
-//
-//    // switch ADC inputs back to normal
-//    // set ADC to GND
-//    set_pin(LED_G_GPIO_Port, ADC_3V_GND, false);
-//    set_pin(LED_G_GPIO_Port, ADC_CAL, false);
-//}
-
-// copy the calibration registers to parameters
-void copy_calibration(void)
+bool ADC_rate_ok(void)
 {
-    memcpy(PARS.byName.ADC_OFFSET, REGS.byName.ADC_OFFSET, sizeof(PARS.byName.ADC_OFFSET));
-    memcpy(PARS.byName.ADC_GAIN, REGS.byName.ADC_GAIN, sizeof(PARS.byName.ADC_GAIN));
+    return SHARED.adc_frequency >= ADC_CAL_MIN_RATE_HZ;
+}
+
+uint32_t ADC_ring_ms(void)
+{
+    // Time for CM7 to refill the whole ring at the achieved sample rate. No
+    // clamp: a wait shorter than the real refill would mix stale samples into
+    // the next measurement. Callers check ADC_rate_ok() first; this only guards
+    // the divide.
+    float f_adc = SHARED.adc_frequency;
+    if (f_adc < 1.0f)
+    {
+        f_adc = 1.0f;
+    }
+    return (uint32_t)ceilf(1000.0f * (float)ADC_BUFFER_LENGTH / f_adc) + 2u;
+}
+
+/*
+ * Mean decoded count per channel over `windows` passes of the whole ring, one
+ * ring time apart so no sample is counted twice. Sums in int64_t: exact, and
+ * cheap on the CM4 - a 64-bit add is two instructions (ADDS/ADC) - whereas the
+ * FPU is single precision only, and summing in double made every pass a burst
+ * of software-emulated arithmetic. A decoded sample is at most 2^17 in
+ * magnitude, so the sum cannot overflow before 2^46 samples, about 46 years of
+ * windows at 48 kHz: no limit on ADC_BUFFER_LENGTH or `windows` in practice.
+ * CM7 keeps writing while the ring is read; a row from either side of the
+ * write index is still a valid sample of the same input, which is all a mean
+ * needs. Blocking: call from a task.
+ */
+void ADC_mean_counts(float *out, uint32_t windows)
+{
+    int64_t total[ADC_CHANNELS] = { 0 };
+    const TickType_t gap = pdMS_TO_TICKS(ADC_ring_ms());
+
+    // One pass of the whole ring per window, a ring time apart (none before
+    // the first: the caller has already waited for fresh samples).
+    for (uint32_t w = 0; w < windows; w++)
+    {
+        if (w > 0u)
+        {
+            vTaskDelay(gap);
+        }
+
+        for (uint32_t row = 0; row < ADC_BUFFER_LENGTH; row++)
+        {
+            for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
+            {
+                total[ch] += ADC_buff[row][ch];
+            }
+        }
+    }
+
+    // Divide in double: a total past 2^24 does not fit a float's mantissa.
+    // Eight divides, so the software emulation costs nothing here.
+    const double n = (double)windows * (double)ADC_BUFFER_LENGTH;
+    for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
+    {
+        out[ch] = (float)((double)total[ch] / n);
+    }
 }

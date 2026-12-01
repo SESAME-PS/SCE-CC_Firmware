@@ -95,8 +95,6 @@
 #define ADC_BITS                    18
 /* No global volts-per-LSB: each channel's scale follows its AD7606C range. Use
  * ADC_volts_per_lsb(channel) on CM4; CM7 scales inside read_ADC(). */
-#define ADC_CALIBRATION_REFERENCE   (float) 3   // reference voltage for calibration
-#define ADC_CALIBRATION_READINGS    2  // number of average to take, this number is multiplies by 100
 #define ADC_SCALE_REFERENCE_10V     10  //in Volts
 #define ADC_SCALE_REFERENCE_1V      1  //in Volts
 
@@ -326,6 +324,18 @@
     #define ANA_BOARD_TASK_STACK_SIZE       2 * configMINIMAL_STACK_SIZE
     // Task name
     #define ANA_BOARD_TASK_NAME             "[A] ANA Board"
+
+/**************** AD7606C calibration **********************/
+    // Task Priority - housekeeping; it mostly waits on the ADC and on CM7
+    #define ADC_CAL_TASK_PRIORITY           tskIDLE_PRIORITY + 3
+    // Task stack size
+    #define ADC_CAL_TASK_STACK_SIZE         3 * configMINIMAL_STACK_SIZE
+    // Task name
+    #define ADC_CAL_TASK_NAME               "[A] ADC Cal"
+    // Slowest achieved ADC rate a calibration may run at. Each measurement waits
+    // whole ring refills (ADC_BUFFER_LENGTH samples), so at 100 Hz one ring is
+    // 10 s and a calibration takes many minutes; below it, refuse.
+    #define ADC_CAL_MIN_RATE_HZ             100.0f
 
 /**************** PS **********************/
     // Task Priority

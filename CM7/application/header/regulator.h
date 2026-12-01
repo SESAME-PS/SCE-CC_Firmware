@@ -74,6 +74,9 @@ void Regulator_Enable(void);
 void Regulator_Disable(void);
 /* Non-zero while the closed loop is running. */
 int  Regulator_IsEnabled(void);
+/* Enable or disable the loop to match SHARED.regulator_enable, and publish the
+ * result in SHARED.regulator_status. Thread context, housekeeping poll. */
+void Regulator_FollowEnable(void);
 
 /* Runs one iteration of the voltage loop and updates PWM1's duty cycle. Normally
  * driven by Regulator_OnAdcSample(); a no-op while disabled. */

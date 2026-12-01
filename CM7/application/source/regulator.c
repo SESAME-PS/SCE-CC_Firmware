@@ -328,6 +328,22 @@ int Regulator_IsEnabled(void)
     return m_enabled != 0u;
 }
 
+void Regulator_FollowEnable(void)
+{
+    const int wanted = (SHARED.regulator_enable != 0u);
+
+    if (wanted && !Regulator_IsEnabled())
+    {
+        Regulator_Enable();
+    }
+    else if (!wanted && Regulator_IsEnabled())
+    {
+        Regulator_Disable();
+    }
+
+    SHARED.regulator_status = Regulator_IsEnabled() ? 1u : 0u;
+}
+
 void Regulator_Update(void)
 {
     if (!m_enabled)

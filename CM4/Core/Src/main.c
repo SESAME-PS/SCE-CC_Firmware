@@ -38,6 +38,7 @@
 #include "logger.h"
 #include "supervisor.h"
 #include "ana_board.h"
+#include "adc_cal.h"
 #include "ad7606c_params.h"
 #include "regulator.h"
 #include "ps.h"
@@ -500,6 +501,9 @@ int main(void)
 
   // ANA board: I/O expander from ANA_GPIO_OUTPUTS, TMP117 into ANA_TEMPERATURE
   task_app_ana_board_create();
+
+  // AD7606C calibration, started by system command 10
+  task_app_adc_cal_create();
 
   // Start sdcard logging task
   task_app_sdcard_logger_create();

@@ -6,6 +6,11 @@
 
 #include "ad7606c_params.h"
 
+#include "FreeRTOS.h"
+#include "task.h"
+
+#include "shared_data.h"
+
 static void settings_to_params(const ad7606c_settings_t *s, ds_parameters_t *pars)
 {
     for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
@@ -49,4 +54,50 @@ void ad7606c_params_to_settings(const ds_parameters_t *pars, ad7606c_settings_t 
     s->open_detect_enable  = pars->byName.AD7606_OPEN_DETECT_ENABLE;
     s->open_detect_queue   = pars->byName.AD7606_OPEN_DETECT_QUEUE;
     s->ov_uv_diag_enable   = pars->byName.AD7606_OV_UV_ENABLE;
+}
+
+bool ad7606c_request_configure(uint32_t *request)
+{
+    ad7606c_settings_t settings;
+
+    if (SHARED.adc_config_request != SHARED.adc_config_handled)
+    {
+        return false;
+    }
+
+    ad7606c_params_to_settings(&PARS, &settings);
+    if (ad7606c_validate(&settings) != 0u)
+    {
+        return false;
+    }
+
+    SHARED.adc_settings = settings;
+    // The settings must be visible to CM7 before the request is.
+    __asm volatile ("dmb 0xF" ::: "memory");
+    const uint32_t next = SHARED.adc_config_request + 1u;
+    SHARED.adc_config_request = next;
+
+    if (request != NULL)
+    {
+        *request = next;
+    }
+    return true;
+}
+
+uint32_t ad7606c_wait_configured(uint32_t request, uint32_t timeout_ms)
+{
+    const TickType_t start = xTaskGetTickCount();
+
+    while (SHARED.adc_config_handled != request)
+    {
+        if ((xTaskGetTickCount() - start) >= pdMS_TO_TICKS(timeout_ms))
+        {
+            return (uint32_t)ad7606c_status_BUSY;
+        }
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+
+    // adc_config_handled is written after the pass's status; pair with that.
+    __asm volatile ("dmb 0xF" ::: "memory");
+    return SHARED.adc_config_status;
 }

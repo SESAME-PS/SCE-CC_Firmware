@@ -35,7 +35,7 @@ typedef enum
     command_READ_FLASH          =   8   ,
     command_WRITE_FLASH         =   9   ,
     command_CALIBRATE_ADC       =   10  ,
-    command_COPY_CALIBRATION    =   11  ,
+    command_CALIBRATE_ADC_FIRMWARE = 11,
     command_CONTROL_REMOTE      =   12  ,
     command_CONTROL_LOCAL       =   13  ,
     command_OSCILLOSCOPE_ENABLE =   14  ,
@@ -236,6 +236,16 @@ typedef enum
 
     log_dump_dummy          = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit 
 } log_dump_state_t;
+
+/****************** ADC CALIBRATION *******************/
+// Messages that can be sent to the task using the notifications
+typedef enum
+{
+    adc_cal_message_CHIP        ,   // AD7606C offset/gain trims (system command 10)
+    adc_cal_message_FIRMWARE        // firmware ADC_OFFSET/ADC_GAIN fine calibration (system command 11)
+} adc_cal_message_t;
+// message size
+#define xadc_cal_message_SIZE   ( sizeof(adc_cal_message_t) )
 
 /****************** Power Supply *******************/
 // Messages that can be sent to the task using the notifications

@@ -43,6 +43,7 @@ ADC_OV_ERR,,RO,AD7606C input over-voltage error register read after the last con
 ADC_UV_ERR,,RO,AD7606C input under-voltage error register read after the last configure.
 ADC_RANGE_APPLIED,,RO,Range code each ADC channel is actually converting at (3 = +/-10 V).
 ADC_CONFIG_COUNT,,RO,Completed AD7606C configuration passes since boot; increments on every configure.
+ADC_CAL_STATUS,,RO,"AD7606C calibration (command 10): 0 idle, 1 running, 2 done, 3 done with some channels at a limit, 4 failed (configure), 5 failed (timeout)."
 I_PS_SETPOINT,A,RW,Target power-supply output current.
 V_PS_SETPOINT,V,RW,Target power-supply output voltage.
 FEEDFORWARD_GAIN,,RW,Scales the regulator feed-forward duty term (duty_ff = this x setpoint / V_DC_LINK). 1 applies the full ideal buck duty open-loop; 0 disables the feed-forward and leaves a pure PI loop. Clamped to 0-2. Defaults to 1.
@@ -58,8 +59,6 @@ V_PS_INTERLOCK_VAL,V,RW,Over-voltage interlock threshold for the power-supply vo
 RESISTANCE_HIGH_INTERLOCK_VAL,Ω,RW,Upper load-resistance interlock threshold (open-circuit detection).
 RESISTANCE_LOW_INTERLOCK_VAL,Ω,RW,Lower load-resistance interlock threshold (short-circuit detection).
 INTERLOCKS_MASK,,RW,Enable/disable bitmask applied to interlocks; a cleared bit ignores that interlock.
-ADC_OFFSET,V,RW,Calibration offset added to raw ADC channel [0-7].
-ADC_GAIN,,RW,Calibration gain multiplier for ADC channel [0-7].
 WAVEFORM_MODE,,RW,Shape of the setpoint waveform generator (0=OFF 1=SINE 2=SQUARE 3=TRIANGLE 4=SAWTOOTH_UP 5=SAWTOOTH_DOWN 6=TRAPEZOID). While non-zero the generator replaces V_PS_SETPOINT as the regulator reference.
 WAVEFORM_AMPLITUDE,V,RW,Peak amplitude of the setpoint waveform - peak-to-peak swing is twice this. Ignored while WAVEFORM_MODE is OFF.
 WAVEFORM_OFFSET,V,RW,DC level the setpoint waveform is centred on. Takes the place of V_PS_SETPOINT while the generator runs.
@@ -71,3 +70,4 @@ OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
 OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).
 FEEDBACK_FILTER_DIVIDER,,RW,Feedback anti-alias filter corner as a divisor of the ADC rate (0 = automatic).
 ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Bit 0 resets the AD7606C and erases its configuration until the next boot."
+REGULATOR_ENABLE,,RW,"Voltage loop on CM7: 0 off (buck outputs off), 1 regulating. Boots at 0; REGULATOR_STATE shows what CM7 is doing."

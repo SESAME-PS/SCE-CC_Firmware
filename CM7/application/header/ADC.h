@@ -81,8 +81,6 @@ void  ADC_SetFilterCorner(biquad_corner_t corner);
 /* The corner in force, for republishing to the operator. */
 biquad_corner_t ADC_FilterCorner(void);
 
-void  calibrate_ADC(void);
 
-void  copy_calibration(void);
 
 #endif /* ADC_H_ */

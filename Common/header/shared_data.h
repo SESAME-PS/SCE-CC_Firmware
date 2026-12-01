@@ -151,13 +151,13 @@ typedef struct
      * each section from its current output. */
     volatile uint32_t feedback_filter_divisor;
 
-    /* ADC offset/gain calibration, mirrored from CM4's ADC_OFFSET / ADC_GAIN
-     * registers (which are flash-backed via PARS and produced at commissioning).
-     * CM7's read_ADC() applies them as:
+    /* Firmware ADC offset/gain calibration, mirrored from CM4's ADC_OFFSET /
+     * ADC_GAIN parameters (no registers; produced by system command 11 on top of
+     * the AD7606C's own trims, or edited by hand). CM7's read_ADC() applies them
+     * as:
      *     volts = (raw_volts - adc_offset[ch]) * adc_gain[ch]
-     * The AD7606C's own gain error is around 0.5% - 5000 ppm - so for any accuracy
-     * target in the ppm range this correction is the dominant term, well ahead of
-     * ADC resolution or PWM duty quantization.
+     * With the chip trimmed, what is left is at most half a trim step - 2 LSB of
+     * offset and ~0.05% of gain - and this is what corrects it.
      *
      * MUST be seeded before shared_data_publish_ready(), not only from the 100 Hz
      * supervisor poll: the block is zeroed at boot, and a gain of 0 would make CM7

@@ -89,6 +89,10 @@ typedef struct PACKED
     uint32_t        ADC_RANGE_APPLIED[8];
     /** Completed configuration passes since boot; changes on every configure */
     uint32_t        ADC_CONFIG_COUNT;
+    /** AD7606C calibration (command 10): 0 idle, 1 running, 2 done, 3 done
+     *  with some channels at a limit, 4 failed (configure), 5 failed (timeout).
+     *  Results are in the AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM parameters. */
+    uint32_t        ADC_CAL_STATUS;
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */
@@ -106,8 +110,6 @@ typedef struct PACKED
     float           RESISTANCE_HIGH_INTERLOCK_VAL;    /* Ω */
     float           RESISTANCE_LOW_INTERLOCK_VAL;    /* Ω */
     uint32_t        INTERLOCKS_MASK;
-    float           ADC_OFFSET[8];    /* V */
-    float           ADC_GAIN[8];
     uint32_t        WAVEFORM_MODE;
     float           WAVEFORM_AMPLITUDE;
     float           WAVEFORM_OFFSET;
@@ -131,8 +133,12 @@ typedef struct PACKED
      *  configuration (ranges, oversampling, calibration) until the next boot.
      *  Boots at 0x05FE; see ana_board.h. */
     uint32_t        ANA_GPIO_OUTPUTS;
+    /** Voltage loop on CM7: 0 = off (buck outputs off), 1 = regulating.
+     *  Boots at 0. CM7 follows it within 10 ms; REGULATOR_STATE shows what
+     *  CM7 is actually doing. */
+    uint32_t        REGULATOR_ENABLE;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    61
+#define DS_REGISTERS_READ_ONLY_COUNT    62
 
 #endif /* DS_REGISTER_NAMES_H_ */

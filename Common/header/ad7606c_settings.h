@@ -69,8 +69,12 @@
 #define AD7606C_OS_PAD_MAX          15u
 /* Per-channel calibration register limits. */
 #define AD7606C_GAIN_MAX            63u     /* series-resistor compensation, 1024 ohm steps */
-#define AD7606C_OFFSET_MIN          (-128)  /* LSB, two's-complement-style around 0x80 */
-#define AD7606C_OFFSET_MAX          127
+/* CHx_OFFSET: register = 0x80 + trim. One trim step is 4 LSB of the 18-bit
+ * code at the channel's selected range (datasheet: "a resolution of 4 LSB";
+ * 0x83 = +12 LSB, 0xFF = +508 LSB, 0x00 = -512 LSB). +1 raises the reading. */
+#define AD7606C_OFFSET_MIN          (-128)  /* x 4 LSB = -512 LSB */
+#define AD7606C_OFFSET_MAX          127     /* x 4 LSB = +508 LSB */
+#define AD7606C_OFFSET_LSB_PER_STEP 4.0f
 #define AD7606C_PHASE_MAX           255u    /* sampling delay, 1.25 us steps */
 #define AD7606C_DIAG_MUX_MAX        7u
 
@@ -91,7 +95,7 @@ typedef struct
     uint32_t osr;                           /* oversampling code 0..8 (ratio 1..256) */
     uint32_t os_pad;                        /* oversampling padding 0..15 */
     uint32_t gain[AD7606C_CHANNELS];        /* CHx_GAIN 0..63 */
-    int32_t  offset[AD7606C_CHANNELS];      /* CHx_OFFSET -128..127 LSB */
+    int32_t  offset[AD7606C_CHANNELS];      /* CHx_OFFSET -128..127, 4 LSB per step */
     uint32_t phase[AD7606C_CHANNELS];       /* CHx_PHASE 0..255 */
     uint32_t digital_diag_enable;           /* DIGITAL_DIAG_ENABLE, AD7606C_DIAG_* bits */
     uint32_t open_detect_enable;            /* OPEN_DETECT_ENABLE, bit per channel */
@@ -233,6 +237,40 @@ static inline uint32_t ad7606c_validate(const ad7606c_settings_t *s)
     }
     if (s->open_detect_queue > 0xFFu)              return AD7606C_REG_OPEN_DETECT_QUEUE;
     return 0u;
+}
+
+/* GAIN_TRIM compensates N x 1024 ohm of series resistance in front of the
+ * chip's 1 Mohm input; one step is therefore about 0.1 % of gain. The ADC board
+ * fits 8.1 kohm per channel, so a channel with nothing else wrong needs N ~ 8. */
+#define AD7606C_INPUT_OHMS          1000000.0f
+#define AD7606C_GAIN_TRIM_OHMS      1024.0f
+#define AD7606C_BOARD_SERIES_OHMS   8100.0f
+
+/* Result of the AD7606C calibration (command 10), in ADC_CAL_STATUS. */
+typedef enum
+{
+    adc_cal_status_IDLE           = 0,
+    adc_cal_status_RUNNING        = 1,
+    adc_cal_status_DONE           = 2,
+    adc_cal_status_DONE_LIMITS    = 3,  /* done; some channel hit a trim limit,
+                                           clipped, or could not be measured */
+    adc_cal_status_FAILED_CONFIG  = 4,  /* a chip configure pass did not verify */
+    adc_cal_status_FAILED_TIMEOUT = 5,  /* a configure request was not handled */
+    adc_cal_status_dummy          = 0x7FFFFFFF
+} adc_cal_status_t;
+
+static inline const char *adc_cal_status_string(uint32_t status)
+{
+    switch (status)
+    {
+        case adc_cal_status_IDLE:           return "IDLE";
+        case adc_cal_status_RUNNING:        return "RUNNING";
+        case adc_cal_status_DONE:           return "DONE";
+        case adc_cal_status_DONE_LIMITS:    return "DONE (LIMITS)";
+        case adc_cal_status_FAILED_CONFIG:  return "FAILED (CONFIGURE)";
+        case adc_cal_status_FAILED_TIMEOUT: return "FAILED (TIMEOUT)";
+        default:                            return "UNKNOWN";
+    }
 }
 
 /* Outcome of the last attempt to program the chip, published by CM7. */

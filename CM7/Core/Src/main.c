@@ -205,12 +205,12 @@ int main(void)
   PWM_Init();
   PWM_Start();
 
-  // Bring up the closed-loop voltage regulator. The fast voltage loop now runs
+  // Bring up the closed-loop voltage regulator, OFF. The fast voltage loop runs
   // in the ADC DMA-complete ISR (Regulator_OnAdcSample -> Regulator_Update every
-  // M ADC samples); this loop only pushes CM4-commanded setpoint updates.
+  // M ADC samples). It starts only when CM4 sets SHARED.regulator_enable (the
+  // REGULATOR_ENABLE register) - see Regulator_FollowEnable() below. The
+  // setpoint comes from CM4 through Regulator_ApplyConfig().
   Regulator_Init();
-  Regulator_SetSetpoint(2.5f); // 5V DC link -> 2.5V output
-  Regulator_Enable();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -245,6 +245,9 @@ int main(void)
     {
         last_housekeeping_tick = now;
         Regulator_ApplyConfig();
+
+        // Start or stop the voltage loop as CM4 asks, and report its state.
+        Regulator_FollowEnable();
 
         // Runtime AD7606C reconfiguration requested by CM4, if any. Blocks for
         // a few milliseconds when it acts; the fast path runs in interrupts.

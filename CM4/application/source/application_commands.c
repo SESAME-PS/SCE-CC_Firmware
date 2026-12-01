@@ -38,6 +38,7 @@
 #include "printf.h"
 #include "shared_data.h"
 #include "ad7606c_params.h"
+#include "adc_cal.h"
 
 #include "stdbool.h"
 
@@ -371,6 +372,21 @@ static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t 
     return pdFALSE;
 }
 
+/*
+ * Conditions both ADC calibrations (commands 10 and 11) need: the supply OFF
+ * and the voltage loop off - both requested and actually stopped on CM7 -
+ * because the calibration source replaces every input, feedback included; and
+ * no ADC configure in flight. adc_cal_start() adds "not already running" and
+ * the minimum ADC rate.
+ */
+static bool adc_cal_allowed(void)
+{
+    return (REGS.byName.MACHINE_STATE == machine_state_OFF) &&
+           (REGS.byName.REGULATOR_ENABLE == 0u) &&
+           (SHARED.regulator_status == 0u) &&
+           (SHARED.adc_config_request == SHARED.adc_config_handled);
+}
+
 bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_t *outValue, reply_t *reply)
 {
     // None of these commands returns a value. The library passes an
@@ -425,24 +441,33 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
                 return true;
                 break;
             case command_CALIBRATE_ADC:
-                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF) || (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
+                // AD7606C calibration (adc_cal.c). Only with the supply OFF and
+                // the voltage loop off - both requested and actually stopped on
+                // CM7 - because the calibration source replaces every input,
+                // feedback included. Runs in its own task; the reply means
+                // "started", and ADC_CAL_STATUS reports the outcome.
+                // Also refused below ADC_CAL_MIN_RATE_HZ (adc_cal_start()).
+                if (adc_cal_allowed() && adc_cal_start(adc_cal_message_CHIP))
                 {
-                    // run calibration command
-//                        calibrate_ADC();
                     *reply = SYS_COMMAND_OK;
                     return true;
                 }
-                else
-                {
-                    *reply = SYS_COMMAND_ERROR;
-                    return false;
-                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
-            case command_COPY_CALIBRATION:
-                // Copy the calibration values from registers to parameters
-//                    copy_calibration();
-                *reply = SYS_COMMAND_OK;
-                return true;
+            case command_CALIBRATE_ADC_FIRMWARE:
+                // Firmware fine calibration on top of the chip trims: measures
+                // the residual on GND and the reference and sets the ADC_OFFSET /
+                // ADC_GAIN parameters. Leaves the chip alone, but needs the same
+                // conditions as command 10, because it switches every input to
+                // the calibration source too.
+                if (adc_cal_allowed() && adc_cal_start(adc_cal_message_FIRMWARE))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
             case command_CONTROL_REMOTE:
                 // Read the mode of operation and set power supply to that accordingly, Remote or local
@@ -511,32 +536,18 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
                 // resumes it if it was running. Settings that fail validation
                 // are refused here, before anything is sent, so the chip keeps
                 // its current configuration.
+                // Also refused while a calibration is running: it owns the
+                // trims and issues its own configure passes.
+                if ( ( (REGS.byName.MACHINE_STATE != machine_state_OFF) &&
+                       (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) ) ||
+                     adc_cal_is_running() ||
+                     !ad7606c_request_configure(NULL) )
                 {
-                    ad7606c_settings_t settings;
-
-                    if ( ( (REGS.byName.MACHINE_STATE != machine_state_OFF) &&
-                           (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) ) ||
-                         (SHARED.adc_config_request != SHARED.adc_config_handled) )
-                    {
-                        *reply = SYS_COMMAND_ERROR;
-                        return false;
-                    }
-
-                    ad7606c_params_to_settings(&PARS, &settings);
-                    if (ad7606c_validate(&settings) != 0u)
-                    {
-                        *reply = SYS_COMMAND_ERROR;
-                        return false;
-                    }
-
-                    SHARED.adc_settings = settings;
-                    // The settings must be visible to CM7 before the request is.
-                    __asm volatile ("dmb 0xF" ::: "memory");
-                    SHARED.adc_config_request = SHARED.adc_config_request + 1u;
-
-                    *reply = SYS_COMMAND_OK;
-                    return true;
+                    *reply = SYS_COMMAND_ERROR;
+                    return false;
                 }
+                *reply = SYS_COMMAND_OK;
+                return true;
                 break;
             case command_ADC_RESTORE_DEFAULTS:
                 // Parameters only: the chip is untouched until ADC_CONFIGURE,

@@ -14,6 +14,8 @@
 #ifndef AD7606C_PARAMS_H_
 #define AD7606C_PARAMS_H_
 
+#include <stdbool.h>
+
 #include "dsParameters.h"
 #include "ad7606c_settings.h"
 
@@ -23,5 +25,20 @@ void ad7606c_params_set_defaults(ds_parameters_t *pars);
 /* Copy the AD7606_* parameters into a settings block, unvalidated - CM7
  * validates, because it is the side that must never trust shared memory. */
 void ad7606c_params_to_settings(const ds_parameters_t *pars, ad7606c_settings_t *settings);
+
+/*
+ * Ask CM7 to program the chip from the current AD7606_* parameters. Returns
+ * false - and sends nothing - if a request is already in flight or the
+ * parameters fail ad7606c_validate(); otherwise the request number, for
+ * ad7606c_wait_configured(), goes in *request. Does not check machine state;
+ * callers decide when a reconfigure is allowed.
+ */
+bool ad7606c_request_configure(uint32_t *request);
+
+/*
+ * Wait up to timeout_ms for CM7 to finish `request`. Returns the resulting
+ * ad7606c_status_t, or ad7606c_status_BUSY on timeout. Blocking; task context.
+ */
+uint32_t ad7606c_wait_configured(uint32_t request, uint32_t timeout_ms);
 
 #endif /* AD7606C_PARAMS_H_ */

@@ -29,7 +29,9 @@
 #include "LED.h"
 
 #include "dsRegisters.h"
+#include "dsParameters.h"
 #include "shared_data.h"
+#include "adc_cal.h"
 
 /* shared_data.h keeps its own channel count so it does not have to pull in
  * application_config.h. This is where the two are actually tied together. */
@@ -168,6 +170,11 @@ static void readSharedData(void)
         REGS.byName.ADC_RANGE_APPLIED[ch] = SHARED.adc_range_applied[ch];
     }
     REGS.byName.ADC_CONFIG_COUNT  = SHARED.adc_config_count;
+
+    // What CM7's loop is actually doing, which can lag REGULATOR_ENABLE by one
+    // housekeeping pass and is paused during an ADC reconfigure.
+    REGS.byName.REGULATOR_STATE = (SHARED.regulator_status != 0u) ? regulator_state_STANDBY
+                                                                   : regulator_state_OFF;
 }
 
 /*
@@ -185,6 +192,11 @@ static void readSharedData(void)
  */
 static void writeSharedData(void)
 {
+    // Voltage loop on/off. CM7 follows this at its 100 Hz housekeeping and
+    // reports what it actually did in regulator_status.
+    // Never while a calibration has the inputs on the calibration source.
+    SHARED.regulator_enable   = ((REGS.byName.REGULATOR_ENABLE != 0u) && !adc_cal_is_running()) ? 1u : 0u;
+
     SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
     SHARED.kp                 = REGS.byName.KP;
     SHARED.ki                 = REGS.byName.KI;
@@ -210,15 +222,17 @@ static void writeSharedData(void)
     // result in FEEDBACK_FILTER_FREQUENCY.
     SHARED.feedback_filter_divisor = REGS.byName.FEEDBACK_FILTER_DIVIDER;
 
-    // ADC offset/gain calibration for CM7's control-loop measurements. Seeded at
-    // boot in main() before the cores handshake - see shared_data.h for why that
-    // matters - and refreshed here so a recalibration takes effect without a
-    // reboot. CM7 has no access to REGS, which is the whole reason these travel
-    // through shared memory.
+    // Firmware ADC offset/gain calibration for CM7's control-loop measurements,
+    // straight from the ADC_OFFSET / ADC_GAIN parameters - there are no
+    // registers for them. Seeded at boot in main() before the cores handshake -
+    // see shared_data.h for why that matters - and refreshed here so an edit or
+    // a firmware calibration (command 11) takes effect without a reboot. CM7
+    // has no access to PARS, which is the whole reason these travel through
+    // shared memory.
     for (uint32_t i = 0; i < SHARED_ADC_CHANNELS; i++)
     {
-        SHARED.adc_offset[i] = REGS.byName.ADC_OFFSET[i];
-        SHARED.adc_gain[i]   = REGS.byName.ADC_GAIN[i];
+        SHARED.adc_offset[i] = PARS.byName.ADC_OFFSET[i];
+        SHARED.adc_gain[i]   = PARS.byName.ADC_GAIN[i];
     }
 }
 

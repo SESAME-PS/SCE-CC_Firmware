@@ -76,13 +76,17 @@ typedef struct PACKED
     uint32_t        AD7606_OSR;                 /* 0-8, ratio 2^code */
     uint32_t        AD7606_OS_PAD;              /* 0-15 */
     uint32_t        AD7606_GAIN_TRIM[8];        /* 0-63 */
-    int32_t         AD7606_OFFSET_TRIM[8];      /* -128..127 LSB */
+    int32_t         AD7606_OFFSET_TRIM[8];      /* -128..127, 4 LSB per step (+-512 LSB) */
     uint32_t        AD7606_PHASE_TRIM[8];       /* 0-255, 1.25 us steps */
     uint32_t        AD7606_DIAG_ENABLE;         /* DIGITAL_DIAG_ENABLE; bit 2 not allowed */
     uint32_t        AD7606_OPEN_DETECT_ENABLE;  /* bit per channel */
     uint32_t        AD7606_OPEN_DETECT_QUEUE;   /* raw register value */
     uint32_t        AD7606_OV_UV_ENABLE;        /* raw register value */
     uint32_t        AD7606_DIAG_MUX[8];         /* 0-7, 0 = real input */
+    /* Voltage of the ADC board's calibration source used by the AD7606C
+     * calibration (command 10). Enter the measured value for best gain
+     * accuracy. */
+    float           ADC_CAL_REFERENCE;          /* V */
 
 }ds_parameter_names_t;
 

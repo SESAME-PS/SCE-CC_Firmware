@@ -254,10 +254,6 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // FEEDBACK_FILTER_FREQUENCY.
     regList->byName.FEEDBACK_FILTER_DIVIDER            = PARS.byName.FEEDBACK_FILTER_DIVIDER ;
 
-    // read calibration factors
-    memcpy(regList->byName.ADC_OFFSET, PARS.byName.ADC_OFFSET, sizeof(PARS.byName.ADC_OFFSET));
-    memcpy(regList->byName.ADC_GAIN, PARS.byName.ADC_GAIN, sizeof(PARS.byName.ADC_GAIN));
-
     regList->byName.I_PS_INTERLOCK_VAL                = PARS.byName.I_PS_INTERLOCK_VAL;
     regList->byName.V_PS_INTERLOCK_VAL                = PARS.byName.V_PS_INTERLOCK_VAL;
     regList->byName.RESISTANCE_HIGH_INTERLOCK_VAL  = PARS.byName.RESISTANCE_HIGH_INTERLOCK_VAL;
@@ -274,6 +270,10 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // boot, and the temperature reads NaN until the TMP117 first answers.
     regList->byName.ANA_GPIO_OUTPUTS                   = ANA_GPIO_OUTPUTS_DEFAULT;
     regList->byName.ANA_TEMPERATURE                    = NAN;
+
+    // The voltage loop starts off; the operator turns it on.
+    regList->byName.REGULATOR_ENABLE                   = 0;
+    regList->byName.ADC_CAL_STATUS                     = 0;   // adc_cal_status_IDLE
 
     vRegisterRegisters_CLICommands();
 }

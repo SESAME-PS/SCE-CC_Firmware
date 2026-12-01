@@ -169,6 +169,15 @@ const ADC_CONFIG: &[(u32, &str, Role)] = &[
     (5, "DEFAULTS APPLIED", Role::Warn),
     (6, "BUSY", Role::Info),
 ];
+/// ADC_CAL_STATUS (adc_cal_status_t in ad7606c_settings.h).
+const ADC_CAL: &[(u32, &str, Role)] = &[
+    (0, "IDLE", Role::Idle),
+    (1, "RUNNING", Role::Info),
+    (2, "DONE", Role::Ok),
+    (3, "DONE · LIMITS", Role::Warn),
+    (4, "FAILED · CONFIGURE", Role::Error),
+    (5, "FAILED · TIMEOUT", Role::Error),
+];
 /// AD7606C range codes (RANGE_CHx_CHy registers).
 const ADC_RANGES: &[(u32, &str)] = &[
     (0, "±2.5 V"),
@@ -318,8 +327,6 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Upper load-resistance interlock threshold (open circuit)."));
     put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Lower load-resistance interlock threshold (short circuit)."));
     put("INTERLOCKS_MASK", bits_meta("Enabled interlocks; a cleared bit ignores that interlock.", INTERLOCK_BITS));
-    put("ADC_OFFSET", meta("V", "Calibration offset added to ADC channel 0–7."));
-    put("ADC_GAIN", meta("", "Calibration gain for ADC channel 0–7."));
     let mut wf = ranged(meta("", "Setpoint waveform generator shape. While not Off it replaces V_PS_SETPOINT as the reference."), Some(0.), Some(6.));
     wf.value_list = vl(WAVEFORMS);
     put("WAVEFORM_MODE", wf);
@@ -347,6 +354,10 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     applied.value_list = vl(ADC_RANGES);
     put("ADC_RANGE_APPLIED", applied);
     put("ADC_CONFIG_COUNT", meta("", "Completed AD7606C configuration passes since boot; increments on every configure, successful or not."));
+    put("ADC_CAL_STATUS", states_meta("Last ADC calibration (ADC calibrate: AD7606C trims into AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM; ADC fine calibrate: ADC_OFFSET / ADC_GAIN). DONE · LIMITS: some channel hit a limit, clipped, could not be measured or came out implausible, and kept its previous value; or the inputs had not settled.", ADC_CAL));
+    let mut loop_on = ranged(meta("", "Voltage loop on CM7. Off turns the buck outputs off. Boots Off; REGULATOR_STATE shows what CM7 is doing."), Some(0.), Some(1.));
+    loop_on.value_list = vl(&[(0, "Off"), (1, "On")]);
+    put("REGULATOR_ENABLE", loop_on);
     m
 }
 
@@ -384,8 +395,8 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
         put(n, meta("", &format!("ADC channel that measures the {what}.")));
     }
     put("ADC_AVERAGE_SAMPLES", meta("", "ADC samples averaged per reading."));
-    put("ADC_OFFSET", meta("V", "Calibration offset for ADC channel 0–7."));
-    put("ADC_GAIN", meta("", "Calibration gain for ADC channel 0–7."));
+    put("ADC_OFFSET", meta("V", "Firmware fine calibration for ADC channel 0–7, on top of the AD7606C trims: subtracted from the raw reading. Set by ADC fine calibrate; reset to 0 by ADC calibrate. Applies live."));
+    put("ADC_GAIN", meta("", "Firmware fine calibration for ADC channel 0–7, on top of the AD7606C trims: multiplies the offset-corrected reading. Set by ADC fine calibrate; reset to 1 by ADC calibrate. Applies live."));
     put("I_PS_DAC_CH", meta("", "DAC channel that drives the current reference."));
     put("V_PS_DAC_CH", meta("", "DAC channel that drives the voltage reference."));
     let mut dhcp = ranged(meta("", "Obtain the network address by DHCP."), Some(0.), Some(1.));
@@ -412,7 +423,7 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("AD7606_OSR", osr);
     put("AD7606_OS_PAD", ranged(meta("", "AD7606C oversampling padding, 0–15."), Some(0.), Some(15.)));
     put("AD7606_GAIN_TRIM", ranged(meta("", "AD7606C gain trim per channel, for an external series resistor (1024 Ω steps)."), Some(0.), Some(63.)));
-    put("AD7606_OFFSET_TRIM", ranged(meta("LSB", "AD7606C offset trim per channel."), Some(-128.), Some(127.)));
+    put("AD7606_OFFSET_TRIM", ranged(meta("×4 LSB", "AD7606C offset trim per channel: each step adds 4 LSB of the channel's selected range (±512 LSB in all); +1 raises the reading."), Some(-128.), Some(127.)));
     put("AD7606_PHASE_TRIM", ranged(meta("", "AD7606C sampling delay per channel in 1.25 µs steps. On a feedback channel it delays the loop."), Some(0.), Some(255.)));
     put("AD7606_DIAG_ENABLE", ranged(bits_meta("AD7606C DIGITAL_DIAG_ENABLE. Bit 2 (interface CRC) is refused by the firmware.", ADC_DIAG_BITS), Some(0.), Some(255.)));
     put("AD7606_OPEN_DETECT_ENABLE", ranged(bits_meta("AD7606C open-circuit detection, bit per channel.", ADC_CH_BITS), Some(0.), Some(255.)));
@@ -421,6 +432,7 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     let mut mux = ranged(meta("", "AD7606C diagnostic mux per channel. Anything but Input replaces the channel's signal with an internal source."), Some(0.), Some(7.));
     mux.value_list = vl(ADC_MUX);
     put("AD7606_DIAG_MUX", mux);
+    put("ADC_CAL_REFERENCE", ranged(meta("V", "Voltage of the ADC board's calibration source, used by ADC calibrate and ADC fine calibrate. Enter the measured value for best gain accuracy."), Some(0.), Some(12.5)));
     m
 }
 
@@ -445,6 +457,8 @@ fn commands() -> Vec<SysCommand> {
         c(15, "Scope arm", "Arm the oscilloscope and wait for the trigger.", false),
         c(16, "Scope stop", "Stop waiting for the oscilloscope trigger.", false),
         c(17, "Scope disable", "Leave oscilloscope mode.", false),
+        c(10, "ADC calibrate", "Measure every ADC channel on the calibration source and set the AD7606C offset and gain trims. Only with the supply OFF and the voltage loop off; the firmware ADC_OFFSET/ADC_GAIN are reset to 0/1, so run ADC fine calibrate afterwards.", false),
+        c(11, "ADC fine calibrate", "Measure every ADC channel on GND and the calibration reference with the chip trims as they are, and set the firmware ADC_OFFSET/ADC_GAIN parameters. Same conditions as ADC calibrate.", false),
         c(18, "ADC configure", "Program the AD7606C from the AD7606_* parameters. Only from OFF or INTERLOCK; the output drops for a few milliseconds while it runs.", false),
         c(19, "ADC defaults", "Set the AD7606_* parameters back to the firmware defaults. The chip is untouched until ADC configure.", false),
     ]
@@ -569,12 +583,16 @@ fn bit_dropdown(p: &Profile, name: &str, label: &str, mask: u32, options: &[(u32
     w
 }
 fn table(p: &Profile, space: Space, label: &str, rows: &[(&str, &str)], width: f32) -> Block {
+    table_dec(p, space, label, rows, width, 4)
+}
+/// A table showing `decimals` places, for values finer than the usual four.
+fn table_dec(p: &Profile, space: Space, label: &str, rows: &[(&str, &str)], width: f32, decimals: usize) -> Block {
     let mut w = Widget::new(WidgetKind::DataTable);
     w.label = label.into();
     // Sent directly, as the operator asked; nothing in this Profile asks first.
     w.confirm = false;
     w.show_header = true;
-    w.decimals = 4;
+    w.decimals = decimals;
     for (name, short) in rows {
         let entry = p
             .entries(space)
@@ -790,6 +808,12 @@ fn operator(p: &Profile) -> Vec<Widget> {
         t(Comparator::Eq, 0., Role::Warn, "Not configured"),
         t(Comparator::Ge, 2., Role::Error, "Fault"),
     ]);
+    alarm(&mut alarms, "ADC_CAL_STATUS", "ADC calibration", vec![
+        t(Comparator::Eq, 1., Role::Info, "Running"),
+        t(Comparator::Eq, 3., Role::Warn, "Limits"),
+        t(Comparator::Ge, 4., Role::Error, "Failed"),
+        t(Comparator::Ge, 0., Role::Ok, "OK"),
+    ]);
     alarm(&mut alarms, "MODULATOR_UNDERRUNS", "Modulator", vec![
         t(Comparator::Gt, 0., Role::Warn, "Underruns"),
         t(Comparator::Eq, 0., Role::Ok, "OK"),
@@ -866,7 +890,8 @@ fn regulation(p: &Profile) -> Vec<Widget> {
         ],
         side,
     );
-    let side_col = group("Regulator", column(vec![terms, gains, rates], GAP));
+    let loop_switch = Block::fit(dropdown(p, "REGULATOR_ENABLE", "Voltage loop", &[(0, "Off"), (1, "On")]), side);
+    let side_col = group("Regulator", column(vec![loop_switch, terms, gains, rates], GAP));
 
     // Waveform generator across the bottom.
     let fifth = span(inner(WIDTH), 5, 1, GAP);
@@ -993,8 +1018,8 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
         cal_rows.push((gain[i].0.as_str(), gain[i].1.as_str()));
     }
     let calibration = group(
-        "ADC calibration (live)",
-        table(p, Space::Register, "", &cal_rows, qw),
+        "ADC fine calibration",
+        table(p, Space::Parameter, "", &cal_rows, qw),
     );
     let limits = group(
         "Interlock limits (live)",
@@ -1272,17 +1297,14 @@ fn adc(p: &Profile) -> Vec<Widget> {
                     qw,
                     32.,
                 ),
-                row(
+                Block::fit(state(p, "ADC_CAL_STATUS", "Calibration", ADC_CAL), qw),
+                buttons(
                     vec![
-                        Block::fit(readout(p, "ADC_CONFIG_COUNT", "Passes", 0), qhalf),
-                        Block::fit(readout(p, "ANA_TEMPERATURE", "Board °C", 1), qhalf),
+                        button(10, "Calibrate chip", true, ButtonStyle::Action),
+                        button(11, "Fine calibrate", true, ButtonStyle::Action),
                     ],
-                    GAP,
-                ),
-                Block::fit(
-                    note("Edit any setting below, then Apply to ADC (supply OFF or INTERLOCK). \
-                          Oversampling lengthens each conversion."),
                     qw,
+                    32.,
                 ),
             ],
             GAP,
@@ -1302,7 +1324,13 @@ fn adc(p: &Profile) -> Vec<Widget> {
                     ],
                     GAP,
                 ),
-                matrix_block(matrix(p, "ADC_CHIP_STATUS", "Chip status", 8, Role::Warn), qw),
+                row(
+                    vec![
+                        Block::fit(readout(p, "ADC_CONFIG_COUNT", "Passes", 0), qhalf),
+                        Block::fit(par_write(p, "ADC_CAL_REFERENCE", "Cal reference", 4), qhalf),
+                    ],
+                    GAP,
+                ),
             ],
             GAP,
         ),
@@ -1330,7 +1358,18 @@ fn adc(p: &Profile) -> Vec<Widget> {
         column(
             vec![
                 grid(switches, 4, GAP),
-                matrix_block(matrix(p, "ADC_OPEN_DETECTED", "Open circuit found", 8, Role::Warn), hw),
+                row(
+                    vec![
+                        matrix_block(matrix(p, "ADC_CHIP_STATUS", "Chip status", 8, Role::Warn), span(hw, 2, 1, GAP)),
+                        matrix_block(matrix(p, "ADC_OPEN_DETECTED", "Open circuit found", 8, Role::Warn), span(hw, 2, 1, GAP)),
+                    ],
+                    GAP,
+                ),
+                Block::fit(
+                    note("Settings take effect with Apply to ADC (supply OFF or INTERLOCK). \
+                          Calibrate chip, then Fine calibrate; both need the supply OFF and the voltage loop off."),
+                    hw,
+                ),
             ],
             GAP,
         ),
@@ -1379,15 +1418,19 @@ fn adc(p: &Profile) -> Vec<Widget> {
         SECTION,
     );
 
-    // The numeric trims, what the chip reported, and a trend to watch a change land.
-    let third = span(hw, 3, 1, GAP);
+    // The numeric trims - the chip's, then the firmware fine calibration on
+    // top of them - and, at the right, what the chip reported.
+    let tw = inner(span(WIDTH, 4, 3, SECTION));
+    let fifth = span(tw, 5, 1, GAP);
     let trims = group(
         "Channel trims",
         row(
             vec![
-                table(p, Space::Parameter, "Gain (0–63)", &refs(&ch("AD7606_GAIN_TRIM")), third),
-                table(p, Space::Parameter, "Offset (LSB)", &refs(&ch("AD7606_OFFSET_TRIM")), third),
-                table(p, Space::Parameter, "Phase ×1.25 µs", &refs(&ch("AD7606_PHASE_TRIM")), third),
+                table(p, Space::Parameter, "Gain (0–63)", &refs(&ch("AD7606_GAIN_TRIM")), fifth),
+                table(p, Space::Parameter, "Offset (×4 LSB)", &refs(&ch("AD7606_OFFSET_TRIM")), fifth),
+                table(p, Space::Parameter, "Phase ×1.25 µs", &refs(&ch("AD7606_PHASE_TRIM")), fifth),
+                table_dec(p, Space::Parameter, "Fine offset (V)", &refs(&ch("ADC_OFFSET")), fifth, 6),
+                table_dec(p, Space::Parameter, "Fine gain", &refs(&ch("ADC_GAIN")), fifth, 6),
             ],
             GAP,
         ),
@@ -1410,15 +1453,11 @@ fn adc(p: &Profile) -> Vec<Widget> {
             qw,
         ),
     );
-    // The trend fills the row's height so the row has no hole in it.
-    let trend_height = trims.height - PADDING * 2. - HEADER;
-    let watch = group("CH1 trend", Block::sized(trend(p, "ADC[0]", "", 30., 4), qw, trend_height));
-
     column(
         vec![
             row(vec![chip, conversion, diagnostics], SECTION),
             channels,
-            row(vec![trims, report, watch], SECTION),
+            row(vec![trims, report], SECTION),
         ],
         SECTION,
     )

@@ -550,6 +550,9 @@ void dsInitializeParameters(ds_parameters_t * parList)
     // parameters cannot drift apart - do not write literals here.
     ad7606c_params_set_defaults(parList);
 
+    // Calibration source on the ADC board, used by the AD7606C calibration.
+    parList->byName.ADC_CAL_REFERENCE                  = 2.5f;
+
 //    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
     parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;
 //    parList->byName.PARAMETERS_INITIALIZATION_MARKER   = FLASH_parList_MARKER;
