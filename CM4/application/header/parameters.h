@@ -1,5 +1,5 @@
 /*
- * flash.h
+ * parameters.h
  *
  * Created: 2/7/2021 3:29:01 PM
  *  Author: Sofian.jafar
@@ -11,25 +11,9 @@
 #include "apptypes.h"
 #include "dsParameters.h"
 
-typedef enum {
-    ERASE_FLASH,
-    NO_ERASE_FLASH
-} erase_flash_t;
-
-
-/*************************************
-    Static functions prototypes
- ************************************/
 /*
- * write parameters struct to flash
+ * Parameter defaults, the PAR:R / PAR:W CLI commands and the datastream flash
+ * hooks live in parameters.c; the flash storage itself is flash_store.c.
  */
-void vWriteParametersToFlash(ds_parameters_t * parList, erase_flash_t erase);
-
-/*
- * read parameters struct from flash
- */
-void    vReadParametersFromFlash(ds_parameters_t * parList);
-
-void    init_Parameters(void);
 
 #endif /* FLASH_H_ */

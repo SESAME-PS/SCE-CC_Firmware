@@ -32,8 +32,8 @@ typedef enum
     command_RESET               =   5   ,
     command_START_LOGGER        =   6   ,
     command_STOP_LOGGER         =   7   ,
-    command_READ_FLASH          =   8   ,
-    command_WRITE_FLASH         =   9   ,
+    command_LOAD_PARAMETERS     =   8   ,   // load the selected parameter set (PARAMS_SET) and make it the active set
+    command_SAVE_PARAMETERS     =   9   ,   // save the live parameters into the selected parameter set
     command_CALIBRATE_ADC       =   10  ,
     command_CALIBRATE_ADC_FIRMWARE = 11,
     command_CONTROL_REMOTE      =   12  ,
@@ -168,6 +168,9 @@ typedef enum
 #define STANDBY_TRIGGER_WARNING_BIT     (uint32_t)(1 << 2)
 #define NO_TRIGGER_WARNING_BIT          (uint32_t)(1 << 3)
 #define dI_dt_LIMITED_WARNING_BIT       (uint32_t)(1 << 4)
+#define PARAMS_RESTORED_WARNING_BIT     (uint32_t)(1 << 5)  // a stored copy was damaged or rejected; an older good copy (or the defaults) was used
+#define PARAMS_DEFAULTS_WARNING_BIT     (uint32_t)(1 << 6)  // no usable stored parameters; running on defaults
+#define PARAMS_STORE_FAULT_WARNING_BIT  (uint32_t)(1 << 7)  // the QSPI flash failed (absent, wrong ID, write or verify error)
 
 // Power supply status bits
 #define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)
@@ -246,6 +249,34 @@ typedef enum
 } adc_cal_message_t;
 // message size
 #define xadc_cal_message_SIZE   ( sizeof(adc_cal_message_t) )
+
+/****************** PARAMETER STORE *******************/
+// Messages that can be sent to the task using the notifications
+typedef enum
+{
+    flash_store_message_SAVE    ,   // write the snapshot taken by flash_store_request_save() to the selected set
+    flash_store_message_LOAD        // load the selected set and make it the active set
+} flash_store_message_t;
+// message size
+#define xflash_store_message_SIZE   ( sizeof(flash_store_message_t) )
+
+// What the parameter store last did (PARAMS_STORE_STATUS register).
+// Spec: Documents_Tools/specs/parameter_sets_qspi.md, section 3.8
+typedef enum
+{
+    flash_store_status_IDLE         = 0,
+    flash_store_status_BUSY         = 1,    // a save or load is in progress
+    flash_store_status_SAVED        = 2,    // the last save was written and verified
+    flash_store_status_UNCHANGED    = 3,    // the last save matched the stored set; nothing written
+    flash_store_status_LOADED       = 4,    // the active set was loaded (boot or Load Parameters)
+    flash_store_status_RESTORED     = 5,    // the set's newest copy was damaged or rejected; its older good copy was loaded
+    flash_store_status_DEFAULTS     = 6,    // boot: the active set is empty or unusable (or factory reset); running on defaults
+    flash_store_status_REFUSED      = 7,    // the last request was refused (busy, machine state, empty set)
+    flash_store_status_FAILED       = 8,    // the last write or read failed; the previous copies are intact
+    flash_store_status_OFFLINE      = 9,    // the QSPI flash did not initialise; nothing can be stored
+
+    flash_store_status_dummy        = 0xFFFFFFFF
+} flash_store_status_t;
 
 /****************** Power Supply *******************/
 // Messages that can be sent to the task using the notifications

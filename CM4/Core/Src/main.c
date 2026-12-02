@@ -39,6 +39,7 @@
 #include "supervisor.h"
 #include "ana_board.h"
 #include "adc_cal.h"
+#include "flash_store.h"
 #include "ad7606c_params.h"
 #include "regulator.h"
 #include "ps.h"
@@ -55,7 +56,10 @@
 #include "application_config.h"
 
 #include "sdmmc.h"
-#include "QSPI.h"
+#include "mx25l.h"
+#ifdef AB_SELFTEST
+#include "ab_record.h"
+#endif
 #include "sdcard_logger.h"
 
 #include "shared_data.h"
@@ -404,8 +408,18 @@ int main(void)
   // ANA board I/O expander to its boot state (TCA9555 on I2C1)
   ana_board_init();
 
-  // This must be initialized after initializing sdram
-  QSPI_Init();
+  // QSPI NOR flash (parameter sets). Before dsInitialize(), which loads them.
+  // A failure is reported by mx25l_status(); the store then runs on defaults.
+  (void)mx25l_init();
+#ifdef MX25L_SELFTEST
+  // Destroys the last sector of the store's region (spec T2 acceptance).
+  (void)mx25l_selftest(FLASH_STORE_QSPI_BASE + FLASH_STORE_QSPI_SIZE - MX25L_SECTOR_SIZE);
+#endif
+#ifdef AB_SELFTEST
+  // Destroys the two sectors before that one (spec T3 acceptance).
+  (void)ab_selftest(FLASH_STORE_QSPI_BASE + FLASH_STORE_QSPI_SIZE - 3u * MX25L_SECTOR_SIZE,
+                    FLASH_STORE_QSPI_BASE + FLASH_STORE_QSPI_SIZE - 2u * MX25L_SECTOR_SIZE);
+#endif
   
   // a modified version of uSD card initialization that does not get stuck if no sd card present
   // initialize to zero, if a card is detected it will be 1;
@@ -504,6 +518,9 @@ int main(void)
 
   // AD7606C calibration, started by system command 10
   task_app_adc_cal_create();
+
+  // Parameter store: writes saves to flash in the background.
+  task_app_flash_store_create();
 
   // Start sdcard logging task
   task_app_sdcard_logger_create();

@@ -1,5 +1,8 @@
 /*
- * flash.c
+ * parameters.c
+ *
+ * Parameter defaults, the PAR:R / PAR:W CLI commands, and the datastream
+ * flash hooks, which hand over to flash_store.c.
  *
  * Created: 2/7/2021 3:29:12 PM
  *  Author: Sofian.jafar
@@ -27,24 +30,7 @@
 #include "main.h"
 #include "Rand.h"
 #include "ad7606c_params.h"
-
-#define PARAMETERS_FLASH_SECTOR FLASH_SECTOR_7
-#define PARAMETERS_FLASH_BANK   FLASH_BANK_2
-#define FLASH_BYTE_ALIGNMENT    32
-
-// A pointer to the last valid parameters in flash 
-static ds_parameters_t *flashParameters = NULL;
-static uint32_t    ds_parameters_t_aligned_size = 0;
-
-// The whole flash sector (used for user data), all flash storage must be aligned to the size of the chunk (256 bits = 32 bytes)
-uint8_t user_flash_region[FLASH_SECTOR_SIZE] __attribute__( ( section(".usr_flash" ) , aligned(FLASH_BYTE_ALIGNMENT)));
-
-typedef enum {
-	quickWriteReady,
-	quickWritten
-}quickWriteState_t;
-
-static quickWriteState_t quickwritestate = quickWriteReady;
+#include "flash_store.h"
 
 // Union used to read and write parameters as binary
 union Parameter
@@ -61,9 +47,6 @@ union Parameter
  */
 static void     vRegisterParameters_CLICommands( void );
 
-static void     initialize_parameters_in_flash(void);
-
-static ds_parameters_t* findLastValidParametersAddress(void);
 
 /*************************************
     CLI commands callback functions
@@ -104,135 +87,6 @@ static const   CLI_Command_Definition_t readParameter =
 /*************************************
         Function definitions
  ************************************/
-/*
- * write parameters struct to flash
- */
-void vWriteParametersToFlash(ds_parameters_t * parList, erase_flash_t erase)
-{
-    // find the last valid parameters address in the flash
-    if (flashParameters == NULL)
-    {
-        flashParameters = findLastValidParametersAddress();
-    }
-
-    // read the last write count and increment it if it is not zero
-//    if (PARS.byName.PARAMETERS_SETS_IN_FLASH == 0)
-//    {
-//        PARS.byName.PARAMETERS_SETS_IN_FLASH = 1;
-//    }
-//    else
-//    {
-//        PARS.byName.PARAMETERS_SETS_IN_FLASH = flashParameters->PARAMETERS_SETS_IN_FLASH + 1;
-//    }
-
-    HAL_FLASH_Unlock();
-
-    // check if the flash is being erased or not
-    if (erase == ERASE_FLASH)
-    {
-        // Check if there's enough space to write at least 2 new sets of data
-        if ( ( (uint32_t)(flashParameters) + 2 * (uint32_t)ds_parameters_t_aligned_size) >
-                                            (uint32_t)&user_flash_region[FLASH_SECTOR_SIZE - 1])
-        {
-            // erase whole sector as we have fully filled it
-            FLASH_Erase_Sector(PARAMETERS_FLASH_SECTOR, PARAMETERS_FLASH_BANK, VOLTAGE_RANGE_2);
-            // reset the flash data pointer
-            flashParameters = (ds_parameters_t*)&user_flash_region[0];
-            // reset the parameters count
-//            PARS.byName.PARAMETERS_SETS_IN_FLASH = 1;
-        }
-
-        // flash can be written quickly now
-        quickwritestate = quickWriteReady;
-    }
-    else if (quickwritestate == quickWritten) // if written quickly previously do not write again
-    {
-    	return;
-    }
-    else // flash is being written without erase, this is to indicate this
-    {
-    	quickwritestate = quickWritten;
-    }
-
-    // set the pointer to the new write position
-    flashParameters = (ds_parameters_t *) ((uint32_t) flashParameters + ds_parameters_t_aligned_size);
-
-    // write the marker in order to detect the memory location
-//    PARS.byName.PARAMETERS_INITIALIZATION_MARKER = FLASH_PARS_MARKER;
-
-    // flash is programmed in chunks at a time so program it accordingly
-    for ( uint32_t i = 0; i < DS_PARAMETERS_T_SIZE; i++ )
-    {
-        if ( i % ( FLASH_BYTES_PER_CHUNK ) == 0 )
-        {
-            HAL_FLASH_Program(FLASH_TYPEPROGRAM_FLASHWORD, 
-                              ((uint32_t)flashParameters) + i,               // starting address of every 256bit aligned chunk of flash data
-                              ((uint32_t)parList) + i);                       // starting address of corresponding flash data in ram
-        }
-    }
-
-    
-    HAL_FLASH_Lock();
-}
-
-/**
- * @brief Reads the flash parameters by copying the parameters stored in flash to RAM.
- *
- * This function copies the parameters stored in the flash memory to the RAM. The parameters
- * in RAM can then be used and modified by the system. The parameters in flash are aligned
- * to 32 bytes, while the parameters in RAM are aligned to 4 bytes.
- *
- * @return void
- */
-void vReadParametersFromFlash(ds_parameters_t * parList)
-{
-    // find the last valid parameters address in the flash sector
-    if (flashParameters == NULL)
-    {
-        flashParameters = findLastValidParametersAddress();
-    }
-    
-    // read the flash sector into the parameters struct
-    memcpy((void *)parList, (void *)flashParameters, sizeof(ds_parameters_t));
-}
-
-/**
- * @brief Finds the last valid parameters location in flash memory.
- *
- * This function searches for the last occurrence of valid parameters in the flash sector by:
- * - Calculating aligned size of parameters structure (PARAMETERS_T_SIZE + alignment padding)
- * - Scanning flash sector in aligned chunks
- * - Validating each chunk by checking PARAMETERS_INITIALIZATION_MARKER against FLASH_PARS_MARKER
- * - If no valid parameters found, returns base address of flash sector
- *
- * @return ds_parameters_t* Pointer to the last valid parameters structure in flash
- *                      If no valid parameters found, returns pointer to start of flash sector
- */
-
-ds_parameters_t* findLastValidParametersAddress(void)
-{
-    ds_parameters_t* lastVlidParameterAddress = NULL;
-
-   ds_parameters_t_aligned_size = DS_PARAMETERS_T_SIZE + (FLASH_BYTE_ALIGNMENT - (DS_PARAMETERS_T_SIZE % FLASH_BYTE_ALIGNMENT));
-    // search for valid flash parameters starting at the beginning of the flash sector
-    for (size_t offset = 0; offset < FLASH_SECTOR_SIZE; offset += ds_parameters_t_aligned_size)
-    {
-       ds_parameters_t* entry = (ds_parameters_t*)&user_flash_region[offset];
-        // check if this location has a valid parameter struct
-//        if (entry->PARAMETERS_INITIALIZATION_MARKER == FLASH_PARS_MARKER)
-//        {
-//            lastVlidParameterAddress = entry;
-//        }
-    }
-
-    // if flash parameters not found then use the base address as a starting point
-    if (lastVlidParameterAddress == NULL)
-    {
-        lastVlidParameterAddress = (ds_parameters_t*)&user_flash_region[0];
-    }
-    return lastVlidParameterAddress;
-}
-
 static BaseType_t prvwrite_Parameter( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
     char            *pcAddress, *pcValue, *pcDataType;
@@ -382,40 +236,6 @@ void vRegisterParameters_CLICommands( void )
     FreeRTOS_CLIRegisterCommand( &readParameter );
 }
 
-// TODO: implement a function to reset parameters to default values once system is defined
-void init_Parameters(void)
-{
-    // detect the reset button pressed for at least 0.5s
-    // TODO: check if this value is correct
-	int64_t resetButtonCounter = 10000;
-	while ( (get_pin(MEMORY_RESET_GPIO_Port, MEMORY_RESET_Pin) == GPIO_PIN_RESET) && (resetButtonCounter > 0) )
-	{
-		resetButtonCounter--;
-	}
-
-	// check if reset button was pressed for 5 seconds
-	if (resetButtonCounter <= 0)
-	{
-		// reinitialize all values
-		initialize_parameters_in_flash();
-	}
-    else // if reset button was not pressed, then find last valid parameters
-    {
-        // read the last valid parameters from flash
-        flashParameters = findLastValidParametersAddress();
-    }
-    
-    // Check if parameters are initialized, if not then initialize them with defaults
-//    if (flashParameters->PARAMETERS_INITIALIZATION_MARKER != FLASH_PARS_MARKER)
-//    {
-//        initialize_parameters_in_flash();
-//    }
-    
-    // read stored parameters to be used
-    vReadParametersFromFlash(&PARS);
-
-}
-
 void dsInitializeParameters(ds_parameters_t * parList)
 {
     // set all parameters to zero
@@ -553,13 +373,47 @@ void dsInitializeParameters(ds_parameters_t * parList)
     // Calibration source on the ADC board, used by the AD7606C calibration.
     parList->byName.ADC_CAL_REFERENCE                  = 2.5f;
 
-//    parList->byName.PARAMETERS_SETS_IN_FLASH           = 0;
     parList->byName.DEVICE_ID                          = DEFAULT_DEVICE_ID;
-//    parList->byName.PARAMETERS_INITIALIZATION_MARKER   = FLASH_parList_MARKER;
 
-    // TODO: enable writing to flash later
-    // vWriteParametersToFlash(&parList, ERASE_FLASH);
+    // Everything above is the defaults. Replace them with the newest stored
+    // parameters that validate, unless MEMORY_RESET is held (flash_store.c).
+    flash_store_boot_load(parList);
 
     // register all commands for parameter handling
     vRegisterParameters_CLICommands();
+}
+
+/*
+ * datastream's flash hooks, used by its WRITE_FLASH (65001) and READ_FLASH
+ * (65000) commands. Same as Save/Load Parameters (9/8), but the library always
+ * replies OK, so a refusal shows only in PARAMS_STORE_STATUS. None touches the
+ * QSPI: they queue a request or return RAM.
+ */
+void dsWriteParametersToFlash(ds_parameters_t * parList)
+{
+    (void)flash_store_request_save(parList);
+}
+
+void dsWriteBoardNameToFlash(const char* name)
+{
+    // Nothing to do: a save already stores the board name.
+    (void)name;
+}
+
+void dsReadParametersFromFlash(ds_parameters_t * parList)
+{
+    (void)flash_store_request_load(parList);
+}
+
+void dsReadBoardNameFromFlash(char* name, size_t maxLen)
+{
+    // Cached at boot or the last save; no flash access.
+    const char *stored = flash_store_board_name();
+
+    // Only a record that carried a name replaces the compiled-in default.
+    if ((stored != NULL) && (stored[0] != '\0') && (maxLen > 0u))
+    {
+        strncpy(name, stored, maxLen - 1u);
+        name[maxLen - 1u] = '\0';
+    }
 }

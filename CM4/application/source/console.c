@@ -31,7 +31,10 @@
 #include "logger.h"
 #include "ps.h"
 #include "dsRegisters.h"
-#include "QSPI.h"
+#include "mx25l.h"
+#ifdef AB_SELFTEST
+#include "ab_record.h"
+#endif
 #include "shared_data.h"
 #include "ad7606c_settings.h"
 
@@ -235,17 +238,6 @@ static void prvAppUSBInfoTask(void *p)
     HAL_FLASHEx_OBGetConfig(&OBInit);
     bootSwapped = (OBInit.USERConfig & OB_SWAP_BANK_ENABLE)>> FLASH_OPTSR_SWAP_BANK_OPT_Pos;
 
-    // erase qspi flash
-    // QSPI_demo(3, 0);
-    // vTaskDelay(25);
-
-    // write to qspi flash
-    // QSPI_demo(2, 0);
-    // vTaskDelay(1);
-
-    // read from qspi flash in direct memory mode
-    QSPI_demo(4, 0);
-
     vTaskDelay(1);
 
 
@@ -331,9 +323,6 @@ static void _os_show_statistics(void)
 {
     // create two buffers to alternate between them so that USB does not mix data
     static char szList1[1024], szList2[1024];
-      // QSPI memory location
-    uint8_t *qspiPointer = (uint8_t *)QSPI_BASE_ADDRESS;
-    
     uint32_t ulIPAddress, ulNetMask, ulGatewayAddress, ulDNSServerAddress;
     char cBuffer[ 16 ];
     BaseType_t linkStatus = pdFALSE;
@@ -445,11 +434,19 @@ static void _os_show_statistics(void)
     sprintf(szList2, "SDRAM timer register: %lu \r\n", sdram_time_register);
     str_write(szList2);
 
-    // print QSPI Flash Registers
-    str_write("QSPI Flash Data:\r\n");
-    str_write("[0]\t\t[1]\t\t[2]\t\t[3]\t\t[4]\t\t[5]\r\n");
-    sprintf(szList2, "%u\t\t%u\t\t%u\t\t%u\t\t%u\t\t%u\r\n\n", *qspiPointer++, *qspiPointer++, *qspiPointer++, *qspiPointer++, *qspiPointer++, *qspiPointer++);
+    // QSPI flash bring-up (mx25l_result_t: 0 = OK); the chip itself belongs to
+    // the flash store, so nothing is read from it here.
+    sprintf(szList2, "QSPI flash: ID 0x%06lX, init %d\r\n", mx25l_jedec_id(), (int)mx25l_status());
     str_write(szList2);
+#ifdef MX25L_SELFTEST
+    sprintf(szList2, "QSPI self-test: %d\r\n", (int)mx25l_selftest_result);
+    str_write(szList2);
+#endif
+#ifdef AB_SELFTEST
+    sprintf(szList2, "A/B record self-test: %lu (0 = pass, else failed step)\r\n", ab_selftest_result);
+    str_write(szList2);
+#endif
+    str_write("\r\n");
 
     str_write("--- Press ENTER to stop the info print\r\n");
 

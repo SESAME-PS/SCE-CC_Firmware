@@ -24,6 +24,7 @@
 
 #include "application_config.h"
 #include "dsParameters.h"
+#include "flash_store.h"
 #include "ADC.h"
 #include "machine.h"
 #include "logger.h"
@@ -194,8 +195,10 @@ static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, c
     pcCommand[ xParameterStringLength ] = 0x00;
     
     command = (ds_sys_command_t) atoi(pcCommand);
-    
-    dsProcessSysCommand(command, value, NULL, &reply);    
+
+    // Every handler writes a result here, so it must not be NULL.
+    uint32_t out_value = 0;
+    dsProcessSysCommand(command, value, &out_value, &reply);
 
     strcat( pcWriteBuffer, reply.string);
 
@@ -439,6 +442,28 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
                 xTaskNotify(xCreatedLoggerTask , logger_message_STOP    , eSetValueWithOverwrite);
                 *reply = SYS_COMMAND_OK;
                 return true;
+                break;
+            case command_SAVE_PARAMETERS:
+                // Into the selected set, any machine state. The reply means
+                // "accepted"; PARAMS_STORE_STATUS gives the outcome.
+                if (flash_store_request_save(&PARS))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
+                break;
+            case command_LOAD_PARAMETERS:
+                // Selected set becomes live and active. Only OFF/INTERLOCK,
+                // no calibration running.
+                if (flash_store_request_load(&PARS))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
             case command_CALIBRATE_ADC:
                 // AD7606C calibration (adc_cal.c). Only with the supply OFF and

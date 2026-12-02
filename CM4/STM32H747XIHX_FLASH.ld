@@ -46,7 +46,6 @@ MEMORY
 {
   FLASH     (rx)  : ORIGIN = 0x08100000, LENGTH = 1024K - 256K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   CM7_FLASH (rx)  : ORIGIN = 0x081C0000, LENGTH = 128K          /* The second to last 128Kbytes are used to store CM7 program */
-  USR_FLASH (rx)  : ORIGIN = 0x080E0000, LENGTH = 128K          /* The last 128k of flash bank1 is used to store system data */
   RAM       (xrw) : ORIGIN = 0x24008000, LENGTH = 480K          /* Memory is divided. Actual start is 0x24000000 and actual length is 512K (AXI RAM) */ 
   RAM_S3    (xrw) : ORIGIN = 0x30040000, LENGTH = 32K           /* This includes SRAM3 */
   RAM_ADC   (xrw) : ORIGIN = 0x30000000, LENGTH = 256K          /* This includes SRAM1 and SRAM2 (shared between cores) */
@@ -63,16 +62,6 @@ SECTIONS
     KEEP(*(.isr_vector)) /* Startup code */
     . = ALIGN(4);
   } >FLASH
-
-  /* User data section at the end of the flash to store parameters data etc. */
-  .usr_flash (NOLOAD):
-  {
-    . = ALIGN(4);
-    _user_flash_start = .; /* create a global symbol at user_data start */
-    KEEP(*(.usr_flash))
-    . = ALIGN(4);
-    _user_flash_end = .;  /* create a global symbol at user_data end */
-  } >USR_FLASH
 
   /* The program code and other data goes into FLASH */
   .text :
@@ -233,5 +222,8 @@ SECTIONS
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }
+
+/* Parameters are stored in the external QSPI flash (flash_store.c), not here. */
+ASSERT(ORIGIN(FLASH) + LENGTH(FLASH) <= ORIGIN(CM7_FLASH), "CM4 image overlaps the CM7 image")
 
 

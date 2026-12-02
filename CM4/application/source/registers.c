@@ -14,6 +14,7 @@
 //#include "FreeRTOSIPConfig.h"
 
 /* Standard includes. */
+#include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,6 +28,7 @@
 #include "application_commands.h"
 
 #include "dsRegisters.h"
+#include "flash_store.h"
 
 // Union used to read and write parameters as binary
 union Register
@@ -264,7 +266,9 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;
     regList->byName.SECOND_INTERLOCK                   = NO_INTERLOCKS;
 
-    regList->byName.WARNINGS                           = NO_WARNINGS;
+    // Starts with whatever the parameter boot load has to report (restored an
+    // older record / running on defaults); Reset clears it like any warning.
+    regList->byName.WARNINGS                           = NO_WARNINGS | flash_store_boot_warnings();
 
     // ADC board: expander outputs start at the state ana_board_init() drove at
     // boot, and the temperature reads NaN until the TMP117 first answers.
@@ -274,6 +278,24 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // The voltage loop starts off; the operator turns it on.
     regList->byName.REGULATOR_ENABLE                   = 0;
     regList->byName.ADC_CAL_STATUS                     = 0;   // adc_cal_status_IDLE
+    // What the parameter boot load did; runs after dsInitializeParameters().
+    regList->byName.PARAMS_STORE_STATUS                = flash_store_boot_status();
+    // The selection starts on the active set (set directly: no callback at boot).
+    regList->byName.PARAMS_SET_ACTIVE                  = flash_store_active_set();
+    regList->byName.PARAMS_SETS_VALID                  = flash_store_sets_valid();
+    regList->byName.PARAMS_SET                         = flash_store_active_set();
 
     vRegisterRegisters_CLICommands();
+}
+
+/* datastream hook, called after a read/write register is written; `address`
+ * is the register's word index. */
+void dsRegisterSetCallback(uint16_t address, uint32_t oldValue, uint32_t newValue)
+{
+    // PARAMS_SET: an out-of-range set is put back. Selecting does nothing else.
+    if ((address == offsetof(ds_register_names_t, PARAMS_SET) / sizeof(uint32_t)) &&
+        !flash_store_select(newValue))
+    {
+        REGS.byName.PARAMS_SET = oldValue;
+    }
 }

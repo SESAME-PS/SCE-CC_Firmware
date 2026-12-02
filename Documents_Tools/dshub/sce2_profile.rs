@@ -115,6 +115,9 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (2, "Standby trigger"),
     (3, "No trigger"),
     (4, "dI/dt limited"),
+    (5, "Params restored"),
+    (6, "Params defaults"),
+    (7, "Params store fault"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
     (0, "On"),
@@ -177,6 +180,40 @@ const ADC_CAL: &[(u32, &str, Role)] = &[
     (3, "DONE · LIMITS", Role::Warn),
     (4, "FAILED · CONFIGURE", Role::Error),
     (5, "FAILED · TIMEOUT", Role::Error),
+];
+/// PARAMS_STORE_STATUS (flash_store_status_t in apptypes.h).
+const PARAMS_STORE: &[(u32, &str, Role)] = &[
+    (0, "IDLE", Role::Idle),
+    (1, "BUSY", Role::Info),
+    (2, "SAVED", Role::Ok),
+    (3, "UNCHANGED", Role::Ok),
+    (4, "LOADED", Role::Ok),
+    (5, "RESTORED", Role::Warn),
+    (6, "DEFAULTS", Role::Warn),
+    (7, "REFUSED", Role::Warn),
+    (8, "FAILED", Role::Error),
+    (9, "OFFLINE", Role::Error),
+];
+/// Parameter sets 0..7, shown 1..8 (FLASH_STORE_SET_COUNT in application_config.h).
+const PARAM_SETS: &[(u32, &str)] = &[
+    (0, "Set 1"),
+    (1, "Set 2"),
+    (2, "Set 3"),
+    (3, "Set 4"),
+    (4, "Set 5"),
+    (5, "Set 6"),
+    (6, "Set 7"),
+    (7, "Set 8"),
+];
+const PARAM_SET_BITS: &[(u8, &str)] = &[
+    (0, "Set 1"),
+    (1, "Set 2"),
+    (2, "Set 3"),
+    (3, "Set 4"),
+    (4, "Set 5"),
+    (5, "Set 6"),
+    (6, "Set 7"),
+    (7, "Set 8"),
 ];
 /// AD7606C range codes (RANGE_CHx_CHy registers).
 const ADC_RANGES: &[(u32, &str)] = &[
@@ -354,6 +391,14 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     applied.value_list = vl(ADC_RANGES);
     put("ADC_RANGE_APPLIED", applied);
     put("ADC_CONFIG_COUNT", meta("", "Completed AD7606C configuration passes since boot; increments on every configure, successful or not."));
+    put("PARAMS_STORE_STATUS", states_meta("Parameter sets in the QSPI flash. SAVED / UNCHANGED: the last Save Parameters was stored (or matched both stored copies). LOADED: the active set was loaded, at boot or by Load Parameters. RESTORED: the set's newest copy was damaged or rejected and its older good copy was loaded. DEFAULTS: at boot the active set was empty or unusable, or MEMORY_RESET was held. REFUSED: busy, wrong machine state for a load, or an empty set. FAILED: a flash write or read failed; the stored copies are intact. OFFLINE: the QSPI flash did not start.", PARAMS_STORE));
+    let mut active = meta("", "The active parameter set: the last one loaded with Load Parameters, and the one loaded at boot.");
+    active.value_list = vl(PARAM_SETS);
+    put("PARAMS_SET_ACTIVE", active);
+    put("PARAMS_SETS_VALID", bits_meta("Parameter sets holding a valid stored copy.", PARAM_SET_BITS));
+    let mut selected = ranged(meta("", "Parameter set Save Parameters and Load Parameters act on. Selecting changes nothing else; boots at the active set."), Some(0.), Some(7.));
+    selected.value_list = vl(PARAM_SETS);
+    put("PARAMS_SET", selected);
     put("ADC_CAL_STATUS", states_meta("Last ADC calibration (ADC calibrate: AD7606C trims into AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM; ADC fine calibrate: ADC_OFFSET / ADC_GAIN). DONE · LIMITS: some channel hit a limit, clipped, could not be measured or came out implausible, and kept its previous value; or the inputs had not settled.", ADC_CAL));
     let mut loop_on = ranged(meta("", "Voltage loop on CM7. Off turns the buck outputs off. Boots Off; REGULATOR_STATE shows what CM7 is doing."), Some(0.), Some(1.));
     loop_on.value_list = vl(&[(0, "Off"), (1, "On")]);
@@ -457,6 +502,8 @@ fn commands() -> Vec<SysCommand> {
         c(15, "Scope arm", "Arm the oscilloscope and wait for the trigger.", false),
         c(16, "Scope stop", "Stop waiting for the oscilloscope trigger.", false),
         c(17, "Scope disable", "Leave oscilloscope mode.", false),
+        c(9, "Save Parameters", "Save the live parameters, with the board name, into the selected parameter set. Any machine state.", false),
+        c(8, "Load Parameters", "Load the selected parameter set and make it the active set, loaded at every boot. Only from OFF or INTERLOCK, not during a calibration. Setpoints, gains, interlock limits, timing and network take effect after Reset firmware; AD7606C settings after ADC configure.", false),
         c(10, "ADC calibrate", "Measure every ADC channel on the calibration source and set the AD7606C offset and gain trims. Only with the supply OFF and the voltage loop off; the firmware ADC_OFFSET/ADC_GAIN are reset to 0/1, so run ADC fine calibrate afterwards.", false),
         c(11, "ADC fine calibrate", "Measure every ADC channel on GND and the calibration reference with the chip trims as they are, and set the firmware ADC_OFFSET/ADC_GAIN parameters. Same conditions as ADC calibrate.", false),
         c(18, "ADC configure", "Program the AD7606C from the AD7606_* parameters. Only from OFF or INTERLOCK; the output drops for a few milliseconds while it runs.", false),
@@ -812,6 +859,14 @@ fn operator(p: &Profile) -> Vec<Widget> {
         t(Comparator::Eq, 1., Role::Info, "Running"),
         t(Comparator::Eq, 3., Role::Warn, "Limits"),
         t(Comparator::Ge, 4., Role::Error, "Failed"),
+        t(Comparator::Ge, 0., Role::Ok, "OK"),
+    ]);
+    alarm(&mut alarms, "PARAMS_STORE_STATUS", "Parameters", vec![
+        t(Comparator::Eq, 1., Role::Info, "Busy"),
+        t(Comparator::Eq, 5., Role::Warn, "Restored"),
+        t(Comparator::Eq, 6., Role::Warn, "Defaults"),
+        t(Comparator::Eq, 7., Role::Warn, "Refused"),
+        t(Comparator::Ge, 8., Role::Error, "Failed"),
         t(Comparator::Ge, 0., Role::Ok, "OK"),
     ]);
     alarm(&mut alarms, "MODULATOR_UNDERRUNS", "Modulator", vec![
@@ -1237,23 +1292,45 @@ fn configuration(p: &Profile) -> Vec<Widget> {
     }
     let network = t("Network", &net);
 
+    let half = span(inner(tw), 2, 1, GAP);
+    let active = {
+        let mut w = reg(p, WidgetKind::StateLed, "PARAMS_SET_ACTIVE", "Active set");
+        w.thresholds = PARAM_SETS
+            .iter()
+            .map(|(v, l)| Threshold::new(Comparator::Eq, *v as f64, Role::Info, *l))
+            .collect();
+        w
+    };
     let flash = group(
-        "Flash memory",
+        "Parameter sets",
         column(
             vec![
+                row(
+                    vec![
+                        Block::fit(dropdown(p, "PARAMS_SET", "Selected set", PARAM_SETS), half),
+                        Block::fit(active, half),
+                    ],
+                    GAP,
+                ),
                 buttons(
                     vec![
-                        button(65001, "Write flash", true, ButtonStyle::Action),
-                        button(65000, "Read flash", true, ButtonStyle::Neutral),
+                        button(9, "Save Parameters", true, ButtonStyle::Action),
+                        button(8, "Load Parameters", true, ButtonStyle::Neutral),
                     ],
                     inner(tw),
                     32.,
                 ),
+                Block::fit(state(p, "PARAMS_STORE_STATUS", "Store", PARAMS_STORE), inner(tw)),
+                matrix_block(matrix(p, "PARAMS_SETS_VALID", "Saved sets", 8, Role::Ok), inner(tw)),
                 Block::sized(button(65002, "Reset firmware", true, ButtonStyle::Danger), inner(tw), 32.),
                 Block::fit(
-                    note("Parameter writes change the live configuration only. Write flash \
-                          keeps them across restarts; timing, channel and network parameters \
-                          take effect after Reset firmware."),
+                    note("Parameter writes change the live configuration only. Save \
+                          Parameters stores them, with the board name, in the selected set. \
+                          Load Parameters (OFF or INTERLOCK) loads the selected set into the \
+                          parameters and makes it the active set, loaded at every boot. \
+                          Selecting alone changes nothing. Setpoints, gains, interlock limits, \
+                          timing, channel and network parameters take effect after Reset \
+                          firmware; AD7606C settings after ADC configure."),
                     inner(tw),
                 ),
             ],
@@ -1490,7 +1567,9 @@ fn check(p: &Profile) {
             commands.insert(c);
         }
     }
-    for c in p.commands() {
+    // DSHub's built-in Read/Write Flash (65000/65001) do what Load/Save
+    // Parameters (8/9) do; the dashboard offers those instead.
+    for c in p.commands().iter().filter(|c| c.code != 65000 && c.code != 65001) {
         assert!(commands.contains(&c.code), "command {} not on a dashboard", c.name);
     }
     for space in [Space::Register, Space::Parameter, Space::SysRegister] {

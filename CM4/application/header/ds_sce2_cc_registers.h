@@ -93,6 +93,14 @@ typedef struct PACKED
      *  with some channels at a limit, 4 failed (configure), 5 failed (timeout).
      *  Results are in the AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM parameters. */
     uint32_t        ADC_CAL_STATUS;
+    /** Parameter store, flash_store_status_t: 0 idle, 1 busy, 2 saved,
+     *  3 unchanged, 4 loaded, 5 restored, 6 defaults, 7 refused, 8 failed,
+     *  9 offline. */
+    uint32_t        PARAMS_STORE_STATUS;
+    /** The active parameter set: the last one loaded, loaded again at boot. */
+    uint32_t        PARAMS_SET_ACTIVE;
+    /** Bit k set = parameter set k holds a valid stored copy. */
+    uint32_t        PARAMS_SETS_VALID;
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */
@@ -137,8 +145,11 @@ typedef struct PACKED
      *  Boots at 0. CM7 follows it within 10 ms; REGULATOR_STATE shows what
      *  CM7 is actually doing. */
     uint32_t        REGULATOR_ENABLE;
+    /** Parameter set that Save Parameters (9) and Load Parameters (8) act on,
+     *  0..7. Selecting changes nothing else; boots at PARAMS_SET_ACTIVE. */
+    uint32_t        PARAMS_SET;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    62
+#define DS_REGISTERS_READ_ONLY_COUNT    65
 
 #endif /* DS_REGISTER_NAMES_H_ */

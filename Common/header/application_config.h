@@ -143,7 +143,19 @@
 #define FLASH_CHUNKS_PER_BANK           (FLASH_BANK_SIZE / FLASH_BYTES_PER_CHUNK)   // This is in bytes
 #define FLASH_CHUNKS_PER_SECTOR         (FLASH_SECTOR_SIZE / FLASH_BYTES_PER_CHUNK)   // This is in bytes
 #define FLASH_PARS_PER_CHUNK            (FLASH_BYTES_PER_CHUNK / sizeof(uint32_t))
-#define FLASH_PARS_MARKER               0xAE01234C
+// Layout of the stored parameters (flash_store.c). Bump whenever
+// ds_sce2_cc_parameters.h changes - fields added, removed, reordered or retyped:
+// a stored record whose layout does not match is ignored and the device boots
+// on defaults (with PARAMS_DEFAULTS_WARNING_BIT set).
+#define PARAMETERS_LAYOUT_VERSION       1u
+
+// Region of the QSPI flash (byte offsets in the chip) reserved for the
+// parameter store. Clear of Arduino's MBR at 0 and Wi-Fi image at 15.5 MB.
+// Spec: Documents_Tools/specs/parameter_sets_qspi.md
+#define FLASH_STORE_QSPI_BASE           0x00E00000u
+#define FLASH_STORE_QSPI_SIZE           0x00100000u
+#define FLASH_STORE_SET_COUNT           8u          // parameter sets the user can save and load
+#define FLASH_STORE_SYSTEM_LAYOUT       1u          // bump if flash_store.c's system record changes
 #define DEFAULT_DEVICE_ID               (uint32_t)(0xFFFFFFFF - 0x000000AA)         // Some unique ID for the device as a default
 
 /************************
@@ -336,6 +348,16 @@
     // whole ring refills (ADC_BUFFER_LENGTH samples), so at 100 Hz one ring is
     // 10 s and a calibration takes many minutes; below it, refuse.
     #define ADC_CAL_MIN_RATE_HZ             100.0f
+
+/**************** Parameter store **********************/
+    // Task Priority - lowest useful: a save may wait seconds on a sector erase
+    #define FLASH_STORE_TASK_PRIORITY       tskIDLE_PRIORITY + 1
+    // Task stack size
+    #define FLASH_STORE_TASK_STACK_SIZE     8 * configMINIMAL_STACK_SIZE   // HAL QSPI calls + content checks
+    // Task name
+    #define FLASH_STORE_TASK_NAME           "[A] Flash store"
+    // How long MEMORY_RESET must be held at boot to start on defaults
+    #define FLASH_STORE_FACTORY_RESET_MS    3000u
 
 /**************** PS **********************/
     // Task Priority
