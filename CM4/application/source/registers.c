@@ -29,6 +29,7 @@
 
 #include "dsRegisters.h"
 #include "flash_store.h"
+#include "value_check.h"
 
 // Union used to read and write parameters as binary
 union Register
@@ -286,6 +287,13 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.PARAMS_SET                         = flash_store_active_set();
 
     vRegisterRegisters_CLICommands();
+}
+
+/* datastream hook, called before a writable register is written from DSHub or
+ * REG:W; false refuses it with VALUE_ERROR (value_check.c). */
+bool dsRegisterValidateCallback(uint16_t address, uint32_t value)
+{
+    return value_check_register(address, value);
 }
 
 /* datastream hook, called after a read/write register is written; `address`

@@ -201,6 +201,7 @@ uint32_t       mx25l_jedec_id(void);              // last ID read, for diagnosti
    - Otherwise LOADED.
 5. **Bitmask:** scan every set to build `PARAMS_SETS_VALID`. A set that fails to read stays clear and raises the fault warning, but the other reads and the active-set load go on.
    - **Value checks removed (2026-12-02):** `content_valid()` only guarded the boot path, while the same values can be written live. The timebase and AD7606C settings are validated where they're used.
+   - **Values are checked at write time instead (2026-12-02):** `value_check.c`, through datastream 0.3.4.0's validate hooks, refuses a non-finite float or an out-of-range ADC channel / `ADC_AVERAGE_SAMPLES` from DSHub or the CLI with `VALUE_ERROR`, and nothing is stored. So a saved set holds only checked values, and the CRC brings them back unchanged.
    - **Open hazard:** ADC channel indices and NaN in interlock limits are not limited anywhere yet. That's a separate follow-up covering live writes.
 6. **Boot never writes.** A torn copy is replaced by the next save of that set.
 

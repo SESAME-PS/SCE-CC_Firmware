@@ -31,6 +31,7 @@
 #include "Rand.h"
 #include "ad7606c_params.h"
 #include "flash_store.h"
+#include "value_check.h"
 
 // Union used to read and write parameters as binary
 union Parameter
@@ -381,6 +382,13 @@ void dsInitializeParameters(ds_parameters_t * parList)
 
     // register all commands for parameter handling
     vRegisterParameters_CLICommands();
+}
+
+/* datastream hook, called before a parameter write from DSHub or PAR:W is
+ * stored; false refuses it with VALUE_ERROR (value_check.c). */
+bool dsParameterValidateCallback(uint16_t address, uint32_t value)
+{
+    return value_check_parameter(address, value);
 }
 
 /*
