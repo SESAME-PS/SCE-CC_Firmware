@@ -82,6 +82,10 @@ static char * prvWriteNameToBuffer( char * pcBuffer,
     return &( pcBuffer[ x ] );
 }
 
+/* Network buffer requests that failed (the frame was dropped), counted by
+iptraceFAILED_TO_OBTAIN_NETWORK_BUFFER() in FreeRTOSIPConfig.h. */
+volatile uint32_t ulNetworkBufferFailures = 0u;
+
 void systemStats( char * pcWriteBuffer)
 {
     /* Make sure the write buffer does not contain a string. */
@@ -95,6 +99,8 @@ void systemStats( char * pcWriteBuffer)
     sprintf(pcWriteBuffer, "--- Free Network Buffers: \t\t%d\r\n", (unsigned int)uxGetNumberOfFreeNetworkBuffers());
     pcWriteBuffer += strlen(pcWriteBuffer);
     sprintf(pcWriteBuffer, "--- Minimum Free Network Buffers: \t%d\r\n", (unsigned int)uxGetMinimumFreeNetworkBuffers());
+    pcWriteBuffer += strlen(pcWriteBuffer);
+    sprintf(pcWriteBuffer, "--- Network Buffer Failures: \t\t%lu\r\n", (unsigned long)ulNetworkBufferFailures);
     pcWriteBuffer += strlen(pcWriteBuffer);
     sprintf(pcWriteBuffer, "--- Time since startup [s]: \t\t%0.4f\r\n", fGetRunTimeCounterValueInSeconds());
     pcWriteBuffer += strlen(pcWriteBuffer);

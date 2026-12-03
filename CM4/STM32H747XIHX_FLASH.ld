@@ -139,7 +139,11 @@ SECTIONS
     _edata = .;        /* define a global symbol at data end */
   } >RAM AT> FLASH
 
-  .ethernet_data :
+  /* Ethernet DMA descriptors (NetworkInterface.c). NOLOAD: the driver clears
+     them in xSTM32H_NetworkInterfaceInitialise(), so they need no flash copy.
+     The packet buffers come from the FreeRTOS heap (BufferAllocation_2); the
+     driver's static pool is off (niSTATIC_PACKET_POOL, FreeRTOSIPConfig.h). */
+  .ethernet_data (NOLOAD) :
   {
 	PROVIDE_HIDDEN (__ethernet_data_start = .);
 	KEEP (*(SORT(.ethernet_data.*)))

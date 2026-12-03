@@ -190,8 +190,8 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="342" y="169">(DMA1 target)</text>
       <rect class="box b-cm4" x="480" y="120" width="270" height="54"/>
       <text class="t" x="492" y="140">CM4 · 460 KB · 0x2400_8000</text>
-      <text class="t-s" x="492" y="156">.data · 96 KB net buffers · .bss</text>
-      <text class="t-s" x="492" y="169">incl. 200 KB FreeRTOS heap · stack</text>
+      <text class="t-s" x="492" y="156">.data · ETH descriptors · .bss</text>
+      <text class="t-s" x="492" y="169">incl. 200 KB heap (packet buffers) · stack</text>
       <rect class="box b-shared" x="750" y="120" width="100" height="54"/>
       <text class="t" x="760" y="140">SHARED · 4 KB</text>
       <text class="t-s" x="760" y="156">registers</text>
@@ -242,7 +242,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="115" y="551" text-anchor="middle">SPI2 RX → ADC_reading</text>
       <rect class="box b-dma" x="30" y="576" width="170" height="44"/>
       <text class="t-b" x="115" y="596" text-anchor="middle">Ethernet DMA</text>
-      <text class="t-s" x="115" y="611" text-anchor="middle">→ CM4 net buffers</text>
+      <text class="t-s" x="115" y="611" text-anchor="middle">→ CM4 heap buffers</text>
 
       <!-- AHB matrix -->
       <rect class="bus" x="248" y="440" width="34" height="180" rx="5"/>
@@ -387,7 +387,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
       <tr class="group"><td colspan="6">AXI SRAM (D1, 512 KB)</td></tr>
       <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">32 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code>: ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
-      <tr><td>CM4 RAM</td><td class="addr">0x2400_8000</td><td class="size">460 KB</td><td><span class="tag cm4">CM4</span></td><td>.data, Ethernet buffers (96 KB), .bss with the 200 KB FreeRTOS heap, stack (ends 0x2407_B000)</td><td>CM4, Ethernet DMA</td></tr>
+      <tr><td>CM4 RAM</td><td class="addr">0x2400_8000</td><td class="size">460 KB</td><td><span class="tag cm4">CM4</span></td><td>.data, Ethernet DMA descriptors (576 B), .bss with the 200 KB FreeRTOS heap, which also holds the network packet buffers (BufferAllocation_2), stack (ends 0x2407_B000); about 230 KB used</td><td>CM4, Ethernet DMA</td></tr>
       <tr><td>SHARED</td><td class="addr">0x2407_B000</td><td class="size">4 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
       <tr><td>ADC store</td><td class="addr">0x2407_C000</td><td class="size">16 KB</td><td><span class="tag shared">shared</span></td><td>ping-pong 2 × 250 readings (16 000 B) + control area (128 B)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
       <tr class="group"><td colspan="6">D2 / D3 SRAM</td></tr>

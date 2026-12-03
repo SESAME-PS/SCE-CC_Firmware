@@ -1044,6 +1044,14 @@ void HAL_ETH_DMAErrorCallback( ETH_HandleTypeDef * heth )
 *                   END Ethernet Handling Functions
 *******************************************************************************/
 
+/* SCE-CC: the static pool is only for BufferAllocation_1. With
+ * BufferAllocation_2 (this project) it is 96 KB of unused RAM, so it is built
+ * only when niSTATIC_PACKET_POOL is 1 (FreeRTOSIPConfig.h). */
+#ifndef niSTATIC_PACKET_POOL
+    #define niSTATIC_PACKET_POOL    1
+#endif
+
+#if ( niSTATIC_PACKET_POOL != 0 )
 uint8_t ucNetworkPackets[ ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS * ETH_RX_BUF_SIZE ]
 #if ( ipconfigZERO_COPY_RX_DRIVER != 0 || ipconfigZERO_COPY_TX_DRIVER != 0 )
     __attribute__( ( section( ".ethernet_data" ) ) )
@@ -1062,6 +1070,7 @@ void vNetworkInterfaceAllocateRAMToBuffers( NetworkBufferDescriptor_t pxNetworkB
         ucRAMBuffer += ETH_RX_BUF_SIZE;
     }
 }
+#endif /* niSTATIC_PACKET_POOL */
 /*-----------------------------------------------------------*/
 
 static void vClearOptionBit( volatile uint32_t * pulValue,

@@ -317,9 +317,27 @@ to a pre-determinable value. */
 #define ETH_TX_BUF_SIZE		1536U
 #define ETH_RX_BUF_SIZE		1536U
 
-#define iptraceFAILED_TO_OBTAIN_NETWORK_BUFFER()	configASSERT( 1 == 0 )
+/* A failed network buffer request is not a fault: the driver drops the frame
+and the stack continues. Count it (shown by sys-stats) instead of halting CM4
+with an assert. Before 2026-12-03 this was configASSERT( 1 == 0 ), and a UDP
+burst from the network halted CM4. The variable is defined in taskstats.c. */
+extern volatile uint32_t ulNetworkBufferFailures;
+#define iptraceFAILED_TO_OBTAIN_NETWORK_BUFFER()	( ulNetworkBufferFailures++ )
+
+/* Maximum packets queued on one UDP socket; the stack drops more. Without a
+limit (default 0) the datastream UDP socket can hold all network descriptors
+during a burst, and TCP, ARP and ping then stop. */
+#define ipconfigUDP_MAX_RX_PACKETS	( 16U )
 
 #define ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS	( 64 )
+
+/* Static packet pool in the STM32Hxx driver (ucNetworkPackets, 64 x 1536 B =
+96 KB, and vNetworkInterfaceAllocateRAMToBuffers()). Only BufferAllocation_1
+uses it. This project links BufferAllocation_2, which takes each packet buffer
+from the FreeRTOS heap, so the pool stays out. Set to 1 only together with
+BufferAllocation_1; without it the link fails on
+vNetworkInterfaceAllocateRAMToBuffers. */
+#define niSTATIC_PACKET_POOL	0
 
 /* A FreeRTOS queue is used to send events from application tasks to the IP
 stack.  ipconfigEVENT_QUEUE_LENGTH sets the maximum number of events that can
