@@ -261,7 +261,7 @@ typedef enum
 #define xflash_store_message_SIZE   ( sizeof(flash_store_message_t) )
 
 // What the parameter store last did (PARAMS_STORE_STATUS register).
-// Spec: Documents_Tools/specs/parameter_sets_qspi.md, section 3.8
+// Spec: Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md, section 3.8
 typedef enum
 {
     flash_store_status_IDLE         = 0,

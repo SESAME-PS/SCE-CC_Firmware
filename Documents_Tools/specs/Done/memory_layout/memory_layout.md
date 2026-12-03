@@ -1,10 +1,10 @@
 # Spec: memory layout improvements
 
-**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. All targets are done (M0, M1, M3–M6). M2 is dropped (6.2). The final record is in 10.5. Fault A is moved to [machine_task.md](../machine_task.md).
+**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. All targets are done (M0, M1, M3–M6). M2 is dropped (6.2). The final record is in 10.5. Fault A is moved to [machine_task.md](../../machine_task/machine_task.md).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
-Base: branch `adc/sdram-storage`, commit 59cb497 (ADC SDRAM store). The current layout is in [../memory_map.html](../memory_map.html).
+Base: branch `adc/sdram-storage`, commit 59cb497 (ADC SDRAM store). The current layout is in [../memory_map.html](../../../memory_map.html).
 
 ## 1. Scope
 
@@ -58,7 +58,7 @@ Base: branch `adc/sdram-storage`, commit 59cb497 (ADC SDRAM store). The current 
 
 ### 2.5 Measured CM7 ISR cost (reference for M1 and M2)
 
-CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](../adc_sdram_storage.md)):
+CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](../../adc_sdram_storage/adc_sdram_storage.md)):
 
 | Site | Mean | Worst |
 |---|---|---|
@@ -303,7 +303,7 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings. Before each co
 |---|---|---|
 | Buffer exhaustion halts CM4 | `iptraceFAILED_TO_OBTAIN_NETWORK_BUFFER()` was `configASSERT(0)`. A UDP burst to port 2011 used all 64 descriptors (free list 0, heap still 70 952 B free) and CM4 halted. | **Fixed:** the macro now counts in `ulNetworkBufferFailures` (shown by `sys-stats` as "Network Buffer Failures"). The driver drops the frame and the stack continues. |
 | One UDP socket can hold all descriptors | `ipconfigUDP_MAX_RX_PACKETS` was not set (0 = no limit). | **Fixed:** set to 16. |
-| B: TCP framing in the datastream library | `dsTCP.c` treated a short `FreeRTOS_recv()` as a size error and dropped the bytes. Every later packet of the connection was then misaligned and decoded as a random command. | **Fixed in the submodule copy** (`CM4/Middlewares/Third_Party/datastream`, v0.3.4.0): the task keeps a partial packet and reads the rest. A packet sent as 3 + 5 bytes, 0.3 s apart, gets the correct reply. Must also go into the library repository. |
+| B: TCP framing in the datastream library | `dsTCP.c` treated a short `FreeRTOS_recv()` as a size error and dropped the bytes. Every later packet of the connection was then misaligned and decoded as a random command. | **Fixed in the submodule copy** (`CM4/Middlewares/Third_Party/datastream`, v0.3.4.0): the task keeps a partial packet and reads the rest. A packet sent as 3 + 5 bytes, 0.3 s apart, gets the correct reply. Released in the library as 0.3.4.1 (2026-12-03). |
 | A: machine task never created | `task_app_machine_create()` is never called, so `xCreatedMachineTask` is NULL. The PS, logger and CM4 regulator tasks are not created either. A system command that notifies the machine task (OFF, STANDBY, TRIGON, INTERLOCK, RESET) halts CM4 in `configASSERT`. Fault B made random commands hit this. | **Open** (decision 2026-12-03: leave it for now). Fault B is fixed, so a client must send such a command on purpose to hit it. |
 
 **30-minute stress test** (`netstress.py 1800 1500`, host 10.1.22.101 to board 10.1.22.208, direct link):
@@ -372,7 +372,7 @@ The publish section is 17 cycles cheaper and its worst case 48 cycles lower: CM4
 
 **Not tested:** the SD card (SDMMC2 with buffers in D2). The rig has no card; the SD logger task suspends itself at boot.
 
-**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](../machine_task.md), section 1.1 and target T4.
+**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](../../machine_task/machine_task.md), section 1.1 and target T4.
 
 ### 10.4 M5 (2026-12-03)
 
@@ -401,7 +401,7 @@ The publish section is 17 cycles cheaper and its worst case 48 cycles lower: CM4
 **Finding (not M5): the ANA board I2C bus got stuck.**
 - Before the power cycle, calibration failed on the M5, M4 and M1 builds alike: status 3, all offset trims at −128. `ANA_TEMPERATURE` read `nan`.
 - Over SWD: SCL (PB6) high, SDA (PB7) low. A slave on the ANA board held SDA low, so the expander could not switch the inputs to GND. An MCU reset did not release it; a full power cycle did.
-- The likely cause is the many SWD resets of that day, during ANA board I2C transfers. The firmware has no bus recovery, and the failure is silent. This is moved to [i2c_bus_recovery.md](../i2c_bus_recovery.md).
+- The likely cause is the many SWD resets of that day, during ANA board I2C transfers. The firmware has no bus recovery, and the failure is silent. This is moved to [i2c_bus_recovery.md](../../i2c_bus_recovery/i2c_bus_recovery.md).
 
 ### 10.5 M6: final record (2026-12-03)
 
@@ -427,7 +427,7 @@ Build: M5 sources. The CM4 code is the same as in M4; M5 changed only CM7 and it
 **Heap and stacks (CM4):**
 - Heap: 200 KB (`heap_4`). Free after boot 158 304 B, minimum 156 744 B. Minimum in the 30-minute stress test (10.3, same CM4 code): **65 184 B (32 %)**, so the R6 margin of 32 KB is met with 2× margin.
 - Network buffers: 56 free after boot, 0 failures. Under the stress test, failures are counted and CM4 does not halt (R6).
-- Stack high-water marks after boot (free words): ANA Board 52, `[DS] UDP` 43, `[DS] TCP` 49, Supervisor 63. The lower values after the stress test (10.3) are open in [machine_task.md](../machine_task.md) T4.
+- Stack high-water marks after boot (free words): ANA Board 52, `[DS] UDP` 43, `[DS] TCP` 49, Supervisor 63. The lower values after the stress test (10.3) are open in [machine_task.md](../../machine_task/machine_task.md) T4.
 
 **Memory, before → final:**
 
@@ -465,4 +465,18 @@ Build: M5 sources. The CM4 code is the same as in M4; M5 changed only CM7 and it
 | R9 | Met: regulation, ADC store and network work; the ISR cost is lower. |
 | R10 | Met: comments on new blocks; the memory map page shows the final layout. |
 
-**Open work moved to other specs:** [machine_task.md](../machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp.md), [isr_order.md](../isr_order.md), [i2c_bus_recovery.md](../i2c_bus_recovery.md).
+**Open work moved to other specs:** [machine_task.md](../../machine_task/machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp/datastream_tcp.md), [isr_order.md](../../isr_order/isr_order.md), [i2c_bus_recovery.md](../../i2c_bus_recovery/i2c_bus_recovery.md).
+
+## Scripts
+
+The scripts used for this spec are in this folder. They use the rig addresses: board 10.1.22.208, host 10.1.22.101, USB console `/dev/serial/by-id/usb-STMicroelectronics_SCE2-bCC_235689BC5566-if00`.
+
+- `bf.sh`: builds CM7, then CM4 (Release_Combined), and flashes the CM4 hex (CM7 is in it) through an ST-Link with `STM32_Programmer_CLI`.
+- `prof.py CM7.map`: reads the `g_prof_*` ISR statistics over SWD, with the addresses from the CM7 map file. Needs a build with `ENABLE_ISR_PROFILING` 1.
+- `netstress.py SECONDS [FLOOD_AT] [--usb]`: network stress test. TCP register reads on 2009 (a new connection every 10 s), UDP bursts of 96 packets on 2011 (no pause after FLOOD_AT seconds), ping with 1400-byte packets every 5 ms. Prints `sys-stats` from the TCP CLI (2008) every 20 s.
+- `one.py tcp|tcp1|udp|ping`: one 20-second load: pipelined TCP reads, single TCP reads, UDP bursts or a ping flood.
+- `burst.py SIZE GAP`: UDP bursts of SIZE packets with GAP seconds between them, for 20 s.
+- `con.py [-t SECONDS] [LINE ...]`: USB console client. Sends each line one character at a time and logs the exchange to `$TMPDIR/sce_console.log`.
+- `quiet.sh`: stops the 1 s info page of the USB console (uses `con.py`).
+
+The M3 and M4 stress tests read `sys-stats` on the USB console. Use `netstress.py SECONDS FLOOD_AT --usb` for the same method. Without `--usb` it reads the TCP CLI, which takes about 37 KB of heap and so lowers the measured heap minimum.

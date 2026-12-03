@@ -1,6 +1,6 @@
 # Spec: CM4 machine task and system commands (fault A)
 
-**Status:** draft 2026-12-03. Do this after [memory_layout.md](Done/memory_layout.md) is finished. Decisions MT1 and MT2 (section 4) are open. No target has started.
+**Status:** draft 2026-12-03. Do this after [memory_layout.md](../Done/memory_layout/memory_layout.md) is finished. Decisions MT1 and MT2 (section 4) are open. No target has started.
 
 This spec covers two CM4 task faults found in the memory layout work: the machine task (fault A, sections 1–3) and the low task stack margins (section 1.1).
 
@@ -48,6 +48,7 @@ Seen after the M4 network stress test (memory_layout.md, section 10.3). `task-st
 - `configCHECK_FOR_STACK_OVERFLOW` is 1 (`FreeRTOSConfig.h`): it checks only the stack pointer at a context switch, so it can miss an overflow that returns before the switch. `vApplicationStackOverflowHook()` is in `CM4/Core/Src/main.c`.
 - The ANA Board task fell from 50 to 25 words during network load, which it does not take part in. This needs an explanation (an interrupt frame on its stack, a rare path such as an I2C error, or `printf`).
 - Not checked: the other tasks under other loads (calibration, parameter save, SD card).
+- **`[DS] TCP` fell to 17 free words** (2026-12-04, home Portenta) after binary-protocol tests on port 2009: writes refused with `VALUE_ERROR`, writes to read-only registers and control commands. After a reset, 1 000 reconnects, refusals and pipelined reads left 51 free words ([datastream_tcp.md](../Done/datastream_tcp/datastream_tcp.md), 6.3). So one of these packet paths (through `dsProcessPacket()` and the application callbacks) is deep. Find it in T4.
 
 ## 2. Requirements
 

@@ -1,7 +1,7 @@
 /*
  * adc_store_cm7.c
  *
- * CM7 side of the ADC store (spec: Documents_Tools/specs/adc_sdram_storage.md).
+ * CM7 side of the ADC store (spec: Documents_Tools/specs/adc_sdram_storage/adc_sdram_storage.md).
  *
  * The ADC ISR fills the ping-pong in AXI SRAM; at the end of each half it calls
  * adc_store_half_complete(), which starts a software-triggered MDMA copy of the

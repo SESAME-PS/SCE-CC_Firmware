@@ -239,7 +239,7 @@ uint32_t       mx25l_jedec_id(void);              // last ID read, for diagnosti
 ## 4. Targets
 Each target builds cleanly: CM7 first, then CM4, with no new warnings.
 
-- [x] **T0 – Spec in the repo.** Saved as `Documents_Tools/specs/parameter_sets_qspi.md` (2026-12-01).
+- [x] **T0 – Spec in the repo.** Saved as `Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md` (2026-12-01).
 - [ ] **T1 – Remove internal-flash storage (R13).**
   - Strip the internal-flash code from `flash_store.c`, leaving boot on defaults.
   - Remove `USR_FLASH`, `USR_FLASH_BACKUP`, `.usr_flash`, `.usr_flash_backup` and the parameter-sector ASSERTs from `CM4/STM32H747XIHX_FLASH.ld`; keep the CM4/CM7 overlap assert.
@@ -396,3 +396,18 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
 - Quad or memory-mapped reads.
 - Applying a loaded timebase without a reboot.
 - Using the rest of the QSPI, such as firmware-update staging.
+
+## Scripts
+
+The scripts used for this spec are in this folder. They use the rig addresses: board 10.1.22.208, host 10.1.22.101, USB console `/dev/serial/by-id/usb-STMicroelectronics_SCE2-bCC_235689BC5566-if00`.
+
+- `con.py [-t SECONDS] [LINE ...]`: USB console client. Sends each line one character at a time and logs the exchange to `$TMPDIR/sce_console.log`.
+- `quiet.sh`: stops the 1 s info page of the USB console (uses `con.py`).
+- `st.sh`: one-line snapshot of the store: status, active, valid, selected set, warnings, machine state and the KP parameter.
+- `reboot.sh`: firmware reset (system command 255), waits for the USB console, then runs `quiet.sh`.
+- `cut.sh A|B CMD [KP]`: power-cut test. Starts a save (9) or load (8), hard-resets through the ST-Link in pause window A (after the erase) or B (data written, before the commit), then shows what the boot did. Needs the `AB_CUT_TEST` build.
+- `cli.py CMD ...` and `usb.py CMD ...`: send CLI commands on a USB serial port (`/dev/ttyACM1` and `/dev/ttyACM0`; edit the port).
+- `tcli.py CMD ...`: send CLI commands over the TCP CLI (port 2008).
+- `ds.py`: binary datastream (port 2009) checks of the write-time value limits: refused writes (`VALUE_ERROR`), good writes and a read-only register.
+
+`cli.py`, `usb.py`, `tcli.py` and `ds.py` come from the session that added the write-time value limits.

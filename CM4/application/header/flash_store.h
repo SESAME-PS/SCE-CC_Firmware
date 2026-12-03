@@ -2,7 +2,7 @@
  * flash_store.h
  *
  * Parameter sets and the board name in the QSPI flash.
- * Spec: Documents_Tools/specs/parameter_sets_qspi.md
+ * Spec: Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md
  *
  * Outcomes show in PARAMS_STORE_STATUS (flash_store_status_t) and in the
  * PARAMS_*_WARNING_BIT bits of WARNINGS.

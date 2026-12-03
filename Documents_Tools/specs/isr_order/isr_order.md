@@ -1,6 +1,6 @@
 # Spec: regulator before the ping-pong publish in the ADC interrupt
 
-**Status:** draft 2026-12-03. Do this after [memory_layout.md](Done/memory_layout.md) is finished. No target has started.
+**Status:** draft 2026-12-03. Do this after [memory_layout.md](../Done/memory_layout/memory_layout.md) is finished. No target has started.
 
 How to use this spec: do the targets in order. T1 measures. T2 is done only if the T1 gate is met. Tick a target only when its acceptance checks pass, and write the date and the commit next to it.
 

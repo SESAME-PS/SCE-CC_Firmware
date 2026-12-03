@@ -148,7 +148,7 @@
 
 // Region of the QSPI flash (byte offsets in the chip) reserved for the
 // parameter store. Clear of Arduino's MBR at 0 and Wi-Fi image at 15.5 MB.
-// Spec: Documents_Tools/specs/parameter_sets_qspi.md
+// Spec: Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md
 #define FLASH_STORE_QSPI_BASE           0x00E00000u
 #define FLASH_STORE_QSPI_SIZE           0x00100000u
 #define FLASH_STORE_SET_COUNT           8u          // parameter sets the user can save and load

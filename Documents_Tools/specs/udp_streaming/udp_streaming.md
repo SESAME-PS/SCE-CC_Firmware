@@ -5,7 +5,7 @@
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass, and note the date and commit next to it.
 
 ## 1. Context
-- **Today nothing streams.** The datastream library (submodule `CM4/Middlewares/Third_Party/datastream`, v0.3.4.0) and DSHub are strictly request/response: one 8-byte frame in, one 8-byte frame out.
+- **Today nothing streams.** The datastream library (submodule `CM4/Middlewares/Third_Party/datastream`, v0.3.5.0) and DSHub are strictly request/response: one 8-byte frame in, one 8-byte frame out.
 - **Polling is too slow for waveforms:** DSHub sees an ADC reading at most every 50 ms, and the firmware updates `REGS.ADC[]` at 100 Hz from a 48 kS/s source.
 - **Goal:** a separate, optional streaming feature in the library. Applications register **block sources**, for example the 8-channel ADC at 48 kS/s. Hosts subscribe on a **separate UDP port** and receive continuous, sequenced sample blocks. Sources describe themselves, so hosts can discover them, choose channels, and change or stop a subscription later. New sources can be added without changing the protocol.
 
@@ -177,7 +177,7 @@ void dsStreamDescriptorChanged(int handle);                              /* scal
 ## 7. Targets
 Each target builds cleanly (CM7, then CM4, no new warnings).
 
-- [x] **S0 – Spec in the repo:** `Documents_Tools/specs/udp_streaming.md` (2026-12-02).
+- [x] **S0 – Spec in the repo:** `Documents_Tools/specs/udp_streaming/udp_streaming.md` (2026-12-02).
 - [ ] **S1 – Library streaming core** (datastream submodule, new version 0.4.0.0, since the protocol is new):
   - `dsStream.c/.h`, the config options, source API and rings, control messages, data packets, leases;
   - both platforms;

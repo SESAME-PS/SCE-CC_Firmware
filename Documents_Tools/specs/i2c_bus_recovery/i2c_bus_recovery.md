@@ -1,6 +1,6 @@
 # Spec: ANA board I2C bus recovery and error reports
 
-**Status:** draft 2026-12-03. Do this after [memory_layout.md](Done/memory_layout.md) is finished. Decisions IB1 and IB2 (section 4) are open. No target has started.
+**Status:** draft 2026-12-03. Do this after [memory_layout.md](../Done/memory_layout/memory_layout.md) is finished. Decisions IB1 and IB2 (section 4) are open. No target has started.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
@@ -100,7 +100,7 @@ Found in the M5 rig checks (memory_layout.md, M5).
   - the task recovery with the rate limit; the status, counters, warning bit and applied outputs of section 3.3; the DSHub profile generated again.
   - *Accept:*
     - with SDA held low for 5 s at run time: the warning bit and `ANA_I2C_STATUS` 3 are set, the recovery count rises by at most 1 per second, CM4 keeps running, and all of it clears within 2 s after SDA is released;
-    - with the ANA board cable removed: status 1, no CM4 halt, and the ANA Board task stack high-water mark does not fall (see [machine_task.md](machine_task.md) section 1.1).
+    - with the ANA board cable removed: status 1, no CM4 halt, and the ANA Board task stack high-water mark does not fall (see [machine_task.md](../machine_task/machine_task.md) section 1.1).
 - [ ] **T3 – Calibration checks the switch:**
   - the calibration waits for the applied outputs (R4), and the new FAILED_I2C status.
   - *Accept:*

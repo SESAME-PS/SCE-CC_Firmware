@@ -2,7 +2,7 @@
  * adc_store.h
  *
  * Layout of the ADC sample store, shared by both cores.
- * Spec: Documents_Tools/specs/adc_sdram_storage.md
+ * Spec: Documents_Tools/specs/adc_sdram_storage/adc_sdram_storage.md
  *
  *   AXI SRAM 0x2407C000 (16 KB)  ping-pong of 2 x 250 readings + control area
  *   SDRAM    0xC0000000 (1 MB)   CM4 general .sdram

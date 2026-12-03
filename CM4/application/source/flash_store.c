@@ -1,7 +1,7 @@
 /*
  * flash_store.c
  *
- * Parameter sets in the QSPI flash. Spec: Documents_Tools/specs/parameter_sets_qspi.md
+ * Parameter sets in the QSPI flash. Spec: Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md
  *
  * Map (offsets from FLASH_STORE_QSPI_BASE; each entry is an A/B pair, ab_record.c):
  *   0x0000             system record: active set + board name
