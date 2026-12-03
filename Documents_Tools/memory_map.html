@@ -23,6 +23,7 @@
   --shared: #7a4fd0;     --shared-fill: #ece5fb;
   --dma: #18867a;        --dma-fill: #dcf2ef;
   --free-fill: #eef0f4;
+  --free-txt: #1d7f45;
   --band: #eceff4;
   --font-body: "IBM Plex Sans", system-ui, sans-serif;
   --font-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
@@ -33,14 +34,14 @@
     --bg: #12151c; --panel: #1a1f29; --fg: #e5e8ef; --muted: #9aa3b5; --line: #3a4252;
     --cm7: #7aa7f5; --cm7-fill: #1d2c47; --cm4: #e6a947; --cm4-fill: #3a2c14;
     --shared: #b195f2; --shared-fill: #2c2347; --dma: #4fc4b5; --dma-fill: #133632;
-    --free-fill: #222833; --band: #1e2430; color-scheme: dark;
+    --free-fill: #222833; --free-txt: #62cf8e; --band: #1e2430; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12151c; --panel: #1a1f29; --fg: #e5e8ef; --muted: #9aa3b5; --line: #3a4252;
   --cm7: #7aa7f5; --cm7-fill: #1d2c47; --cm4: #e6a947; --cm4-fill: #3a2c14;
   --shared: #b195f2; --shared-fill: #2c2347; --dma: #4fc4b5; --dma-fill: #133632;
-  --free-fill: #222833; --band: #1e2430; color-scheme: dark;
+  --free-fill: #222833; --free-txt: #62cf8e; --band: #1e2430; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 64px;
@@ -80,6 +81,8 @@ figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); max-width
 .t-b { fill: var(--fg); font-size: 13.5px; font-weight: 600; }
 .t-s { fill: var(--muted); font-size: 11.5px; }
 .t-m { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.t-fr { fill: var(--free-txt); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+td.free { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; color: var(--free-txt); font-weight: 600; }
 .a { stroke: var(--fg); stroke-width: 1.5; fill: none; }
 .a-cm7 { stroke: var(--cm7); stroke-width: 2; fill: none; }
 .a-cm4 { stroke: var(--cm4); stroke-width: 2; fill: none; }
@@ -121,6 +124,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
   <span><i class="sw shared"></i>shared by both cores</span>
   <span><i class="sw dma"></i>DMA masters</span>
   <span><i class="sw free"></i>free / unused</span>
+  <span style="color: var(--free-txt); font-weight: 600; font-family: var(--font-mono);">green = free space left</span>
 </div>
 
 <section>
@@ -150,11 +154,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <rect class="box b-cm7" x="30" y="140" width="80" height="58"/>
       <text class="t-b" x="70" y="163" text-anchor="middle">ITCM</text>
       <text class="t-m" x="70" y="179" text-anchor="middle">64 KB</text>
-      <text class="t-s" x="70" y="192" text-anchor="middle">all code</text>
+      <text class="t-fr" x="70" y="192" text-anchor="middle">21 KB free</text>
       <rect class="box b-cm7" x="120" y="140" width="80" height="58"/>
       <text class="t-b" x="160" y="163" text-anchor="middle">DTCM</text>
       <text class="t-m" x="160" y="179" text-anchor="middle">128 KB</text>
-      <text class="t-s" x="160" y="192" text-anchor="middle">data · stack</text>
+      <text class="t-fr" x="160" y="192" text-anchor="middle">120 KB free</text>
       <line class="a-cm7" x1="70" y1="114" x2="70" y2="138" marker-end="url(#m-cm7)"/>
       <line class="a-cm7" x1="160" y1="114" x2="160" y2="138" marker-end="url(#m-cm7)"/>
       <text class="t-s" x="115" y="130" text-anchor="middle">private TCM</text>
@@ -173,33 +177,33 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <!-- D1 slaves: Flash -->
       <rect class="box b-free" x="330" y="48" width="300" height="40"/>
       <text class="t" x="342" y="66"><tspan font-weight="600">Flash bank 1</tspan> · 1 MB</text>
-      <text class="t-m" x="342" y="81">0x0800_0000 · not used by the images</text>
+      <text class="t-m" x="342" y="81">0x0800_0000 · kept for FW update · </text><text class="t-fr" x="576" y="81">1 MB free</text>
       <rect class="box b-cm4" x="650" y="48" width="200" height="40"/>
-      <text class="t" x="662" y="66"><tspan font-weight="600">Flash bank 2</tspan> · CM4 code</text>
-      <text class="t-m" x="662" y="81">0x0810_0000 · 768 KB</text>
+      <text class="t" x="662" y="66"><tspan font-weight="600">Bank 2</tspan> · CM4 · 768 KB</text>
+      <text class="t-m" x="662" y="81">0x0810_0000 · </text><text class="t-fr" x="758" y="81">534 KB free</text>
       <rect class="box b-cm7" x="850" y="48" width="120" height="40"/>
       <text class="t" x="860" y="66">CM7 image</text>
-      <text class="t-m" x="860" y="81">0x081C_0000</text>
+      <text class="t-fr" x="860" y="81">83 KB free</text>
       <line class="a" x1="282" y1="68" x2="328" y2="68" marker-end="url(#m-fg)"/>
 
       <!-- AXI SRAM -->
       <text class="t-b" x="330" y="112">AXI SRAM · 512 KB · 0x2400_0000</text>
-      <rect class="box b-cm7" x="330" y="120" width="150" height="54"/>
-      <text class="t" x="342" y="140">CM7 · 32 KB</text>
-      <text class="t-s" x="342" y="156">ADC_reading[8]</text>
-      <text class="t-s" x="342" y="169">(DMA1 target)</text>
-      <rect class="box b-cm4" x="480" y="120" width="270" height="54"/>
-      <text class="t" x="492" y="140">CM4 · 460 KB · 0x2400_8000</text>
-      <text class="t-s" x="492" y="156">.data · ETH descriptors · .bss</text>
-      <text class="t-s" x="492" y="169">incl. 200 KB heap (packet buffers) · stack</text>
+      <rect class="box b-cm7" x="330" y="120" width="120" height="54"/>
+      <text class="t" x="342" y="140">CM7 · 4 KB</text>
+      <text class="t-s" x="342" y="156">ADC_reading</text>
+      <text class="t-fr" x="342" y="169">3.9 KB free</text>
+      <rect class="box b-free" x="450" y="120" width="300" height="54"/>
+      <text class="t" x="462" y="140"><tspan font-weight="600">AXI_FREE</tspan> · 488 KB · 0x2400_1000</text>
+      <text class="t-s" x="462" y="156">reserved for the stream buffers, nothing placed</text>
+      <text class="t-fr" x="462" y="169">488 KB free</text>
       <rect class="box b-shared" x="750" y="120" width="100" height="54"/>
       <text class="t" x="760" y="140">SHARED · 4 KB</text>
-      <text class="t-s" x="760" y="156">registers</text>
-      <text class="t-m" x="760" y="169">0x2407_B000</text>
+      <text class="t-m" x="760" y="156">0x2407_B000</text>
+      <text class="t-fr" x="760" y="169">3.5 KB free</text>
       <rect class="box b-shared" x="850" y="120" width="120" height="54"/>
       <text class="t" x="860" y="140">ADC store · 16 KB</text>
-      <text class="t-s" x="860" y="156">ping-pong + ctrl</text>
-      <text class="t-m" x="860" y="169">0x2407_C000</text>
+      <text class="t-m" x="860" y="156">0x2407_C000</text>
+      <text class="t-fr" x="860" y="169">256 B free</text>
       <line class="a" x1="282" y1="147" x2="328" y2="147" marker-end="url(#m-fg)"/>
 
       <!-- SDRAM -->
@@ -207,30 +211,34 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <rect class="box b-cm4" x="330" y="208" width="110" height="54"/>
       <text class="t" x="342" y="228">CM4 · 1 MB</text>
       <text class="t-m" x="342" y="244">0xC000_0000</text>
+      <text class="t-fr" x="342" y="257">1 MB free</text>
       <rect class="box b-cm7" x="440" y="208" width="110" height="54"/>
       <text class="t" x="452" y="228">CM7 · 1 MB</text>
       <text class="t-m" x="452" y="244">0xC010_0000</text>
+      <text class="t-fr" x="452" y="257">1 MB free</text>
       <rect class="box b-shared" x="550" y="208" width="420" height="54"/>
       <text class="t" x="562" y="228"><tspan font-weight="600">ADC ring · 6 MB</tspan> · 768 slots × 8 KB · 4.0 s at 48 kHz</text>
       <text class="t-m" x="562" y="244">0xC020_0000 · written by MDMA, read by CM4</text>
+      <text class="t-s" x="562" y="257">full by design (a ring: the oldest block is overwritten)</text>
       <line class="a" x1="282" y1="235" x2="328" y2="235" marker-end="url(#m-fg)"/>
 
       <!-- QSPI -->
       <text class="t-b" x="330" y="288">QUADSPI → MX25L12833F · 16 MB external · indirect only (no memory map)</text>
       <rect class="box b-free" x="330" y="296" width="480" height="54"/>
-      <text class="t" x="342" y="316">free · offsets 0x00_0000 – 0xDF_FFFF</text>
+      <text class="t" x="342" y="316">offsets 0x00_0000 – 0xDF_FFFF · <tspan class="t-fr">14 MB free</tspan></text>
       <text class="t-s" x="342" y="332">(old Arduino partitions, unused)</text>
       <rect class="box b-cm4" x="810" y="296" width="96" height="54"/>
       <text class="t" x="818" y="316">param store</text>
-      <text class="t-m" x="818" y="332">0xE0_0000</text>
+      <text class="t-fr" x="818" y="332">~950 KB free</text>
       <rect class="box b-free" x="906" y="296" width="64" height="54"/>
-      <text class="t-s" x="914" y="327">free</text>
+      <text class="t-fr" x="914" y="320">1 MB</text>
+      <text class="t-fr" x="914" y="334">free</text>
       <line class="a" x1="282" y1="323" x2="328" y2="323" marker-end="url(#m-fg)"/>
 
       <!-- Bridge -->
       <line class="a" x1="265" y1="372" x2="265" y2="438" marker-start="url(#m-fg)" marker-end="url(#m-fg)"/>
       <text class="al" x="276" y="404">D1 ↔ D2 bridge</text>
-      <text class="t-s" x="276" y="418">CM4, DMA1, ETH reach the AXI side · CM7 reaches D2 SRAM</text>
+      <text class="t-s" x="276" y="418">CM4 reaches SHARED and the ADC store · DMA1 writes ADC_reading in AXI</text>
 
       <!-- D2 masters -->
       <rect class="box b-cm4" x="30" y="440" width="170" height="60"/>
@@ -242,7 +250,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="115" y="551" text-anchor="middle">SPI2 RX → ADC_reading</text>
       <rect class="box b-dma" x="30" y="576" width="170" height="44"/>
       <text class="t-b" x="115" y="596" text-anchor="middle">Ethernet DMA</text>
-      <text class="t-s" x="115" y="611" text-anchor="middle">→ CM4 heap buffers</text>
+      <text class="t-s" x="115" y="611" text-anchor="middle">→ CM4 heap buffers (D2)</text>
 
       <!-- AHB matrix -->
       <rect class="bus" x="248" y="440" width="34" height="180" rx="5"/>
@@ -252,13 +260,13 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <line class="a-dma" x1="200" y1="598" x2="246" y2="598" marker-end="url(#m-dma)"/>
 
       <!-- D2 slaves -->
-      <rect class="box b-free" x="330" y="440" width="300" height="56"/>
-      <text class="t" x="342" y="460"><tspan font-weight="600">SRAM1 + SRAM2</tspan> · 256 KB</text>
-      <text class="t-m" x="342" y="476">0x3000_0000</text>
-      <text class="t-s" x="342" y="490">nothing placed (region RAM_ADC, empty)</text>
-      <rect class="box b-free" x="330" y="508" width="300" height="44"/>
-      <text class="t" x="342" y="527"><tspan font-weight="600">SRAM3</tspan> · 32 KB · 0x3004_0000</text>
-      <text class="t-s" x="342" y="543">CM4 region RAM_S3, nothing placed</text>
+      <rect class="box b-cm4" x="330" y="440" width="300" height="112"/>
+      <text class="t" x="342" y="460"><tspan font-weight="600">SRAM1 + 2 + 3</tspan> · 288 KB · CM4 RAM</text>
+      <text class="t-m" x="342" y="476">0x3000_0000 – 0x3004_7FFF</text>
+      <text class="t-s" x="342" y="492">.data · ETH descriptors · .bss · main stack</text>
+      <text class="t-s" x="342" y="507">.bss holds the 200 KB FreeRTOS heap (tasks,</text>
+      <text class="t-s" x="342" y="521">sockets, packet buffers): <tspan class="t-fr">≈154 KB free</tspan></text>
+      <text class="t-fr" x="342" y="541">62 KB free above .bss</text>
       <rect class="box b-dma" x="330" y="564" width="300" height="56"/>
       <text class="t" x="342" y="584"><tspan font-weight="600">SPI2</tspan> → AD7606C (8 ch, 18-bit)</text>
       <text class="t-s" x="342" y="600">one 8-word read per conversion, 48 kHz</text>
@@ -271,7 +279,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <rect class="box b-free" x="660" y="440" width="310" height="56"/>
       <text class="t" x="672" y="460"><tspan font-weight="600">SRAM4</tspan> (domain D3) · 64 KB</text>
       <text class="t-m" x="672" y="476">0x3800_0000</text>
-      <text class="t-s" x="672" y="490">not used</text>
+      <text class="t-fr" x="672" y="490">64 KB free (not used)</text>
       <rect class="box b-ext" x="660" y="508" width="310" height="112"/>
       <text class="t-b" x="672" y="530">Hardware semaphores (HSEM)</text>
       <text class="t-s" x="672" y="550">0 · boot handshake (CM4 releases CM7)</text>
@@ -280,7 +288,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="672" y="606">No lock guards data: single writers + barriers</text>
     </svg>
     </div>
-    <figcaption>CM7 keeps its code and hot data in TCMs no other master can touch, so the voltage loop never waits on a shared bus. Everything shared is in AXI SRAM (fastest for CM7 and MDMA) or SDRAM; D2 SRAM is now unused. CM4 reaches the AXI side through the D1–D2 bridge; the QSPI flash is reached only by CM4's flash-store task, through QUADSPI register commands.</figcaption>
+    <figcaption>CM7 keeps its code and hot data in TCMs no other master can touch, so the voltage loop never waits on a shared bus. Everything shared is in AXI SRAM (fastest for CM7 and MDMA) or SDRAM. D2 SRAM holds CM4's own RAM, local to CM4, SDMMC2 and the Ethernet DMA. Green figures are the free space left in each block (from the current .map files; the heap figure is measured at run time). CM4 reaches the AXI side through the D1–D2 bridge; the QSPI flash is reached only by CM4's flash-store task, through QUADSPI register commands.</figcaption>
   </figure>
 </section>
 
@@ -376,32 +384,31 @@ code { font-family: var(--font-mono); font-size: .9em; }
   <p>Addresses as each core's linker script and the shared headers (<code>adc_store.h</code>, <code>shared_data.h</code>) fix them. Both cores see AXI SRAM and SDRAM at the same addresses; the link fails if a region grows into its neighbour.</p>
   <div class="tablewrap">
   <table>
-    <thead><tr><th>Region</th><th>Address</th><th>Size</th><th>Owner</th><th>Contents</th><th>Accessed by</th></tr></thead>
+    <thead><tr><th>Region</th><th>Address</th><th>Size</th><th>Free</th><th>Owner</th><th>Contents</th><th>Accessed by</th></tr></thead>
     <tbody>
-      <tr class="group"><td colspan="6">CM7 private (tightly coupled, single-cycle)</td></tr>
-      <tr><td>ITCM</td><td class="addr">0x0000_0000</td><td class="size">64 KB</td><td><span class="tag cm7">CM7</span></td><td>vector table (1 KB) and all CM7 code (≈ 46 KB), copied from flash at boot</td><td>CM7 only</td></tr>
-      <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, stack: filter state, regulator, ADC gain/offset copy, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
-      <tr class="group"><td colspan="6">Internal flash</td></tr>
-      <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td><span class="tag free">free</span></td><td>not used by the images; sector 7 (0x080E_0000) was the old parameter store</td><td>—</td></tr>
-      <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
-      <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
-      <tr class="group"><td colspan="6">AXI SRAM (D1, 512 KB)</td></tr>
-      <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">32 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code>: ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
-      <tr><td>CM4 RAM</td><td class="addr">0x2400_8000</td><td class="size">460 KB</td><td><span class="tag cm4">CM4</span></td><td>.data, Ethernet DMA descriptors (576 B), .bss with the 200 KB FreeRTOS heap, which also holds the network packet buffers (BufferAllocation_2), stack (ends 0x2407_B000); about 230 KB used</td><td>CM4, Ethernet DMA</td></tr>
-      <tr><td>SHARED</td><td class="addr">0x2407_B000</td><td class="size">4 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
-      <tr><td>ADC store</td><td class="addr">0x2407_C000</td><td class="size">16 KB</td><td><span class="tag shared">shared</span></td><td>ping-pong 2 × 250 readings (16 000 B) + control area (128 B)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
-      <tr class="group"><td colspan="6">D2 / D3 SRAM</td></tr>
-      <tr><td>SRAM1 + 2</td><td class="addr">0x3000_0000</td><td class="size">256 KB</td><td><span class="tag free">free</span></td><td>nothing placed (region <code>RAM_ADC</code> is empty)</td><td>—</td></tr>
-      <tr><td>SRAM3</td><td class="addr">0x3004_0000</td><td class="size">32 KB</td><td><span class="tag free">free</span></td><td>CM4 region RAM_S3, nothing placed</td><td>—</td></tr>
-      <tr><td>SRAM4 (D3)</td><td class="addr">0x3800_0000</td><td class="size">64 KB</td><td><span class="tag free">free</span></td><td>not used</td><td>—</td></tr>
-      <tr class="group"><td colspan="6">External SDRAM (FMC, 16-bit at 120 MHz, 8 MB)</td></tr>
-      <tr><td>CM4 SDRAM</td><td class="addr">0xC000_0000</td><td class="size">1 MB</td><td><span class="tag cm4">CM4</span></td><td><code>.sdram</code>: sdram_time_register (4 B)</td><td>CM4</td></tr>
-      <tr><td>CM7 SDRAM</td><td class="addr">0xC010_0000</td><td class="size">1 MB</td><td><span class="tag cm7">CM7</span></td><td><code>.sdram</code>: empty</td><td>CM7</td></tr>
-      <tr><td>ADC ring</td><td class="addr">0xC020_0000</td><td class="size">6 MB</td><td><span class="tag shared">shared</span></td><td>768 slots × 8 KB: 64 B header + 250 readings + padding; 4.0 s at 48 kHz</td><td>MDMA writes, CM7 writes headers, CM4 reads</td></tr>
-      <tr class="group"><td colspan="6">External QSPI NOR (MX25L12833F, 16 MB, chip offsets, indirect access)</td></tr>
-      <tr><td>Free</td><td class="addr">0x00_0000</td><td class="size">14 MB</td><td><span class="tag free">free</span></td><td>old Arduino partitions, unused by this firmware</td><td>—</td></tr>
-      <tr><td>Parameter store</td><td class="addr">0xE0_0000</td><td class="size">1 MB</td><td><span class="tag cm4">CM4</span></td><td>system record pair (active set, board name) + 8 parameter-set pairs, each an A/B pair of 4 KB sectors (72 KB used)</td><td>CM4 flash-store task only</td></tr>
-      <tr><td>Free</td><td class="addr">0xF0_0000</td><td class="size">1 MB</td><td><span class="tag free">free</span></td><td>includes the self-test sectors at the end of the store region</td><td>—</td></tr>
+      <tr class="group"><td colspan="7">CM7 private (tightly coupled, single-cycle)</td></tr>
+      <tr><td>ITCM</td><td class="addr">0x0000_0000</td><td class="size">64 KB</td><td class="free">21 KB</td><td><span class="tag cm7">CM7</span></td><td>vector table (1 KB) and all CM7 code (≈ 42 KB), copied from flash at boot</td><td>CM7 only</td></tr>
+      <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td class="free">120 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, stack: filter state, regulator, ADC gain/offset copy, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
+      <tr class="group"><td colspan="7">Internal flash</td></tr>
+      <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>not used by the images; sector 7 (0x080E_0000) was the old parameter store</td><td>—</td></tr>
+      <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td class="free">534 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
+      <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td class="free">83 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
+      <tr class="group"><td colspan="7">AXI SRAM (D1, 512 KB)</td></tr>
+      <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">4 KB</td><td class="free">3.9 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code> (96 B): ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
+      <tr><td>AXI_FREE</td><td class="addr">0x2400_1000</td><td class="size">488 KB</td><td class="free">488 KB</td><td><span class="tag free">free</span></td><td>named region in the CM7 script, nothing placed; kept for the stream buffers</td><td>—</td></tr>
+      <tr><td>SHARED</td><td class="addr">0x2407_B000</td><td class="size">4 KB</td><td class="free">3.5 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
+      <tr><td>ADC store</td><td class="addr">0x2407_C000</td><td class="size">16 KB</td><td class="free">256 B</td><td><span class="tag shared">shared</span></td><td>ping-pong 2 × 250 readings (16 000 B) + control area (128 B)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
+      <tr class="group"><td colspan="7">D2 / D3 SRAM</td></tr>
+      <tr><td>CM4 RAM (SRAM1–3)</td><td class="addr">0x3000_0000</td><td class="size">288 KB</td><td class="free">62 KB</td><td><span class="tag cm4">CM4</span></td><td>.data (808 B), Ethernet DMA descriptors (576 B), .bss (229 KB, incl. the 200 KB FreeRTOS heap that holds the network packet buffers; ≈154 KB of the heap free at run time), main stack at the top (0x3004_8000)</td><td>CM4, SDMMC2, Ethernet DMA</td></tr>
+      <tr><td>SRAM4 (D3)</td><td class="addr">0x3800_0000</td><td class="size">64 KB</td><td class="free">64 KB</td><td><span class="tag free">free</span></td><td>not used</td><td>—</td></tr>
+      <tr class="group"><td colspan="7">External SDRAM (FMC, 16-bit at 120 MHz, 8 MB)</td></tr>
+      <tr><td>CM4 SDRAM</td><td class="addr">0xC000_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag cm4">CM4</span></td><td><code>.sdram</code>: sdram_time_register (4 B)</td><td>CM4</td></tr>
+      <tr><td>CM7 SDRAM</td><td class="addr">0xC010_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag cm7">CM7</span></td><td><code>.sdram</code>: empty</td><td>CM7</td></tr>
+      <tr><td>ADC ring</td><td class="addr">0xC020_0000</td><td class="size">6 MB</td><td class="free">0 (ring)</td><td><span class="tag shared">shared</span></td><td>768 slots × 8 KB: 64 B header + 250 readings + padding; 4.0 s at 48 kHz</td><td>MDMA writes, CM7 writes headers, CM4 reads</td></tr>
+      <tr class="group"><td colspan="7">External QSPI NOR (MX25L12833F, 16 MB, chip offsets, indirect access)</td></tr>
+      <tr><td>Free</td><td class="addr">0x00_0000</td><td class="size">14 MB</td><td class="free">14 MB</td><td><span class="tag free">free</span></td><td>old Arduino partitions, unused by this firmware</td><td>—</td></tr>
+      <tr><td>Parameter store</td><td class="addr">0xE0_0000</td><td class="size">1 MB</td><td class="free">≈ 950 KB</td><td><span class="tag cm4">CM4</span></td><td>system record pair (active set, board name) + 8 parameter-set pairs, each an A/B pair of 4 KB sectors (72 KB used)</td><td>CM4 flash-store task only</td></tr>
+      <tr><td>Free</td><td class="addr">0xF0_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>includes the self-test sectors at the end of the store region</td><td>—</td></tr>
     </tbody>
   </table>
   </div>
@@ -413,7 +420,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
     <div class="rule"><h3>Caches off, MPU on</h3><p>Both cores run with caches disabled (<code>ENABLE_DCACHE 0</code>). The MPU makes SDRAM Normal, non-cacheable and non-executable on both cores (the default map treats 0xC000_0000 as Device memory, where unaligned access faults). CM7 also blocks speculative access to 0x6000_0000–0xDFFF_FFFF outside the SDRAM.</p></div>
     <div class="rule"><h3>Publish data, barrier, then index</h3><p>Every shared buffer has one writer. The writer stores the data, issues a DMB, then writes the 32-bit index (live_pos, write_slot). Readers trust only data behind a published index. No mutex or semaphore guards data.</p></div>
     <div class="rule"><h3>One writer per field</h3><p>Every control field and every <code>SHARED</code> register is 32-bit and written by one core only. The single exception is the store command: CM4 sets FREEZE/REARM, CM7 clears it once applied.</p></div>
-    <div class="rule"><h3>Fixed addresses, checked at link time</h3><p>The ADC store and ring addresses are constants in <code>adc_store.h</code>. Both linker scripts place <code>.adc_store</code> at 0x2407_C000 and assert that CM4 RAM and each core's SDRAM area end before the shared regions.</p></div>
+    <div class="rule"><h3>Fixed addresses, checked at link time</h3><p>The shared addresses are constants in <code>shared_data.h</code> and <code>adc_store.h</code>. Both linker scripts place <code>.shared_data</code> at 0x2407_B000 and <code>.adc_store</code> at 0x2407_C000, and assert them. They also assert that CM4 RAM stays inside D2 SRAM1–3, that the CM7 RAM and <code>AXI_FREE</code> end before the shared block, and that each core's SDRAM area ends before the ADC ring.</p></div>
     <div class="rule"><h3>Boot order</h3><p>CM4 starts first: it initialises the FMC/SDRAM, clears the <code>SHARED</code> block and the ADC store (both are NOLOAD), loads parameters from QSPI, then publishes the ready flag. CM7 waits for that flag before it touches shared memory or starts the ADC.</p></div>
     <div class="rule"><h3>Who may touch the QSPI</h3><p>Only CM4's flash-store task (and boot code before the scheduler) drives the QUADSPI. The datastream link and the console only queue requests, so a flash erase never blocks communication.</p></div>
   </div>

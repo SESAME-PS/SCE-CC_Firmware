@@ -347,6 +347,14 @@ int main(void)
   // SDRAM must be Normal memory before anything touches it (MX_FMC_Init, below).
   MPU_Config_SDRAM();
 
+  // Allocate D2 SRAM1-3 to CM4 (RCC_C2_AHB2ENR, through the core's own alias).
+  // CM4 .data, .bss, heap and stack live there. D2 already runs while CM4 runs,
+  // so startup could fill .data and .bss before this; the bits make the
+  // allocation explicit, so D2 also stays in DRun in CM4 sleep modes (RM0399).
+  __HAL_RCC_D2SRAM1_CLK_ENABLE();
+  __HAL_RCC_D2SRAM2_CLK_ENABLE();
+  __HAL_RCC_D2SRAM3_CLK_ENABLE();
+
   /* Enable oscillator pin */
   __HAL_RCC_GPIOH_CLK_ENABLE();
   GPIO_InitTypeDef  gpio_osc_init_structure;

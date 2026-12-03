@@ -1,6 +1,6 @@
 # Spec: memory layout improvements
 
-**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. M0, M1 and M3 are done. M2 is dropped (6.2). M4–M6 are open. Fault A (10.2) is open.
+**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. M0, M1, M3 and M4 are done. M2 is dropped (6.2). M5 and M6 are open. Fault A is moved to [machine_task.md](machine_task.md).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
@@ -141,7 +141,7 @@ The 96 KB array is dead memory. It also blocks item 2: the CM4 RAM is 329 KB wit
 | 4.4 | `.shared_data` has no address check. | `ASSERT` its address in both scripts (part of M1). | M1 |
 | 4.5 | Stale regions: CM7 `USR_FLASH` 0x080E_0000 (the `.usr_flash` section is empty; bank 1 is kept for the firmware update), the `RAM_D3` comment "Used by CM4" (false), CM4 `RAM_S3` (unused). The same text is in `CM7/STM32H747XIHX_FLASH.ld`. | Remove `USR_FLASH` and `.usr_flash`. Correct the `RAM_D3` comment to "unused". Remove `RAM_S3` (M4 rewrites the CM4 D2 regions). | M4, M5 |
 | 4.6 | Caches are off. | Add the non-cacheable rule (R8) to `shared_data.h` and `adc_store.h`. | M1 |
-| 4.7 | D2 SRAM allocation bits are 0 (section 2.4). | CM4 sets `RCC_C2_AHB2ENR` SRAM1/2/3EN early in `main()`. CM7 sets `RCC_C1_AHB2ENR` SRAM1/2/3EN, so D2 stays in DRun for the CM7 and DMA accesses if CM4 ever sleeps deeply. | M4 |
+| 4.7 | D2 SRAM allocation bits are 0 (section 2.4). | CM4 sets SRAM1/2/3EN early in `main()` (done in M4). CM7 needs no D2 SRAM bits after M1 and M4: it no longer uses D2 SRAM. DMA1, which CM7 uses for the ADC, is already allocated to CM7 by its own clock enable. | M4 |
 | 4.8 | Free memory: flash bank 1 (kept for the firmware update), QSPI about 14 MB, SRAM4 64 KB, SDRAM 2 MB (outside the ring). | No change. Show it in the memory map. | — |
 
 ## 6. Design
@@ -239,7 +239,7 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings. Before each co
   - *Accept:*
     - the CM4 map shows `.ethernet_data` = 576 B (option A);
     - stress test for 30 min: DSHub connected and streaming, console in use, a ping flood (`ping -f`) and repeated TCP connects. No assert. Minimum free heap ≥ 32 KB, recorded here.
-- [ ] **M4 – CM4 RAM in D2, AXI rearranged:**
+- [x] **M4 – CM4 RAM in D2, AXI rearranged** (2026-12-03, not committed yet; results in 10.3)**:**
   - CM4 `RAM` = 0x3000_0000 / 288 KB, `RAM_S3` and `RAM_ADC` removed; CM7 `RAM` 4 KB; `AXI_FREE`; SRAM allocation bits (4.7).
   - *Accept:*
     - the CM4 map shows all RAM sections in 0x3000_0000..0x3004_7FFF, and the stack at the top;
@@ -332,3 +332,44 @@ So a UDP client gets every reply with 16 requests or less in flight. Bursts of 6
 **Other observations (not M3):**
 - Each new TCP connection directly after a close fails once and works on the retry 0.5 s later (171 connections, 170 errors). The datastream task needs time to close its single listen socket.
 - TCP with 96 requests in one write gives only 120 reads per s; with one request at a time, 1 600 per s. Probably small-segment and delayed-ACK timing; not checked.
+
+### 10.3 M4 (2026-12-03)
+
+**Changes:**
+- CM4 `RAM` = 0x3000_0000, 288 KB (D2 SRAM1–3). `RAM_ADC`, `RAM_S3` and the empty `.adc_data` sections are removed from all three scripts.
+- CM7 `RAM` = 4 KB; new unused region `AXI_FREE` 0x2400_1000, 488 KB.
+- New ASSERTs: CM4 RAM inside D2 SRAM1–3; CM7 RAM, `AXI_FREE` and `AXI_SHARED` do not overlap.
+- CM4 sets D2SRAM1/2/3EN early in `main()` (4.7). CM7 needs no D2 bits (4.7).
+- DMA masters checked: SDMMC2 (SD card) and the Ethernet DMA are D2 masters and reach D2 SRAM; USB OTG DMA is off; CM4 configures no DMA1/2 streams.
+
+**Map (CM4):** `.data` 0x3000_0000 (808 B), `.ethernet_data` 0x3000_0340 (576 B), `.bss` 0x3000_0580 (0x37C64), `_ebss` 0x3003_81E4, `_estack` 0x3004_8000. Used about 226 KB with the heap/stack reserve; **62 KB free**.
+
+**CM7 ISR profile** (method of 10.1, regulator on, supply off, 1.29 M passes):
+
+| CM7 cycles | M1: mean / worst | M4: mean / worst |
+|---|---|---|
+| `g_prof_sample_publish` | 172.0 / 232 | **155.1 / 184** |
+| `g_prof_adc_filter` | 159.1 / 240 | 159.9 / 187 |
+| `g_prof_regulator` | 299.0 / 299 | 299.0 / 299 |
+| `g_prof_dma1_s0` (elapsed max) | 786.9 / 1135 (1214) | 768.5 / 1100 (1179) |
+
+The publish section is 17 cycles cheaper and its worst case 48 cycles lower: CM4 no longer uses AXI SRAM, so the CM7 stores to the ping-pong wait less. The DMA1 ISR cost is lower than in M1 (acceptance met).
+
+**30-minute stress test** (same test as 10.2):
+
+| Result | M3 | M4 |
+|---|---|---|
+| CM4 halts | none | **none** |
+| TCP register reads | 2 812 224 | **3 920 256 (+39 %)** |
+| Ping lost | 0.56 % | 0.26 % |
+| Minimum free heap | 65 184 B | 65 184 B |
+| Buffer failures, phase 1 / end | 7 592 / 63 511 | 24 078 / 208 283 |
+| ADC store | 0 dropped, 0 bad | 0 dropped, 0 MDMA errors, 767 headers, 0 bad; copy max 60 µs |
+
+- The faster TCP rate comes from the IP stack, heap and task stacks now being local to CM4 (no bridge to AXI).
+- The failure count is higher. The UDP bursts (96 packets) still exceed the 64 descriptors (10.2), and the faster stack handles more frames per second, so it also meets more full-descriptor events. The cause of the factor 3 is not checked. CM4 did not halt, and the heap minimum is the same.
+- CPU load during the test: IP task 21 %, EMAC task 11 %, datastream TCP task 4 %, idle 62 %.
+
+**Not tested:** the SD card (SDMMC2 with buffers in D2). The rig has no card; the SD logger task suspends itself at boot.
+
+**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](machine_task.md), section 1.1 and target T4.

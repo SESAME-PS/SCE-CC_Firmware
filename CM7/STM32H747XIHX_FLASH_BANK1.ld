@@ -9,8 +9,7 @@
 **                  FLASH     = 768K  Memory is divided. Actual start is 0x08000000 and actual length is 2048K
 **                  CM4_FLASH = 128K  The second to last 128Kbytes are used to stor CM4 program 
 **                  USR_FLASH = 128K  The last 128k of the first 1024kB of flash is used to store user data
-**                  RAM       = 512K  Memory is divided. Actual start is 0x24000000 and actual length is 512K (AXI RAM)
-**                  RAM_ADC   = 256K  This includes SRAM1 and SRAM2 
+**                  RAM       = 4K    AXI SRAM 0x24000000 (CM7); AXI_FREE 488K after it; AXI_SHARED 20K at 0x2407B000
 **                  /* RAM_D3 TH = 64K  This is SRAM4 - Used by CM4
 **                  DTCMRAM   = 128K
 **                  ITCMRAM   = 64K
@@ -52,8 +51,8 @@ MEMORY
 {
   FLASH       (rx)  : ORIGIN = 0x081C0000, LENGTH = 128K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   USR_FLASH   (rx)  : ORIGIN = 0x080E0000, LENGTH = 128K  /* The last 128k of the first 1024kB of flash is used to store user data */
-  RAM         (xrw) : ORIGIN = 0x24000000, LENGTH = 32K  /* Memory is divided. Actual start is 0x24000000 and actual length is 512K (AXI RAM) */
-  RAM_ADC     (xrw) : ORIGIN = 0x10000000, LENGTH = 256K  /* This includes SRAM1 and SRAM2 (shared between cores) */
+  RAM         (xrw) : ORIGIN = 0x24000000, LENGTH = 4K   /* AXI SRAM, CM7: .ram_data (ADC_reading, the DMA1 target) */
+  AXI_FREE    (rw)  : ORIGIN = 0x24001000, LENGTH = 488K /* AXI SRAM, not used: kept free for the stream buffers (memory_layout.md) */
   /* RAM_D3    (xrw) : ORIGIN = 0x38000000, LENGTH = 64K   /* This is SRAM4 - Used by CM4*/
   DTCMRAM     (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
   AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM4 (shared_data.h, adc_store.h) */
@@ -219,16 +218,6 @@ SECTIONS
     PROVIDE_HIDDEN (__ram_data_end = .);
   } >RAM
   
-  .adc_data (NOLOAD):
-  {
-    . = ALIGN(32);    /* Add 32-byte alignment requirement */
-    PROVIDE_HIDDEN (__adc_data_start = .);
-    KEEP (*(SORT(.adc_data.*)))
-    KEEP (*(.adc_data*))
-    . = ALIGN(32);    /* Ensure section end is also aligned */
-    PROVIDE_HIDDEN (__adc_data_end = .);
-  } >RAM_ADC
-
   /* Cross-core shared 32-bit register block (see Common/header/shared_data.h).
      Fixed address at the start of AXI_SHARED, the same for both cores
      (SHARED_DATA_BASE); the ADC store follows at 0x2407C000. */
@@ -312,4 +301,5 @@ ASSERT(ADDR(.adc_store) == 0x2407C000, ".adc_store must be at ADC_STORE_AXI_BASE
 ASSERT(ADDR(.shared_data) == 0x2407B000, ".shared_data must be at SHARED_DATA_BASE")
 ASSERT(ADDR(.shared_data) + SIZEOF(.shared_data) <= ADDR(.adc_store), ".shared_data overlaps the ADC store")
 ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_SHARED), "RAM overlaps the shared AXI block")
+ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_FREE) && ORIGIN(AXI_FREE) + LENGTH(AXI_FREE) <= ORIGIN(AXI_SHARED), "AXI regions overlap")
 ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0200000, "general SDRAM overlaps the ADC ring")
