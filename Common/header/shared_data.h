@@ -2,7 +2,7 @@
  * shared_data.h
  *
  * Lock-free block of 32-bit registers shared between the CM7 and CM4 cores,
- * living in the same shared D2 SRAM as the ADC buffer (see ADC_data.h). Use it
+ * living in the shared D2 SRAM. Use it
  * for passing individual values between the cores (commands, status words,
  * setpoints, measurements, ...).
  *
@@ -13,7 +13,8 @@
  *   bus matrix serializes between the two cores - so a reader can never observe
  *   a half-written value. The M7 D-cache is disabled and the M4 has no cache,
  *   so neither core can hold a stale copy. That makes a hardware semaphore
- *   unnecessary here (unlike the multi-word ADC_buff, which still needs one).
+ *   unnecessary here (multi-word data such as the ADC store rows is published
+ *   with an index instead, see adc_store.h).
  *
  * RULES - the above only holds while these are respected:
  *   - Every field is exactly 32 bits and 4-byte aligned. NEVER add a 64-bit
@@ -27,9 +28,8 @@
  *
  * PLACEMENT:
  *   The instance is defined once, in Common/Src/shared_data.c (compiled by both
- *   projects), in the ".shared_data" linker section. Unlike ADC_data.h this is
- *   an extern + single definition rather than a static-in-header, because these
- *   registers are meant to be read/written from many files in each project.
+ *   projects), in the ".shared_data" linker section: an extern + single
+ *   definition, so every file in each project sees the same instance.
  *   The ".shared_data" section is placed right after ".adc_data" in the RAM_ADC
  *   region of both linker scripts, so it lands at the same physical address for
  *   both cores.

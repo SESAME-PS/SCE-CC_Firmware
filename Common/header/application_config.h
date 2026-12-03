@@ -98,12 +98,9 @@
 #define ADC_SCALE_REFERENCE_10V     10  //in Volts
 #define ADC_SCALE_REFERENCE_1V      1  //in Volts
 
-// one complete read is 16bit (2bytes) * number of ADC Channels
-#define ADC_TOTAL_SAMPLE_LENGTH     (ADC_CHANNELS)
 /* ADC uses TIMER_0 (set at 10kHz) for sampling, maximum frequency is 10ksample/s
    ADC sampling period = ADC_SAMPLING_PERIOD_MULT * CONF_TC0_TIMER_RC_TICK */
 #define ADC_SAMPLING_PERIOD_MULT    1
-#define ADC_BUFFER_LENGTH           1000
 
 /**********************************************
  ***** PWM <-> ADC <-> regulation timing  *****
@@ -345,8 +342,8 @@
     // Task name
     #define ADC_CAL_TASK_NAME               "[A] ADC Cal"
     // Slowest achieved ADC rate a calibration may run at. Each measurement waits
-    // whole ring refills (ADC_BUFFER_LENGTH samples), so at 100 Hz one ring is
-    // 10 s and a calibration takes many minutes; below it, refuse.
+    // whole ring refills (ADC_STORE_LIVE_ROWS samples), so at 100 Hz one ring is
+    // 5 s and a calibration takes many minutes; below it, refuse.
     #define ADC_CAL_MIN_RATE_HZ             100.0f
 
 /**************** Parameter store **********************/

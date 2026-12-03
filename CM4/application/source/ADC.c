@@ -25,40 +25,31 @@
 #include "dsParameters.h"
 #include "shared_data.h"
 #include "ad7606c_settings.h"
+#include "adc_store.h"
 
-/* HSEM 1 used to guard buff_index here and on CM7. Removed - see ADC_data.h for
- * why it excluded nothing. HSEM 0 is still used for the CM4/CM7 boot handshake
- * in main.c and is unaffected. */
+_Static_assert(ADC_CHANNELS == ADC_STORE_CHANNELS, "ADC_STORE_CHANNELS must match ADC_CHANNELS");
 
 // Scaling factors for various measurements
 volatile float    ADC_I_PS_scale, ADC_V_PS_scale;
 volatile float    ADC_I_GUN_scale;
 
-/* buff_index and ADC_buff (the CM4<->CM7 shared ADC buffer) are defined in the
-   common header so both cores use one identical definition, see ADC_data.h. */
-#include "ADC_data.h"
+/* Live ADC history: the ADC store ping-pong (adc_store.h), read as one ring of
+ * ADC_STORE_LIVE_ROWS readings. CM7 writes each row, then publishes live_pos. */
+#define LIVE_ROWS   ((volatile const adc_reading_t *)ADC_STORE.pingpong)
+
+/* Newest complete row. Clamped: CM4 may read before CM7 has started the store
+ * (the area is cleared at boot, so that reads as row 0, all zeros). */
+static uint32_t newest_row(void)
+{
+    const uint32_t pos = ADC_STORE.ctrl.live_pos;
+    return (pos < ADC_STORE_LIVE_ROWS) ? pos : 0u;
+}
 
 void init_ADC(void)
 {
     // calculate final value for scaling each defined ADC channel 
     ADC_I_PS_scale = PARS.byName.I_PS_MAX / ADC_SCALE_REFERENCE_10V;
     ADC_V_PS_scale = PARS.byName.V_PS_MAX / ADC_SCALE_REFERENCE_10V;
-}
-
-void copy_ADC_sample(uint16_t * address)
-{
-    // No lock. buff_index is written only by CM7 and is a naturally aligned
-    // 16-bit object, so this read is single-copy atomic - see ADC_data.h. The
-    // semaphore that used to be here cost CM7's ADC interrupt up to 60 us of
-    // spinning and excluded nothing.
-    int32_t buff_end = buff_index - 1;
-
-	if (buff_end < 0 )
-    {
-        buff_end = ADC_BUFFER_LENGTH - 1;
-    }
-    
-    memcpy(address, (void *)ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
 }
 
 /* Orders the adc_config_count read before the reads of the data it publishes.
@@ -108,24 +99,14 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     float       validValue      = 0;
     float       sum             = 0;
     float       average         = 0;
-    
-    // No lock - see copy_ADC_sample() above and ADC_data.h. Note this only ever
-    // made the index read consistent; the ADC_buff reads below were always
-    // outside it, so nothing about the sample data changes here.
-    int32_t     buff_end        = buff_index - 1;
+    uint32_t    row             = newest_row();
 
-    if (buff_end < 0 )
+    // The newest `average_samples` readings, walking back round the ring
+    // (value_check.c keeps the count within 1..ADC_STORE_LIVE_ROWS).
+    for (uint32_t i = 0; i < average_samples; i++)
     {
-        buff_end = ADC_BUFFER_LENGTH - 1;
-    }
-
-    for(int i = 0; i < average_samples; i++)
-    {
-        if ((buff_end - i) < 0)
-        {
-            buff_end = ADC_BUFFER_LENGTH - 1 + i;
-        }
-        sum += (float) ADC_buff[buff_end - i][channel];
+        sum += (float)LIVE_ROWS[row].ch[channel];
+        row = (row == 0u) ? (ADC_STORE_LIVE_ROWS - 1u) : (row - 1u);
     }
     
     average = sum / ((float) average_samples);
@@ -164,7 +145,7 @@ uint32_t ADC_ring_ms(void)
     {
         f_adc = 1.0f;
     }
-    return (uint32_t)ceilf(1000.0f * (float)ADC_BUFFER_LENGTH / f_adc) + 2u;
+    return (uint32_t)ceilf(1000.0f * (float)ADC_STORE_LIVE_ROWS / f_adc) + 2u;
 }
 
 /*
@@ -174,7 +155,7 @@ uint32_t ADC_ring_ms(void)
  * FPU is single precision only, and summing in double made every pass a burst
  * of software-emulated arithmetic. A decoded sample is at most 2^17 in
  * magnitude, so the sum cannot overflow before 2^46 samples, about 46 years of
- * windows at 48 kHz: no limit on ADC_BUFFER_LENGTH or `windows` in practice.
+ * windows at 48 kHz: no limit on the ring length or `windows` in practice.
  * CM7 keeps writing while the ring is read; a row from either side of the
  * write index is still a valid sample of the same input, which is all a mean
  * needs. Blocking: call from a task.
@@ -193,18 +174,18 @@ void ADC_mean_counts(float *out, uint32_t windows)
             vTaskDelay(gap);
         }
 
-        for (uint32_t row = 0; row < ADC_BUFFER_LENGTH; row++)
+        for (uint32_t row = 0; row < ADC_STORE_LIVE_ROWS; row++)
         {
             for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
             {
-                total[ch] += ADC_buff[row][ch];
+                total[ch] += LIVE_ROWS[row].ch[ch];
             }
         }
     }
 
     // Divide in double: a total past 2^24 does not fit a float's mantissa.
     // Eight divides, so the software emulation costs nothing here.
-    const double n = (double)windows * (double)ADC_BUFFER_LENGTH;
+    const double n = (double)windows * (double)ADC_STORE_LIVE_ROWS;
     for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
     {
         out[ch] = (float)((double)total[ch] / n);

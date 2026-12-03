@@ -38,6 +38,7 @@
 
 #include "printf.h"
 #include "shared_data.h"
+#include "adc_store_cli.h"
 #include "ad7606c_params.h"
 #include "adc_cal.h"
 
@@ -147,6 +148,7 @@ void vRegisterApplicationCLICommands( void )
     FreeRTOS_CLIRegisterCommand( &GeneralStateRead );
     FreeRTOS_CLIRegisterCommand( &GeneralStateReadString );
     vRegisterTaskStats_CLICommands();
+    vRegisterAdcStore_CLICommands();
 
     if (SD_card_detected == 1)
     {

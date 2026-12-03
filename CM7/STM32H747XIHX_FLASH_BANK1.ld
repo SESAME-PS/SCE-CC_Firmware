@@ -56,9 +56,10 @@ MEMORY
   RAM_ADC     (xrw) : ORIGIN = 0x10000000, LENGTH = 256K  /* This includes SRAM1 and SRAM2 (shared between cores) */
   /* RAM_D3    (xrw) : ORIGIN = 0x38000000, LENGTH = 64K   /* This is SRAM4 - Used by CM4*/
   DTCMRAM     (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
+  AXI_SHARED  (rw)  : ORIGIN = 0x2407C000, LENGTH = 16K   /* ADC store ping-pong + control area, shared with CM4 (adc_store.h) */
   ITCMRAM_ISR (xrw) : ORIGIN = 0x00000000, LENGTH = 1K    /* This is used for the interrupt vector table, to be copied by user*/
   ITCMRAM     (xrw) : ORIGIN = 0x00000000 + 1K, LENGTH = 64K - 1K /* all the ramaining code goes here */
-  SDRAM       (rw)  : ORIGIN = 0xC0000000, LENGTH = 8M     /* External SRAM attached to the controller on the PORTENTA H7 (shared between cores) */
+  SDRAM       (rw)  : ORIGIN = 0xC0100000, LENGTH = 1M     /* External SDRAM for CM7; CM4 has 0xC0000000 (1M), the ADC ring 0xC0200000 (6M), see adc_store.h */
 }
 
 /* Sections */
@@ -286,6 +287,13 @@ SECTIONS
     PROVIDE_HIDDEN (__sdram_end = .);
   } >SDRAM
 
+  /* ADC store: ping-pong and control area shared by both cores, at the same
+   * address in both linker scripts (Common/header/adc_store.h). */
+  .adc_store (NOLOAD):
+  {
+    KEEP (*(.adc_store))
+  } >AXI_SHARED
+
   /* Remove information from the compiler libraries */
   /DISCARD/ :
   {
@@ -296,3 +304,10 @@ SECTIONS
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }
+
+/* ADC store layout (Common/header/adc_store.h): the shared AXI block sits where
+ * both cores expect it, and the general SDRAM area stays clear of the ADC ring
+ * at 0xC0200000. */
+ASSERT(ADDR(.adc_store) == 0x2407C000, ".adc_store must be at ADC_STORE_AXI_BASE")
+ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_SHARED), "RAM overlaps the shared ADC store")
+ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0200000, "general SDRAM overlaps the ADC ring")

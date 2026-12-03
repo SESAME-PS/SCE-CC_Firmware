@@ -160,7 +160,8 @@ static void prvLoggerTask( void *pvParameters )
             case logger_message_POLL:
 				if ( (REGS.byName.LOGGER_STATE == logger_state_ON) || (REGS.byName.LOGGER_STATE == logger_state_POSTMORTEM) )
                 {
-                    copy_ADC_sample((uint16_t *) logger_buff[logger_index]);
+                    // Dead path (the logger task is never created). Captures will
+                    // come from the ADC store (adc_store.h) in the capture-engine spec.
                     logger_index++;
                     if (logger_index == LOGGER_BUFFER_LENGTH)
                     {

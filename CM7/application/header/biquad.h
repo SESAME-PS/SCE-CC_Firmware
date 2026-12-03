@@ -45,7 +45,7 @@
  *   on a host and its behaviour can be measured rather than argued about - see
  *   Documents_Tools/feedback_filter_test/. Where an instance is shared across
  *   contexts, that is the caller's problem and the caller solves it the way
- *   Common/header/ADC_data.h describes. A `volatile` instance would only force
+ *   Common/header/adc_store.h describes. A `volatile` instance would only force
  *   every coefficient back through memory on each access and defeat keeping them
  *   in FPU registers, while providing none of the ordering that actually matters.
  *

@@ -64,7 +64,7 @@
 #include "ana_board.h"
 #include "ADC.h"
 
-#define CAL_WINDOWS             8u      /* ring passes averaged per measurement */
+#define CAL_WINDOWS             16u     /* ring passes averaged per measurement (16 x 500 rows) */
 #define CAL_SWITCH_MS           300u    /* ADC board task apply (100 ms) + first settling */
 #define CAL_CONFIG_TIMEOUT_MS   1000u   /* for CM7 to handle one configure pass */
 #define SETTLE_PERIOD_MS        50u     /* settling checks no closer than this */

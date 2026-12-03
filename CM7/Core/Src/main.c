@@ -62,7 +62,6 @@ extern const uint32_t _siisr_vector; /* start of the vector table in flash */
 extern const uint32_t _sisr_vector;  /* start of isr vector in ITCM */
 extern const uint32_t _eisr_vector; /* end of the vector table in ITCM */
 
-unsigned char sdram_data[1000] __attribute__((section(".sdram")));
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -106,8 +105,8 @@ int main(void)
 /* USER CODE END Boot_Mode_Sequence_0 */
 
   /* MPU Configuration--------------------------------------------------------*/
-  // TODO: Move MPU config to CM4
-  // MPU_Config();
+  // Block speculative reads of the unused external areas and make SDRAM Normal memory.
+  MPU_Config();
 
 /* USER CODE BEGIN Boot_Mode_Sequence_1 */
   
@@ -387,7 +386,24 @@ void MPU_Config(void)
   MPU_InitStruct.IsBufferable = MPU_ACCESS_NOT_BUFFERABLE;
 
   HAL_MPU_ConfigRegion(&MPU_InitStruct);
-  /* Enables the MPU */
+
+  /* Region 1 overrides region 0 for the SDRAM (0xC0000000, 8 MB): Normal,
+   * non-cacheable, shareable, no execute. The ADC store's MDMA writes it and
+   * CM4 reads it, so it must never be cached here. */
+  MPU_InitStruct.Enable = MPU_REGION_ENABLE;
+  MPU_InitStruct.Number = MPU_REGION_NUMBER1;
+  MPU_InitStruct.BaseAddress = 0xC0000000;
+  MPU_InitStruct.Size = MPU_REGION_SIZE_8MB;
+  MPU_InitStruct.SubRegionDisable = 0x00;
+  MPU_InitStruct.TypeExtField = MPU_TEX_LEVEL1;
+  MPU_InitStruct.AccessPermission = MPU_REGION_FULL_ACCESS;
+  MPU_InitStruct.DisableExec = MPU_INSTRUCTION_ACCESS_DISABLE;
+  MPU_InitStruct.IsShareable = MPU_ACCESS_SHAREABLE;
+  MPU_InitStruct.IsCacheable = MPU_ACCESS_NOT_CACHEABLE;
+  MPU_InitStruct.IsBufferable = MPU_ACCESS_NOT_BUFFERABLE;
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /* Enables the MPU; everything not covered keeps the default map */
   HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
 
 }

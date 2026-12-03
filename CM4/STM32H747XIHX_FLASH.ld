@@ -46,10 +46,11 @@ MEMORY
 {
   FLASH     (rx)  : ORIGIN = 0x08100000, LENGTH = 1024K - 256K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   CM7_FLASH (rx)  : ORIGIN = 0x081C0000, LENGTH = 128K          /* The second to last 128Kbytes are used to store CM7 program */
-  RAM       (xrw) : ORIGIN = 0x24008000, LENGTH = 480K          /* Memory is divided. Actual start is 0x24000000 and actual length is 512K (AXI RAM) */ 
+  RAM       (xrw) : ORIGIN = 0x24008000, LENGTH = 464K          /* AXI RAM 0x24000000-0x2407FFFF: CM7 has the first 32K, the ADC store the last 16K */
+  AXI_SHARED (rw)  : ORIGIN = 0x2407C000, LENGTH = 16K           /* ADC store ping-pong + control area, shared with CM7 (adc_store.h) */
   RAM_S3    (xrw) : ORIGIN = 0x30040000, LENGTH = 32K           /* This includes SRAM3 */
   RAM_ADC   (xrw) : ORIGIN = 0x30000000, LENGTH = 256K          /* This includes SRAM1 and SRAM2 (shared between cores) */
-  SDRAM     (rw)  : ORIGIN = 0xC0000000, LENGTH = 8M            /* External SRAM attached to the controller on the PORTENTA H7 (shared between cores) */
+  SDRAM     (rw)  : ORIGIN = 0xC0000000, LENGTH = 1M            /* External SDRAM for CM4; CM7 has 0xC0100000 (1M), the ADC ring 0xC0200000 (6M), see adc_store.h */
 }
 
 /* Define output sections */
@@ -205,6 +206,13 @@ SECTIONS
     PROVIDE_HIDDEN (__sdram_end = .);
   } >SDRAM
 
+  /* ADC store: ping-pong and control area shared by both cores, at the same
+   * address in both linker scripts (Common/header/adc_store.h). */
+  .adc_store (NOLOAD):
+  {
+    KEEP (*(.adc_store))
+  } >AXI_SHARED
+
   .cm7_code :
   {
   cm7_code_start = .;
@@ -226,4 +234,9 @@ SECTIONS
 /* Parameters are stored in the external QSPI flash (flash_store.c), not here. */
 ASSERT(ORIGIN(FLASH) + LENGTH(FLASH) <= ORIGIN(CM7_FLASH), "CM4 image overlaps the CM7 image")
 
-
+/* ADC store layout (Common/header/adc_store.h): the shared AXI block sits where
+ * both cores expect it, and the general SDRAM area stays clear of the ADC ring
+ * at 0xC0200000. */
+ASSERT(ADDR(.adc_store) == 0x2407C000, ".adc_store must be at ADC_STORE_AXI_BASE")
+ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_SHARED), "RAM overlaps the shared ADC store")
+ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0200000, "general SDRAM overlaps the ADC ring")

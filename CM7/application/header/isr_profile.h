@@ -78,8 +78,8 @@ extern volatile isr_profile_stat_t g_prof_mod_latency;
  * not add those to it when totalling, they are already inside. */
 extern volatile isr_profile_stat_t g_prof_dma1_s0;
 
-/* Copying one row into ADC_buff and publishing the index, inside the above.
- * Was a spin on a hardware semaphore until that was removed; see ADC_data.h. */
+/* Decoding one row into the ADC store ping-pong, publishing the index and, at
+ * the end of a half, starting the block copy; inside the above. */
 extern volatile isr_profile_stat_t g_prof_sample_publish;
 
 /* Stepping the anti-alias biquad on all ADC_CHANNELS, inside g_prof_dma1_s0 and

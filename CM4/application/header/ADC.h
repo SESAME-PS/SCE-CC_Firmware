@@ -22,11 +22,10 @@ extern volatile float    ADC_I_GUN_scale;
 
 void  init_ADC(void);
 
-void  copy_ADC_sample(uint16_t * address);
 
 float read_ADC(uint32_t channel, uint32_t average_samples);
 
-/* Volts per count of a decoded ADC_buff sample on `channel`, for the range the
+/* Volts per count of a decoded ADC store sample on `channel`, for the range the
  * chip is actually running that channel at. A table lookup; the table is
  * rebuilt by ADC_RefreshScaling(). */
 float ADC_volts_per_lsb(uint32_t channel);

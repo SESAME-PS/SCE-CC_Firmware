@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "application_config.h"
+#include "adc_store.h"
 #include "dsParameters.h"
 #include "dsRegisters.h"
 
@@ -93,7 +94,7 @@ bool value_check_parameter(uint16_t address, uint32_t value)
         return isfinite(as_float(value));
     }
 
-    // ADC channels that index ADC_buff, logger_buff, ADC_OFFSET and ADC_GAIN
+    // ADC channels that index the ADC store rows, logger_buff, ADC_OFFSET and ADC_GAIN
     // (ADC.c read_ADC, logger.c). The DAC*_FB channels are unused.
     if ((address == PAR_WORD(I_PS_ADC_CH)) ||
         (address == PAR_WORD(V_PS_ADC_CH)) ||
@@ -102,10 +103,10 @@ bool value_check_parameter(uint16_t address, uint32_t value)
         return value < ADC_CHANNELS;
     }
 
-    // read_ADC() divides by it and walks that many rows of ADC_buff.
+    // read_ADC() divides by it and walks that many rows of the live ping-pong.
     if (address == PAR_WORD(ADC_AVERAGE_SAMPLES))
     {
-        return (value >= 1u) && (value <= ADC_BUFFER_LENGTH);
+        return (value >= 1u) && (value <= ADC_STORE_LIVE_ROWS);
     }
 
     return true;

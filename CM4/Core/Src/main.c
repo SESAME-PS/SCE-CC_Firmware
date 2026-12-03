@@ -63,6 +63,7 @@
 #include "sdcard_logger.h"
 
 #include "shared_data.h"
+#include "adc_store.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -95,7 +96,6 @@ extern  const char * cm7_code_start; /* section containing CM4 Code */
 
 volatile uint32_t SD_card_detected;
 
-unsigned char sdram_data[1000] __attribute__((section(".sdram")));
 
 // a persistent indicator for power on reset after applying power for the first time
 uint32_t resetDetectFlag __attribute__( (section( ".noinit_data" ) ) );
@@ -107,6 +107,7 @@ uint32_t resetDetectFlag __attribute__( (section( ".noinit_data" ) ) );
 
 void SystemClock_Config(void);
 void PeriphCommonClock_Config(void);
+static void MPU_Config_SDRAM(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -309,6 +310,8 @@ int main(void)
   // one. Config is seeded and the ready flag is published later (see below), once
   // dsInitialize() has populated PARS.
   shared_data_init();
+  // The ADC store's ping-pong and indices too (NOLOAD, like the shared block).
+  adc_store_clear();
 
   #if defined (CM7_BOOT_COMBINED_FLASH)
     #pragma message "CM7 booting from Combined Flash with CM4, the linker script will set the address of the vector table and the startup code will copy the code as needed"
@@ -341,6 +344,9 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
+  // SDRAM must be Normal memory before anything touches it (MX_FMC_Init, below).
+  MPU_Config_SDRAM();
+
   /* Enable oscillator pin */
   __HAL_RCC_GPIOH_CLK_ENABLE();
   GPIO_InitTypeDef  gpio_osc_init_structure;
@@ -634,6 +640,31 @@ void PeriphCommonClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+/* SDRAM (0xC0000000, 8 MB) as Normal, non-cacheable, shareable, no execute.
+ * The default memory map makes it Device memory, where unaligned accesses
+ * fault. Everything else keeps the default map (PRIVDEFENA). */
+static void MPU_Config_SDRAM(void)
+{
+  MPU_Region_InitTypeDef r = {0};
+
+  HAL_MPU_Disable();
+
+  r.Enable           = MPU_REGION_ENABLE;
+  r.Number           = MPU_REGION_NUMBER0;
+  r.BaseAddress      = 0xC0000000;
+  r.Size             = MPU_REGION_SIZE_8MB;
+  r.SubRegionDisable = 0x00;
+  r.TypeExtField     = MPU_TEX_LEVEL1;          // TEX=1, C=0, B=0: Normal, non-cacheable
+  r.AccessPermission = MPU_REGION_FULL_ACCESS;
+  r.DisableExec      = MPU_INSTRUCTION_ACCESS_DISABLE;
+  r.IsShareable      = MPU_ACCESS_SHAREABLE;
+  r.IsCacheable      = MPU_ACCESS_NOT_CACHEABLE;
+  r.IsBufferable     = MPU_ACCESS_NOT_BUFFERABLE;
+  HAL_MPU_ConfigRegion(&r);
+
+  HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
+}
+
 void vApplicationMallocFailedHook( void )
 {
     /* Called if a call to pvPortMalloc() fails because there is insufficient

@@ -30,7 +30,6 @@ void  init_SPI(void);
  * from thread context only - the housekeeping poll. */
 void  ADC_ServiceConfigRequest(void);
 
-void  copy_ADC_sample(uint16_t * address);
 
 /* The anti-alias filtered measurement for a channel, in Volts at the ADC input,
  * with CM4's offset and gain calibration applied.

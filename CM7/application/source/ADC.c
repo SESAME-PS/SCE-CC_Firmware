@@ -23,18 +23,19 @@
 #include "shared_data.h"
 #include "isr_profile.h"
 #include "pwm.h"
+#include "adc_store.h"
+#include "adc_store_cm7.h"
 
 /* shared_data.h keeps its own channel count so it does not have to pull in
  * application_config.h. This is where the two are actually tied together. */
 _Static_assert(ADC_CHANNELS == SHARED_ADC_CHANNELS,
                "SHARED_ADC_CHANNELS must match ADC_CHANNELS");
+_Static_assert(ADC_CHANNELS == ADC_STORE_CHANNELS,
+               "ADC_STORE_CHANNELS must match ADC_CHANNELS");
 
-/* Orders the sample stores before the index store that publishes them. Spelled
- * out rather than using CMSIS __DMB() to match Common/Src/shared_data.c and
- * CM7/application/source/waveform.c, and to keep the include set light.
- *
- * This replaced a hardware semaphore around the index update. See ADC_data.h
- * for why no lock is needed and why this barrier is. */
+/* Orders the sample stores before the index store that publishes them (see
+ * adc_store.h). Spelled out rather than CMSIS __DMB() to match
+ * Common/Src/shared_data.c and waveform.c. */
 #define ADC_PUBLISH_DMB()  __asm volatile ("dmb 0xF" ::: "memory")
 
 /* ---------------------------------------------------------------------------
@@ -52,8 +53,8 @@ _Static_assert(ADC_CHANNELS == SHARED_ADC_CHANNELS,
  *   read_ADC(), which the regulator only ever calls from Regulator_Update(),
  *   which Regulator_OnAdcSample() dispatches from that same handler. There is no
  *   second context, so there is nothing to order and nothing to protect - the
- *   concurrency argument in ADC_data.h is about ADC_buff, which CM4 reads, and
- *   does not apply to these.
+ *   cross-core publishing rule in adc_store.h is about the ping-pong, which CM4
+ *   reads, and does not apply to these.
  *
  *   The one exception is ADC_PrimeFilters(), which runs in thread context from
  *   Regulator_Enable(). It masks the ADC interrupt for the few hundred
@@ -113,9 +114,13 @@ static volatile uint32_t  ADC_reading[ADC_CHANNELS] __attribute__((section(".ram
 // must send all 1s in order for AD7606C to stay in ADC mode, must be polaced in DMA accessible memory
 uint32_t dummyData[8] __attribute__((section(".ram_data")));
 
-// buff_index and ADC_buff (the CM7<->CM4 shared ADC buffer) are defined in the
-// common header so both cores use one identical definition, see ADC_data.h.
-#include "ADC_data.h"
+// Live position in the ADC store ping-pong (adc_store.h), owned by the ADC ISR:
+// the row the next reading goes to (0..ADC_STORE_LIVE_ROWS-1), and readings since boot.
+static uint32_t m_live_pos;
+static uint32_t m_live_count;
+
+// The ping-pong as one flat ring of ADC_STORE_LIVE_ROWS readings.
+#define LIVE_ROWS   ((volatile adc_reading_t *)ADC_STORE.pingpong)
 
 static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t DstAddress, uint32_t DataLength);
 
@@ -151,83 +156,54 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 // void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
 {
-    /* ADC Receive completed 
-       increment buffer counter in preparation for next ADC reading */
-    
-    // Everything that touches the shared buffer, bracketed together: this used
-    // to be dominated by a spin on a hardware semaphore that CM4 could hold for
-    // tens of microseconds inside this priority-1 interrupt.
+    // One reading has arrived in ADC_reading[]. The shared-memory part (decode
+    // into the ping-pong, publish) is profiled on its own as the publish site.
     ISR_PROFILE_SCOPE(publish_profile);
-
-    // The row being filled, read once. It is also the row the filter reads back
-    // below, after this row has been published.
-    const uint16_t row = buff_index;
 
     // Decode each channel by its range: sign-extend two's complement for the
     // bipolar/differential ranges, pass straight binary through for unipolar
-    // ones. Branch-free - see m_sign_bit.
+    // ones (branch-free, see m_sign_bit). Kept in locals: they feed the filters
+    // below, so the row is never read back from shared memory.
+    int32_t counts[ADC_CHANNELS];
+    volatile adc_reading_t *row = &LIVE_ROWS[m_live_pos];
+
     for (int16_t i = 0; i < ADC_CHANNELS; i++)
     {
         const uint32_t raw = ADC_reading[i] & AD7606C_CODE_MASK;
         const uint32_t m   = m_sign_bit[i];
-        ADC_buff[row][i] = (int32_t)(raw ^ m) - (int32_t)m;
+        counts[i]   = (int32_t)(raw ^ m) - (int32_t)m;
+        row->ch[i]  = counts[i];
     }
 
-    // Publish the row by advancing the index.
-    //
-    // No lock. CM7 is the only writer of buff_index and CM4 only ever reads it,
-    // a naturally aligned 16-bit object, so that read is single-copy atomic and
-    // cannot tear - a mutex between one writer and one atomic reader excludes
-    // nothing. The semaphore that used to be here did not protect the sample
-    // data either: CM4 reads ADC_buff outside it. See ADC_data.h.
-    //
-    // The barrier is NOT optional, and is the one thing the semaphore was
-    // genuinely providing - by accident, because its register access sat
-    // between these two stores. `volatile` orders the compiler, not the M7's
-    // store buffer. Without this, CM4 could see an index pointing at a row that
-    // is still being written.
-    uint16_t next = buff_index + 1u;
-    if (next >= ADC_BUFFER_LENGTH)
-    {
-        next = 0u;
-    }
-
+    // Publish: the row first, a barrier, then the index. No lock: CM7 is the
+    // only writer and CM4 reads each 32-bit index in one access (adc_store.h).
+    // The barrier is required - `volatile` orders the compiler, not the M7
+    // store buffer.
     ADC_PUBLISH_DMB();
+    ADC_STORE.ctrl.live_pos   = m_live_pos;
+    ADC_STORE.ctrl.live_count = ++m_live_count;
 
-    // Single store, so the index never transiently holds an out-of-range value
-    // the way an increment-then-wrap does. The same commit-by-publishing-an-
-    // index pattern as the control loop -> modulator handoff in pwm.c.
-    buff_index = next;
+    // Advance; remember whether this reading completed a ping-pong half.
+    const uint32_t this_pos  = m_live_pos;
+    const uint32_t next      = this_pos + 1u;
+    const bool     half_full = ((next % ADC_STORE_READINGS) == 0u);
+    m_live_pos = (next >= ADC_STORE_LIVE_ROWS) ? 0u : next;
 
     ISR_PROFILE_SCOPE_END(publish_profile, g_prof_sample_publish);
 
-    // Anti-alias the feedback, one section per channel, one sample at a time.
-    //
-    // AFTER the publish above, deliberately. The raw ring's publication has
-    // ordering guarantees to CM4 and is profiled as its own site; interleaving
-    // new work into it would blur both. Nothing here touches shared memory.
-    //
-    // On all ADC_CHANNELS rather than only the regulator's two: eight channels
-    // cost 148 instructions and two cost about 40, against a 588-cycle handler
-    // and a 64,000-cycle deadline, so a per-channel enable would buy a branch in
-    // the interrupt and a configuration surface for nothing measurable.
+    // Anti-alias the feedback, one section per channel, one sample at a time,
+    // on all channels (148 instructions for eight against a 64,000-cycle
+    // deadline: a per-channel enable would buy a branch for nothing).
     //
     // Raw counts in, filtered counts out - the gain and offset calibration stays
     // in read_ADC(). Filtering calibrated volts would let a coefficient CM4
     // publishes step the filter's state, which is a transient injected into the
     // feedback by a housekeeping write.
-    //
-    // The sign-extended row is read back out of ADC_buff rather than carried in
-    // locals from the publish loop above. That is eight volatile loads, and they
-    // are deliberate: keeping the values live across the barrier would put eight
-    // more registers in flight through the publication and blur the boundary
-    // between the two profiled sites. The loads are inside the 148 instructions
-    // this loop is budgeted at.
     ISR_PROFILE_SCOPE(filter_profile);
 
     for (int16_t i = 0; i < ADC_CHANNELS; i++)
     {
-        m_filtered_counts[i] = biquad_step(&m_filter[i], (float)ADC_buff[row][i]);
+        m_filtered_counts[i] = biquad_step(&m_filter[i], (float)counts[i]);
     }
 
     ISR_PROFILE_SCOPE_END(filter_profile, g_prof_adc_filter);
@@ -236,13 +212,22 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     // Regulator_Update() once every M samples (M = SHARED.regulation_divider,
     // set by CM4). Runs here in the DMA-complete ISR context.
     Regulator_OnAdcSample();
+
+    // A full half goes to the store (MDMA copy to SDRAM) last, so the loop
+    // above is never delayed by it. Once every ADC_STORE_READINGS readings.
+    if (half_full)
+    {
+        adc_store_half_complete(this_pos / ADC_STORE_READINGS);
+    }
 }
 
 static void init_SPI_ADC(void)
 {    
     
-    // initialize ADC buffer
-    memset((void *)ADC_buff, 0x00, sizeof(ADC_buff));
+    // Start the ADC store: ping-pong position, control area, MDMA (adc_store_cm7.c).
+    m_live_pos   = 0u;
+    m_live_count = 0u;
+    adc_store_start();
     memset((void *)ADC_reading, 0x00, sizeof(ADC_reading));
     
     // Initialize dummyData with all 0xFFFFFFFF
@@ -250,8 +235,6 @@ static void init_SPI_ADC(void)
       dummyData[i] = 0xFFFFFFFF;
     }
     
-    buff_index = 0;
-
     // Load the feedback filters with the corner the DEFAULT regulation divider
     // pairs with - the F_ADC/32 entry at the default M of 4, 234.4 Hz at the
     // default sample rate. The regulator installs the corner actually wanted as
@@ -527,28 +510,10 @@ void ADC_ServiceConfigRequest(void)
   SHARED.adc_config_handled = request;
 }
 
-void  copy_ADC_sample(uint16_t * address)
-{
-    int32_t buff_end = buff_index - 1;
-	if (buff_end < 0 )
-    {
-        buff_end = ADC_BUFFER_LENGTH - 1;
-    }
-    
-    memcpy(address, (void *)ADC_buff[buff_end], ADC_TOTAL_SAMPLE_LENGTH);
-}
-
 int32_t read_ADC_raw_count(uint32_t channel)
 {
-    // The newest COMPLETE row is the one before the write index - see ADC_data.h.
-    int32_t buff_end = buff_index - 1;
-
-    if (buff_end < 0)
-    {
-        buff_end = ADC_BUFFER_LENGTH - 1;
-    }
-
-    return ADC_buff[buff_end][channel];
+    // Newest complete reading in the ping-pong.
+    return LIVE_ROWS[ADC_STORE.ctrl.live_pos].ch[channel];
 }
 
 biquad_corner_t ADC_FilterCorner(void)
