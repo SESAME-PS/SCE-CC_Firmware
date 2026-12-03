@@ -56,7 +56,7 @@ MEMORY
   RAM_ADC   (xrw) : ORIGIN = 0x10000000, LENGTH = 256K  /* This includes SRAM1 and SRAM2 (shared between cores) */
   /* RAM_D3    (xrw) : ORIGIN = 0x38000000, LENGTH = 64K   /* This is SRAM4 - Used by CM4*/
   DTCMRAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
-  AXI_SHARED  (rw)  : ORIGIN = 0x2407C000, LENGTH = 16K   /* ADC store ping-pong + control area, shared with CM4 (adc_store.h) */
+  AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM4 (shared_data.h, adc_store.h) */
   ITCMRAM_ISR (xrw) : ORIGIN = 0x00000000, LENGTH = 1K    /* This is used for the interrupt vector table, to be copied by user*/
   ITCMRAM     (xrw) : ORIGIN = 0x00000000 + 1K, LENGTH = 64K - 1K /* all the ramaining code goes here */
   SDRAM       (rw)  : ORIGIN = 0xC0100000, LENGTH = 1M     /* External SDRAM for CM7; CM4 has 0xC0000000 (1M), the ADC ring 0xC0200000 (6M), see adc_store.h */
@@ -230,9 +230,9 @@ SECTIONS
   } >RAM_ADC
 
   /* Cross-core shared 32-bit register block (see Common/header/shared_data.h).
-     Placed right after .adc_data in the shared RAM_ADC region so it lands at the
-     same physical address for both cores. */
-  .shared_data (NOLOAD):
+     Fixed address at the start of AXI_SHARED, the same for both cores
+     (SHARED_DATA_BASE); the ADC store follows at 0x2407C000. */
+  .shared_data 0x2407B000 (NOLOAD):
   {
     . = ALIGN(32);
     PROVIDE_HIDDEN (__shared_data_start = .);
@@ -240,7 +240,7 @@ SECTIONS
     KEEP (*(.shared_data*))
     . = ALIGN(32);
     PROVIDE_HIDDEN (__shared_data_end = .);
-  } >RAM_ADC
+  } >AXI_SHARED
 
   /* Uninitialized data section into "RAM" Ram type memory */
   . = ALIGN(4);
@@ -289,7 +289,7 @@ SECTIONS
 
   /* ADC store: ping-pong and control area shared by both cores, at the same
    * address in both linker scripts (Common/header/adc_store.h). */
-  .adc_store (NOLOAD):
+  .adc_store 0x2407C000 (NOLOAD):
   {
     KEEP (*(.adc_store))
   } >AXI_SHARED
@@ -309,5 +309,7 @@ SECTIONS
  * both cores expect it, and the general SDRAM area stays clear of the ADC ring
  * at 0xC0200000. */
 ASSERT(ADDR(.adc_store) == 0x2407C000, ".adc_store must be at ADC_STORE_AXI_BASE")
-ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_SHARED), "RAM overlaps the shared ADC store")
+ASSERT(ADDR(.shared_data) == 0x2407B000, ".shared_data must be at SHARED_DATA_BASE")
+ASSERT(ADDR(.shared_data) + SIZEOF(.shared_data) <= ADDR(.adc_store), ".shared_data overlaps the ADC store")
+ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_SHARED), "RAM overlaps the shared AXI block")
 ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0200000, "general SDRAM overlaps the ADC ring")

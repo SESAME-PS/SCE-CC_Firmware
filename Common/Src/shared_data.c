@@ -3,8 +3,8 @@
  *
  * Single definition of the cross-core shared register block. Compiled by both
  * the CM7 and CM4 projects; each build places its own SHARED instance in the
- * ".shared_data" section, which both linker scripts map to the same physical
- * shared SRAM. See shared_data.h for the concurrency rationale and rules.
+ * ".shared_data" section, which both linker scripts place at the same address
+ * (SHARED_DATA_BASE, AXI SRAM). See shared_data.h for the concurrency rationale and rules.
  *
  * Created: 21/7/2026
  *  Author: Sofian.jafar

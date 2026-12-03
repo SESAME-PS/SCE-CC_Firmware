@@ -1,0 +1,290 @@
+# Spec: memory layout improvements
+
+**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. M0 and M1 are done. M2 is dropped (6.2). M3–M6 are open.
+
+How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
+
+Base: branch `adc/sdram-storage`, commit 59cb497 (ADC SDRAM store). The current layout is in [../memory_map.html](../memory_map.html).
+
+## 1. Scope
+
+| Item | Subject | Result in this spec |
+|---|---|---|
+| 1 | Move the `SHARED` register block from D2 SRAM1 to D1 AXI SRAM. Make the CM7 hot path cheaper. | Target M1 (M2 dropped) |
+| 2 | Move the CM4 RAM (`.data`, `.bss`, FreeRTOS heap, stack) from AXI SRAM to D2 SRAM1–3. | Target M4 |
+| 3 | Evaluate the 96 KB `ucNetworkPackets` buffer and the Ethernet buffer placement. | Section 4 (evaluation), target M3 |
+| 4 | Smaller observations: ITCM, DTCM, CM7 AXI area, ASSERTs, stale regions, cache rules, free memory. | Section 5, target M5 |
+
+## 2. Facts (measured or read from the code, 2026-12-03)
+
+### 2.1 Current RAM use
+
+| Region | Address | Size | Content today |
+|---|---|---|---|
+| CM7 ITCM | 0x0000_0400 | 63 KB | CM7 code, 42.8 KB (`_sitcm`..`_eitcm` = 0x400..0xAB0C) |
+| CM7 DTCM | 0x2000_0000 | 128 KB | `.data` 0x230 + `.bss` 0xFC4 = 4.6 KB, plus stack |
+| AXI, CM7 `RAM` | 0x2400_0000 | 32 KB | `.ram_data` 0x60 (96 B): `ADC_reading[8]` (DMA1 target), 8 B from `AD7606.o` |
+| AXI, CM4 `RAM` | 0x2400_8000 | 464 KB | `.data` 0x328, `.ethernet_data` 0x18240, `.bss` 0x37C60 (includes `ucHeap` 0x32000), heap/stack reserve 0x600 |
+| AXI, `AXI_SHARED` | 0x2407_C000 | 16 KB | `ADC_STORE` (ping-pong 16 000 B + control 128 B) |
+| D2 SRAM1 (`RAM_ADC`) | 0x3000_0000 (CM7 alias 0x1000_0000) | 256 KB | `SHARED`, 480 B. The rest is free. |
+| D2 SRAM3 (`RAM_S3`, CM4 only) | 0x3004_0000 | 32 KB | nothing |
+| D3 SRAM4 | 0x3800_0000 | 64 KB | nothing |
+| SDRAM | 0xC000_0000 | 8 MB | CM4 1 MB, CM7 1 MB, ADC ring 6 MB |
+
+### 2.2 `SHARED` use in the CM7 hot path
+
+- **`read_ADC()`** (`CM7/application/source/ADC.c:616`) loads `SHARED.adc_gain[ch]` and `SHARED.adc_offset[ch]`. `Regulator_Update` calls it for 2 channels, so 4 D2 loads in each regulator pass (12 kHz).
+- **`Regulator_Update()`** (`CM7/application/source/regulator.c:370-384`) does 9 telemetry stores to `SHARED` in each pass.
+- **`Regulator_ApplyConfig()`** reads the configuration at 100 Hz from the CM7 main loop (`CM7/Core/Src/main.c:246`). This is not in the hot path.
+- **CM4 readers of the telemetry:** only `supervisor.c:127-130` (`vout_measured`, `vin_measured`, `duty_applied`, `error`) at 100 Hz. `vout_measured` feeds `REGS.V_PS_MEAS` and the V_PS interlock (`supervisor.c:262`). No other CM4 code reads the per-pass telemetry.
+- **CM4 writer of gain/offset:** `supervisor.c:234-235`, from `PARS`.
+- CM7 reaches D2 through the D1-to-D2 bus bridge. Caches are off, so each access goes on the bus.
+
+### 2.3 Network stack
+
+- **Buffer scheme:** `BufferAllocation_2.o` is linked (`CM4/Release_Combined/objects.list:112`). The heap is `heap_4`, `configTOTAL_HEAP_SIZE` = 204 800 B.
+- **Configuration:** `ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS` 64, zero copy RX and TX, `ETH_RX_BUF_SIZE` = `ETH_TX_BUF_SIZE` = 1536, `ETH_TX_DESC_CNT` 16, `ETH_RX_DESC_CNT` 8, TCP RX and TX buffers 12 × MSS each. `iptraceFAILED_TO_OBTAIN_NETWORK_BUFFER()` is `configASSERT(0)`.
+- **`.ethernet_data`** (98 880 B) holds:
+  - `ucNetworkPackets[64 × 1536]` = 98 304 B (`NetworkInterface.c:1047`);
+  - `DMATxDscrTab` and `DMARxDscrTab`, 24 descriptors = 576 B.
+- **`ucNetworkPackets` is not used.** Only `vNetworkInterfaceAllocateRAMToBuffers()` touches it, and only `BufferAllocation_1` calls that function. `BufferAllocation_2` gets each buffer from the heap with `pvPortMalloc()`. The linker keeps the array because the script has `KEEP(*(.ethernet_data*))`.
+- **Heap use on the board** (`sys-stats`, bench, network idle): free 158 312 B, minimum ever 156 752 B. So the peak use was about 48 KB of 200 KB.
+
+### 2.4 D2 SRAM clocks
+
+- `RCC_AHB2ENR`, `RCC_C1_AHB2ENR` and `RCC_C2_AHB2ENR` read 0x200 / 0x0 / 0x200 on the board. The SRAM1EN, SRAM2EN and SRAM3EN bits (29–31) are 0 for both cores.
+- `SHARED` in SRAM1 works today. RM0399 says that these bits only "allocate" the SRAM to a core: the D2 domain then stays in DRun while that core runs. D2 is in DRun while CM4 runs, so the SRAMs are clocked.
+- The firmware does not set the bits, and the system file has no `DATA_IN_D2_SRAM` code.
+
+### 2.5 Measured CM7 ISR cost (reference for M1 and M2)
+
+CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](adc_sdram_storage.md)):
+
+| Site | Mean | Worst |
+|---|---|---|
+| publish | 173.1 | 234 |
+| filter | 159.2 | 260 |
+| DMA1_S0, whole interrupt | 703.7 | 924 (elapsed 1007) |
+
+The regulator was off for these values. M1 and M2 need a new reference with the regulator on.
+
+## 3. Requirements
+
+| ID | Requirement |
+|---|---|
+| R1 | `SHARED` has the same address on both cores, in D1 AXI SRAM. Both linker scripts `ASSERT` that address. |
+| R2 | The regulator pass does no load from shared memory for the ADC gain and offset. CM7 keeps a copy in DTCM. A CM4 change becomes active within 10 ms. |
+| R3 | The regulator telemetry in `SHARED` is written on each regulator pass, as today (decision D1, revised). The V_PS interlock gets the same data at the same 100 Hz rate. |
+| R4 | The CM4 RAM (`.data`, `.bss`, heap, stack, Ethernet descriptors) is in D2 SRAM1–3. CM4, DMA1 and the Ethernet DMA then use local D2 memory. |
+| R5 | No RAM holds an unused buffer. The 96 KB `ucNetworkPackets` array is removed, or it becomes the real buffer pool (decision D2). |
+| R6 | No network buffer request fails in the stress test of M3. The heap keeps a margin of 32 KB or more. |
+| R7 | Each linker region is used or removed. Each region comment is correct. Shared addresses are checked with `ASSERT` in both scripts. |
+| R8 | Caches stay off. A rule in `shared_data.h` and `adc_store.h` says that the shared areas must be non-cacheable in the MPU if the D-cache is enabled. |
+| R9 | Regulation, the ADC store and the network work as before. The per-sample ISR cost does not increase. |
+| R10 | Short comments on each new block (house rule). The memory map page shows the new layout before each commit. |
+
+## 4. Evaluation of item 3: network buffers
+
+### 4.1 What happens now
+
+```
+pxGetNetworkBufferWithDescriptor()      BufferAllocation_2
+  └─ pvPortMalloc(size + padding)  ──►  heap_4 (ucHeap, 200 KB, CM4 .bss)
+                                         ▲
+Ethernet RX DMA writes into  ────────────┘   (zero copy: the DMA fills a heap buffer)
+
+ucNetworkPackets[98 304 B]  ◄── only vNetworkInterfaceAllocateRAMToBuffers()
+                                 ◄── only called by BufferAllocation_1 (not linked)
+```
+
+The 96 KB array is dead memory. It also blocks item 2: the CM4 RAM is 329 KB with it, and D2 SRAM1–3 is 288 KB.
+
+### 4.2 Options
+
+| | A: keep BufferAllocation_2, remove the pool | B: BufferAllocation_1 with a static pool | C: no change |
+|---|---|---|---|
+| Buffers come from | heap_4, on demand | fixed pool, 1 536 B each | heap_4 (pool unused) |
+| RAM for buffers | heap only (peak use seen: 48 KB total heap use) | pool N × 1 536 B, plus a smaller heap | heap + 96 KB unused |
+| RAM saved | **98 304 B** | 0 with N = 64; 49 152 B with N = 32 and a smaller heap | 0 |
+| Allocation time | heap_4 search, short critical section | O(1), from a list | as A |
+| Fragmentation | possible with mixed sizes; heap_4 joins free blocks | none | as A |
+| Failure mode | heap empty → `configASSERT` | pool empty → `configASSERT` | as A |
+| Code change | linker script only (section 4.3) | swap the `.o` in the build, set N, size the heap | none |
+| Fits D2 with item 2 | yes, 231 KB of 288 KB | yes with N ≤ 32 | **no** |
+
+**Recommendation: A.** It removes the 96 KB with a one-line linker change and no middleware change. The heap already carries the buffers today, so the run-time behaviour does not change. Use B only if the stress test of M3 shows fragmentation or a heap margin below 32 KB.
+
+### 4.3 How to remove the pool in option A
+
+- In `CM4/STM32H747XIHX_FLASH.ld`, change `KEEP(*(.ethernet_data*))` to `*(.ethernet_data*)`. With `--gc-sections`, the linker then drops the unreferenced `ucNetworkPackets`. The descriptors stay, because the driver uses them.
+- Do not edit `NetworkInterface.c` (it is middleware). If a later middleware update needs the pool, the map check of M3 shows it.
+
+### 4.4 Where the Ethernet DMA memory goes
+
+| Placement | Path for the Ethernet DMA | Comment |
+|---|---|---|
+| AXI SRAM (today) | D2 → D1 bridge → AXI | crosses the bridge; competes with CM7 and MDMA on the AXI matrix |
+| **D2 SRAM1–3 (with item 2)** | D2 AHB matrix, local | shortest path; no CM7 traffic there after item 1 |
+| SRAM3 only (CubeMX example layout) | local | 32 KB holds the descriptors and up to 20 buffers; only useful with option B |
+| D3 SRAM4 | D2 → D3 bus | no gain; leave SRAM4 free |
+
+**Recommendation:** keep the descriptors in `.ethernet_data` inside the CM4 RAM region, and keep the buffers in the heap. Item 2 moves both into D2. Caches are off on CM4 and CM7, so no MPU region is needed for the Ethernet memory.
+
+## 5. Item 4: smaller observations
+
+| # | Observation | Action | Target |
+|---|---|---|---|
+| 4.1 | ITCM holds 42.8 of 63 KB. About 7.9 KB is newlib float printf (`dtoa` 3 154, `mprec` 2 452, `vfprintf_float` 1 410, `vfprintf_i` 856). The `-u _printf_float` option ("Use float with printf") in `CM7/.cproject` forces it. The only CM7 user of `printf`/`puts` is the legacy `AD7606.c`; its code is already removed by `--gc-sections`, but it pulls the library objects. | Remove `AD7606.c` from CM7 (the driver in use is `ad7606c.c`). Clear "Use float with printf" for CM7 in all 4 configurations. Check the ITCM size in the map. | M5 |
+| 4.2 | DTCM holds 4.6 KB of 128 KB. | No change. Note the free space in the memory map as the place for future CM7 hot data. | — |
+| 4.3 | The CM7 `RAM` region in AXI is 32 KB and holds 96 B (88 B after 4.1). | Shrink it to 4 KB. Give the free AXI space a named, unused region (`AXI_FREE`), for the future stream buffers. | M4 |
+| 4.4 | `.shared_data` has no address check. | `ASSERT` its address in both scripts (part of M1). | M1 |
+| 4.5 | Stale regions: CM7 `USR_FLASH` 0x080E_0000 (the `.usr_flash` section is empty; bank 1 is kept for the firmware update), the `RAM_D3` comment "Used by CM4" (false), CM4 `RAM_S3` (unused). The same text is in `CM7/STM32H747XIHX_FLASH.ld`. | Remove `USR_FLASH` and `.usr_flash`. Correct the `RAM_D3` comment to "unused". Remove `RAM_S3` (M4 rewrites the CM4 D2 regions). | M4, M5 |
+| 4.6 | Caches are off. | Add the non-cacheable rule (R8) to `shared_data.h` and `adc_store.h`. | M1 |
+| 4.7 | D2 SRAM allocation bits are 0 (section 2.4). | CM4 sets `RCC_C2_AHB2ENR` SRAM1/2/3EN early in `main()`. CM7 sets `RCC_C1_AHB2ENR` SRAM1/2/3EN, so D2 stays in DRun for the CM7 and DMA accesses if CM4 ever sleeps deeply. | M4 |
+| 4.8 | Free memory: flash bank 1 (kept for the firmware update), QSPI about 14 MB, SRAM4 64 KB, SDRAM 2 MB (outside the ring). | No change. Show it in the memory map. | — |
+
+## 6. Design
+
+### 6.1 Item 1: `SHARED` in AXI (M1)
+
+New `AXI_SHARED` layout, the same in both scripts:
+
+| Address | Size | Section | Content |
+|---|---|---|---|
+| 0x2407_B000 | 4 KB | `.shared_data` | `SHARED` (480 B), room to grow |
+| 0x2407_C000 | 16 KB | `.adc_store` | `ADC_STORE` (unchanged) |
+
+- `AXI_SHARED` becomes 0x2407_B000, 20 KB. The CM4 `RAM` region shrinks by 4 KB (only until M4 moves it).
+- `shared_data.h` gets `SHARED_DATA_BASE` = 0x2407_B000. Both scripts `ASSERT(ADDR(.shared_data) == 0x2407B000)`.
+- The CM7 alias 0x1000_0000 is no longer used. Both cores use one address.
+- `shared_data_init()` on CM4 still clears and fills `SHARED` before CM7 starts. The NOLOAD rule stays.
+
+**DTCM copy of the gain and offset:**
+- CM7 gets `m_adc_gain[8]` and `m_adc_offset[8]` in `.bss` (DTCM).
+- `Regulator_ApplyConfig()` copies the 16 values from `SHARED` at each call (100 Hz). A copy takes about 16 AXI loads.
+- `read_ADC()` reads only the DTCM copy.
+- The copy is also done once in `init_SPI_ADC()`, before regulation can start.
+- Result: a change from CM4 (calibration, parameter write) is active within 10 ms (R2).
+
+### 6.2 Item 1: telemetry decimation (M2) — dropped
+
+**Dropped on 2026-12-03.** The M1 measurement (10.1) shows that the telemetry block costs 55 cycles in each pass. That is 0.14 % of the CM7 at 12 kHz, and 0.11 µs of the 83 µs regulator period. The stores come after `PWM1_SetDutyCycle()`, so they do not delay the duty update. Decimation would add code to the hot path and make the telemetry up to 1 ms old, for a gain that has no effect. The 20-cycle gate below was set before the measurement and was too low.
+
+The original design, for reference:
+
+
+- `Regulator_Update()` keeps the 9 values in locals and in `m_controller`, as now.
+- It writes the telemetry block to `SHARED` only on every K-th pass. K comes from the regulator rate so that the publish rate is 1 kHz (decision D1). With 12 kHz, K = 12.
+- `modulator_underruns` is a total count, so decimation loses nothing. `vout_setpoint_active` is written with the same block.
+- The order stays: telemetry first, then the reference for the next pass.
+- **Gate:** do M2 only if the M1 profile shows that the telemetry stores still cost more than 20 cycles in each pass. Stores to AXI go through the write buffer, so the gain can be small.
+
+### 6.3 Item 2: CM4 RAM in D2 (M4)
+
+New CM4 regions:
+
+| Region | Address | Size | Content |
+|---|---|---|---|
+| `RAM` | 0x3000_0000 | 288 KB (SRAM1–3) | `.data`, `.ethernet_data` (descriptors), `.bss` (with `ucHeap`), heap/stack reserve, `_estack` at 0x3004_8000 |
+| `AXI_SHARED` | 0x2407_B000 | 20 KB | as in M1 |
+| `SDRAM` | 0xC000_0000 | 1 MB | unchanged |
+
+New AXI layout (both scripts and the memory map):
+
+| Address | Size | Owner |
+|---|---|---|
+| 0x2400_0000 | 4 KB | CM7 `RAM` (`ADC_reading[8]`) |
+| 0x2400_1000 | 488 KB | `AXI_FREE`, reserved for the stream buffers (not used) |
+| 0x2407_B000 | 20 KB | `AXI_SHARED` |
+
+- **Size check:** `.data` 808 B + descriptors 576 B + `.bss` 228 448 B + reserve 1 536 B = about 231 KB. 57 KB stays free. This needs M3 first.
+- **Startup:** the CM4 startup copies `.data` and clears `.bss` before `main()`. D2 is in DRun while CM4 runs, so this works without a clock bit (section 2.4). The bits of 4.7 are set early in `main()`.
+- **Vector table:** it stays in flash (`VTOR` 0x0810_0000). No change.
+- **Debug:** after M4, `addr.json` and other tools that read CM4 RAM addresses must use the new map.
+- **Placement inside D2:** one contiguous region. The heap (200 KB) is larger than one SRAM bank, so a split per bank gives no gain.
+
+### 6.4 Item 3 (M3)
+
+As section 4.3 (option A), or option B if decision D2 says so.
+
+## 7. Decisions for the user
+
+All four decisions were accepted on 2026-12-03.
+
+| ID | Question | Decision |
+|---|---|---|
+| D1 | Telemetry publish rate from `Regulator_Update` | Accepted as 1 kHz, then revised after the M1 measurement: keep every pass, drop M2 (6.2). |
+| D2 | Network buffers | Option A: keep `BufferAllocation_2`, remove the pool. Option B only if the M3 stress test fails. |
+| D3 | CM7 AXI `RAM` size after M4 | 4 KB. |
+| D4 | Free AXI space after M4 (488 KB) | Reserve it as `AXI_FREE` for the stream buffers. |
+
+## 8. Targets
+
+Each target builds cleanly: CM7 first, then CM4, no new warnings. Before each commit, refresh `Documents_Tools/memory_map.html` and its artifact if the layout changed.
+
+- [x] **M0 – Spec in the repo and decisions D1–D4 recorded** (2026-12-03).
+- [x] **M1 – `SHARED` in AXI, gain/offset in DTCM, non-cacheable rule** (2026-12-03, not committed yet; results in section 10.1)**:**
+  - linker: `AXI_SHARED` 0x2407_B000 / 20 KB in both scripts, `.shared_data` in it, `ASSERT`s; CM4 `RAM` 460 KB;
+  - `SHARED_DATA_BASE` and the cache rule in `shared_data.h` (and the rule in `adc_store.h`);
+  - CM7 DTCM copy of gain and offset (6.1).
+  - *Accept:*
+    - both maps show `SHARED` at 0x2407_B000;
+    - the ISR profile with the regulator on shows the regulator pass cost lower than before M1 (measure before and after, the A/B method of the ADC store spec);
+    - `REGS.ADC`, `V_PS_MEAS` and the interlocks are unchanged on the rig;
+    - ADC calibration (commands 10/11) passes; a gain change from CM4 is active within 10 ms;
+    - regulation behaves the same.
+- [ ] ~~**M2 – Telemetry decimation**~~ — dropped 2026-12-03, see 6.2.
+- [ ] **M3 – Network buffers (option from D2):**
+  - *Accept:*
+    - the CM4 map shows `.ethernet_data` = 576 B (option A);
+    - stress test for 30 min: DSHub connected and streaming, console in use, a ping flood (`ping -f`) and repeated TCP connects. No assert. Minimum free heap ≥ 32 KB, recorded here.
+- [ ] **M4 – CM4 RAM in D2, AXI rearranged:**
+  - CM4 `RAM` = 0x3000_0000 / 288 KB, `RAM_S3` and `RAM_ADC` removed; CM7 `RAM` 4 KB; `AXI_FREE`; SRAM allocation bits (4.7).
+  - *Accept:*
+    - the CM4 map shows all RAM sections in 0x3000_0000..0x3004_7FFF, and the stack at the top;
+    - boot, network, DSHub, the console and the ADC store work; `ADC:STORE` reports zero drops for 10 min;
+    - the M3 stress test passes again;
+    - the DMA1 ISR cost is not higher than in M1.
+- [ ] **M5 – Cleanups:**
+  - remove `AD7606.c` from CM7; clear "Use float with printf" for CM7;
+  - remove `USR_FLASH` / `.usr_flash`; correct the `RAM_D3` comments (both CM7 FLASH scripts).
+  - *Accept:* the ITCM size drops by about 8 KB (record it); CM7 behaviour unchanged.
+- [ ] **M6 – Rig record:** the ISR cost before and after, the heap margin, the ITCM size and the free memory, recorded here. The memory map page shows the final layout.
+
+## 9. Risks
+
+- **D2 bus load after M4:** CM4, DMA1 and the Ethernet DMA share the D2 AHB matrix. SRAM1, 2 and 3 are separate slaves, and the DMA1 ADC target stays in AXI, so contention stays low. The M4 ISR check covers it.
+- **Heap exhaustion (option A):** `iptraceFAILED_TO_OBTAIN_NETWORK_BUFFER` asserts and halts CM4. The M3 stress test and the 32 KB margin cover it.
+- **Tools with fixed addresses:** `addr.json`, the profiling scripts and the DSHub profile can contain CM4 RAM addresses. Check them in M4. The DSHub profile is generated by `Documents_Tools/dshub/sce2_profile.rs`; change the builder, not the JSON.
+
+## 10. Rig results
+
+### 10.1 M1 (2026-12-03)
+
+**Conditions:**
+- CM7 Release, `ENABLE_ISR_PROFILING 1`, caches off.
+- 48 kHz ADC; regulator on (`REGULATOR_ENABLE` = 1) at 12 kHz, with the power stage supply off. The loop then sits at the duty limit (0.05).
+- About 114 s of regulator time per run (1.37 M passes). Read with `prof.py` over SWD (AP0, hot plug).
+- "Before" is commit 59cb497 with the same settings.
+
+| Site (CM7 cycles) | Before: mean / worst | M1: mean / worst | M1 without the telemetry stores (M2 gate test) |
+|---|---|---|---|
+| `g_prof_regulator` | 342.3 / 353 | **299.0 / 299** | 244.0 / 244 |
+| `g_prof_sample_publish` | 173.7 / 430 | 172.0 / 232 | 172.4 / 398 |
+| `g_prof_adc_filter` | 159.1 / 260 | 159.1 / 240 | 159.1 / 240 |
+| `g_prof_dma1_s0` (elapsed max) | 784.3 / 1187 (1266) | 786.9 / 1135 (1214) | 775.2 / 1080 (1159) |
+
+- **The regulator pass is 43.3 cycles (12.6 %) cheaper with M1.** The DTCM copy of the gain and offset removes 4 D2 loads.
+- The `g_prof_dma1_s0` means are not directly comparable: the share of samples with the regulator on is different in each run (0.74 before, 0.85 after). The base cost without the regulator is the same within 2 cycles.
+- **M2 gate:** the 9 telemetry stores (with `PWM_CheckModulatorProgress`) still cost 55 cycles in each pass (299 → 244). This met the 20-cycle limit, but the gain is too small to be worth the change, so M2 is dropped (6.2).
+- The worst `g_prof_sample_publish` values (430, 232, 398) differ between runs, but the means are equal and the measured code is the same. The worst case is one rare bus stall in about 6 M samples: an AXI store meets an MDMA, CM4 or debugger (SWD) access.
+
+**Function checks (normal build, profiling off):**
+- Both maps: `SHARED` at 0x2407_B000 (0x1E0 B), `ADC_STORE` at 0x2407_C000. CM4 `.bss` did not move. CM7 `.bss` grew by 64 B (DTCM copy).
+- `REGS.ADC` channels 0 and 1: 2.4831 V; `V_PS_MEAS` (regulator on): 2.4831 V. The same as before M1.
+- **Gain path:** `PAR:W 34 1.01 f` (channel 1 gain) changed `V_PS_MEAS` from 2.4832 V to 2.5079 V (×1.0100) in less than 0.3 s (the console read time); `PAR:W 34 1.0 f` restored it. The CM7 part of the delay is 10 ms or less by design (100 Hz refresh).
+- **ADC calibration:** command 10, then 11: `ADC_CAL_STATUS` 2 (done). Offsets −94 µV and −70 µV (channels 0 and 1), gains 0.99995 and 1.000003.
+- **ADC store:** `ADC:STORE`: 0 dropped, 0 MDMA errors, 767 headers, 0 bad, 0 gaps, newest slot matches. Block copy 60 µs (12 SWD samples of `copy_cycles_last`, all 60 µs).
+- **Not tested:** the V_PS interlock trip. The supervisor checks interlocks only while it is ON, and that needs the supply. The gain test shows that `V_PS_MEAS` follows `SHARED.vout_measured` at the new address.
+
+**Observation:** a block copy that runs at the same time as `ADC:STORE` takes 230–270 µs, because `check_ring` reads 767 headers from the SDRAM through the FMC at the same time. This also occurs before M1. It is still far inside the 5.2 ms block time. Future CM4 readers of the SDRAM (stream consumer) will have the same effect.

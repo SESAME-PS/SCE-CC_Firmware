@@ -415,6 +415,9 @@ void Regulator_OnAdcSample(void)
 
 void Regulator_ApplyConfig(void)
 {
+    // ADC gain and offset from CM4 into the DTCM copy that read_ADC() uses.
+    ADC_RefreshCalibration();
+
     uint32_t waveform_mode = SHARED.waveform_mode;
     if (waveform_mode >= (uint32_t)WAVEFORM_MODE_COUNT)
     {

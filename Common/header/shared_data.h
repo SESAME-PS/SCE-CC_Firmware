@@ -2,14 +2,14 @@
  * shared_data.h
  *
  * Lock-free block of 32-bit registers shared between the CM7 and CM4 cores,
- * living in the shared D2 SRAM. Use it
+ * in D1 AXI SRAM at SHARED_DATA_BASE. Use it
  * for passing individual values between the cores (commands, status words,
  * setpoints, measurements, ...).
  *
  * WHY NO SEMAPHORE:
  *   Every field is a naturally-aligned 32-bit register, and each access is a
  *   single load or single store. On ARMv7-M an aligned 32-bit access is
- *   single-copy atomic and completes in one bus transaction, which the D2 SRAM
+ *   single-copy atomic and completes in one bus transaction, which the AXI
  *   bus matrix serializes between the two cores - so a reader can never observe
  *   a half-written value. The M7 D-cache is disabled and the M4 has no cache,
  *   so neither core can hold a stale copy. That makes a hardware semaphore
@@ -23,16 +23,17 @@
  *   - Single writer per register: one core writes a given field, the other
  *     reads it. Do NOT read-modify-write (|=, ++, etc.) the same register from
  *     both cores - RMW is not atomic and updates can be lost.
- *   - Keep D-cache disabled. If it is ever enabled, this region (like the ADC
- *     buffer) must be marked non-cacheable via the MPU.
+ *   - Keep D-cache disabled. If it is ever enabled, the whole AXI_SHARED block
+ *     (SHARED and the ADC store) must be non-cacheable in the CM7 MPU.
  *
  * PLACEMENT:
  *   The instance is defined once, in Common/Src/shared_data.c (compiled by both
  *   projects), in the ".shared_data" linker section: an extern + single
  *   definition, so every file in each project sees the same instance.
- *   The ".shared_data" section is placed right after ".adc_data" in the RAM_ADC
- *   region of both linker scripts, so it lands at the same physical address for
- *   both cores.
+ *   Both linker scripts place ".shared_data" at SHARED_DATA_BASE, the start of
+ *   the AXI_SHARED region, and ASSERT that address. Both cores use the same
+ *   address. CM7 reaches it in D1 directly; CM4 through the D2-to-D1 bridge.
+ *   The ADC store follows at ADC_STORE_AXI_BASE (adc_store.h).
  *
  * Created: 21/7/2026
  *  Author: Sofian.jafar
@@ -50,6 +51,11 @@
  * it observes this value, so it never touches a half-written or stale block.
  * Value is arbitrary but distinctive (unlikely to be left in undefined SRAM). */
 #define SHARED_DATA_READY_MAGIC  0x5EEDBEEFu
+
+/* Fixed address and maximum size of the block (start of AXI_SHARED). The linker
+ * scripts ASSERT the address; the size is checked below. */
+#define SHARED_DATA_BASE         0x2407B000u
+#define SHARED_DATA_MAX_SIZE     0x00001000u /* 4 KB, up to ADC_STORE_AXI_BASE */
 
 /* Number of ADC channels the calibration arrays below cover. Kept as a literal
  * rather than including application_config.h, which drags in main.h and (on CM4)
@@ -273,6 +279,8 @@ _Static_assert(AD7606C_CHANNELS == SHARED_ADC_CHANNELS,
                "the AD7606C settings and the shared ADC arrays must agree on channels");
 _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
                "shared_data_t must contain only 4-byte-aligned 32-bit fields");
+_Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE,
+               "shared_data_t is larger than its AXI_SHARED slot");
 
 /* The shared register block. Access fields directly, e.g.
  *   SHARED.vout_setpoint = 2.5f;      // writer core

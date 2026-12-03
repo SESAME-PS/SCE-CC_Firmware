@@ -45,6 +45,11 @@ void  ADC_ServiceConfigRequest(void);
  * itself and keeps its own signature. Same name, different core, different job. */
 float read_ADC(uint32_t channel);
 
+/* Copy CM4's ADC gain and offset (SHARED.adc_gain / adc_offset) into the DTCM
+ * copy that read_ADC() uses. Call at 100 Hz from the main loop (done in
+ * Regulator_ApplyConfig), never from an interrupt. */
+void  ADC_RefreshCalibration(void);
+
 /* The newest raw count for a channel, unfiltered and uncalibrated, straight from
  * the shared ring. For diagnostics and for comparing against the filtered value;
  * the control loop does not use it. */

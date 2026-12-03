@@ -116,6 +116,13 @@ uint32_t dummyData[8] __attribute__((section(".ram_data")));
 
 // Live position in the ADC store ping-pong (adc_store.h), owned by the ADC ISR:
 // the row the next reading goes to (0..ADC_STORE_LIVE_ROWS-1), and readings since boot.
+/* DTCM copy of the gain and offset that CM4 publishes in SHARED.adc_gain /
+ * SHARED.adc_offset. read_ADC() runs in the regulator pass and reads only this
+ * copy, so it does no shared-memory load. ADC_RefreshCalibration() refreshes it
+ * at 100 Hz (from Regulator_ApplyConfig) and once at ADC start. */
+static float m_adc_gain[ADC_CHANNELS];
+static float m_adc_offset[ADC_CHANNELS];
+
 static uint32_t m_live_pos;
 static uint32_t m_live_count;
 
@@ -228,6 +235,7 @@ static void init_SPI_ADC(void)
     m_live_pos   = 0u;
     m_live_count = 0u;
     adc_store_start();
+    ADC_RefreshCalibration();
     memset((void *)ADC_reading, 0x00, sizeof(ADC_reading));
     
     // Initialize dummyData with all 0xFFFFFFFF
@@ -602,7 +610,8 @@ float read_ADC(uint32_t channel)
     float validValue = m_filtered_counts[channel] * m_volts_per_lsb[channel];
 
     // Compensate offset and gain from the coefficients CM4 publishes in shared
-    // memory (CM7 cannot see REGS, which is why they travel through SHARED). The
+    // memory (CM7 cannot see REGS, which is why they travel through SHARED). They
+    // are read from the DTCM copy (m_adc_gain / m_adc_offset), not from SHARED. The
     // AD7606C's own gain error is around 0.5%, so this is the dominant accuracy
     // term for any ppm-class target - well ahead of ADC resolution or PWM duty
     // quantization.
@@ -613,12 +622,25 @@ float read_ADC(uint32_t channel)
     // as 0 V, and a Vout of 0 winds the regulator's integrator to the duty limit.
     if (channel < SHARED_ADC_CHANNELS)
     {
-        float gain = SHARED.adc_gain[channel];
+        float gain = m_adc_gain[channel];
         if (gain > 0.0f)
         {
-            validValue = (validValue - SHARED.adc_offset[channel]) * gain;
+            validValue = (validValue - m_adc_offset[channel]) * gain;
         }
     }
 
     return validValue;
+}
+
+void ADC_RefreshCalibration(void)
+{
+    // A change from CM4 can land between two loads here, so one regulator pass
+    // can use a gain and offset from two different updates. The next refresh
+    // (10 ms later) makes the pair consistent again. read_ADC() had the same
+    // window when it read SHARED directly.
+    for (uint32_t ch = 0u; ch < SHARED_ADC_CHANNELS; ch++)
+    {
+        m_adc_offset[ch] = SHARED.adc_offset[ch];
+        m_adc_gain[ch]   = SHARED.adc_gain[ch];
+    }
 }

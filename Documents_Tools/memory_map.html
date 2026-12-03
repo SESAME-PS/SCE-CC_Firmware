@@ -112,7 +112,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <header>
   <div class="eyebrow">STM32H747 · Portenta H7 · SCE2-CC firmware · branch adc/sdram-storage</div>
   <h1>Memory map and core access</h1>
-  <p class="lede">Where every memory sits, which bus each core and DMA uses to reach it, and what lives in each region. CM7 runs the ADC and the voltage loop out of its private TCMs; CM4 runs FreeRTOS, networking and the stores. They share data through AXI SRAM, D2 SRAM and the external SDRAM.</p>
+  <p class="lede">Where every memory sits, which bus each core and DMA uses to reach it, and what lives in each region. CM7 runs the ADC and the voltage loop out of its private TCMs; CM4 runs FreeRTOS, networking and the stores. They share data through AXI SRAM (the <code>SHARED</code> registers and the ADC store) and the external SDRAM.</p>
 </header>
 
 <div class="legend" aria-label="Colour key">
@@ -188,14 +188,18 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t" x="342" y="140">CM7 · 32 KB</text>
       <text class="t-s" x="342" y="156">ADC_reading[8]</text>
       <text class="t-s" x="342" y="169">(DMA1 target)</text>
-      <rect class="box b-cm4" x="480" y="120" width="330" height="54"/>
-      <text class="t" x="492" y="140">CM4 · 464 KB · 0x2400_8000</text>
+      <rect class="box b-cm4" x="480" y="120" width="270" height="54"/>
+      <text class="t" x="492" y="140">CM4 · 460 KB · 0x2400_8000</text>
       <text class="t-s" x="492" y="156">.data · 96 KB net buffers · .bss</text>
       <text class="t-s" x="492" y="169">incl. 200 KB FreeRTOS heap · stack</text>
-      <rect class="box b-shared" x="810" y="120" width="160" height="54"/>
-      <text class="t" x="822" y="140">ADC store · 16 KB</text>
-      <text class="t-s" x="822" y="156">ping-pong + control</text>
-      <text class="t-m" x="822" y="169">0x2407_C000</text>
+      <rect class="box b-shared" x="750" y="120" width="100" height="54"/>
+      <text class="t" x="760" y="140">SHARED · 4 KB</text>
+      <text class="t-s" x="760" y="156">registers</text>
+      <text class="t-m" x="760" y="169">0x2407_B000</text>
+      <rect class="box b-shared" x="850" y="120" width="120" height="54"/>
+      <text class="t" x="860" y="140">ADC store · 16 KB</text>
+      <text class="t-s" x="860" y="156">ping-pong + ctrl</text>
+      <text class="t-m" x="860" y="169">0x2407_C000</text>
       <line class="a" x1="282" y1="147" x2="328" y2="147" marker-end="url(#m-fg)"/>
 
       <!-- SDRAM -->
@@ -248,10 +252,10 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <line class="a-dma" x1="200" y1="598" x2="246" y2="598" marker-end="url(#m-dma)"/>
 
       <!-- D2 slaves -->
-      <rect class="box b-shared" x="330" y="440" width="300" height="56"/>
+      <rect class="box b-free" x="330" y="440" width="300" height="56"/>
       <text class="t" x="342" y="460"><tspan font-weight="600">SRAM1 + SRAM2</tspan> · 256 KB</text>
-      <text class="t-m" x="342" y="476">0x3000_0000 (CM7 alias 0x1000_0000)</text>
-      <text class="t-s" x="342" y="490">SHARED register block, 480 B · rest free</text>
+      <text class="t-m" x="342" y="476">0x3000_0000</text>
+      <text class="t-s" x="342" y="490">nothing placed (region RAM_ADC, empty)</text>
       <rect class="box b-free" x="330" y="508" width="300" height="44"/>
       <text class="t" x="342" y="527"><tspan font-weight="600">SRAM3</tspan> · 32 KB · 0x3004_0000</text>
       <text class="t-s" x="342" y="543">CM4 region RAM_S3, nothing placed</text>
@@ -276,7 +280,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="672" y="606">No lock guards data: single writers + barriers</text>
     </svg>
     </div>
-    <figcaption>CM7 keeps its code and hot data in TCMs no other master can touch, so the voltage loop never waits on a shared bus. Everything shared is either AXI SRAM (fastest for CM7 and MDMA), D2 SRAM (local to CM4 and DMA1) or SDRAM. CM4 reaches the AXI side through the D1–D2 bridge; the QSPI flash is reached only by CM4's flash-store task, through QUADSPI register commands.</figcaption>
+    <figcaption>CM7 keeps its code and hot data in TCMs no other master can touch, so the voltage loop never waits on a shared bus. Everything shared is in AXI SRAM (fastest for CM7 and MDMA) or SDRAM; D2 SRAM is now unused. CM4 reaches the AXI side through the D1–D2 bridge; the QSPI flash is reached only by CM4's flash-store task, through QUADSPI register commands.</figcaption>
   </figure>
 </section>
 
@@ -376,17 +380,18 @@ code { font-family: var(--font-mono); font-size: .9em; }
     <tbody>
       <tr class="group"><td colspan="6">CM7 private (tightly coupled, single-cycle)</td></tr>
       <tr><td>ITCM</td><td class="addr">0x0000_0000</td><td class="size">64 KB</td><td><span class="tag cm7">CM7</span></td><td>vector table (1 KB) and all CM7 code (≈ 46 KB), copied from flash at boot</td><td>CM7 only</td></tr>
-      <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, stack: filter state, regulator, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
+      <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, stack: filter state, regulator, ADC gain/offset copy, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
       <tr class="group"><td colspan="6">Internal flash</td></tr>
       <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td><span class="tag free">free</span></td><td>not used by the images; sector 7 (0x080E_0000) was the old parameter store</td><td>—</td></tr>
       <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
       <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
       <tr class="group"><td colspan="6">AXI SRAM (D1, 512 KB)</td></tr>
       <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">32 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code>: ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
-      <tr><td>CM4 RAM</td><td class="addr">0x2400_8000</td><td class="size">464 KB</td><td><span class="tag cm4">CM4</span></td><td>.data, Ethernet buffers (96 KB), .bss with the 200 KB FreeRTOS heap, stack (ends 0x2407_C000)</td><td>CM4, Ethernet DMA</td></tr>
+      <tr><td>CM4 RAM</td><td class="addr">0x2400_8000</td><td class="size">460 KB</td><td><span class="tag cm4">CM4</span></td><td>.data, Ethernet buffers (96 KB), .bss with the 200 KB FreeRTOS heap, stack (ends 0x2407_B000)</td><td>CM4, Ethernet DMA</td></tr>
+      <tr><td>SHARED</td><td class="addr">0x2407_B000</td><td class="size">4 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
       <tr><td>ADC store</td><td class="addr">0x2407_C000</td><td class="size">16 KB</td><td><span class="tag shared">shared</span></td><td>ping-pong 2 × 250 readings (16 000 B) + control area (128 B)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
       <tr class="group"><td colspan="6">D2 / D3 SRAM</td></tr>
-      <tr><td>SRAM1 + 2</td><td class="addr">0x3000_0000</td><td class="size">256 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; rest free</td><td>both cores (CM7 via alias 0x1000_0000)</td></tr>
+      <tr><td>SRAM1 + 2</td><td class="addr">0x3000_0000</td><td class="size">256 KB</td><td><span class="tag free">free</span></td><td>nothing placed (region <code>RAM_ADC</code> is empty)</td><td>—</td></tr>
       <tr><td>SRAM3</td><td class="addr">0x3004_0000</td><td class="size">32 KB</td><td><span class="tag free">free</span></td><td>CM4 region RAM_S3, nothing placed</td><td>—</td></tr>
       <tr><td>SRAM4 (D3)</td><td class="addr">0x3800_0000</td><td class="size">64 KB</td><td><span class="tag free">free</span></td><td>not used</td><td>—</td></tr>
       <tr class="group"><td colspan="6">External SDRAM (FMC, 16-bit at 120 MHz, 8 MB)</td></tr>
