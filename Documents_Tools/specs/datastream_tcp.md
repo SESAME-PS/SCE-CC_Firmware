@@ -1,6 +1,6 @@
 # Spec: datastream TCP reconnect and pipelining
 
-**Status:** draft 2026-12-03. Do this after [memory_layout.md](memory_layout.md) is finished. No target has started.
+**Status:** draft 2026-12-03. Do this after [memory_layout.md](Done/memory_layout.md) is finished. No target has started.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 

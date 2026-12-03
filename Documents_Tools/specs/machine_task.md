@@ -1,6 +1,6 @@
 # Spec: CM4 machine task and system commands (fault A)
 
-**Status:** draft 2026-12-03. Do this after [memory_layout.md](memory_layout.md) is finished. Decisions MT1 and MT2 (section 4) are open. No target has started.
+**Status:** draft 2026-12-03. Do this after [memory_layout.md](Done/memory_layout.md) is finished. Decisions MT1 and MT2 (section 4) are open. No target has started.
 
 This spec covers two CM4 task faults found in the memory layout work: the machine task (fault A, sections 1–3) and the low task stack margins (section 1.1).
 

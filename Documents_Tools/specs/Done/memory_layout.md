@@ -1,6 +1,6 @@
 # Spec: memory layout improvements
 
-**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. M0, M1, M3 and M4 are done. M2 is dropped (6.2). M5 and M6 are open. Fault A is moved to [machine_task.md](machine_task.md).
+**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. All targets are done (M0, M1, M3–M6). M2 is dropped (6.2). The final record is in 10.5. Fault A is moved to [machine_task.md](../machine_task.md).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
@@ -58,7 +58,7 @@ Base: branch `adc/sdram-storage`, commit 59cb497 (ADC SDRAM store). The current 
 
 ### 2.5 Measured CM7 ISR cost (reference for M1 and M2)
 
-CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](adc_sdram_storage.md)):
+CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](../adc_sdram_storage.md)):
 
 | Site | Mean | Worst |
 |---|---|---|
@@ -246,11 +246,11 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings. Before each co
     - boot, network, DSHub, the console and the ADC store work; `ADC:STORE` reports zero drops for 10 min;
     - the M3 stress test passes again;
     - the DMA1 ISR cost is not higher than in M1.
-- [ ] **M5 – Cleanups:**
+- [x] **M5 – Cleanups** (2026-12-03, not committed yet; results in 10.4)**:**
   - remove `AD7606.c` from CM7; clear "Use float with printf" for CM7;
   - remove `USR_FLASH` / `.usr_flash`; correct the `RAM_D3` comments (both CM7 FLASH scripts).
   - *Accept:* the ITCM size drops by about 8 KB (record it); CM7 behaviour unchanged.
-- [ ] **M6 – Rig record:** the ISR cost before and after, the heap margin, the ITCM size and the free memory, recorded here. The memory map page shows the final layout.
+- [x] **M6 – Rig record** (2026-12-03, results in 10.5)**:** the ISR cost before and after, the heap margin, the ITCM size and the free memory, recorded here. The memory map page shows the final layout.
 
 ## 9. Risks
 
@@ -372,4 +372,97 @@ The publish section is 17 cycles cheaper and its worst case 48 cycles lower: CM4
 
 **Not tested:** the SD card (SDMMC2 with buffers in D2). The rig has no card; the SD logger task suspends itself at boot.
 
-**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](machine_task.md), section 1.1 and target T4.
+**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](../machine_task.md), section 1.1 and target T4.
+
+### 10.4 M5 (2026-12-03)
+
+**Changes:**
+- `CM7/application/source/AD7606.c` and `CM7/application/header/AD7606.h` are removed. No other file used them; the driver in use is `ad7606c.c`.
+- "Use float with printf" (`-u _printf_float`) is off for CM7 in all 4 configurations of `CM7/.cproject`.
+- Both CM7 FLASH scripts: the `USR_FLASH` region and the empty `.usr_flash` section are removed. The `RAM_D3` comments now say that SRAM4 is not used by either core.
+
+**Map (CM7):**
+
+| | M4 | M5 |
+|---|---|---|
+| ITCM code (`_eitcm`) | 0xABDC (42.0 KB) | **0x831C (31.8 KB)** |
+| ITCM free (of 63 KB) | 21.0 KB | **31.2 KB** |
+| `.ram_data` | 0x60 | 0x40 |
+
+- ITCM code is 10.2 KB smaller. This is more than the 7.9 KB of float `printf` in 4.1: the integer `vfprintf` and other library objects that only `AD7606.c` pulled in are removed too.
+- `.data`, `.bss`, `.dtcm_rodata`, `.shared_data` and `.adc_store` did not change.
+
+**Function checks (normal build, profiling off):**
+- `REGS.ADC`: 2.483 V; ADC rate 48 kHz; the ADC configuration status is normal.
+- Regulator on (12 kHz): `V_PS_MEAS` 2.4831 V. The same as M1 and M4.
+- `ADC:STORE`: 0 dropped, 0 MDMA errors, 767 headers, 0 bad, 0 gaps, newest slot matches. Block copy 60 µs (197 µs while `ADC:STORE` reads the 767 headers, the observation of 10.1).
+- **ADC calibration** (after a power cycle, see below): command 10 gave `ADC_CAL_STATUS` 2 with offset trims of 1 and 2 codes; command 11 gave status 2 with offsets of −69 to +33 µV and gains of 0.99994 to 1.000002 (channels 0–3).
+
+**Finding (not M5): the ANA board I2C bus got stuck.**
+- Before the power cycle, calibration failed on the M5, M4 and M1 builds alike: status 3, all offset trims at −128. `ANA_TEMPERATURE` read `nan`.
+- Over SWD: SCL (PB6) high, SDA (PB7) low. A slave on the ANA board held SDA low, so the expander could not switch the inputs to GND. An MCU reset did not release it; a full power cycle did.
+- The likely cause is the many SWD resets of that day, during ANA board I2C transfers. The firmware has no bus recovery, and the failure is silent. This is moved to [i2c_bus_recovery.md](../i2c_bus_recovery.md).
+
+### 10.5 M6: final record (2026-12-03)
+
+Build: M5 sources. The CM4 code is the same as in M4; M5 changed only CM7 and its linker scripts.
+
+**CM7 ISR cost** (method of 10.1: 48 kHz, regulator on at 12 kHz, supply off; M5 run: 6.36 M samples, 1.27 M regulator passes):
+
+| CM7 cycles, mean / worst | Before (10.1) | M1 | M4 | **M5 (final)** | Change, before → final |
+|---|---|---|---|---|---|
+| `g_prof_regulator` | 342.3 / 353 | 299.0 / 299 | 299.0 / 299 | **299.0 / 299** | −43.3 / −54 |
+| `g_prof_sample_publish` | 173.7 / 430 | 172.0 / 232 | 155.1 / 184 | **155.1 / 184** | −18.6 / −246 |
+| `g_prof_adc_filter` | 159.1 / 260 | 159.1 / 240 | 159.9 / 187 | **159.5 / 187** | +0.4 / −73 |
+| `g_prof_dma1_s0` (elapsed max) | 784.3 / 1187 (1266) | 786.9 / 1135 (1214) | 768.5 / 1100 (1179) | **765.7 / 1095 (1174)** | −18.6 / −92 (−92) |
+| `g_prof_dma1_s1` | — | — | 210.5 / 254 | 210.4 / 250 | — |
+| `g_prof_exti1` | — | — | 299.3 / 337 | 299.2 / 349 | — |
+| `g_prof_modulator` | — | — | 35.1 / 56 | 35.1 / 46 | — |
+
+- The `g_prof_dma1_s0` means depend on how long the regulator was on in each run (10.1: 0.74 of the samples before, 0.85 in M1), so only the site values and the worst cases compare directly.
+- Saved CM7 time: 18.6 cycles × 48 000 + 43.3 cycles × 12 000 = about 1.4 M cycles per second (0.3 % of CM7).
+- The main gain is less jitter: the worst whole ADC interrupt is 92 cycles (7.8 %) lower, and the publish worst case is 246 cycles lower.
+- M5 did not change the ISR cost (within 5 cycles of M4), as expected: it removed only unused code.
+
+**Heap and stacks (CM4):**
+- Heap: 200 KB (`heap_4`). Free after boot 158 304 B, minimum 156 744 B. Minimum in the 30-minute stress test (10.3, same CM4 code): **65 184 B (32 %)**, so the R6 margin of 32 KB is met with 2× margin.
+- Network buffers: 56 free after boot, 0 failures. Under the stress test, failures are counted and CM4 does not halt (R6).
+- Stack high-water marks after boot (free words): ANA Board 52, `[DS] UDP` 43, `[DS] TCP` 49, Supervisor 63. The lower values after the stress test (10.3) are open in [machine_task.md](../machine_task.md) T4.
+
+**Memory, before → final:**
+
+| Region | Before (2.1) | Final | Free (final) |
+|---|---|---|---|
+| CM7 ITCM (63 KB after the vectors) | 42.8 KB code | 31.8 KB code | **31.2 KB** |
+| CM7 DTCM, 128 KB | 4.6 KB + stack | 5.1 KB (`.data`, `.bss`, `.dtcm_rodata`) + 1.5 KB heap/stack reserve | about 120 KB |
+| AXI, CM7 `RAM` | 32 KB region, 96 B used | 4 KB region, 64 B used | 4 KB |
+| AXI, CM4 `RAM` | 464 KB, about 322 KB used | removed | — |
+| AXI, `AXI_FREE` | — | 488 KB, not used | **488 KB, one block** |
+| AXI, `AXI_SHARED` | 16 KB (`ADC_STORE`) | 20 KB: `SHARED` 4 KB + `ADC_STORE` 16 KB | — |
+| D2 SRAM1–3, 288 KB | `SHARED` 480 B; the rest free | CM4 `RAM`, about 226 KB used | **62 KB** |
+| D3 SRAM4, 64 KB | not used | not used (comment corrected) | 64 KB |
+| SDRAM, 8 MB | CM4 1 MB, CM7 1 MB, ADC ring 6 MB | no change | — |
+| CM4 image in flash (hex) | 1 082 177 B | 771 701 B | — |
+| CM7 image in flash | about 44 KB | 34.0 KB (`.cm7_code` 34 836 B) | 94 KB of 128 KB |
+
+- Free RAM in AXI and D2 together: about 461 KB in 4 pieces before, about 554 KB after, with 488 KB of it in one AXI block for future stream buffers.
+- CM4 RAM sections (map): `.data` 808 B, `.ethernet_data` 576 B, `.bss` 228 452 B (with the 200 KB heap), heap/stack reserve 1 540 B.
+
+**Function checks (normal build, profiling off, after the final flash):** `ANA_TEMPERATURE` 43.1 °C; `ADC:STORE` 0 dropped, 0 MDMA errors, 767 headers, 0 bad, newest slot matches, copy 60 µs. Calibration and the regulator check are in 10.4 (same sources).
+
+**Requirements:**
+
+| ID | Result |
+|---|---|
+| R1 | Met: `SHARED` at 0x2407_B000 in both maps, ASSERTed (M1). |
+| R2 | Met: DTCM copy of gain and offset; a CM4 change is active in less than 10 ms by design (10.1). |
+| R3 | Met: telemetry written on each pass (M2 dropped). |
+| R4 | Met: all CM4 RAM in D2 SRAM1–3 (M4). |
+| R5 | Met: `ucNetworkPackets` removed (M3). |
+| R6 | Met: drops are counted, no halt; heap minimum 65 184 B. |
+| R7 | Met: `RAM_ADC`, `RAM_S3`, `USR_FLASH` removed; `RAM_D3` comment corrected; shared addresses ASSERTed. |
+| R8 | Met: caches off; the non-cacheable rule is in `shared_data.h` and `adc_store.h`. |
+| R9 | Met: regulation, ADC store and network work; the ISR cost is lower. |
+| R10 | Met: comments on new blocks; the memory map page shows the final layout. |
+
+**Open work moved to other specs:** [machine_task.md](../machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp.md), [isr_order.md](../isr_order.md), [i2c_bus_recovery.md](../i2c_bus_recovery.md).

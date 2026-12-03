@@ -8,9 +8,8 @@
 **  Abstract    : Linker script for STM32H7 series
 **                  FLASH     = 768K  Memory is divided. Actual start is 0x08000000 and actual length is 2048K
 **                  CM4_FLASH = 128K  The second to last 128Kbytes are used to stor CM4 program 
-**                  USR_FLASH = 128K  The last 128k of the first 1024kB of flash is used to store user data
 **                  RAM       = 4K    AXI SRAM 0x24000000 (CM7); AXI_FREE 488K after it; AXI_SHARED 20K at 0x2407B000
-**                  /* RAM_D3 TH = 64K  This is SRAM4 - Used by CM4
+**                  RAM_D3    = 64K   SRAM4 (D3), not used by either core
 **                  DTCMRAM   = 128K
 **                  ITCMRAM   = 64K
 **
@@ -50,10 +49,9 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
   FLASH     (rx)  : ORIGIN = 0x08000000, LENGTH = 128K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
-  USR_FLASH (rx)  : ORIGIN = 0x080E0000, LENGTH = 128K  /* The last 128k of the first 1024kB of flash is used to store user data */
   RAM         (xrw) : ORIGIN = 0x24000000, LENGTH = 4K   /* AXI SRAM, CM7: .ram_data (ADC_reading, the DMA1 target) */
   AXI_FREE    (rw)  : ORIGIN = 0x24001000, LENGTH = 488K /* AXI SRAM, not used: kept free for the stream buffers (memory_layout.md) */
-  /* RAM_D3    (xrw) : ORIGIN = 0x38000000, LENGTH = 64K   /* This is SRAM4 - Used by CM4*/
+  /* RAM_D3 (SRAM4, 0x38000000, 64K) is not used by either core; no region defined. */
   DTCMRAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
   AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM4 (shared_data.h, adc_store.h) */
   ITCMRAM_ISR (xrw) : ORIGIN = 0x00000000, LENGTH = 1K    /* This is used for the interrupt vector table, to be copied by user*/
@@ -74,16 +72,6 @@ SECTIONS
     . = ALIGN(4);
     _eisr_vector = .;    /* define a global symbol at data end */
   } >FLASH
-
-  /* User data section at the end of the flash to store parameters data etc. */
-  .usr_flash (NOLOAD):
-  {
-    . = ALIGN(4);
-    _user_flash_start = .; /* create a global symbol at user_data start */
-    KEEP(*(.usr_flash))
-    . = ALIGN(4);
-    _user_flash_end = .;  /* create a global symbol at user_data end */
-  } >USR_FLASH
 
   /* Reset_Hanlder, ExitRun0Mode and SystemInit go into flash to be able to start when ITCM is empty */
   .startup_code :

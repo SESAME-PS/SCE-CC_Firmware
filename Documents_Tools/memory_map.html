@@ -154,7 +154,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <rect class="box b-cm7" x="30" y="140" width="80" height="58"/>
       <text class="t-b" x="70" y="163" text-anchor="middle">ITCM</text>
       <text class="t-m" x="70" y="179" text-anchor="middle">64 KB</text>
-      <text class="t-fr" x="70" y="192" text-anchor="middle">21 KB free</text>
+      <text class="t-fr" x="70" y="192" text-anchor="middle">31 KB free</text>
       <rect class="box b-cm7" x="120" y="140" width="80" height="58"/>
       <text class="t-b" x="160" y="163" text-anchor="middle">DTCM</text>
       <text class="t-m" x="160" y="179" text-anchor="middle">128 KB</text>
@@ -183,7 +183,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-m" x="662" y="81">0x0810_0000 · </text><text class="t-fr" x="758" y="81">534 KB free</text>
       <rect class="box b-cm7" x="850" y="48" width="120" height="40"/>
       <text class="t" x="860" y="66">CM7 image</text>
-      <text class="t-fr" x="860" y="81">83 KB free</text>
+      <text class="t-fr" x="860" y="81">94 KB free</text>
       <line class="a" x1="282" y1="68" x2="328" y2="68" marker-end="url(#m-fg)"/>
 
       <!-- AXI SRAM -->
@@ -387,14 +387,14 @@ code { font-family: var(--font-mono); font-size: .9em; }
     <thead><tr><th>Region</th><th>Address</th><th>Size</th><th>Free</th><th>Owner</th><th>Contents</th><th>Accessed by</th></tr></thead>
     <tbody>
       <tr class="group"><td colspan="7">CM7 private (tightly coupled, single-cycle)</td></tr>
-      <tr><td>ITCM</td><td class="addr">0x0000_0000</td><td class="size">64 KB</td><td class="free">21 KB</td><td><span class="tag cm7">CM7</span></td><td>vector table (1 KB) and all CM7 code (≈ 42 KB), copied from flash at boot</td><td>CM7 only</td></tr>
+      <tr><td>ITCM</td><td class="addr">0x0000_0000</td><td class="size">64 KB</td><td class="free">31 KB</td><td><span class="tag cm7">CM7</span></td><td>vector table (1 KB) and all CM7 code (≈ 32 KB), copied from flash at boot</td><td>CM7 only</td></tr>
       <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td class="free">120 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, stack: filter state, regulator, ADC gain/offset copy, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
       <tr class="group"><td colspan="7">Internal flash</td></tr>
       <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>not used by the images; sector 7 (0x080E_0000) was the old parameter store</td><td>—</td></tr>
       <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td class="free">534 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
-      <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td class="free">83 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
+      <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td class="free">94 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
       <tr class="group"><td colspan="7">AXI SRAM (D1, 512 KB)</td></tr>
-      <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">4 KB</td><td class="free">3.9 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code> (96 B): ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
+      <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">4 KB</td><td class="free">3.9 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code> (64 B): ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
       <tr><td>AXI_FREE</td><td class="addr">0x2400_1000</td><td class="size">488 KB</td><td class="free">488 KB</td><td><span class="tag free">free</span></td><td>named region in the CM7 script, nothing placed; kept for the stream buffers</td><td>—</td></tr>
       <tr><td>SHARED</td><td class="addr">0x2407_B000</td><td class="size">4 KB</td><td class="free">3.5 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
       <tr><td>ADC store</td><td class="addr">0x2407_C000</td><td class="size">16 KB</td><td class="free">256 B</td><td><span class="tag shared">shared</span></td><td>ping-pong 2 × 250 readings (16 000 B) + control area (128 B)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
