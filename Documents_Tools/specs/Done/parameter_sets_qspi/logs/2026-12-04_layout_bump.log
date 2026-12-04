@@ -1,0 +1,4 @@
+layout-bump build (PARAMETERS_LAYOUT_VERSION 2), first boot:
+{'status': 6, 'active': 7, 'valid': 0, 'warn': 64, 'kp': 0.1} cut: Command not recognised.  Enter 'help' to view a list of available commands.
+load set 8: REFUSED {'status': 7, 'active': 7, 'valid': 0, 'warn': 64, 'kp': 0.1}
+load set 7: REFUSED {'status': 7, 'active': 7, 'valid': 0, 'warn': 64, 'kp': 0.1}

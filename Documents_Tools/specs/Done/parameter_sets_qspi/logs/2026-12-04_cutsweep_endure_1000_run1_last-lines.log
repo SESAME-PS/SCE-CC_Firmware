@@ -1,0 +1,8 @@
+700 saves, 423 s, not SAVED: {'RESTORED': 1}
+800 saves, 484 s, not SAVED: {'RESTORED': 1}
+900 saves, 544 s, not SAVED: {'RESTORED': 1}
+1000 saves, 605 s, not SAVED: {'RESTORED': 1}
+before reboot: {'status': 4, 'active': 7, 'valid': 192, 'warn': 32, 'kp': 0.5999}
+after reboot: {'status': 4, 'active': 7, 'valid': 192, 'warn': 0, 'kp': 0.5999} expected kp 0.5999 FAIL
+
+[exited with code 0]

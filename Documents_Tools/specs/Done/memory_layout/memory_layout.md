@@ -480,3 +480,5 @@ The scripts used for this spec are in this folder. They use the rig addresses: b
 - `quiet.sh`: stops the 1 s info page of the USB console (uses `con.py`).
 
 The M3 and M4 stress tests read `sys-stats` on the USB console. Use `netstress.py SECONDS FLOOD_AT --usb` for the same method. Without `--usb` it reads the TCP CLI, which takes about 37 KB of heap and so lowers the measured heap minimum.
+
+Logs: the raw logs of this spec were in a scratchpad that was cleared on 2026-12-04, so there is no `logs` folder. The results are in section 10.

@@ -13,6 +13,7 @@
 #include "stm32h7xx_hal.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "application_config.h"     // MX25L_FORCE_OFFLINE (test builds)
 
 /* Commands */
 #define CMD_READ        0x03u   /* read, no dummy cycles, up to 50 MHz */
@@ -256,6 +257,11 @@ static mx25l_result_t setup_chip(void)
 mx25l_result_t mx25l_init(void)
 {
     uint8_t id[3];
+
+#ifdef MX25L_FORCE_OFFLINE
+    // T7 test build: behave as if the chip does not answer.
+    return (m_status = MX25L_ERR_OFFLINE);
+#endif
 
     // Reset the peripheral: it may still be memory-mapped from before a warm reset.
     __HAL_RCC_QSPI_CLK_ENABLE();

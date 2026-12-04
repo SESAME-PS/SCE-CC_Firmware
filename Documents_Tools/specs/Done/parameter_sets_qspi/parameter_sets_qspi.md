@@ -1,6 +1,6 @@
 # Spec: parameter sets in the Portenta H7 QSPI flash
 
-**Status:** approved 2026-12-01. In progress: T0 is done; T1–T6 are implemented, and the rig checks for T1–T5 passed on 2026-12-02 (T6 still needs the DSHub import); T7 (rig robustness) is open.
+**Status:** approved 2026-12-01. Done 2026-12-04: T0–T7 pass. The rig checks for T1–T5 passed on 2026-12-02; T6 (DSHub) and T7 (robustness) passed on 2026-12-04.
 
 ## Rig results 2026-12-02
 - **Board:** Portenta H7 on the SCE2-CC rig.
@@ -239,13 +239,13 @@ uint32_t       mx25l_jedec_id(void);              // last ID read, for diagnosti
 ## 4. Targets
 Each target builds cleanly: CM7 first, then CM4, with no new warnings.
 
-- [x] **T0 – Spec in the repo.** Saved as `Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md` (2026-12-01).
-- [ ] **T1 – Remove internal-flash storage (R13).**
+- [x] **T0 – Spec in the repo.** Saved as `Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md` (2026-12-01); moved to `specs/Done/` on 2026-12-04.
+- [x] **T1 – Remove internal-flash storage (R13).**
   - Strip the internal-flash code from `flash_store.c`, leaving boot on defaults.
   - Remove `USR_FLASH`, `USR_FLASH_BACKUP`, `.usr_flash`, `.usr_flash_backup` and the parameter-sector ASSERTs from `CM4/STM32H747XIHX_FLASH.ld`; keep the CM4/CM7 overlap assert.
   - *Accept:* the map has no `.usr_flash*`; boot shows DEFAULTS.
   - *Progress 2026-12-01:* implemented, and CM7 and CM4 build with no new warnings. The map has no `.usr_flash*`. Still to check on the rig: boot shows DEFAULTS, with the defaults warning. Uncommitted.
-- [ ] **T2 – MX25L driver (R9, R10, R14).**
+- [x] **T2 – MX25L driver (R9, R10, R14).**
   - Add `mx25l.c/.h`; delete `QSPI.c/.h`.
   - Remove the console's memory-mapped demo and `qspiPointer` dump.
   - In `main.c`, call `mx25l_init()`; update the IDE build lists (`subdir.mk`, `objects.list`).
@@ -266,7 +266,7 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
       3. Repeat after a warm reset (RESET_FIRMWARE) and after a power cycle.
     - Uncommitted.
   - *Note for T4:* `mx25l_init()` and boot use `HAL_Delay`/`HAL_GetTick`. If any FreeRTOS object is created before `dsInitialize()`, interrupts stay masked until the scheduler starts. That would freeze the HAL tick: `HAL_Delay` would never return and no timeout could expire, so a dead chip would hang boot (breaking R9). Check the order in `main.c` before T4.
-- [ ] **T3 – A/B record layer (R6).**
+- [x] **T3 – A/B record layer (R6).**
   - Add `ab_record.c/.h` with the format above; reuse `crc32()` from the current `flash_store.c`.
   - *Accept:* self-test cases: empty pair, first write, alternating writes, a corrupted commit falls back, a corrupted payload falls back, sequence ordering.
   - *Progress 2026-12-01:* implemented.
@@ -277,7 +277,7 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
     - Both cores build with no warnings; the self-test variants compile cleanly too.
     - **Rig step:** build with `-DAB_SELFTEST` (it can be combined with `MX25L_SELFTEST`); the console shows `A/B record self-test: 0`. It erases two sectors near the end of the store region.
     - Uncommitted.
-- [ ] **T4 – Boot load of the active set (R1, R5, R7, R8, R11, R12).**
+- [x] **T4 – Boot load of the active set (R1, R5, R7, R8, R11, R12).**
   - System pair, active-set load, the bitmask, statuses and warnings.
   - *Accept:* boot outcomes LOADED, RESTORED, DEFAULTS and OFFLINE are each produced on the rig.
   - *Progress 2026-12-01:* implemented in `flash_store.c`. The new pieces:
@@ -319,7 +319,7 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
     - **Build:** both cores build with no new warnings, and the embedded CM7 image matches.
     - **Rig check:** a blank region gives DEFAULTS. LOADED and RESTORED need T5's Save, or the T3 self-test sectors.
     - Uncommitted.
-- [ ] **T5 – Runtime save, load and select (R2, R3, R4, R10).**
+- [x] **T5 – Runtime save, load and select (R2, R3, R4, R10).**
   - The task, messages, gating, `dsRegisterSetCallback`, commands 8/9, the 65000/65001 hooks, the four registers plus CSV, the warning bit.
   - *Accept:*
     - selecting alone changes nothing (reboot → same active set);
@@ -357,7 +357,7 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
       3. Select another set and Load Parameters (8): in STANDBY → command error; when OFF → LOADED, and the next boot loads it.
       4. Check that DSHub stays connected during a save.
     - Uncommitted. DSHub status labels and register indices are stale until T6.
-- [ ] **T6 – DSHub profile.**
+- [x] **T6 – DSHub profile.** (2026-12-04)
   - In `Documents_Tools/dshub/sce2_profile.rs`, the Configuration dashboard gets a "Parameter sets" group: a `PARAMS_SET` selector labelled Set 1–8, Save/Load Parameters buttons, a status LED, the active set, and set-valid LEDs.
   - New status and warning labels, and the Parameters alarm.
   - Regenerate the profile; it must re-import.
@@ -376,13 +376,31 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
     - **Commands 8/9** added to the command list. The Write/Read Flash buttons are removed. DSHub's built-in 65000/65001 commands still exist; the builder's "every command on a dashboard" check exempts those two only.
     - **Profile regenerated** (96 registers, 125 parameters, 22 commands, 5 dashboards) and installed as `Documents_Tools/SCE2-CC_1.dshub-profile`. The builder's checks passed, including layout and export → import. Bindings match the firmware: `PARAMS_STORE_STATUS` 62, `PARAMS_SET_ACTIVE` 63, `PARAMS_SETS_VALID` 64, `PARAMS_SET` 95. Dead space was not re-measured.
     - **Rig step:** re-import the profile in DSHub.
-    - Uncommitted.
-- [ ] **T7 – Robustness verification on the rig (R6, R7, R9).**
+  - *Rig check 2026-12-04 (home Portenta, CUT_TEST build): pass.*
+    - The builder was run again in a scratchpad project. Its output is the same as the repo profile, apart from the time-based widget ids, so the repo copy did not change.
+    - The profile imported in DSHub. The "Parameter sets" group showed the start state correctly: saved sets 7 and 8, active Set 8, status LOADED.
+    - Save into Set 1: SAVED, and Set 1 appeared in "Saved sets". Two more saves: SAVED, then UNCHANGED.
+    - Load Set 7: LOADED, active Set 7, KP 0.3001.
+    - Load the empty Set 3: REFUSED, the Parameters alarm showed it, and KP did not change.
+    - Load Set 8: active Set 8, KP 0.5999.
+- [x] **T7 – Robustness verification on the rig (R6, R7, R9).** (2026-12-04)
   - Power cuts during erase, program and commit: script the save in a loop and pull power; repeat at least 20 times.
   - Every boot loads either the new or the previous copy, never garbage.
   - 1000 save cycles on one set.
   - Layout bump → every set reads empty.
   - QSPI chip held in reset or unpowered (or init forced to fail) → boot on defaults with OFFLINE.
+  - *Rig check 2026-12-04 (home Portenta, J-Link; script `cutsweep.py`, logs in `logs/`): pass.* The store was empty at the start, so no user data was at risk.
+    - **Method:** the `FLASH_STORE_CUT_TEST` build adds the CLI command `CUT:ARM ms`. It resets the MCU `ms` after the next save or load starts. An MCU reset tears the flash operation too, because `mx25l_init()` sends the chip reset command (`CMD_RST`) at boot. The user agreed to this timer sweep in place of 20 hand power pulls, plus 6 hand pulls.
+    - **Timing:** a save takes about 27 ms, and a load about 26 ms.
+    - **Cut saves, 1–32 ms, 3 passes (96 cuts):** 1–25 ms → LOADED, old value. 26–28 ms → RESTORED, old value (6 boots), or LOADED. 28–32 ms → LOADED, new value. No failure (`2026-12-04_cutsweep_save_1-32ms_x3.log`).
+    - **Cut loads, 1–32 ms, 3 passes (96 cuts):** every boot was LOADED, with the correct value for the active set (Set 8 or Set 7). No failure (`..._load_1-32ms_x3.log`).
+    - **Hand power pulls (6):** every boot loaded the last completed save or the save in progress; one was RESTORED with warning 32 (`..._pull_x6.log`). One more real power loss happened when the USB cable was removed during the first sweep; that boot was correct too.
+    - **1000 saves on one set (two runs):** the reboot after each run gave LOADED, KP 0.5999 (the last value), warning 0. The script printed FAIL only because one save in each run was not SAVED: it was the first save, which the TCP CLI `quit` defect lost (see below). The first run's last lines are in `..._endure_1000_run1_last-lines.log`.
+    - **Layout bump** (`PARAMETERS_LAYOUT_VERSION` 2, no save in that build): DEFAULTS, valid sets 0, warning 64; loads of Set 8 and Set 7 → REFUSED (`2026-12-04_layout_bump.log`).
+    - **Init forced to fail** (`MX25L_FORCE_OFFLINE`): status 9 OFFLINE, warning 192 (defaults + store fault), active 0, defaults; save and load → OFFLINE (`2026-12-04_force_offline.log`).
+    - **Normal build again** (both switches off): LOADED, active Set 8, valid 0xC1 (Sets 1, 7, 8), KP 0.5999, warning 0; `CUT:ARM` is absent. The two test builds did not change the stored sets (`2026-12-04_normal_build.log`).
+    - **Found in the TCP CLI (port 2008), not in the store:** (1) after a connect is abandoned during boot, the server stops accepting until the next reset (one reused socket, an `accept()` with no timeout); (2) after `quit`, the first command of the next session fails; (3) each session takes about 35 KB of heap. The script works around (1) and (2). A fix needs its own spec.
+    - **Also fixed:** `prvOpenTCPServerSocket()` in `TCPIP.c` now clears the bind address before use.
 
 ## 5. Reused pieces
 - `content_valid()`, `crc32()`, the factory-reset hold (`factory_reset_held`, DWT timing), the status and warning plumbing in `registers.c`: from the current `CM4/application/source/flash_store.c`.
@@ -409,5 +427,8 @@ The scripts used for this spec are in this folder. They use the rig addresses: b
 - `cli.py CMD ...` and `usb.py CMD ...`: send CLI commands on a USB serial port (`/dev/ttyACM1` and `/dev/ttyACM0`; edit the port).
 - `tcli.py CMD ...`: send CLI commands over the TCP CLI (port 2008).
 - `ds.py`: binary datastream (port 2009) checks of the write-time value limits: refused writes (`VALUE_ERROR`), good writes and a read-only register.
+
+- `cutsweep.py MODE ...`: T7 tests over the TCP CLI: `setup`, `save`/`load FIRST LAST [PASSES]` (timer cuts; needs the `FLASH_STORE_CUT_TEST` build), `pull N` (hand power cuts), `endure N`, `state`. Results go to stdout; keep them in `logs/`.
+- `jf.sh`: builds CM7 then CM4 (Release_Combined), flashes the CM4 hex with the SEGGER J-Link, and resets. Build logs go to `$TMPDIR`.
 
 `cli.py`, `usb.py`, `tcli.py` and `ds.py` come from the session that added the write-time value limits.

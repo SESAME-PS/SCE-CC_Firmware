@@ -32,6 +32,7 @@
 #endif
 
 #include <stdio.h>
+#include <string.h>
 
 /* The maximum time to wait for a closing socket to close. */
 #define cmdSHUTDOWN_DELAY	( pdMS_TO_TICKS( 5000 ) )
@@ -174,6 +175,11 @@ BaseType_t xReuseSocket = pdTRUE;
 
     /* Bind the socket to the port that the client task will send to, then
     listen for incoming connections. */
+    /* Clear the address first: FreeRTOS_bind() reads sin_family and
+    sin_address too. Stack garbage there could bind the socket as IPv6 or to
+    another address, and the server then refuses IPv4 clients. */
+    memset( &xBindAddress, 0, sizeof( xBindAddress ) );
+    xBindAddress.sin_family = FREERTOS_AF_INET;
     xBindAddress.sin_port = usPort;
     xBindAddress.sin_port = FreeRTOS_htons( xBindAddress.sin_port );
     FreeRTOS_bind( xSocket, &xBindAddress, sizeof( xBindAddress ) );

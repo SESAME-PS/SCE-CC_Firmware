@@ -1,0 +1,23 @@
+# tcptest.py output on the work rig, 2026-12-03 (copied from the session, not from a file)
+# Old code (datastream 0.3.4.1):
+2000 single requests: 1959 reads/s
+96 requests: 630.3 ms, 152 reads/s; gaps > 5 ms (reply index, ms): [(32, 206.4), (48, 206.8), (64, 207.0)]
+96 requests: 831.6 ms, 115 reads/s; gaps > 5 ms (reply index, ms): [(16, 202.6), (32, 205.3), (48, 206.7), (64, 206.2)]
+96 requests: 831.7 ms, 115 reads/s; gaps > 5 ms (reply index, ms): [(16, 201.9), (32, 207.3), (48, 206.1), (64, 205.2)]
+16 requests: 2.2 ms, 7211 reads/s; gaps > 5 ms (reply index, ms): []
+17 requests: 2.5 ms, 6879 reads/s; gaps > 5 ms (reply index, ms): []
+{'refused (RST)': 20}
+time to a working connection after a failure: min 1 ms, median 2 ms, max 12 ms
+second connect: ConnectionRefusedError after 1 ms
+first client still works
+# Test build: RX 2048 B (2 MSS), TX 1024 B:
+2000 single requests: 2016 reads/s
+96 requests: 9.8 ms, 9797 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 46.8 ms, 10673 reads/s; gaps > 5 ms (reply index, ms): []
+# New code, first refusal version (close only):
+second client request: TimeoutError after 2002 ms
+# New code, refusal with FIN:
+{'ok': 1000}
+{'refused (closed)': 30} refusal time: median 50 ms, max 50 ms; first client: 8205 replies, 0 errors
+2000 single requests: 1766 reads/s
+96 requests: 9.1 ms, 10564 reads/s; gaps > 5 ms (reply index, ms): []

@@ -1,0 +1,22 @@
+pull 1/6: saving in a loop. Remove the board power now, then restore it.
+  board gone after 2552 saves; waiting for it
+  boot: LOADED, kp 0.8551 (last completed), warn 0
+pull 2/6: saving in a loop. Remove the board power now, then restore it.
+  board gone after 256 saves; waiting for it
+  boot: LOADED, kp 0.6256 (OTHER), warn 0   <-- FAIL
+pull 3/6: saving in a loop. Remove the board power now, then restore it.
+  board gone after 2 saves; waiting for it
+  boot: LOADED, kp 0.6002 (OTHER), warn 0   <-- FAIL
+pull 4/6: saving in a loop. Remove the board power now, then restore it.
+  board gone after 4 saves; waiting for it
+  boot: LOADED, kp 0.6003 (last completed), warn 0
+pull 5/6: saving in a loop. Remove the board power now, then restore it.
+  board gone after 1 saves; waiting for it
+  boot: LOADED, kp 0.6 (last completed), warn 0
+pull 6/6: saving in a loop. Remove the board power now, then restore it.
+  board gone after 4 saves; waiting for it
+  boot: RESTORED, kp 0.6003 (last completed), warn 32
+SUMMARY 6 power cuts: {'LOADED/last completed': 3, 'LOADED/OTHER': 2, 'RESTORED/last completed': 1}
+FAILURES 2
+   (1, 0.6255, 0.6255, {'status': 4, 'active': 7, 'valid': 192, 'warn': 0, 'kp': 0.6256})
+   (2, 0.6001, 0.6001, {'status': 4, 'active': 7, 'valid': 192, 'warn': 0, 'kp': 0.6002})

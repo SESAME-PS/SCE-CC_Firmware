@@ -148,11 +148,16 @@
 
 // Region of the QSPI flash (byte offsets in the chip) reserved for the
 // parameter store. Clear of Arduino's MBR at 0 and Wi-Fi image at 15.5 MB.
-// Spec: Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md
+// Spec: Documents_Tools/specs/Done/parameter_sets_qspi/parameter_sets_qspi.md
 #define FLASH_STORE_QSPI_BASE           0x00E00000u
 #define FLASH_STORE_QSPI_SIZE           0x00100000u
 #define FLASH_STORE_SET_COUNT           8u          // parameter sets the user can save and load
 #define FLASH_STORE_SYSTEM_LAYOUT       1u          // bump if flash_store.c's system record changes
+
+// T7 robustness test builds only (parameter_sets_qspi spec). Keep both off in
+// a normal build. The rig scripts are in the spec folder.
+// #define FLASH_STORE_CUT_TEST            // CLI "CUT:ARM ms": reset the MCU ms after the next save or load starts
+// #define MX25L_FORCE_OFFLINE          // treat the QSPI chip as absent (boot on defaults, OFFLINE)
 #define DEFAULT_DEVICE_ID               (uint32_t)(0xFFFFFFFF - 0x000000AA)         // Some unique ID for the device as a default
 
 /************************

@@ -1,7 +1,7 @@
 /*
  * flash_store.c
  *
- * Parameter sets in the QSPI flash. Spec: Documents_Tools/specs/parameter_sets_qspi/parameter_sets_qspi.md
+ * Parameter sets in the QSPI flash. Spec: Documents_Tools/specs/Done/parameter_sets_qspi/parameter_sets_qspi.md
  *
  * Map (offsets from FLASH_STORE_QSPI_BASE; each entry is an A/B pair, ab_record.c):
  *   0x0000             system record: active set + board name
@@ -27,6 +27,13 @@
 #include "adc_cal.h"
 #include "mx25l.h"
 #include "ab_record.h"
+
+#ifdef FLASH_STORE_CUT_TEST
+#include <stdio.h>
+#include <stdlib.h>
+#include "timers.h"
+#include "FreeRTOS_CLI.h"
+#endif
 
 #define FS_KIND_SYSTEM      1u
 #define FS_KIND_SET         2u
@@ -439,6 +446,65 @@ static flash_store_status_t do_load(uint32_t k)
     return (result == SET_RESTORED) ? flash_store_status_RESTORED : flash_store_status_LOADED;
 }
 
+#ifdef FLASH_STORE_CUT_TEST
+/* T7 test build only: reset the MCU a set time after the next save or load
+ * starts, to cut it at that point. The chip reset in mx25l_init() then stops
+ * an erase or program that is still running, as a power cut would. */
+static TimerHandle_t     m_cut_timer;       /* one-shot; its callback resets the MCU */
+static volatile uint32_t m_cut_ms;          /* armed delay in ms; 0 = not armed */
+static volatile uint32_t m_cut_last_ms;     /* duration of the last save or load, ms */
+
+static void cut_reset(TimerHandle_t timer)
+{
+    (void)timer;
+    NVIC_SystemReset();
+}
+
+/* Start the armed cut, if there is one. The timer task has a higher priority
+ * than this task, so the reset comes on time while the flash work runs. */
+static void cut_start(void)
+{
+    const uint32_t ms = m_cut_ms;
+
+    if (ms == 0u)
+    {
+        return;
+    }
+    m_cut_ms = 0u;
+    if (m_cut_timer == NULL)
+    {
+        m_cut_timer = xTimerCreate("cut", pdMS_TO_TICKS(ms), pdFALSE, NULL, cut_reset);
+    }
+    if (m_cut_timer != NULL)
+    {
+        (void)xTimerChangePeriod(m_cut_timer, pdMS_TO_TICKS(ms), 0);   // also starts it
+    }
+}
+
+/* CLI "CUT:ARM ms" arms a cut (0 disarms); "CUT:ARM" alone only reports. */
+static BaseType_t prvCutCommand(char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString)
+{
+    BaseType_t len = 0;
+    const char *arg = FreeRTOS_CLIGetParameter(pcCommandString, 1, &len);
+
+    if (arg != NULL)
+    {
+        m_cut_ms = (uint32_t)strtoul(arg, NULL, 10);
+    }
+    snprintf(pcWriteBuffer, xWriteBufferLen, "cut armed %lu ms, last save/load %lu ms\r\n",
+             (unsigned long)m_cut_ms, (unsigned long)m_cut_last_ms);
+    return pdFALSE;
+}
+
+static const CLI_Command_Definition_t CutCommand =
+{
+    "CUT:ARM",
+    "\r\nCUT:ARM [ms] :\r\n Test build: reset the MCU ms after the next save or load starts.\r\n",
+    prvCutCommand,
+    -1
+};
+#endif
+
 static void prvFlashStoreTask(void *pvParameters)
 {
     (void)pvParameters;
@@ -463,6 +529,10 @@ static void prvFlashStoreTask(void *pvParameters)
             continue;
         }
 
+#ifdef FLASH_STORE_CUT_TEST
+        cut_start();
+        const TickType_t cut_t0 = xTaskGetTickCount();
+#endif
         switch (message.Received_message)
         {
             case flash_store_message_SAVE:
@@ -475,11 +545,17 @@ static void prvFlashStoreTask(void *pvParameters)
                 m_busy = false;
                 break;
         }
+#ifdef FLASH_STORE_CUT_TEST
+        m_cut_last_ms = (uint32_t)(xTaskGetTickCount() - cut_t0);
+#endif
     }
 }
 
 void task_app_flash_store_create(void)
 {
+#ifdef FLASH_STORE_CUT_TEST
+    FreeRTOS_CLIRegisterCommand(&CutCommand);
+#endif
     if (xTaskCreate(prvFlashStoreTask, FLASH_STORE_TASK_NAME, FLASH_STORE_TASK_STACK_SIZE, NULL,
                     FLASH_STORE_TASK_PRIORITY, &xCreatedFlashStoreTask) != pdPASS)
     {

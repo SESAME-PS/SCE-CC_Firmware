@@ -1,0 +1,27 @@
+# tcptest.py output on the home Portenta, 2026-12-04 (copied from the session, not from a file)
+# New TCP code (datastream 0.3.5.0 candidate), after a reset:
+2000 single requests: 1564 reads/s
+96 requests: 9.4 ms, 10260 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.3 ms, 11625 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.4 ms, 10214 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 46.0 ms, 10876 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 46.7 ms, 10700 reads/s; gaps > 5 ms (reply index, ms): []
+{'ok': 1000}
+second connect accepted after 1 ms
+second client request: OSError after 50 ms
+first client still works
+{'refused (closed)': 30} refusal time: median 50 ms, max 50 ms; first client: 11077 replies, 0 errors
+[DS] TCP free stack words: 57 after boot, 51 after the tests
+# New code, single requests x5:
+3000 single requests: 1629 reads/s
+3000 single requests: 1637 reads/s
+3000 single requests: 1585 reads/s
+3000 single requests: 1612 reads/s
+3000 single requests: 1579 reads/s
+# Old code (datastream 0.3.4.1), same rig:
+3000 single requests: 1653 reads/s
+3000 single requests: 1890 reads/s
+3000 single requests: 1587 reads/s
+3000 single requests: 1584 reads/s
+3000 single requests: 1585 reads/s
+96 requests: 627.0 ms, 153 reads/s; gaps > 5 ms (reply index, ms): [(32, 203.4), (48, 206.7), (64, 206.3)]

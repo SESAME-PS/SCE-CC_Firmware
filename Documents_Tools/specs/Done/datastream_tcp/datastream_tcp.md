@@ -148,6 +148,9 @@ Two rigs, the same build: the work rig (2026-12-03) and the home Portenta (2026-
 ## 7. Other findings (not in this spec)
 
 - **TCP CLI (port 2008, `CM4/application/source/TCPIP.c`)** uses the old pattern: one socket with `FREERTOS_SO_REUSE_LISTEN_SOCKET`, opened again after each client. So it has the same reconnect gap that 6.1 found. Its buffers are `ipconfigTCP_RX_BUFFER_LENGTH` and `ipconfigTCP_TX_BUFFER_LENGTH` (12 × MSS each, about 35 KB of heap for each session). In stress run 1 it refused connections while the network buffers were used up, and it worked again after the load. `firmware.c` and `TCPDebugLog.c` use the same pattern.
+- **More TCP CLI defects, found in the parameter_sets_qspi T7 tests (2026-12-04):**
+  - If a host gives up a connect during boot, the reused socket closes and the task waits in `accept()` (no timeout) forever. Port 2008 then refuses every client until the next reset.
+  - After `quit`, the input buffer keeps the text "quit", so the first command of the next session fails.
 - A fix could use the pattern of 6.2 (one listen socket) and smaller buffers. This needs its own decision; it is not part of the datastream library.
 
 ## Scripts
@@ -160,3 +163,5 @@ The scripts used for this spec are in this folder. They use the rig addresses: b
 - `con.py`: USB console client (used by `netstress.py --usb`).
 - `jf.sh`: the same as `bf.sh`, but flashes through a SEGGER J-Link (`JLinkExe`, M7 device for the load, M4 device for the reset). Use it on the home Portenta.
 - `bf.sh`: builds CM7, then CM4 (Release_Combined), and flashes the CM4 hex (CM7 is in it) through an ST-Link with `STM32_Programmer_CLI`.
+
+Logs are in `logs/`: the two stress runs (`netstress.py` output) and the `tcptest.py` outputs of both rigs (copied from the session).
