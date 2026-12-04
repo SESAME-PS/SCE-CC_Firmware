@@ -399,7 +399,7 @@ Each target builds cleanly: CM7 first, then CM4, with no new warnings.
     - **Layout bump** (`PARAMETERS_LAYOUT_VERSION` 2, no save in that build): DEFAULTS, valid sets 0, warning 64; loads of Set 8 and Set 7 → REFUSED (`2026-12-04_layout_bump.log`).
     - **Init forced to fail** (`MX25L_FORCE_OFFLINE`): status 9 OFFLINE, warning 192 (defaults + store fault), active 0, defaults; save and load → OFFLINE (`2026-12-04_force_offline.log`).
     - **Normal build again** (both switches off): LOADED, active Set 8, valid 0xC1 (Sets 1, 7, 8), KP 0.5999, warning 0; `CUT:ARM` is absent. The two test builds did not change the stored sets (`2026-12-04_normal_build.log`).
-    - **Found in the TCP CLI (port 2008), not in the store:** (1) after a connect is abandoned during boot, the server stops accepting until the next reset (one reused socket, an `accept()` with no timeout); (2) after `quit`, the first command of the next session fails; (3) each session takes about 35 KB of heap. The script works around (1) and (2). A fix needs its own spec.
+    - **Found in the TCP CLI (port 2008), not in the store:** (1) after a connect is abandoned during boot, the server stops accepting until the next reset (one reused socket, an `accept()` with no timeout); (2) after `quit`, the first command of the next session fails; (3) each session takes about 35 KB of heap. The script works around (1) and (2). These defects are fixed in [tcp_servers.md](../tcp_servers/tcp_servers.md) (2026-12-04), so the work-arounds are no longer necessary.
     - **Also fixed:** `prvOpenTCPServerSocket()` in `TCPIP.c` now clears the bind address before use.
 
 ## 5. Reused pieces

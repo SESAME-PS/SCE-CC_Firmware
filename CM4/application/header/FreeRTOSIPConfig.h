@@ -443,7 +443,18 @@ disconnecting stage will timeout after a period of non-activity. */
 
 /* Include support for TCP keep-alive messages. */
 #define ipconfigTCP_KEEP_ALIVE    ( 1 )
-#define ipconfigTCP_KEEP_ALIVE_INTERVAL  ( 20 ) /* in seconds */
+/* In seconds. After this time with no traffic the stack sends a probe, then
+three more, then it closes the connection. The stack checks this only when the
+socket timer expires (see tcpMAXIMUM_TCP_WAKEUP_TIME_MS below), so the probes
+come about 4.5 s apart. A client that disappeared with no FIN (cable pulled,
+host power off) is found in about 20 s (measured 17-18 s, tcp_servers 8.5), so a one-client server frees its port
+(spec tcp_servers, D4). Applies to every TCP socket. */
+#define ipconfigTCP_KEEP_ALIVE_INTERVAL  ( 5 )
+/* In ms. The longest time that the stack leaves an idle TCP socket without a
+check (stack default 20000). With 20000 each keep-alive probe came about 20 s
+after the last one, and a lost client was found after about 70 s (tcp_servers
+8.5). 2000 wakes each idle connected socket once in 2 s. */
+#define tcpMAXIMUM_TCP_WAKEUP_TIME_MS    ( 2000U )
 
 /* The application must provide an xApplicationDHCPHook() implementation
 when ipconfigUSE_DHCP_HOOK is set to 1. */

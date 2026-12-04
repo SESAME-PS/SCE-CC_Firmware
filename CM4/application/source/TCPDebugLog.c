@@ -92,6 +92,8 @@
 #include "FreeRTOS_Sockets.h"
 
 #include "TCPIP.h"
+#include "tcp_server.h"
+#include <stdlib.h>
 
 #include "application_config.h"
 
@@ -114,6 +116,11 @@ QueueHandle_t TCPDebugQueueHandle;
  */
 static void prvTCPDebugConsoleTask( void *pvParameters );
 
+#if ( TCP_DEBUG_LOG_TEST == 1 )
+    /* Defined at the end of the file. */
+    static const CLI_Command_Definition_t xDebugTestCommand;
+#endif
+
 /*-----------------------------------------------------------*/
 
 /*
@@ -129,6 +136,10 @@ static const char * const pcWelcomeMessage = "Portenta debug output.\r\n";
  */
 void task_app_TCP_Debug_Log_create(void)
 {
+    #if ( TCP_DEBUG_LOG_TEST == 1 )
+        FreeRTOS_CLIRegisterCommand( &xDebugTestCommand );
+    #endif
+
     /* Create the task that handles the CLI. */
     if (xTaskCreate(
             prvTCPDebugConsoleTask, 
@@ -147,36 +158,31 @@ void task_app_TCP_Debug_Log_create(void)
 
 void prvTCPDebugConsoleTask( void *pvParameters )
 {
-    int32_t lSent;
+    int32_t lSent, lBytes;
     BaseType_t xQueueRead;
-    struct freertos_sockaddr xClient;
-    Socket_t xListeningSocket, xConnectedSocket;
-    socklen_t xSize = sizeof( xClient );
+    Socket_t xConnectedSocket;
+    tcp_server_t xServer;
+    tcp_server_event_t xEvent;
+    char cDiscard[ 16 ];
+    static const tcp_server_config_t xConfig =
+    {
+        .lRxBufSize = TCP_DEBUG_LOG_RX_BUFFER_SIZE,
+        .lRxWinSize = TCP_DEBUG_LOG_RX_WINDOW_MSS,
+        .lTxBufSize = TCP_DEBUG_LOG_TX_BUFFER_SIZE,
+        .lTxWinSize = TCP_DEBUG_LOG_TX_WINDOW_MSS
+    };
 
     memset( cOutputString, 0x00, debugMAX_OUTPUT_SIZE );
 
+    /* One listen socket for the life of the task. The port number is passed
+    in the task parameter. */
+    tcp_server_open( &xServer, ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL, &xConfig );
+
     for( ;; )
     {
-        /* Attempt to open the socket.  The port number is passed in the task
-        parameter.  The strange casting is to remove compiler warnings on 32-bit
-        machines.  NOTE:  The FREERTOS_SO_REUSE_LISTEN_SOCKET option is used,
-        so the listening and connecting socket are the same - meaning only one
-        connection will be accepted at a time, and that xListeningSocket must
-        be created on each iteration. */
-        xListeningSocket = prvOpenTCPServerSocket( ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL );
-
-        /* Nothing for this task to do if the socket cannot be created. */
-        if( xListeningSocket == FREERTOS_INVALID_SOCKET )
-        {
-            vTaskDelete( NULL );
-        }
-
-        /* Wait for an incoming connection. */
-        xConnectedSocket = FreeRTOS_accept( xListeningSocket, &xClient, &xSize );
-
-        /* The FREERTOS_SO_REUSE_LISTEN_SOCKET option is set, so the
-        connected and listening socket should be the same socket. */
-        configASSERT( xConnectedSocket == xListeningSocket );
+        /* Wait for a client. While no client is connected, the messages stay
+        in the queue (print_debug() drops the oldest one when it is full). */
+        xConnectedSocket = tcp_server_accept( &xServer );
 
         /* Send the welcome message. */
         lSent = FreeRTOS_send( xConnectedSocket,  ( void * ) pcWelcomeMessage,  strlen( pcWelcomeMessage ), 0 );
@@ -184,26 +190,52 @@ void prvTCPDebugConsoleTask( void *pvParameters )
         /* Process the socket as long as it remains connected. */
         while( lSent >= 0 )
         {
-            /* Read Data from the Debug Queue. */
-            xQueueRead = xQueueReceive( TCPDebugQueueHandle, cOutputString, portMAX_DELAY );
+            /* Wait a short time for a message, so that the loop also sees a
+            closed client and a waiting client when no message comes. */
+            xQueueRead = xQueueReceive( TCPDebugQueueHandle, cOutputString, pdMS_TO_TICKS( TCP_SERVER_ACCEPT_POLL_MS ) );
 
             if( xQueueRead == pdPASS )
             {
-                /* Send the string received from the queue. */
-                lSent = FreeRTOS_send( xConnectedSocket, cOutputString,  strlen( ( const char * ) cOutputString ), 0 );
+                /* Send the string received from the queue. The last byte of a
+                queue item is not always a NUL, so limit the length. */
+                lSent = FreeRTOS_send( xConnectedSocket, cOutputString,  strnlen( ( const char * ) cOutputString, debugMAX_OUTPUT_SIZE ), 0 );
 
                 // clear buffer
                 memset( cOutputString, 0x00, debugMAX_OUTPUT_SIZE );
+                if( lSent < 0 )
+                {
+                    break;
+                }
             }
-            else
+
+            /* The client sends nothing useful: read and drop its bytes. A
+            negative result is a closed connection (FIN received or an error). */
+            do
             {
-                /* Socket closed? */
+                lBytes = FreeRTOS_recv( xConnectedSocket, cDiscard, sizeof( cDiscard ), FREERTOS_MSG_DONTWAIT );
+            } while( lBytes > 0 );
+            if( lBytes < 0 )
+            {
                 break;
+            }
+
+            /* Look for a waiting client: refuse another host, or let the same
+            host take the session over. */
+            xEvent = tcp_server_poll( &xServer );
+            if( xEvent == tcp_server_CLIENT_LEFT )
+            {
+                break;
+            }
+            if( xEvent == tcp_server_REPLACED )
+            {
+                /* A new session on a new socket: start it as after an accept. */
+                xConnectedSocket = xServer.xClient;
+                lSent = FreeRTOS_send( xConnectedSocket,  ( void * ) pcWelcomeMessage,  strlen( pcWelcomeMessage ), 0 );
             }
         }
 
-        /* Close the socket correctly. */
-        prvGracefulShutdown( xListeningSocket );
+        /* Close the client. The listen socket stays open. */
+        tcp_server_close( &xServer );
     }
 }
 
@@ -211,6 +243,9 @@ void prvTCPDebugConsoleTask( void *pvParameters )
 BaseType_t print_debug(char *string)
 {
     #if ( TCP_DEBUG_LOG_TASK_CREATE == 1)
+        /* Gets the oldest message when the queue is full. Its content is not
+        used, so all callers can share it. */
+        static char cDropped[ DEBUG_MAX_MESSAGE_SIZE ];
         BaseType_t ret = pdFAIL;
         char debugString[DEBUG_MAX_MESSAGE_SIZE];
         // clear buffer
@@ -218,17 +253,52 @@ BaseType_t print_debug(char *string)
 
         if (TCPDebugQueueHandle != NULL)
         {
-            sprintf(debugString, string);
-            /* Block time of 0 says don't block if the queue is already full.
-                Check the value returned by xQueueSend() to know if the message
-                was sent to the queue successfully. */
+            /* Copy the text as it is (it is not a format string), and cut it
+            to the size of a queue item. */
+            snprintf(debugString, DEBUG_MAX_MESSAGE_SIZE, "%s", string);
+
+            /* Do not block. When the queue is full, drop the oldest message,
+            so that the queue keeps the newest messages (spec tcp_servers, D6). */
             ret = xQueueSendToBack( TCPDebugQueueHandle, ( void * ) debugString, ( TickType_t ) 0 );
+            if (ret != pdPASS)
+            {
+                ( void ) xQueueReceive( TCPDebugQueueHandle, cDropped, ( TickType_t ) 0 );
+                ret = xQueueSendToBack( TCPDebugQueueHandle, ( void * ) debugString, ( TickType_t ) 0 );
+            }
         }
         return ret;
     #else
         return pdFAIL;
     #endif
 }
+
+#if ( TCP_DEBUG_LOG_TEST == 1 )
+/* Test command (spec tcp_servers, T5): "debug-test N" sends N numbered
+messages with print_debug(). Off in normal builds. */
+static BaseType_t prvDebugTestCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    BaseType_t xLength;
+    const char *pcParameter = FreeRTOS_CLIGetParameter( pcCommandString, 1, &xLength );
+    uint32_t ulCount = ( pcParameter != NULL ) ? ( uint32_t ) strtoul( pcParameter, NULL, 10 ) : 1U;
+    char cMessage[ 32 ];
+
+    for( uint32_t i = 0; i < ulCount; i++ )
+    {
+        snprintf( cMessage, sizeof( cMessage ), "debug-test %lu\n", ( unsigned long ) i );
+        print_debug( cMessage );
+    }
+    snprintf( pcWriteBuffer, xWriteBufferLen, "%lu debug messages sent\r\n", ( unsigned long ) ulCount );
+    return pdFALSE;
+}
+
+static const CLI_Command_Definition_t xDebugTestCommand =
+{
+    "debug-test",
+    "\r\ndebug-test <N>:\r\n Test only: sends N numbered messages to the TCP debug log\r\n",
+    prvDebugTestCommand,
+    1
+};
+#endif
 /*-----------------------------------------------------------*/
 
 

@@ -479,6 +479,6 @@ The scripts used for this spec are in this folder. They use the rig addresses: b
 - `con.py [-t SECONDS] [LINE ...]`: USB console client. Sends each line one character at a time and logs the exchange to `$TMPDIR/sce_console.log`.
 - `quiet.sh`: stops the 1 s info page of the USB console (uses `con.py`).
 
-The M3 and M4 stress tests read `sys-stats` on the USB console. Use `netstress.py SECONDS FLOOD_AT --usb` for the same method. Without `--usb` it reads the TCP CLI, which takes about 37 KB of heap and so lowers the measured heap minimum.
+The M3 and M4 stress tests read `sys-stats` on the USB console. Use `netstress.py SECONDS FLOOD_AT --usb` for the same method. Without `--usb` it reads the TCP CLI. Before the [tcp_servers](../tcp_servers/tcp_servers.md) spec, a TCP CLI session took about 37 KB of heap and lowered the measured heap minimum; now it takes about 4 KB (tcp_servers 8.6: minimum 58 688 B).
 
 Logs: the raw logs of this spec were in a scratchpad that was cleared on 2026-12-04, so there is no `logs` folder. The results are in section 10.

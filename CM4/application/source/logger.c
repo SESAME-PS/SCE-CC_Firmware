@@ -30,6 +30,7 @@
 #include "dsRegisters.h"
 #include "dsParameters.h"
 #include "TCPIP.h"
+#include "tcp_server.h"
 #include "printf.h"
 
 #define LOG_DUMP_BUFFER_LENGTH 20
@@ -216,9 +217,16 @@ static void prvLogDumpTask( void *pvParameters )
     char        cInputBuffer[LOG_DUMP_BUFFER_LENGTH];
     char        cOutputBuffer[LOG_DUMP_BUFFER_LENGTH];
     int32_t     lBytes, lSent;
-    struct      freertos_sockaddr xClient;
-    Socket_t    xListeningSocket, xConnectedSocket;
-    socklen_t   xSize = sizeof( xClient );
+    Socket_t    xConnectedSocket;
+    tcp_server_t xServer;
+    tcp_server_event_t xEvent;
+    static const tcp_server_config_t xConfig =
+    {
+        .lRxBufSize = LOG_DUMP_RX_BUFFER_SIZE,
+        .lRxWinSize = LOG_DUMP_RX_WINDOW_MSS,
+        .lTxBufSize = LOG_DUMP_TX_BUFFER_SIZE,
+        .lTxWinSize = LOG_DUMP_TX_WINDOW_MSS
+    };
 	float		reading = 0;
     uint32_t    offsetIndex = 0;
 
@@ -230,34 +238,20 @@ static void prvLogDumpTask( void *pvParameters )
     // use the first 4 bytes of the output buffer
     outputValue = ((void *) cOutputBuffer);
 
+    /* One listen socket for the life of the task. The port number is passed
+    in the task parameter. */
+    tcp_server_open( &xServer, ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL, &xConfig );
+
     for( ;; )
     {
         memset( cInputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
         memset( cOutputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
         lSent = 0;
         
-        /* Attempt to open the socket.  The port number is passed in the task
-        parameter.  The strange casting is to remove compiler warnings on 32-bit
-        machines.  NOTE:  The FREERTOS_SO_REUSE_LISTEN_SOCKET option is used,
-        so the listening and connecting socket are the same - meaning only one
-        connection will be accepted at a time, and that xListeningSocket must
-        be created on each iteration. */
-        xListeningSocket = prvOpenTCPServerSocket( ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL );
-
-        /* Nothing for this task to do if the socket cannot be created. */
-        if( xListeningSocket == FREERTOS_INVALID_SOCKET )
-        {
-            vTaskDelete( NULL );
-        }
-
         REGS.byName.LOG_DUMP_STATE = log_dump_WAITING_CONNECTION;
 
-        /* Wait for an incoming connection. */
-        xConnectedSocket = FreeRTOS_accept( xListeningSocket, &xClient, &xSize );
-
-        /* The FREERTOS_SO_REUSE_LISTEN_SOCKET option is set, so the
-        connected and listening socket should be the same socket. */
-        configASSERT( xConnectedSocket == xListeningSocket );
+        /* Wait for a client (or take the one that waits already). */
+        xConnectedSocket = tcp_server_accept( &xServer );
 
         REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
 
@@ -429,7 +423,7 @@ static void prvLogDumpTask( void *pvParameters )
                 memset( cOutputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
             }
             // something is recieved but size is incorrect
-            else if ( lBytes >= 0)
+            else if ( lBytes > 0 )
             {
                 sprintf(cOutputBuffer, "LENGTH ERROR\n");
                 /* Send the output as prepared above. */
@@ -439,15 +433,33 @@ static void prvLogDumpTask( void *pvParameters )
                 memset( cInputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
                 memset( cOutputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
             }
-            else
+            else if ( lBytes < 0 )
             {
-                /* Socket closed? */
+                /* The client closed the connection, or a socket error. */
                 break;
+            }
+            // lBytes == 0: the receive timeout (TCP_SERVER_ACCEPT_POLL_MS) expired with no data.
+
+            /* Look for a waiting client: refuse another host, or let the same
+            host take the session over. A dump does not call this, so during a
+            dump a waiting client is handled when the dump ends. */
+            xEvent = tcp_server_poll( &xServer );
+            if ( xEvent == tcp_server_CLIENT_LEFT )
+            {
+                break;
+            }
+            if ( xEvent == tcp_server_REPLACED )
+            {
+                /* A new session on a new socket: start it as after an accept. */
+                xConnectedSocket = xServer.xClient;
+                memset( cInputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
+                memset( cOutputBuffer, 0x00, LOG_DUMP_BUFFER_LENGTH );
+                REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
             }
         }
 
-        /* Close the socket correctly. */
-        prvGracefulShutdown( xListeningSocket );
+        /* Close the client. The listen socket stays open. */
+        tcp_server_close( &xServer );
     }
 }
 /*-----------------------------------------------------------*/

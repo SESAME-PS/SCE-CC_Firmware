@@ -152,6 +152,7 @@ Two rigs, the same build: the work rig (2026-12-03) and the home Portenta (2026-
   - If a host gives up a connect during boot, the reused socket closes and the task waits in `accept()` (no timeout) forever. Port 2008 then refuses every client until the next reset.
   - After `quit`, the input buffer keeps the text "quit", so the first command of the next session fails.
 - A fix could use the pattern of 6.2 (one listen socket) and smaller buffers. This needs its own decision; it is not part of the datastream library.
+- These TCP CLI findings are fixed in [tcp_servers.md](../tcp_servers/tcp_servers.md) (2026-12-04).
 
 ## Scripts
 

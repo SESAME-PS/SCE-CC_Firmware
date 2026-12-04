@@ -91,6 +91,7 @@
 
 #include "TCPConsole.h"
 #include "TCPIP.h"
+#include "tcp_server.h"
 
 #include "datastream.h"
 
@@ -128,6 +129,11 @@ static char cInputString[ cmdMAX_INPUT_SIZE ], cLastInputString[ cmdMAX_INPUT_SI
 
 /* Const messages output by the command console. */
 static const char * const pcWelcomeMessage = "AGPS command server.\r\nType \"help\" to view a list of registered commands.\r\nType quit to end a session.\r\n";
+static const char * const pcLineTooLongMessage = "Line too long. The maximum is 59 characters.\r\n";
+
+/* pdTRUE when the current line has more characters than cInputString can hold
+(with its terminating NUL). The line is then dropped at its newline. */
+static BaseType_t xLineTooLong = pdFALSE;
 
 /**
  * \brief Create OS task for console input/output
@@ -148,39 +154,41 @@ void task_app_TCP_CLI_create(void)
 }
 
 
+/* Start a new session: clear all the input state, so that nothing from an
+earlier session (for example "quit" or a part of a line) is used. */
+static void prvResetSession( char *pcInputIndex )
+{
+    *pcInputIndex = 0;
+    xLineTooLong = pdFALSE;
+    memset( cInputString, 0x00, cmdMAX_INPUT_SIZE );
+    memset( cLastInputString, 0x00, cmdMAX_INPUT_SIZE );
+}
+
 void prvTCPCommandInterpreterTask( void *pvParameters )
 {
     int32_t lBytes, lByte, lSent;
     char cRxedChar, cInputIndex = 0;
     BaseType_t xMoreDataToFollow;
-    struct freertos_sockaddr xClient;
-    Socket_t xListeningSocket, xConnectedSocket;
-    socklen_t xSize = sizeof( xClient );
-    
-    memset( cInputString, 0x00, cmdMAX_INPUT_SIZE );
+    Socket_t xConnectedSocket;
+    tcp_server_t xServer;
+    tcp_server_event_t xEvent;
+    static const tcp_server_config_t xConfig =
+    {
+        .lRxBufSize = TCP_CLI_RX_BUFFER_SIZE,
+        .lRxWinSize = TCP_CLI_RX_WINDOW_MSS,
+        .lTxBufSize = TCP_CLI_TX_BUFFER_SIZE,
+        .lTxWinSize = TCP_CLI_TX_WINDOW_MSS
+    };
+
+    /* One listen socket for the life of the task. The port number is passed
+    in the task parameter. */
+    tcp_server_open( &xServer, ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL, &xConfig );
 
     for( ;; )
     {
-        /* Attempt to open the socket.  The port number is passed in the task
-        parameter.  The strange casting is to remove compiler warnings on 32-bit
-        machines.  NOTE:  The FREERTOS_SO_REUSE_LISTEN_SOCKET option is used,
-        so the listening and connecting socket are the same - meaning only one
-        connection will be accepted at a time, and that xListeningSocket must
-        be created on each iteration. */
-        xListeningSocket = prvOpenTCPServerSocket( ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL );
-
-        /* Nothing for this task to do if the socket cannot be created. */
-        if( xListeningSocket == FREERTOS_INVALID_SOCKET )
-        {
-            vTaskDelete( NULL );
-        }
-
-        /* Wait for an incoming connection. */
-        xConnectedSocket = FreeRTOS_accept( xListeningSocket, &xClient, &xSize );
-
-        /* The FREERTOS_SO_REUSE_LISTEN_SOCKET option is set, so the
-        connected and listening socket should be the same socket. */
-        configASSERT( xConnectedSocket == xListeningSocket );
+        /* Wait for a client (or take the one that waits already). */
+        xConnectedSocket = tcp_server_accept( &xServer );
+        prvResetSession( &cInputIndex );
 
         /* Send the welcome message. */
         lSent = FreeRTOS_send( xConnectedSocket,  ( void * ) pcWelcomeMessage,  strlen( pcWelcomeMessage ), 0 );
@@ -188,121 +196,166 @@ void prvTCPCommandInterpreterTask( void *pvParameters )
         /* Process the socket as long as it remains connected. */
         while( lSent >= 0 )
         {
-            /* Receive data on the socket. */
+            /* Receive data on the socket. A return of 0 is the receive timeout
+            (TCP_SERVER_ACCEPT_POLL_MS): no data. */
             lBytes = FreeRTOS_recv( xConnectedSocket, cLocalBuffer, sizeof( cLocalBuffer ), 0 );
 
-            if( lBytes >= 0 )
+            if( lBytes < 0 )
             {
-                /* Process each received byte in turn. */
-                lByte = 0;
-                while( lByte < lBytes )
+                /* The client closed the connection, or a socket error. */
+                break;
+            }
+
+            /* Process each received byte in turn. */
+            lByte = 0;
+            while( lByte < lBytes )
+            {
+                /* The next character in the input buffer. */
+                cRxedChar = cLocalBuffer[ lByte ];
+                lByte++;
+
+                /* Newline characters are taken as the end of the command
+                string. */
+                if( cRxedChar == '\n' )
                 {
-                    /* The next character in the input buffer. */
-                    cRxedChar = cLocalBuffer[ lByte ];
-                    lByte++;
-
-                    /* Newline characters are taken as the end of the command
-                    string. */
-                    if( cRxedChar == '\n' )
+                    /* A line that was too long for the buffer: drop all of it,
+                    do not run only a part of it. */
+                    if( xLineTooLong != pdFALSE )
                     {
-                        /* See if the command is empty, indicating that the last
-                        command is to be executed again. */
-                        if( cInputIndex == 0 )
-                        {
-                            /* Copy the last command back into the input string. */
-                            strcpy( cInputString, cLastInputString );
-                        }
-
-                        /* If the command was "quit" then close the console. */
-                        if( strcmp( cInputString, "quit" ) == 0 )
-                        {
-                            /* Fake an error code so the outer loop exits on the
-                            assumption there was an error on the socket.  The
-                            socket will then be shut down gracefully. */
-                            lSent = -1;
-                            break;
-                        }
-
-                        /* Process the input string received prior to the
-                        newline. */
-                        do
-                        {
-                            /* Pass the string to FreeRTOS+CLI. */
-                            cOutputString[ 0 ] = 0x00;
-                            xMoreDataToFollow = FreeRTOS_CLIProcessCommand( cInputString, cOutputString, cmdMAX_OUTPUT_SIZE );
-
-                            /* Send the output generated by the command's
-                            implementation. */
-                            lSent = FreeRTOS_send( xConnectedSocket, cOutputString,  strlen( ( const char * ) cOutputString ), 0 );
-
-                          /* Until the command does not generate any more output. */
-                        } while( ( xMoreDataToFollow != pdFALSE ) && ( lSent >= 0 ) );
-
-                        if( lSent >= 0 )
-                        {
-                            /* All the strings generated by the command
-                            processing have been sent.  Clear the input string
-                            ready to receive the next command.  Remember the
-                            previous command so it can be executed again by
-                            pressing [ENTER]. */
-                            strcpy( cLastInputString, cInputString );
-                            cInputIndex = 0;
-                            memset( cInputString, 0x00, cmdMAX_INPUT_SIZE );
-
-                            /* Transmit a spacer to make the console easier to
-                            read. */
-                            // lSent = FreeRTOS_send( xConnectedSocket, ( void * ) pcEndOfOutputMessage,  strlen( pcEndOfOutputMessage ), 0 );
-                        }
-
+                        xLineTooLong = pdFALSE;
+                        cInputIndex = 0;
+                        memset( cInputString, 0x00, cmdMAX_INPUT_SIZE );
+                        lSent = FreeRTOS_send( xConnectedSocket, ( void * ) pcLineTooLongMessage, strlen( pcLineTooLongMessage ), 0 );
                         if( lSent < 0 )
                         {
-                            /* Socket closed? */
                             break;
+                        }
+                        continue;
+                    }
+
+                    /* See if the command is empty, indicating that the last
+                    command is to be executed again. */
+                    if( cInputIndex == 0 )
+                    {
+                        /* An empty line with no earlier command in this
+                        session: nothing to do. */
+                        if( cLastInputString[ 0 ] == 0x00 )
+                        {
+                            continue;
+                        }
+
+                        /* Copy the last command back into the input string. */
+                        strcpy( cInputString, cLastInputString );
+                    }
+
+                    /* If the command was "quit" then close the console. */
+                    if( strcmp( cInputString, "quit" ) == 0 )
+                    {
+                        /* Fake an error code so the outer loop exits on the
+                        assumption there was an error on the socket.  The
+                        socket will then be shut down gracefully. */
+                        lSent = -1;
+                        break;
+                    }
+
+                    /* Process the input string received prior to the
+                    newline. */
+                    do
+                    {
+                        /* Pass the string to FreeRTOS+CLI. */
+                        cOutputString[ 0 ] = 0x00;
+                        xMoreDataToFollow = FreeRTOS_CLIProcessCommand( cInputString, cOutputString, cmdMAX_OUTPUT_SIZE );
+
+                        /* Send the output generated by the command's
+                        implementation. */
+                        lSent = FreeRTOS_send( xConnectedSocket, cOutputString,  strlen( ( const char * ) cOutputString ), 0 );
+
+                      /* Until the command does not generate any more output. */
+                    } while( ( xMoreDataToFollow != pdFALSE ) && ( lSent >= 0 ) );
+
+                    if( lSent >= 0 )
+                    {
+                        /* All the strings generated by the command
+                        processing have been sent.  Clear the input string
+                        ready to receive the next command.  Remember the
+                        previous command so it can be executed again by
+                        pressing [ENTER]. */
+                        strcpy( cLastInputString, cInputString );
+                        cInputIndex = 0;
+                        memset( cInputString, 0x00, cmdMAX_INPUT_SIZE );
+                    }
+
+                    if( lSent < 0 )
+                    {
+                        /* Socket closed? */
+                        break;
+                    }
+                }
+                else
+                {
+                    if( cRxedChar == '\r' )
+                    {
+                        /* Ignore the character.  Newlines are used to
+                        detect the end of the input string. */
+                    }
+                    else if( ( cRxedChar == '\b' ) || ( cRxedChar == cmdASCII_DEL ) )
+                    {
+                        /* Backspace was pressed.  Erase the last character
+                        in the string - if any. */
+                        if( cInputIndex > 0 )
+                        {
+                            cInputIndex--;
+                            cInputString[ ( int ) cInputIndex ] = '\0';
                         }
                     }
                     else
                     {
-                        if( cRxedChar == '\r' )
+                        /* A character was entered.  Add it to the string
+                        entered so far.  When a \n is entered the complete
+                        string will be passed to the command interpreter. */
+                        if( ( cRxedChar >= ' ' ) && ( cRxedChar <= '~' ) )
                         {
-                            /* Ignore the character.  Newlines are used to
-                            detect the end of the input string. */
-                        }
-                        else if( ( cRxedChar == '\b' ) || ( cRxedChar == cmdASCII_DEL ) )
-                        {
-                            /* Backspace was pressed.  Erase the last character
-                            in the string - if any. */
-                            if( cInputIndex > 0 )
+                            /* Keep the last byte of cInputString for the
+                            terminating NUL. More characters make the line too
+                            long. */
+                            if( cInputIndex < ( cmdMAX_INPUT_SIZE - 1 ) )
                             {
-                                cInputIndex--;
-                                cInputString[ ( int ) cInputIndex ] = '\0';
+                                cInputString[ ( int ) cInputIndex ] = cRxedChar;
+                                cInputIndex++;
                             }
-                        }
-                        else
-                        {
-                            /* A character was entered.  Add it to the string
-                            entered so far.  When a \n is entered the complete
-                            string will be passed to the command interpreter. */
-                            if( cInputIndex < cmdMAX_INPUT_SIZE )
+                            else
                             {
-                                if( ( cRxedChar >= ' ' ) && ( cRxedChar <= '~' ) )
-                                {
-                                    cInputString[ ( int ) cInputIndex ] = cRxedChar;
-                                    cInputIndex++;
-                                }
+                                xLineTooLong = pdTRUE;
                             }
                         }
                     }
                 }
             }
-            else
+
+            /* The session ended in the byte loop ("quit" or a send error). */
+            if( lSent < 0 )
             {
-                /* Socket closed? */
                 break;
+            }
+
+            /* Look for a waiting client: refuse another host, or let the same
+            host take the session over. */
+            xEvent = tcp_server_poll( &xServer );
+            if( xEvent == tcp_server_CLIENT_LEFT )
+            {
+                break;
+            }
+            if( xEvent == tcp_server_REPLACED )
+            {
+                /* A new session on a new socket: start it as after an accept. */
+                xConnectedSocket = xServer.xClient;
+                prvResetSession( &cInputIndex );
+                lSent = FreeRTOS_send( xConnectedSocket,  ( void * ) pcWelcomeMessage,  strlen( pcWelcomeMessage ), 0 );
             }
         }
 
-        /* Close the socket correctly. */
-        prvGracefulShutdown( xListeningSocket );
+        /* Close the client. The listen socket stays open. */
+        tcp_server_close( &xServer );
     }
 }
 /*-----------------------------------------------------------*/

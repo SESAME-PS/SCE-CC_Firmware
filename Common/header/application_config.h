@@ -189,7 +189,25 @@
  ***** Tasks Config *****
  ************************/
 
+/********* Application TCP servers (tcp_server.c) **********/
+// Spec: Documents_Tools/specs/Done/tcp_servers/tcp_servers.md
+// Interval at which a session looks for a waiting client
+#define TCP_SERVER_ACCEPT_POLL_MS       50
+// Listen backlog: the served client and one waiting client
+#define TCP_SERVER_LISTEN_BACKLOG       2
+// Time between the FIN to a refused or replaced client and the close of its socket
+#define TCP_SERVER_REFUSE_DELAY_MS      10
+// Maximum time to wait for a closed session to finish
+#define TCP_SERVER_CLOSE_TIMEOUT_MS     1000
+// Time between two attempts to open a listen socket
+#define TCP_SERVER_RETRY_MS             1000
+
 /**************** TCP CLI ***********************/
+// Session buffers: lines are at most 60 bytes, one output chunk at most 1024 bytes
+#define TCP_CLI_RX_BUFFER_SIZE          512
+#define TCP_CLI_RX_WINDOW_MSS           1
+#define TCP_CLI_TX_BUFFER_SIZE          2048
+#define TCP_CLI_TX_WINDOW_MSS           1
 // Task Priority
 #define TCP_CLI_TASK_PRIORITY           tskIDLE_PRIORITY + 5
 // Task stack size
@@ -230,6 +248,13 @@
     #define TCP_DEBUG_LOG_TASK_NAME         "[A] TCP DEBUG CLI"
     // Port for TCP telnet interface
     #define TCP_DEBUG_LOG_PORT              2020
+    // Session buffers (spec tcp_servers, D3): output only
+    #define TCP_DEBUG_LOG_RX_BUFFER_SIZE    256
+    #define TCP_DEBUG_LOG_RX_WINDOW_MSS     1
+    #define TCP_DEBUG_LOG_TX_BUFFER_SIZE    2048
+    #define TCP_DEBUG_LOG_TX_WINDOW_MSS     1
+    // Test only: 1 adds the CLI command "debug-test N" (spec tcp_servers, T5). Keep 0.
+    #define TCP_DEBUG_LOG_TEST              0
     // maximum message size
     #define DEBUG_MAX_MESSAGE_SIZE          400
     // Queue size
@@ -310,6 +335,11 @@
     #define LOG_DUMP_STATUS_BIT_SHIFT   16
     // Port for TCP socket
     #define LOG_DUMP_PORT               2011
+    // Session buffers (spec tcp_servers, D3): requests are 2 bytes, dumps are long
+    #define LOG_DUMP_RX_BUFFER_SIZE     256
+    #define LOG_DUMP_RX_WINDOW_MSS      1
+    #define LOG_DUMP_TX_BUFFER_SIZE     4096
+    #define LOG_DUMP_TX_WINDOW_MSS      2
 
 /**************** State Machine **********************/
     // Task Priority

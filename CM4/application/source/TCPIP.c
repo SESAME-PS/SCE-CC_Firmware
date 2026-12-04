@@ -107,6 +107,10 @@ void TCPIP_init(void)
 #endif
 }
 
+/* Old server pattern: prvOpenTCPServerSocket() and prvGracefulShutdown() are
+used only by firmware.c (not created). They reuse the listen socket, so one
+aborted connect can lock the port. New TCP servers must use tcp_server.c.
+Spec: Documents_Tools/specs/Done/tcp_servers/tcp_servers.md */
 void prvGracefulShutdown( Socket_t xSocket )
 {
 TickType_t xTimeOnShutdown;
