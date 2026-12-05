@@ -1,0 +1,19 @@
+14:15:58 car 1 2008 ok 2009 ok | [A] Log Dump=B/580829.2        13% IP-task=B/37727.0         <1% EMAC-task=B/12293.7         <1% [A] TCP CLI=B/16.1            <1% [DS] TCP=B/25.8            <1%
+14:16:02 car 1 2008 ok 2009 ok | 
+14:16:05 car 1 2008 no-data 2009 no-data | 
+14:16:09 car 1 2008 ok 2009 ok | [A] Log Dump=B/591205.2        14% IP-task=B/38408.7         <1% EMAC-task=B/12504.9         <1% [A] TCP CLI=B/17.5            <1% [DS] TCP=B/25.8            <1%
+14:16:12 car 1 2008 ok 2009 ok | 
+14:16:16 car 1 2008 ok 2009 ok | 
+14:16:19 car 1 2008 ok 2009 ok | [A] Log Dump=B/600464.1        14% EMAC-task=R/12696.1         <1% IP-task=B/39021.2         <1% [A] TCP CLI=B/17.8            <1% [DS] TCP=B/25.9            <1%
+14:16:22 car 0 2008 no-data 2009 no-data | EMAC-task=B/12705.1         <1% IP-task=B/39044.4         <1% [A] Log Dump=B/600817.6        14% [A] TCP CLI=B/17.8            <1% [DS] TCP=B/25.9            <1%
+14:16:26 car 0 2008 no-data 2009 no-data | EMAC-task=B/12705.4         <1% IP-task=B/39044.4         <1% [A] TCP CLI=B/17.8            <1% [DS] TCP=B/25.9            <1% [A] Log Dump=B/600818.8        14%
+14:16:30 car 0 2008 no-data 2009 no-data | EMAC-task=B/12705.9         <1% IP-task=B/39044.4         <1% [A] TCP CLI=B/17.8            <1% [DS] TCP=B/25.9            <1% [A] Log Dump=B/600818.8        14%
+14:16:34 car 1 2008 ok 2009 ok | EMAC-task=B/12706.9         <1% IP-task=B/39045.3         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/17.8            <1% [DS] TCP=B/25.9            <1%
+14:16:37 car 1 2008 ok 2009 ok | EMAC-task=B/12707.5         <1% IP-task=B/39046.0         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/17.8            <1% [DS] TCP=B/26.0            <1%
+14:16:40 car 1 2008 ok 2009 ok | EMAC-task=B/12708.3         <1% IP-task=B/39046.3         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/17.9            <1% [DS] TCP=B/26.1            <1%
+14:16:43 car 1 2008 ok 2009 ok | EMAC-task=B/12709.1         <1% IP-task=B/39046.9         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/17.9            <1% [DS] TCP=B/26.1            <1%
+14:16:46 car 1 2008 ok 2009 ok | EMAC-task=B/12709.6         <1% IP-task=B/39047.8         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/18.0            <1% [DS] TCP=B/26.1            <1%
+14:16:49 car 1 2008 ok 2009 ok | EMAC-task=B/12710.1         <1% IP-task=B/39048.4         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/18.1            <1% [DS] TCP=B/26.1            <1%
+14:16:52 car 1 2008 ok 2009 ok | IP-task=B/39049.2         <1% EMAC-task=B/12710.6         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/18.3            <1% [DS] TCP=B/26.1            <1%
+14:16:55 car 1 2008 ok 2009 ok | EMAC-task=B/12711.0         <1% IP-task=B/39049.8         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/18.4            <1% [DS] TCP=B/26.2            <1%
+14:16:58 car 1 2008 ok 2009 ok | EMAC-task=B/12711.6         <1% IP-task=B/39050.5         <1% [A] Log Dump=B/600819.0        14% [A] TCP CLI=B/18.5            <1% [DS] TCP=B/26.3            <1%

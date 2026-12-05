@@ -13,8 +13,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [parameter_sets_qspi](Done/parameter_sets_qspi/parameter_sets_qspi.md) | Done | 2026-12-01 | 2026-12-04 | 8 parameter sets in QSPI flash, with A/B copies |
 | [memory_layout](Done/memory_layout/memory_layout.md) | Done | 2026-12-03 | 2026-12-03 | 488 KB AXI SRAM freed; ADC interrupt worst case 7.8 % lower |
 | [datastream_tcp](Done/datastream_tcp/datastream_tcp.md) | Done | 2026-12-03 | 2026-12-04 | Reconnect always works; pipelined reads about 70 × faster |
-| [tcp_servers](Done/tcp_servers/tcp_servers.md) | Closed | 2026-12-04 | 2026-12-04 | No more port lock-out on the TCP servers |
+| [tcp_servers](Done/tcp_servers/tcp_servers.md) | Done | 2026-12-04 | 2026-12-05 | No more port lock-out on the TCP servers |
 | [network_interface](Done/network_interface/network_interface.md) | Done | 2026-12-04 | 2026-12-05 | FreeRTOS+TCP V4.4.2; 13 driver defects fixed |
+| [dump_cable_stall](Done/dump_cable_stall/dump_cable_stall.md) | Done | 2026-12-05 | 2026-12-05 | No 60 s TCP stall after a cable pull during a log dump; dumps 8–68 × faster |
 | [adc_sdram_storage](adc_sdram_storage/adc_sdram_storage.md) | Active | 2026-12-02 | — (S2, S3 open) | Every ADC reading kept for 4.0 s in SDRAM |
 | [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
 | [i2c_bus_recovery](i2c_bus_recovery/i2c_bus_recovery.md) | Draft | 2026-12-03 | — | — |
@@ -47,12 +48,12 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - 96 requests in one write: about 10 000 reads/s (before: 115–152 reads/s).
   - A second client is refused clearly within 50 ms.
 
-### tcp_servers — Closed 2026-12-04
+### tcp_servers — Done 2026-12-05
 - **Brief:** fix the same defects in the application TCP servers (TCP CLI, log dump, debug log), with one shared `tcp_server` module.
 - **Benefits:**
   - A connect that the host gives up no longer locks the port until a reset.
   - Reconnects work on the first attempt; a second client is refused within 50 ms.
-- **Open:** the cable pull during a log dump (spec section 10).
+- The last check (cable pull during a log dump) passed after the fix in dump_cable_stall.
 
 ### network_interface — Done 2026-12-05
 - **Brief:** review the STM32H7 Ethernet driver, confirm each finding with a test, fix it, and test it again. FreeRTOS+TCP updated from V4.2.2 to V4.4.2.
@@ -64,6 +65,13 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - No regression: the 30-minute stress test has 0 errors.
 
 ## Active specs
+
+### dump_cable_stall — Done 2026-12-05
+- **Brief:** find and fix the 60 s stop of all TCP data after a cable pull during a log dump.
+- **Benefits:**
+  - Cause: each dump value was one TCP segment; a lost client held all shared segment descriptors. The dump now sends 1 KB chunks and ends on a failed send.
+  - Other ports send data at once after the cable comes back; the dumps are 8–68 × faster with the same bytes.
+- **Follow-ups:** datastream reply batching; the 15 s link check; `logger_buff` is never written (the dumps send zeros).
 
 ### adc_sdram_storage — Active
 - **Brief:** store every ADC reading (48 kHz, 8 channels) in a 4.0 s ring in the external SDRAM, through MDMA.

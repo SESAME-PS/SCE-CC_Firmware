@@ -345,6 +345,9 @@
     #define LOG_DUMP_RX_WINDOW_MSS      1
     #define LOG_DUMP_TX_BUFFER_SIZE     4096
     #define LOG_DUMP_TX_WINDOW_MSS      2
+    // Dump output is sent in chunks of this size, not one send per value
+    // (spec dump_cable_stall, D1). Static RAM, not on the task stack.
+    #define LOG_DUMP_SEND_CHUNK         1024
 
 /**************** State Machine **********************/
     // Task Priority

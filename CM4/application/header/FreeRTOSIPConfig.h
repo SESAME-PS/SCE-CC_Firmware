@@ -426,7 +426,11 @@ are 32-bit-aligned, plus 16-bit(!). */
 TCP socket will use up to 2 x 6 descriptors, meaning that it can have 2 x 6
 outstanding packets (for Rx and Tx).  When using up to 10 TP sockets
 simultaneously, one could define TCP_WIN_SEG_COUNT as 120. */
-#define ipconfigTCP_WIN_SEG_COUNT 64
+/* One pool for all TCP sockets. A segment stays in use until the peer
+acknowledges it, so a lost peer of a connection that sent many small writes can
+hold all of them, and then no socket can send data until that connection closes
+(spec dump_cable_stall, D2: 64 -> 128 for more margin). */
+#define ipconfigTCP_WIN_SEG_COUNT 128
 
 /* Each TCP socket has a circular buffers for Rx and Tx, which have a fixed
 maximum size.  Define the size of Rx buffer for TCP sockets. */

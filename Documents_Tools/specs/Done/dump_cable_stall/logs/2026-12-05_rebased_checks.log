@@ -1,0 +1,17 @@
+13:10:14 dump 1: 294920 bytes in 393 ms (733 KB/s), md5 b24fb31d9f30f565c5a59d6eb9bd0288, starts b'0.000000\n0
+13:10:17 dump 2: 110598 bytes in 149 ms (726 KB/s), md5 fd47bb9c4672eb701c45b38d7ab890bd, starts b'0.000000\n0
+13:10:20 dump 3: 131072 bytes in 42 ms (3040 KB/s), md5 0dfbe8aa4c20b52e1b8bf3cb6cbdf193, starts b'\x00\x00\x0
+13:10:23 dump 4: 49152 bytes in 16 ms (2924 KB/s), md5 f4f35d60b3cc18aaa6d8d92f0cd3708a, starts b'\x00\x00\x00
+13:10:24 port 2008: 50 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+13:10:25 port 2008: after 20 synabort connects, a normal connect gives: ok (1 ms)
+13:10:35 port 2011: 50 cycles, first-attempt failures 0 {}, slowest good connect 201 ms
+13:10:36 port 2011: after 20 synabort connects, a normal connect gives: ok (201 ms)
+13:10:39 port 2020: 50 cycles, first-attempt failures 0 {}, slowest good connect 51 ms
+13:10:40 port 2020: after 20 synabort connects, a normal connect gives: ok (2 ms)
+{'ok': 200}
+96 requests: 9.8 ms, 9791 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.3 ms, 10302 reads/s; gaps > 5 ms (reply index, ms): []
+--- Free Heap: 				133600
+--- Minimum Free Heap: 			126176
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	43

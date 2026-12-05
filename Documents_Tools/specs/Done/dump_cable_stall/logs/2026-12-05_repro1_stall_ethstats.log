@@ -1,0 +1,6 @@
+ring ................ cur 6 tail 6 txsem 16 DMACSR 00000404 CATDR 300003d0 TDTPR 300003d0 TCR 00200001 MACCR 3830e003 gState 16 link 1 netbuf 56 min 50  @12:44:20 port 2008: no-welcome in 3003 ms
+ring ................ cur 8 tail 8 txsem 16 DMACSR 00000404 CATDR 30000400 TDTPR 30000400 TCR 00200001 MACCR 3830e003 gState 16 link 1 netbuf 56 min 50  @12:44:25 port 2008: no-welcome in 3003 ms
+ring ................ cur 10 tail 10 txsem 16 DMACSR 00000404 CATDR 30000430 TDTPR 30000430 TCR 00200001 MACCR 3830e003 gState 16 link 1 netbuf 56 min 50  @12:44:31 port 2008: no-welcome in 3003 ms
+ring ................ cur 13 tail 13 txsem 16 DMACSR 00000404 CATDR 30000478 TDTPR 30000478 TCR 00200001 MACCR 3830e003 gState 16 link 1 netbuf 56 min 50  @12:44:36 port 2008: ok in 1 ms
+ring ................ cur 0 tail 0 txsem 16 DMACSR 00000404 CATDR 30000340 TDTPR 30000340 TCR 00200001 MACCR 3830e003 gState 16 link 1 netbuf 56 min 50  @12:44:38 port 2008: ok in 1 ms
+ring ................ cur 3 tail 3 txsem 16 DMACSR 00000404 CATDR 30000388 TDTPR 30000388 TCR 00200001 MACCR 3830e003 gState 16 link 1 netbuf 56 min 50  @12:44:41 port 2008: ok in 1 ms

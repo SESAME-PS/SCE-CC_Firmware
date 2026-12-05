@@ -1,0 +1,25 @@
+13:01:18 port 2008: ok in 1 ms
+13:01:18 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 3 ms
+13:01:20 port 2008: after 50 synabort connects, a normal connect gives: ok (1 ms)
+13:01:20 client A after B: closed (FIN)
+13:01:21 client B first command: ok
+13:01:21 port 2011: ok in 201 ms
+13:01:42 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 203 ms
+13:01:44 port 2011: after 50 synabort connects, a normal connect gives: ok (201 ms)
+13:01:44 client B (same IP): ok after 201 ms
+13:01:44 client A after B: closed (FIN)
+13:01:44 port 2020: ok in 1 ms
+13:01:49 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 52 ms
+13:01:51 port 2020: after 50 synabort connects, a normal connect gives: ok (1 ms)
+13:01:51 client B (same IP): ok after 59 ms
+13:01:51 client A after B: closed (FIN)
+13:01:54 dump 1: 294920 bytes in 392 ms (735 KB/s), md5 b24fb31d9f30f565c5a59d6eb9bd0288, starts b'0.000000\n0.000000\n0.0000'
+{'ok': 1000}
+96 requests: 9.8 ms, 9840 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.1 ms, 10598 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.7 ms, 10973 reads/s; gaps > 5 ms (reply index, ms): []
+1000 single requests: 1621 reads/s
+--- Free Heap: 				146064
+--- Minimum Free Heap: 			140632
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	52

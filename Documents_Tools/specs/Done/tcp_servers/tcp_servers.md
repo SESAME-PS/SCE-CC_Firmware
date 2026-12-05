@@ -1,6 +1,6 @@
 # Spec: application TCP servers (TCP CLI, log dump, debug log, firmware download)
 
-**Status:** closed 2026-12-04 and moved to `specs/Done`. T0–T4 and T6–T8 are done. T5 is implemented and its checks pass, except **the cable pull during a log dump** (section 10, to do).
+**Status:** closed 2026-12-04 and moved to `specs/Done`. All targets T0–T8 are done. The last T5 check (cable pull during a log dump) passed on 2026-12-05 after the fix in [dump_cable_stall](../dump_cable_stall/dump_cable_stall.md).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
@@ -62,7 +62,7 @@ Note: the branch `params/t7-robustness` (commit 2af7cd9, not merged to master on
 
 - **Debug log (`TCPDebugLog.c`):** the task never reads the socket. It sees a closed client only when the next `FreeRTOS_send()` fails. If no debug message comes, the task waits in `xQueueReceive(..., portMAX_DELAY)` forever and the port stays blocked. Messages also queue while no client is connected and are sent to the next client.
 - **Firmware (`firmware.c`):** `lSent` is set to 0 only once, before the `for` loop. After the first session ends with `lSent < 0`, each later session closes at once. The flash write and erase calls are commented out, and no code creates the task.
-- **Data stall after a cable pull during a log dump (section 8.5):** for about 50 s after the link came back, no TCP port sent data; then the board recovered with no reset. Find out if master has the same fault, then find the cause. Start with the dump loop, which does not check `lSent`.
+- **Data stall after a cable pull during a log dump (section 8.5):** done in [dump_cable_stall](../dump_cable_stall/dump_cable_stall.md) (2026-12-05).
 - **Log dump (`logger.c`):** the check `!(cInputBuffer[1] == '\n') || (cInputBuffer[1] == '\r')` refuses `\r` (wrong brackets). Out of scope; record it as a follow-up.
 - **All servers:** `prvOpenTCPServerSocket()` has `configASSERT()` on a failed `FreeRTOS_socket()`, and the return values of `FreeRTOS_bind()` and `FreeRTOS_listen()` are not checked. With no free socket or memory, the CM4 halts or the task deletes itself.
 
@@ -154,7 +154,7 @@ This design follows the decisions of section 5.
   - *Accept:* (a) 100 sessions that end with `quit`: the first command of each next session gives the correct output. (b) The same with sessions that drop in the middle of a line. (c) An empty line as the first input of a session does nothing. (d) Lines of 59, 60, 61 and 500 characters: no crash, an error for lines that are too long, and the next command works.
 - [x] **T4 – Buffer sizes (2.4, D3)** (2026-12-04, section 8.4; the log dump comparison moved to T5)**:**
   - *Accept:* the free heap (`sys-stats` over USB) during a TCP CLI session is at most 4 KB lower than without a session. A command with a long output (for example `task-stats`) is complete. A log dump gives the same data as before; record the time before and after.
-- [ ] **T5 – Log dump, debug log and keep-alive (2.6, D4, D6)** (2026-12-04: implemented; (a2), (b), (c) and (a) without (d) pass; T2 check (d) passed 2026-12-05; (d) idle passed after the 2 s wake-up fix (17–18 s); **(d) during a log dump: not valid, and a 50 s data stall on all ports after the cable came back**; sections 8.5 and 10)**:**
+- [x] **T5 – Log dump, debug log and keep-alive (2.6, D4, D6)** (2026-12-04/05, section 8.5; the cable pull during a log dump passed after the fix in [dump_cable_stall](../dump_cable_stall/dump_cable_stall.md), section 10)**:**
   - *Accept:* (a) the T2 checks (a), (c), (d) and (e) pass on ports 2011 and 2020. (a2) `dump 1` to `dump 4` give the same byte counts and MD5 as in section 8.4; record the times. (b) The debug log server frees the port within 1 s after an idle client closes. (c) 20 messages sent while no client is connected: the next client gets the last 16, in order. (d) A pulled cable (or a host firewall rule that drops the traffic) frees each port within 20 s while the session is idle; record the times, also during a log dump.
 - [x] **T6 – Regression and stress (R8, R10)** (2026-12-04, section 8.6)**:**
   - *Accept:* `netstress.py 1800 1530` with the stats over the TCP CLI: no halt, no lock-out, all TCP CLI reads work, heap minimum at least 32 KB. Datastream rates as in datastream_tcp 6.3, and the datastream reconnect test still passes with keep-alive 5 s. All CLI commands give the same output as before. Update `memory_layout.md` if the heap margin changed.
@@ -271,7 +271,7 @@ Logs: `logs/2026-12-04_t5_*.log`.
 | (c) `dbgqueue 20` (also 5 and 40) | 20 messages: the next client gets messages 4–19 (16), in order. 40: 24–39. 5: 0–4. **Pass.** |
 | (d) cable pull, `keepalive --src 10.1.22.102` (2026-12-05, `logs/2026-12-05_t5_keepalive.log`) | Idle sessions on 2008, 2011 and 2020; cable out for 8.2 s; the host removed 10.1.22.102. The ports were free **71.3–71.8 s** after the pull. **Fail** (limit 20 s). Cause: see below. |
 | (d) again, with `tcpMAXIMUM_TCP_WAKEUP_TIME_MS` 2000 (2026-12-05, `logs/2026-12-05_t5_keepalive_wake2s.log`) | The same test; cable out for 10.8 s. The ports were free **16.9–18.0 s** after the pull. **Pass.** |
-| (d) during a log dump, `keepalivedump --src 10.1.22.102` (2026-12-05, `logs/2026-12-05_t5_keepalive_dump.log`) | Dumps one after the other on 2011; the pull came 29 ms after the last data; cable out for 7.9 s. **Not valid, and a new fault:** see below. |
+| (d) during a log dump, `keepalivedump --src 10.1.22.102` (2026-12-05, `logs/2026-12-05_t5_keepalive_dump.log`) | Dumps one after the other on 2011; the pull came 29 ms after the last data; cable out for 7.9 s. **Not valid, and a new fault:** see below. Fixed in [dump_cable_stall](../dump_cable_stall/dump_cable_stall.md): port 2011 free after 11.1 s, other ports send data at once. **Pass** after the fix. |
 
 **Cause of the (d) result:** the stack checks the keep-alive of an idle socket only when the socket timer expires. With no data to send, `prvTCPNextTimeout()` sets that timer to `tcpMAXIMUM_TCP_WAKEUP_TIME_MS` (20 000 ms, `FreeRTOS_TCP_IP.h`). So the first probe comes up to 20 s after the last traffic, and each of the next three probes comes about 20 s later, not 3 s later. The stack closes the session at the check after the fourth probe: about 60–80 s in total. The estimate of about 17 s in D4 did not include this timer. The macro has `#ifndef`, so `FreeRTOSIPConfig.h` can set a lower value.
 
@@ -282,7 +282,7 @@ Logs: `logs/2026-12-04_t5_*.log`.
 - After the cable came back, **for about 50 s no TCP port sent data**: 2008 and 2020 sent no welcome text, 2009 gave no reply to a request, and `dump 1` gave 0 bytes. The connects worked (SYN-ACK), and ping worked (the first reply took 1 044 ms).
 - The board did not halt. The heap was normal, and the network buffers were 56 free (minimum 52). About 60 s after the link came back, all ports worked again with no reset: probes, 20 datastream reconnects, `dump 1` with the same MD5, and `PAR:R`.
 - The idle cable pulls did not show this: the ports gave the welcome text 6 s after the link came back.
-- Facts for the cause: the dump loop in `logger.c` does not check `lSent`, so after the loss it continues to call `FreeRTOS_send()` for all the values. Each call can wait up to 5 s while the TX buffer is full. The stall stops other tasks (TCP CLI, datastream), so a shared resource is probably involved (IP task, TX descriptors or network buffers). The cause is not found.
+- **Cause (found in [dump_cable_stall](../dump_cable_stall/dump_cable_stall.md)):** each dump value was one send and so one 9-byte TCP segment; the lost connection held all 64 TCP segment descriptors that all sockets share, until it closed. The text below was the first guess. Facts for the cause: the dump loop in `logger.c` does not check `lSent`, so after the loss it continues to call `FreeRTOS_send()` for all the values. Each call can wait up to 5 s while the TX buffer is full. The stall stops other tasks (TCP CLI, datastream), so a shared resource is probably involved (IP task, TX descriptors or network buffers). The cause is not found.
 
 ### 8.6 Regression and stress (T6)
 
@@ -333,12 +333,7 @@ The `secondbusy` reply count depends on the test time used by the 30 refusals, n
 
 ## 10. Tests to do
 
-The other T5 checks passed on 2026-12-05 (section 8.5). This check is not done:
-
-1. **Cable pull during a log dump (T5 (d)).** First find and fix the 50 s data stall of section 8.5 (follow-up in section 9). Then make the log dump poll or end the dump when the client is lost, so that the test can see when the port is free.
-   - Add the second address to the host (a board reset or a cable pull removes it): `sudo ip addr add 10.1.22.102/24 dev enp0s31f6`
-   - Run `tcpsrv_test.py keepalivedump --src 10.1.22.102`, then pull the cable for 3–5 s when the script tells you.
-   - *Accept:* port 2011 is free within 30 s, and all the other ports send data within 10 s after the cable comes back.
+None. The cable pull during a log dump passed on 2026-12-05 after the fix in [dump_cable_stall](../dump_cable_stall/dump_cable_stall.md) (its section 7.2).
 
 ## Scripts
 

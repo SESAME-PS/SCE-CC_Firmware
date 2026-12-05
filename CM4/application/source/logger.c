@@ -212,6 +212,67 @@ const char * get_logger_state_string(void)
     }
 }
 
+/* Dump output is collected and sent in chunks of LOG_DUMP_SEND_CHUNK bytes
+(spec dump_cable_stall, D1). Before, each value was one FreeRTOS_send() and so
+one TCP segment. A lost client then held all the TCP segment descriptors that
+every socket shares, and no TCP server could send data for about 60 s. */
+typedef struct
+{
+    Socket_t   xSocket;
+    size_t     uxUsed;
+    BaseType_t xFailed;
+    char       cData[ LOG_DUMP_SEND_CHUNK ];
+} log_dump_writer_t;
+
+/* Static, so that the chunk is not on the task stack. */
+static log_dump_writer_t xDumpWriter;
+
+static void prvDumpStart( log_dump_writer_t * pxWriter, Socket_t xSocket )
+{
+    pxWriter->xSocket = xSocket;
+    pxWriter->uxUsed = 0U;
+    pxWriter->xFailed = pdFALSE;
+}
+
+static void prvDumpFlush( log_dump_writer_t * pxWriter )
+{
+    if( ( pxWriter->xFailed == pdFALSE ) && ( pxWriter->uxUsed > 0U ) )
+    {
+        int32_t lSent = FreeRTOS_send( pxWriter->xSocket, pxWriter->cData, pxWriter->uxUsed, 0 );
+
+        /* A failed or short send: the client is lost, or it did not read for the
+        send timeout (ipconfigSOCK_DEFAULT_SEND_BLOCK_TIME). End the dump. */
+        if( lSent != ( int32_t ) pxWriter->uxUsed )
+        {
+            pxWriter->xFailed = pdTRUE;
+        }
+    }
+
+    pxWriter->uxUsed = 0U;
+}
+
+static void prvDumpWrite( log_dump_writer_t * pxWriter, const void * pvData, size_t uxLength )
+{
+    /* Send the chunk first if the new data does not fit. */
+    if( ( pxWriter->uxUsed + uxLength ) > sizeof( pxWriter->cData ) )
+    {
+        prvDumpFlush( pxWriter );
+    }
+
+    if( pxWriter->xFailed == pdFALSE )
+    {
+        memcpy( &pxWriter->cData[ pxWriter->uxUsed ], pvData, uxLength );
+        pxWriter->uxUsed += uxLength;
+    }
+}
+
+/* Send the rest of the dump and give the result as an lSent value. */
+static int32_t prvDumpEnd( log_dump_writer_t * pxWriter )
+{
+    prvDumpFlush( pxWriter );
+    return ( pxWriter->xFailed == pdFALSE ) ? 0 : -1;
+}
+
 static void prvLogDumpTask( void *pvParameters )
 {
     char        cInputBuffer[LOG_DUMP_BUFFER_LENGTH];
@@ -283,9 +344,10 @@ static void prvLogDumpTask( void *pvParameters )
                             if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
                                 REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
-                                for (uint32_t channel = 0 ; channel < ADC_CHANNELS ; channel++)
+                                prvDumpStart( &xDumpWriter, xConnectedSocket );
+                                for (uint32_t channel = 0 ; ( channel < ADC_CHANNELS ) && ( xDumpWriter.xFailed == pdFALSE ) ; channel++)
                                 {
-                                    for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                    for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                     {
                                         offsetIndex = logger_index + index;
                                         if (offsetIndex >= LOGGER_BUFFER_LENGTH)
@@ -294,10 +356,11 @@ static void prvLogDumpTask( void *pvParameters )
                                         }
                                         reading = (float) (logger_buff[offsetIndex][channel] * ADC_volts_per_lsb(channel));
                                         sprintf(cOutputBuffer, "%f\n", reading);
-                                        lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
+                                        prvDumpWrite( &xDumpWriter, cOutputBuffer, strlen( ( const char * ) cOutputBuffer ) );
                                     }
-                                    lSent = FreeRTOS_send( xConnectedSocket, "\n",  1, 0 );
+                                    prvDumpWrite( &xDumpWriter, "\n", 1 );
                                 }
+                                lSent = prvDumpEnd( &xDumpWriter );
                                 REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
@@ -311,27 +374,29 @@ static void prvLogDumpTask( void *pvParameters )
                             if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
                                 REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
-                                for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                prvDumpStart( &xDumpWriter, xConnectedSocket );
+                                for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                 {
                                     reading = (float) (logger_buff[index][PARS.byName.I_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_PS_ADC_CH) * ADC_I_PS_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
-                                    lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
+                                    prvDumpWrite( &xDumpWriter, cOutputBuffer, strlen( ( const char * ) cOutputBuffer ) );
                                 }
-                                lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
-                                for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                prvDumpWrite( &xDumpWriter, "\n", 2 );
+                                for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                 {
                                     reading = (float) (logger_buff[index][PARS.byName.V_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.V_PS_ADC_CH) * ADC_V_PS_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
-                                    lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
+                                    prvDumpWrite( &xDumpWriter, cOutputBuffer, strlen( ( const char * ) cOutputBuffer ) );
                                 }
-                                lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
-                                for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                prvDumpWrite( &xDumpWriter, "\n", 2 );
+                                for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                 {
                                     reading = (float) (logger_buff[index][PARS.byName.I_GUN_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_GUN_ADC_CH) * ADC_I_GUN_scale);
                                     sprintf(cOutputBuffer, "%f\n", reading);
-                                    lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  strlen( ( const char * ) cOutputBuffer), 0 );
+                                    prvDumpWrite( &xDumpWriter, cOutputBuffer, strlen( ( const char * ) cOutputBuffer ) );
                                 }
-                                lSent = FreeRTOS_send( xConnectedSocket, "\n",  2, 0 );
+                                prvDumpWrite( &xDumpWriter, "\n", 2 );
+                                lSent = prvDumpEnd( &xDumpWriter );
                                 REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
@@ -345,9 +410,10 @@ static void prvLogDumpTask( void *pvParameters )
                             if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
                                 REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
-                                for (uint32_t channel = 0 ; channel < ADC_CHANNELS ; channel++)
+                                prvDumpStart( &xDumpWriter, xConnectedSocket );
+                                for (uint32_t channel = 0 ; ( channel < ADC_CHANNELS ) && ( xDumpWriter.xFailed == pdFALSE ) ; channel++)
                                 {
-                                    for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                    for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                     {
                                         offsetIndex = logger_index + index;
                                         if (offsetIndex >= LOGGER_BUFFER_LENGTH)
@@ -355,9 +421,10 @@ static void prvLogDumpTask( void *pvParameters )
                                             offsetIndex = offsetIndex - LOGGER_BUFFER_LENGTH;
                                         }
                                         *outputValue = (float) (logger_buff[offsetIndex][channel] * ADC_volts_per_lsb(channel));
-                                        lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
+                                        prvDumpWrite( &xDumpWriter, cOutputBuffer, sizeof( float ) );
                                     }
                                 }
+                                lSent = prvDumpEnd( &xDumpWriter );
                                 REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
@@ -371,7 +438,8 @@ static void prvLogDumpTask( void *pvParameters )
                             if ( (REGS.byName.LOGGER_STATE == logger_state_OFF) || (REGS.byName.LOGGER_STATE == logger_state_INTERLOCK) )
                             {
                                 REGS.byName.LOG_DUMP_STATE = log_dump_DUMPING;
-                                for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                prvDumpStart( &xDumpWriter, xConnectedSocket );
+                                for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                 {
                                     offsetIndex = logger_index + index;
                                     if (offsetIndex >= LOGGER_BUFFER_LENGTH)
@@ -380,9 +448,9 @@ static void prvLogDumpTask( void *pvParameters )
                                     }
                                     
                                     *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_PS_ADC_CH) ) * ADC_I_PS_scale);
-                                    lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
+                                    prvDumpWrite( &xDumpWriter, cOutputBuffer, sizeof( float ) );
                                 }
-                                for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                 {
                                     offsetIndex = logger_index + index;
                                     if (offsetIndex >= LOGGER_BUFFER_LENGTH)
@@ -391,9 +459,9 @@ static void prvLogDumpTask( void *pvParameters )
                                     }
 
                                     *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.V_PS_ADC_CH] * ADC_volts_per_lsb(PARS.byName.V_PS_ADC_CH) ) * ADC_V_PS_scale);
-									lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
+									prvDumpWrite( &xDumpWriter, cOutputBuffer, sizeof( float ) );
                                 }
-                                for (uint32_t index = 0 ; index < LOGGER_BUFFER_LENGTH ; index ++)
+                                for (uint32_t index = 0 ; ( index < LOGGER_BUFFER_LENGTH ) && ( xDumpWriter.xFailed == pdFALSE ) ; index ++)
                                 {
                                     offsetIndex = logger_index + index;
                                     if (offsetIndex >= LOGGER_BUFFER_LENGTH)
@@ -402,8 +470,9 @@ static void prvLogDumpTask( void *pvParameters )
                                     }
 
                                     *outputValue = ( (float) (logger_buff[offsetIndex][PARS.byName.I_GUN_ADC_CH] * ADC_volts_per_lsb(PARS.byName.I_GUN_ADC_CH) ) *ADC_I_GUN_scale);
-                                    lSent = FreeRTOS_send( xConnectedSocket, cOutputBuffer,  sizeof(float), 0 );
+                                    prvDumpWrite( &xDumpWriter, cOutputBuffer, sizeof( float ) );
                                 }
+                                lSent = prvDumpEnd( &xDumpWriter );
                                 REGS.byName.LOG_DUMP_STATE = log_dump_CONNECTED;
                             }
                             else
