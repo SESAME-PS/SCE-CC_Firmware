@@ -1,0 +1,81 @@
+# Spec tracker
+
+One line for each spec, then a short record. Read the spec itself for the details.
+
+**Rule:** update this file each time a spec is created, changes status or is finished (see the "Spec tracker" rule in `CLAUDE.md` at the top of the repository).
+
+**Status words:** Draft (written, not started) · Active (work started) · Done (all targets pass) · Closed (finished with an item left open).
+
+## Overview
+
+| Spec | Status | Created | Implemented | Main result |
+|---|---|---|---|---|
+| [parameter_sets_qspi](Done/parameter_sets_qspi/parameter_sets_qspi.md) | Done | 2026-12-01 | 2026-12-04 | 8 parameter sets in QSPI flash, with A/B copies |
+| [memory_layout](Done/memory_layout/memory_layout.md) | Done | 2026-12-03 | 2026-12-03 | 488 KB AXI SRAM freed; ADC interrupt worst case 7.8 % lower |
+| [datastream_tcp](Done/datastream_tcp/datastream_tcp.md) | Done | 2026-12-03 | 2026-12-04 | Reconnect always works; pipelined reads about 70 × faster |
+| [tcp_servers](Done/tcp_servers/tcp_servers.md) | Closed | 2026-12-04 | 2026-12-04 | No more port lock-out on the TCP servers |
+| [network_interface](Done/network_interface/network_interface.md) | Done | 2026-12-04 | 2026-12-05 | FreeRTOS+TCP V4.4.2; 13 driver defects fixed |
+| [adc_sdram_storage](adc_sdram_storage/adc_sdram_storage.md) | Active | 2026-12-02 | — (S2, S3 open) | Every ADC reading kept for 4.0 s in SDRAM |
+| [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
+| [i2c_bus_recovery](i2c_bus_recovery/i2c_bus_recovery.md) | Draft | 2026-12-03 | — | — |
+| [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
+| [machine_task](machine_task/machine_task.md) | Draft | 2026-12-03 | — | — |
+| [firmware_download](firmware_download/firmware_download.md) | Draft | 2026-12-04 | — | — |
+| [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
+| [udp_request_bursts](udp_request_bursts/udp_request_bursts.md) | Draft | 2026-12-05 | — | — |
+
+## Finished specs
+
+### parameter_sets_qspi — Done 2026-12-04
+- **Brief:** keep the parameters in the external QSPI flash, not in the internal code flash. The user can select, save and load parameter sets.
+- **Benefits:**
+  - 8 parameter sets, each with two copies (A/B), so a power loss during a save loses no set.
+  - No writes to the internal code flash, so there are no flash bank stalls.
+  - A console defect that could hard-fault CM4 (`SYS:COM` with a NULL output) was found and fixed.
+
+### memory_layout — Done 2026-12-03
+- **Brief:** move the shared registers and the CM4 RAM to better memory regions, and remove unused buffers.
+- **Benefits:**
+  - 488 KB of AXI SRAM is free (the CM4 RAM is now in D2 SRAM); the unused 96 KB network pool is removed.
+  - CM7 ADC interrupt: the worst case is 92 cycles (7.8 %) lower; the regulator is 43 cycles faster.
+  - Network floods no longer halt CM4.
+
+### datastream_tcp — Done 2026-12-04
+- **Brief:** fix the reconnect failure and the slow pipelined reads of the datastream TCP server (port 2009). Library release 0.3.5.0.
+- **Benefits:**
+  - A reconnect directly after a close works on the first attempt (1 000 of 1 000; before, each first attempt failed).
+  - 96 requests in one write: about 10 000 reads/s (before: 115–152 reads/s).
+  - A second client is refused clearly within 50 ms.
+
+### tcp_servers — Closed 2026-12-04
+- **Brief:** fix the same defects in the application TCP servers (TCP CLI, log dump, debug log), with one shared `tcp_server` module.
+- **Benefits:**
+  - A connect that the host gives up no longer locks the port until a reset.
+  - Reconnects work on the first attempt; a second client is refused within 50 ms.
+- **Open:** the cable pull during a log dump (spec section 10).
+
+### network_interface — Done 2026-12-05
+- **Brief:** review the STM32H7 Ethernet driver, confirm each finding with a test, fix it, and test it again. FreeRTOS+TCP updated from V4.2.2 to V4.4.2.
+- **Benefits:**
+  - A cable pull during TX no longer kills the network until a reset.
+  - The network recovers by itself after a DMA or MAC error, or a failed init.
+  - The MAC no longer accepts all frames (promiscuous mode off), and the stack checks fragments and foreign IP addresses.
+  - `sys-stats` shows the driver counters: RX losses, TX time-outs, errors, restarts and link events.
+  - No regression: the 30-minute stress test has 0 errors.
+
+## Active specs
+
+### adc_sdram_storage — Active
+- **Brief:** store every ADC reading (48 kHz, 8 channels) in a 4.0 s ring in the external SDRAM, through MDMA.
+- **Results so far:** 0 blocks dropped in 68 minutes; the block copy takes 62 µs of 5.2 ms; the filter cost for each sample fell from 285 to 159 cycles. S2 and S3 each have one item open.
+
+### udp_streaming — Active
+- **Brief:** continuous data streaming over UDP with the datastream library. S0 is done.
+
+## Draft specs
+- **i2c_bus_recovery:** recover the ANA board I2C bus after a fault, and report the errors.
+- **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
+- **machine_task:** a CM4 machine task and system commands (fault A).
+- **firmware_download:** firmware download over TCP port 2025.
+- **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
+- **udp_request_bursts:** UDP request bursts on port 2011 lose frames. Decision: the clients space their requests by at least 100 µs; firmware options are kept for later.

@@ -1,0 +1,14 @@
+2026-12-05 12:22:52 udpburst: 20 bursts each, 0.3 s between bursts
+burst 8, no gap              sent/burst   8.0  replies/burst   8.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 16, no gap             sent/burst  16.0  replies/burst  16.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 24, no gap             sent/burst  24.0  replies/burst  16.6  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 32, no gap             sent/burst  32.0  replies/burst  17.2  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    1  queue   0
+burst 48, no gap             sent/burst  48.0  replies/burst  17.7  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 64, no gap             sent/burst  64.0  replies/burst  17.1  bytes/reply    8.0  lost nobuf/burst   8.6  missed    0  rbu    0  queue   0
+burst 96, no gap             sent/burst  96.0  replies/burst  20.5  bytes/reply    8.0  lost nobuf/burst  25.6  missed    3  rbu    2  queue   0
+burst 96, gap 50 us          sent/burst  96.0  replies/burst  88.5  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 96, gap 100 us         sent/burst  96.0  replies/burst  96.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 96, gap 200 us         sent/burst  96.0  replies/burst  96.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+burst 96, gap 500 us         sent/burst  96.0  replies/burst  96.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+one packet, 96 records       sent/burst   1.0  replies/burst   1.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
+one packet, 8 records        sent/burst   1.0  replies/burst   1.0  bytes/reply    8.0  lost nobuf/burst   0.0  missed    0  rbu    0  queue   0
