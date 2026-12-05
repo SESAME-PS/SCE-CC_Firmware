@@ -24,6 +24,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [firmware_download](firmware_download/firmware_download.md) | Draft | 2026-12-04 | — | — |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](udp_request_bursts/udp_request_bursts.md) | Draft | 2026-12-05 | — | — |
+| [datastream_reply_batching](datastream_reply_batching/datastream_reply_batching.md) | Draft | 2026-12-05 | — | — |
+| [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
+| [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 
 ## Finished specs
 
@@ -87,3 +90,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **firmware_download:** firmware download over TCP port 2025.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **udp_request_bursts:** UDP request bursts on port 2011 lose frames. Decision: the clients space their requests by at least 100 µs; firmware options are kept for later.
+- **datastream_reply_batching:** send the replies of one pipelined request write in one TCP send, so a lost client cannot hold the shared segment descriptors (library 0.3.6.0).
+- **link_loss_detection:** the board misses a cable pull shorter than about 15 s (PHY check time). Decide and measure a shorter check time.
+- **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
