@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -156,6 +156,7 @@ static BaseType_t xHas_1F_PHYSPCS( uint32_t ulPhyID )
 
         case PHY_ID_DP83848I:
         case PHY_ID_DP83TC811S:
+        case PHY_ID_DP83822HF:
         case PHY_ID_TM4C129X:
         case PHY_ID_MV88E6071:
             /* Has no 0x1F register "PHY Special Control Status". */
@@ -174,6 +175,7 @@ static BaseType_t xHas_19_PHYCR( uint32_t ulPhyID )
     {
         case PHY_ID_LAN8742A:
         case PHY_ID_DP83848I:
+        case PHY_ID_DP83822HF:
         case PHY_ID_TM4C129X:
             xResult = pdTRUE;
             break;
@@ -683,6 +685,31 @@ BaseType_t xPhyStartAutoNegotiation( EthernetPhy_t * pxPhyObject,
 
                 /* Detect full duplex operation */
                 if( ( 0x05u == ulPortOperationMode ) || ( 0x06u == ulPortOperationMode ) )
+                {
+                    ulRegValue |= phyPHYSTS_DUPLEX_STATUS;
+                }
+            }
+            else if( ulPhyID == PHY_ID_ADIN1200 )
+            {
+                /* ADIN1200 get the resolved speed information from register 0x1A (PHY_STATUS_1)
+                 */
+                uint32_t ulControlStatus = 0u;
+                uint32_t ulPortOperationMode = 0u;
+                pxPhyObject->fnPhyRead( xPhyAddress, 0x1A, &ulControlStatus );
+                /* Bits 7-9 indicate the speed and duplex. */
+                ulPortOperationMode = ( ulControlStatus >> 7u ) & 0x07u;
+
+                ulRegValue = 0;
+
+                /* Detect 10Mb operation */
+                if( ( ulPortOperationMode & 0x2 ) == 0 )
+                {
+                    /* phyPHYSTS_SPEED_STATUS: 1=10Mb, 0=100Mb */
+                    ulRegValue |= phyPHYSTS_SPEED_STATUS;
+                }
+
+                /* Detect full duplex operation */
+                if( ulPortOperationMode & 0x1 )
                 {
                     ulRegValue |= phyPHYSTS_DUPLEX_STATUS;
                 }

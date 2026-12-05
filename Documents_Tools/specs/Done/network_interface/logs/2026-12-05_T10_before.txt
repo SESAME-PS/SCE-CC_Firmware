@@ -1,0 +1,7 @@
+t10.c:15:30: runtime error: left shift of 1 by 31 places cannot be represented in type 'int'
+t10.c:15:30: runtime error: left shift of 1 by 31 places cannot be represented in type 'int'
+t10.c:12:27: runtime error: left shift of 1 by 31 places cannot be represented in type 'int'
+01:00:5E:00:00:FB hash=48
+01:00:5E:00:00:FC hash=1
+33:33:00:00:00:01 hash=1
+01:00:5E:01:02:03 hash=6

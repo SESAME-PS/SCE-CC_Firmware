@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates. All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -255,31 +255,6 @@
 /*---------------------------------------------------------------------------*/
 
 /*
- * ipconfigND_CACHE_ENTRIES
- *
- * Type: size_t
- * Unit: length of NDCacheRow_t array
- * Minimum: 1
- *
- * Maximum number of entries in the Neighbour Discovery cache of IPv6 addresses
- * & MAC addresses
- */
-
-#ifndef ipconfigND_CACHE_ENTRIES
-    #define ipconfigND_CACHE_ENTRIES    ( 24 )
-#endif
-
-#if ( ipconfigND_CACHE_ENTRIES < 1 )
-    #error ipconfigND_CACHE_ENTRIES must be at least 1
-#endif
-
-#if ( ipconfigND_CACHE_ENTRIES > SIZE_MAX )
-    #error ipconfigND_CACHE_ENTRIES overflows a size_t
-#endif
-
-/*---------------------------------------------------------------------------*/
-
-/*
  * ipconfigUSE_RA
  *
  * Type: BaseType_t ( ipconfigENABLE | ipconfigDISABLE )
@@ -333,7 +308,7 @@
  * Type: TickType_t
  * Unit: milliseconds
  * Minimum: 0
- * Maximum: portMAX_DELAY * portTICK_PERIOD_MS
+ * Maximum: ( portMAX_DELAY / configTICK_RATE_HZ ) * 1000
  *
  * Sets the timeout to wait for a response to a router
  * solicitation message.
@@ -347,7 +322,7 @@
     #error ipconfigRA_SEARCH_TIME_OUT_MSEC must be at least 0
 #endif
 
-STATIC_ASSERT( ipconfigRA_SEARCH_TIME_OUT_MSEC <= ( portMAX_DELAY * portTICK_PERIOD_MS ) );
+STATIC_ASSERT( pdMS_TO_TICKS( ipconfigRA_SEARCH_TIME_OUT_MSEC ) <= portMAX_DELAY );
 
 /*---------------------------------------------------------------------------*/
 
@@ -382,7 +357,7 @@ STATIC_ASSERT( ipconfigRA_SEARCH_TIME_OUT_MSEC <= ( portMAX_DELAY * portTICK_PER
  * Type: TickType_t
  * Unit: milliseconds
  * Minimum: 0
- * Maximum: portMAX_DELAY * portTICK_PERIOD_MS
+ * Maximum: ( portMAX_DELAY / configTICK_RATE_HZ ) * 1000
  *
  * Sets the timeout to wait for a response to a neighbour solicitation message.
  */
@@ -395,7 +370,7 @@ STATIC_ASSERT( ipconfigRA_SEARCH_TIME_OUT_MSEC <= ( portMAX_DELAY * portTICK_PER
     #error ipconfigRA_IP_TEST_TIME_OUT_MSEC must be at least 0
 #endif
 
-STATIC_ASSERT( ipconfigRA_IP_TEST_TIME_OUT_MSEC <= ( portMAX_DELAY * portTICK_PERIOD_MS ) );
+STATIC_ASSERT( pdMS_TO_TICKS( ipconfigRA_IP_TEST_TIME_OUT_MSEC ) <= portMAX_DELAY );
 
 /*---------------------------------------------------------------------------*/
 
@@ -1162,8 +1137,44 @@ STATIC_ASSERT( pdMS_TO_TICKS( ipconfigPHY_LS_LOW_CHECK_TIME_MS ) <= portMAX_DELA
     #error ipconfigIP_TASK_PRIORITY must be at least 0
 #endif
 
-#if ( ipconfigIP_TASK_PRIORITY > ( configMAX_PRIORITIES - 1 ) )
-    #error ipconfigIP_TASK_PRIORITY must be at most configMAX_PRIORITIES - 1
+/*---------------------------------------------------------------------------*/
+
+/*
+ * ipconfigIP_TASK_AFFINITY
+ *
+ * https://www.freertos.org/FreeRTOS-Plus/FreeRTOS_Plus_TCP/TCP_IP_Configuration.html#ipconfigIP_TASK_AFFINITY
+ *
+ * Type: UBaseType_t
+ * Unit: task affinity
+ * Minimum: 0
+ * Maximum: (2 ^ configNUMBER_OF_CORES) - 1
+ *
+ * When running using a SMP kernel, task affinity can be used to prevent
+ * concurrent execution of code that does not fully support SMP.  Until
+ * the TCP library and ports fully supports SMP, it is necessary to set
+ * the affinity of all tasks which use TCP functions to the same core in
+ * order to prevent concurrent execution.
+ *
+ * An alternative to setting task affinity is to set configRUN_MULTIPLE_PRIORITIES
+ * to 0.
+ *
+ * Task affinity is defined as shifting a bit by the core number.
+ *
+ * Example:
+ * (1U << 0U) //run only on core 0
+ * (1U << 1U) //run only on core 1
+ */
+
+#ifndef ipconfigIP_TASK_AFFINITY
+    #define ipconfigIP_TASK_AFFINITY    ( 0 )
+#endif
+
+#if ( ipconfigIP_TASK_AFFINITY < 0 )
+    #error ipconfigIP_TASK_AFFINITY must be at least 0
+#endif
+
+#if ( ( ipconfigIP_TASK_AFFINITY > 0 ) && ( configUSE_CORE_AFFINITY == 0 ) )
+    #error configUSE_CORE_AFFINITY must be 1 in order to use ipconfigIP_TASK_AFFINITY
 #endif
 
 /*---------------------------------------------------------------------------*/
@@ -1755,8 +1766,7 @@ STATIC_ASSERT( ipconfigTCP_KEEP_ALIVE_INTERVAL <= ( portMAX_DELAY / configTICK_R
  * network buffers are themselves blocked waiting for a network buffer.
  *
  * ipconfigUDP_MAX_SEND_BLOCK_TIME_TICKS is specified in RTOS ticks. A time in
- * milliseconds can be converted to a time in ticks by dividing the time in
- * milliseconds by portTICK_PERIOD_MS.
+ * milliseconds can be converted to a time in ticks using pdMS_TO_TICKS().
  */
 
 #ifndef ipconfigUDP_MAX_SEND_BLOCK_TIME_TICKS
@@ -2180,10 +2190,33 @@ STATIC_ASSERT( ipconfigSOCK_DEFAULT_SEND_BLOCK_TIME <= portMAX_DELAY );
     #define vPortFreeSocket( ptr )    vPortFree( ptr )
 #endif
 
+/*===========================================================================*/
+/*                              SOCKET CONFIG                                */
+/*===========================================================================*/
+/*---------------------------------------------------------------------------*/
+/*===========================================================================*/
+/*---------------------------------------------------------------------------*/
+/*===========================================================================*/
+/*                          STREAM BUFFER CONFIG                             */
+/*===========================================================================*/
+
+/*---------------------------------------------------------------------------*/
+
+/*
+ * pvPortMemCpyStreamBuffer
+ *
+ * Function to copy data into the stream buffer when sending
+ * and copy data from the stream buffer when receiving.
+ */
+
+#ifndef pvPortMemCpyStreamBuffer
+    #define pvPortMemCpyStreamBuffer( dst, src, count )    memcpy( dst, src, count )
+#endif
+
 /*---------------------------------------------------------------------------*/
 
 /*===========================================================================*/
-/*                              SOCKET CONFIG                                */
+/*                          STREAM BUFFER CONFIG                             */
 /*===========================================================================*/
 /*---------------------------------------------------------------------------*/
 /*===========================================================================*/
@@ -2626,6 +2659,32 @@ STATIC_ASSERT( ipconfigDNS_SEND_BLOCK_TIME_TICKS <= portMAX_DELAY );
 /*---------------------------------------------------------------------------*/
 
 /*
+ * ipconfigDNS_CHECK_REPLY_SOURCE_IP
+ *
+ * Type: BaseType_t ( ipconfigENABLE | ipconfigDISABLE )
+ *
+ * When enabled, a received DNS reply is accepted only if its source IP address
+ * matches the DNS server that was queried. Queries sent to a multicast group,
+ * which is how mDNS and LLMNR work, are exempt.
+ *
+ * Disabled by default because it rejects replies from a transparent DNS proxy
+ * that answers from an address other than the configured server.
+ *
+ * Only replies read from the DNS socket are covered, so enabling this does not
+ * harden the asynchronous FreeRTOS_gethostbyname_a() / getaddrinfo_a() path.
+ */
+
+#ifndef ipconfigDNS_CHECK_REPLY_SOURCE_IP
+    #define ipconfigDNS_CHECK_REPLY_SOURCE_IP    ipconfigDISABLE
+#endif
+
+#if ( ( ipconfigDNS_CHECK_REPLY_SOURCE_IP != ipconfigDISABLE ) && ( ipconfigDNS_CHECK_REPLY_SOURCE_IP != ipconfigENABLE ) )
+    #error Invalid ipconfigDNS_CHECK_REPLY_SOURCE_IP configuration
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+/*
  * ipconfigUSE_LLMNR
  *
  * https://www.freertos.org/FreeRTOS-Plus/FreeRTOS_Plus_TCP/TCP_IP_Configuration.html#ipconfigUSE_LLMNR
@@ -2816,8 +2875,12 @@ STATIC_ASSERT( ipconfigDNS_SEND_BLOCK_TIME_TICKS <= portMAX_DELAY );
         #define ipconfigARP_USE_CLASH_DETECTION    ipconfigDISABLE
     #endif
 
+/* Allow the use of IP-clash detection, also when
+ * fall-back to auto-IP is not enabled.
+ * But issue a warning to make the user double-check this setting.
+ */
     #if ( ipconfigIS_ENABLED( ipconfigARP_USE_CLASH_DETECTION ) )
-        #error ipconfigARP_USE_CLASH_DETECTION is unused when ipconfigDHCP_FALL_BACK_AUTO_IP is disabled
+        #warning ipconfigARP_USE_CLASH_DETECTION is unused when ipconfigDHCP_FALL_BACK_AUTO_IP is disabled
     #endif
 
 /*-----------------------------------------------------------------------*/
@@ -2946,6 +3009,74 @@ STATIC_ASSERT( ipconfigDNS_SEND_BLOCK_TIME_TICKS <= portMAX_DELAY );
 /*===========================================================================*/
 /*---------------------------------------------------------------------------*/
 /*===========================================================================*/
+/*                                ND CONFIG                                  */
+/*===========================================================================*/
+
+/*---------------------------------------------------------------------------*/
+
+/*
+ * ipconfigND_CACHE_ENTRIES
+ *
+ * Type: size_t
+ * Unit: length of NDCacheRow_t array
+ * Minimum: 1
+ *
+ * Maximum number of entries in the Neighbour Discovery cache of IPv6 addresses
+ * & MAC addresses
+ */
+
+#ifndef ipconfigND_CACHE_ENTRIES
+    #define ipconfigND_CACHE_ENTRIES    ( 24 )
+#endif
+
+#if ( ipconfigND_CACHE_ENTRIES < 1 )
+    #error ipconfigND_CACHE_ENTRIES must be at least 1
+#endif
+
+#if ( ipconfigND_CACHE_ENTRIES > SIZE_MAX )
+    #error ipconfigND_CACHE_ENTRIES overflows a size_t
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+/*
+ * ipconfigMAX_ND_AGE
+ *
+ * Type: uint8_t
+ * Unit: decaseconds
+ * Minimum: 0
+ *
+ * Defines the maximum time between an entry in the ND table being created or
+ * refreshed and the entry being removed because it is stale. New ND requests
+ * are sent for ND cache entries that are nearing their maximum age.
+ * The maximum age of an entry in the ND cache table can be
+ * calculated as 'ipND_TIMER_PERIOD_MS' x 'ipconfigMAX_ND_AGE'.
+ *
+ * Units are derived from ipND_TIMER_PERIOD_MS, which is 10000 ms or 10 sec.
+ * So, a value of 150 is equal to 1500 seconds.
+ */
+
+#ifndef ipconfigMAX_ND_AGE
+    #define ipconfigMAX_ND_AGE    ( 150 )
+#endif
+
+#if ( ipconfigMAX_ND_AGE < 0 )
+    #error ipconfigMAX_ND_AGE must be at least 0
+#endif
+
+#if ( ipconfigMAX_ND_AGE > UINT8_MAX )
+    #error ipconfigMAX_ND_AGE overflows a uint8_t
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+/*===========================================================================*/
+/*                                ND CONFIG                                  */
+/*===========================================================================*/
+/*---------------------------------------------------------------------------*/
+/*===========================================================================*/
+/*---------------------------------------------------------------------------*/
+/*===========================================================================*/
 /*                               ICMP CONFIG                                 */
 /*===========================================================================*/
 
@@ -3052,22 +3183,6 @@ STATIC_ASSERT( ipconfigDNS_SEND_BLOCK_TIME_TICKS <= portMAX_DELAY );
 
 #if ( ( ipconfigCOMPATIBLE_WITH_SINGLE != ipconfigDISABLE ) && ( ipconfigCOMPATIBLE_WITH_SINGLE != ipconfigENABLE ) )
     #error Invalid ipconfigCOMPATIBLE_WITH_SINGLE configuration
-#endif
-
-/*---------------------------------------------------------------------------*/
-
-/*
- * ipconfigHAS_ROUTING_STATISTICS
- *
- * Type: BaseType_t ( ipconfigENABLE | ipconfigDISABLE )
- */
-
-#ifndef ipconfigHAS_ROUTING_STATISTICS
-    #define ipconfigHAS_ROUTING_STATISTICS    ipconfigENABLE
-#endif
-
-#if ( ( ipconfigHAS_ROUTING_STATISTICS != ipconfigDISABLE ) && ( ipconfigHAS_ROUTING_STATISTICS != ipconfigENABLE ) )
-    #error Invalid ipconfigHAS_ROUTING_STATISTICS configuration
 #endif
 
 /*---------------------------------------------------------------------------*/
@@ -3354,6 +3469,24 @@ STATIC_ASSERT( ipconfigDNS_SEND_BLOCK_TIME_TICKS <= portMAX_DELAY );
 
 #ifndef ipconfigPORT_SUPPRESS_WARNING
     #define ipconfigPORT_SUPPRESS_WARNING    ipconfigDISABLE
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+/*
+ * ipconfigSUPPRESS_BUFFER_PADDING_CHECK
+ *
+ * Type: BaseType_t ( ipconfigENABLE | ipconfigDISABLE )
+ *
+ * Suppress configuration check when user configuration
+ * for ipconfigPACKET_FILLER_SIZE or ipconfigBUFFER_PADDING is
+ * sub optimal.  Useful when porting to a MAC that does not include
+ * the option to pad received packets ipconfigPACKET_FILLER_SIZE
+ * within a word boundary.
+ */
+
+#ifndef ipconfigSUPPRESS_BUFFER_PADDING_CHECK
+    #define ipconfigSUPPRESS_BUFFER_PADDING_CHECK    ipconfigDISABLE
 #endif
 
 /*---------------------------------------------------------------------------*/

@@ -112,10 +112,10 @@ static void prvAppUSBCLITask(void *pvParameters)
     // clear the input string buffer
     memset( cInputString, 0x00, cmdUART_MAX_INPUT_SIZE );
 
-    // suspend the info task to stop cpu consumption when not needed
-    // TODO: Uncomment the lines below
-//    task_app_usb_info_pause(true);
-//    ucUSBInfoSuspended = true;
+    // The info page is off after a boot: suspend the info task, so that it
+    // uses no CPU time. An empty line (ENTER) turns the page on and off.
+    task_app_usb_info_pause(true);
+    ucUSBInfoSuspended = true;
     
 	vTaskDelay(portTICK_PERIOD_MS * 5000);
 

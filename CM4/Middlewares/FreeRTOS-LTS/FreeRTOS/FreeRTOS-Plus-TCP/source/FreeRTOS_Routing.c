@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2020 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -41,6 +41,7 @@
 #include "FreeRTOS_Sockets.h"
 #include "FreeRTOS_IP_Private.h"
 #include "FreeRTOS_ARP.h"
+#include "FreeRTOS_ND.h"
 #include "FreeRTOS_UDP_IP.h"
 #include "FreeRTOS_DHCP.h"
 #include "NetworkBufferManagement.h"
@@ -139,12 +140,6 @@ struct xIPv6_Couple
 #endif /* ( ipconfigUSE_IPv4 != 0 ) */
 
 #if ( ipconfigCOMPATIBLE_WITH_SINGLE == 0 )
-
-    #if ( ipconfigHAS_ROUTING_STATISTICS == 1 )
-        RoutingStats_t xRoutingStatistics;
-    #endif
-
-/*-----------------------------------------------------------*/
 
 /**
  * @brief Add a network interface to the list of interfaces.  Check if the interface was
@@ -287,7 +282,7 @@ struct xIPv6_Couple
         }
 
         #if ( ipconfigUSE_IPv6 != 0 )
-            if( pxEndPoint->bits.bIPv6 == pdTRUE_UNSIGNED )
+            if( pxEndPoint->bits.bIPv6 == ipTRUE_BOOL )
             {
                 FreeRTOS_printf( ( "FreeRTOS_AddEndPoint: MAC: %02x-%02x IPv6: %pip\n",
                                    pxEndPoint->xMACAddress.ucBytes[ 4 ],
@@ -296,7 +291,7 @@ struct xIPv6_Couple
             }
         #endif /* ( ipconfigUSE_IPv6 != 0 ) */
         #if ( ipconfigUSE_IPv4 != 0 )
-            if( pxEndPoint->bits.bIPv6 == pdFALSE_UNSIGNED )
+            if( pxEndPoint->bits.bIPv6 == ipFALSE_BOOL )
             {
                 FreeRTOS_printf( ( "FreeRTOS_AddEndPoint: MAC: %02x-%02x IPv4: %xip\n",
                                    pxEndPoint->xMACAddress.ucBytes[ 4 ],
@@ -379,38 +374,21 @@ struct xIPv6_Couple
  * @brief Find the end-point which has a given IPv4 address.
  *
  * @param[in] ulIPAddress The IP-address of interest, or 0 if any IPv4 end-point may be returned.
- * @param[in] ulWhere For maintaining routing statistics ulWhere acts as an index to the data structure
- *                     that keep track of the number of times 'FreeRTOS_FindEndPointOnIP_IPv4()'
- *                     has been called from a particular location. Used only if
- *                     ipconfigHAS_ROUTING_STATISTICS is enabled.
  *
  * @return The end-point found or NULL.
  */
-    NetworkEndPoint_t * FreeRTOS_FindEndPointOnIP_IPv4( uint32_t ulIPAddress,
-                                                        uint32_t ulWhere )
+    NetworkEndPoint_t * FreeRTOS_FindEndPointOnIP_IPv4( uint32_t ulIPAddress )
     {
         NetworkEndPoint_t * pxEndPoint = pxNetworkEndPoints;
-
-        #if ( ipconfigHAS_ROUTING_STATISTICS == 1 )
-            uint32_t ulLocationCount = ( uint32_t ) ( sizeof( xRoutingStatistics.ulLocationsIP ) / sizeof( xRoutingStatistics.ulLocationsIP[ 0 ] ) );
-
-            xRoutingStatistics.ulOnIp++;
-
-            if( ulWhere < ulLocationCount )
-            {
-                xRoutingStatistics.ulLocationsIP[ ulWhere ]++;
-            }
-        #endif /* ( ipconfigHAS_ROUTING_STATISTICS == 1 ) */
 
         while( pxEndPoint != NULL )
         {
             #if ( ipconfigUSE_IPv4 != 0 )
                 #if ( ipconfigUSE_IPv6 != 0 )
-                    if( pxEndPoint->bits.bIPv6 == 0U )
+                    if( pxEndPoint->bits.bIPv6 == ipFALSE_BOOL )
                 #endif
                 {
                     if( ( ulIPAddress == 0U ) ||
-                        ( pxEndPoint->ipv4_settings.ulIPAddress == 0U ) ||
                         ( pxEndPoint->ipv4_settings.ulIPAddress == ulIPAddress ) )
                     {
                         break;
@@ -456,12 +434,6 @@ struct xIPv6_Couple
     {
         NetworkEndPoint_t * pxEndPoint = pxNetworkEndPoints;
 
-        #if ( ipconfigHAS_ROUTING_STATISTICS == 1 )
-        {
-            xRoutingStatistics.ulOnMAC++;
-        }
-        #endif
-
         /* If input MAC address is NULL, return NULL. */
         if( pxMACAddress == NULL )
         {
@@ -495,18 +467,12 @@ struct xIPv6_Couple
  * @brief Find an end-point that handles a given IPv4-address.
  *
  * @param[in] ulIPAddress The IP-address for which an end-point is looked-up.
- * @param[in] ulWhere For maintaining routing statistics ulWhere acts as an index to the data structure
- *                     that keep track of the number of times 'FreeRTOS_InterfaceEndPointOnNetMask()'
- *                     has been called from a particular location. Used only if
- *                     ipconfigHAS_ROUTING_STATISTICS is enabled.
  *
  * @return An end-point that has the same network mask as the given IP-address.
  */
-    NetworkEndPoint_t * FreeRTOS_FindEndPointOnNetMask( uint32_t ulIPAddress,
-                                                        uint32_t ulWhere )
+    NetworkEndPoint_t * FreeRTOS_FindEndPointOnNetMask( uint32_t ulIPAddress )
     {
-        /* The 'ulWhere' parameter is only for debugging purposes. */
-        return FreeRTOS_InterfaceEndPointOnNetMask( NULL, ulIPAddress, ulWhere );
+        return FreeRTOS_InterfaceEndPointOnNetMask( NULL, ulIPAddress );
     }
 /*-----------------------------------------------------------*/
 
@@ -517,29 +483,12 @@ struct xIPv6_Couple
  *                         pxInterface is NULL.
  * @param[in] ulIPAddress The IP-address for which an end-point is looked-up.
  *
- * @param[in] ulWhere For maintaining routing statistics ulWhere acts as an index to the data structure
- *                     that keep track of the number of times 'FreeRTOS_InterfaceEndPointOnNetMask()'
- *                     has been called from a particular location. Used only if
- *                     ipconfigHAS_ROUTING_STATISTICS is enabled.
- *
  * @return An end-point that has the same network mask as the given IP-address.
  */
     NetworkEndPoint_t * FreeRTOS_InterfaceEndPointOnNetMask( const NetworkInterface_t * pxInterface,
-                                                             uint32_t ulIPAddress,
-                                                             uint32_t ulWhere )
+                                                             uint32_t ulIPAddress )
     {
         NetworkEndPoint_t * pxEndPoint = pxNetworkEndPoints;
-
-        #if ( ipconfigHAS_ROUTING_STATISTICS == 1 )
-            uint32_t ulLocationCount = ( uint32_t ) ( sizeof( xRoutingStatistics.ulLocations ) / sizeof( xRoutingStatistics.ulLocations[ 0 ] ) );
-
-            xRoutingStatistics.ulOnNetMask++;
-
-            if( ulWhere < ulLocationCount )
-            {
-                xRoutingStatistics.ulLocations[ ulWhere ]++;
-            }
-        #endif /* ( ipconfigHAS_ROUTING_STATISTICS == 1 ) */
 
         /* Find the best fitting end-point to reach a given IP-address. */
 
@@ -553,7 +502,7 @@ struct xIPv6_Couple
             {
                 #if ( ipconfigUSE_IPv4 != 0 )
                     #if ( ipconfigUSE_IPv6 != 0 )
-                        if( pxEndPoint->bits.bIPv6 == pdFALSE_UNSIGNED )
+                        if( pxEndPoint->bits.bIPv6 == ipFALSE_BOOL )
                     #endif
                     {
                         if( ( ulIPAddress == ~0U ) ||
@@ -572,8 +521,8 @@ struct xIPv6_Couple
         /* This was only for debugging. */
         if( pxEndPoint == NULL )
         {
-            FreeRTOS_debug_printf( ( "FreeRTOS_FindEndPointOnNetMask[%d]: No match for %xip\n",
-                                     ( unsigned ) ulWhere, ( unsigned ) FreeRTOS_ntohl( ulIPAddress ) ) );
+            FreeRTOS_debug_printf( ( "FreeRTOS_FindEndPointOnNetMask: No match for %xip\n",
+                                     ( unsigned ) FreeRTOS_ntohl( ulIPAddress ) ) );
         }
 
         return pxEndPoint;
@@ -603,7 +552,7 @@ struct xIPv6_Couple
             {
                 if( ( pxInterface == NULL ) || ( pxEndPoint->pxNetworkInterface == pxInterface ) )
                 {
-                    if( pxEndPoint->bits.bIPv6 != pdFALSE_UNSIGNED )
+                    if( pxEndPoint->bits.bIPv6 != ipFALSE_BOOL )
                     {
                         if( xCompareIPv6_Address( &( pxEndPoint->ipv6_settings.xIPAddress ), pxIPAddress, pxEndPoint->ipv6_settings.uxPrefixLength ) == 0 )
                         {
@@ -658,7 +607,7 @@ struct xIPv6_Couple
             {
                 ( void ) memset( pxEndPoint, 0, sizeof( *pxEndPoint ) );
 
-                pxEndPoint->bits.bIPv6 = pdTRUE_UNSIGNED;
+                pxEndPoint->bits.bIPv6 = ipTRUE_BOOL;
 
                 pxEndPoint->ipv6_settings.uxPrefixLength = uxPrefixLength;
 
@@ -709,10 +658,11 @@ struct xIPv6_Couple
  * @brief Check IP-type, IP- and MAC-address found in the network packet.
  */
     #define rMATCH_IP_ADDR      0   /**< Find an endpoint with a matching IP-address. */
-    #define rMATCH_IPv6_TYPE    1   /**< Find an endpoint with a matching IPv6 type (both global or non global). */
-    #define rMATCH_MAC_ADDR     2   /**< Find an endpoint with a matching MAC-address. */
-    #define rMATCH_IP_TYPE      3   /**< Find an endpoint with a matching IP-type, v4 or v6. */
-    #define rMATCH_COUNT        4   /**< The number of methods. */
+    #define rMATCH_NETMASK      1   /**< Find an endpoint with a matching NetMask. */
+    #define rMATCH_IPv6_TYPE    2   /**< Find an endpoint with a matching IPv6 type (both global or non global). */
+    #define rMATCH_MAC_ADDR     3   /**< Find an endpoint with a matching MAC-address. */
+    #define rMATCH_IP_TYPE      4   /**< Find an endpoint with a matching IP-type, v4 or v6. */
+    #define rMATCH_COUNT        5   /**< The number of methods. */
 
     NetworkEndPoint_t * pxEasyFit( const NetworkInterface_t * pxNetworkInterface,
                                    const uint16_t usFrameType,
@@ -739,15 +689,14 @@ struct xIPv6_Couple
     {
         NetworkEndPoint_t * pxEndPoint;
         NetworkEndPoint_t * pxReturn = NULL;
-        /* endpoints found for IP-type, IP-address, and MAC-address. */
-        NetworkEndPoint_t * pxFound[ rMATCH_COUNT ] = { NULL, NULL, NULL, NULL };
-        BaseType_t xCount[ rMATCH_COUNT ] = { 0, 0, 0, 0 };
+        /* endpoints found for IP-type, IP-address, NetMask and MAC-address. */
+        NetworkEndPoint_t * pxFound[ rMATCH_COUNT ] = { NULL, NULL, NULL, NULL, NULL };
+        BaseType_t xCount[ rMATCH_COUNT ] = { 0, 0, 0, 0, 0 };
         BaseType_t xIndex;
         BaseType_t xIsIPv6 = ( usFrameType == ipIPv6_FRAME_TYPE ) ? pdTRUE : pdFALSE;
         BaseType_t xGatewayTarget = pdFALSE;
         BaseType_t xTargetGlobal = pdFALSE;
 
-        ( void ) pxIPAddressFrom;
         ( void ) xGatewayTarget;
         ( void ) xTargetGlobal;
 
@@ -828,6 +777,11 @@ struct xIPv6_Couple
                             {
                                 pxFound[ rMATCH_IP_ADDR ] = pxEndPoint;
                                 xCount[ rMATCH_IP_ADDR ]++;
+                            }
+                            else if( FreeRTOS_InterfaceEndPointOnNetMask( pxNetworkInterface, pxIPAddressFrom->ulIP_IPv4 ) == pxEndPoint )
+                            {
+                                pxFound[ rMATCH_NETMASK ] = pxEndPoint;
+                                xCount[ rMATCH_NETMASK ]++;
                             }
                             else
                             {
@@ -930,12 +884,6 @@ struct xIPv6_Couple
          * defined end-point has the best match.
          */
 
-        #if ( ipconfigHAS_ROUTING_STATISTICS == 1 )
-        {
-            /* Some stats while developing. */
-            xRoutingStatistics.ulMatching++;
-        }
-        #endif
         {
             uint16_t usFrameType = pxPacket->xUDPPacket.xEthernetHeader.usFrameType;
             IP_Address_t xIPAddressFrom;
@@ -969,15 +917,10 @@ struct xIPv6_Couple
                         /* coverity[misra_c_2012_rule_11_3_violation] */
                         const ARPPacket_t * pxARPFrame = ( const ARPPacket_t * ) pucEthernetBuffer;
 
-                        if( pxARPFrame->xARPHeader.usOperation == ( uint16_t ) ipARP_REQUEST )
+                        if( ( pxARPFrame->xARPHeader.usOperation == ( uint16_t ) ipARP_REQUEST ) || ( pxARPFrame->xARPHeader.usOperation == ( uint16_t ) ipARP_REPLY ) )
                         {
                             ( void ) memcpy( xIPAddressFrom.xIP_IPv6.ucBytes, pxPacket->xARPPacket.xARPHeader.ucSenderProtocolAddress, sizeof( uint32_t ) );
                             xIPAddressTo.ulIP_IPv4 = pxPacket->xARPPacket.xARPHeader.ulTargetProtocolAddress;
-                        }
-                        else if( pxARPFrame->xARPHeader.usOperation == ( uint16_t ) ipARP_REPLY )
-                        {
-                            ( void ) memcpy( xIPAddressTo.xIP_IPv6.ucBytes, pxPacket->xARPPacket.xARPHeader.ucSenderProtocolAddress, sizeof( uint32_t ) );
-                            xIPAddressFrom.ulIP_IPv4 = pxPacket->xARPPacket.xARPHeader.ulTargetProtocolAddress;
                         }
                         else
                         {
@@ -1046,7 +989,7 @@ struct xIPv6_Couple
                     break;
                 }
             #else
-                if( ( xIPType == ( BaseType_t ) ipTYPE_IPv6 ) && ( pxEndPoint->bits.bIPv6 != pdFALSE_UNSIGNED ) )
+                if( ( xIPType == ( BaseType_t ) ipTYPE_IPv6 ) && ( pxEndPoint->bits.bIPv6 != ipFALSE_BOOL ) )
                 {
                     /* Check if the IP-address is non-zero. */
                     if( memcmp( FreeRTOS_in6addr_any.ucBytes, pxEndPoint->ipv6_settings.xGatewayAddress.ucBytes, ipSIZE_OF_IPv6_ADDRESS ) != 0 )
@@ -1057,7 +1000,7 @@ struct xIPv6_Couple
 
                 #if ( ipconfigUSE_IPv4 != 0 )
                     else
-                    if( ( xIPType == ( BaseType_t ) ipTYPE_IPv4 ) && ( pxEndPoint->bits.bIPv6 == pdFALSE_UNSIGNED ) )
+                    if( ( xIPType == ( BaseType_t ) ipTYPE_IPv4 ) && ( pxEndPoint->bits.bIPv6 == ipFALSE_BOOL ) )
                     {
                         if( pxEndPoint->ipv4_settings.ulGatewayAddress != 0U )
                         {
@@ -1095,7 +1038,7 @@ struct xIPv6_Couple
 
             while( pxEndPoint != NULL )
             {
-                if( ( ( pxInterface == NULL ) || ( pxEndPoint->pxNetworkInterface == pxInterface ) ) && ( pxEndPoint->bits.bIPv6 != pdFALSE_UNSIGNED ) )
+                if( ( ( pxInterface == NULL ) || ( pxEndPoint->pxNetworkInterface == pxInterface ) ) && ( pxEndPoint->bits.bIPv6 != ipFALSE_BOOL ) )
                 {
                     break;
                 }
@@ -1216,13 +1159,11 @@ struct xIPv6_Couple
  *
  * @return The end-point found or NULL.
  */
-    NetworkEndPoint_t * FreeRTOS_FindEndPointOnIP_IPv4( uint32_t ulIPAddress,
-                                                        uint32_t ulWhere )
+    NetworkEndPoint_t * FreeRTOS_FindEndPointOnIP_IPv4( uint32_t ulIPAddress )
     {
         NetworkEndPoint_t * pxResult = NULL;
 
         ( void ) ulIPAddress;
-        ( void ) ulWhere;
 
         if( ( ulIPAddress == 0U ) || ( pxNetworkEndPoints->ipv4_settings.ulIPAddress == ulIPAddress ) )
         {
@@ -1265,10 +1206,9 @@ struct xIPv6_Couple
  *
  * @return An end-point that has the same network mask as the given IP-address.
  */
-    NetworkEndPoint_t * FreeRTOS_FindEndPointOnNetMask( uint32_t ulIPAddress,
-                                                        uint32_t ulWhere )
+    NetworkEndPoint_t * FreeRTOS_FindEndPointOnNetMask( uint32_t ulIPAddress )
     {
-        return FreeRTOS_InterfaceEndPointOnNetMask( NULL, ulIPAddress, ulWhere );
+        return FreeRTOS_InterfaceEndPointOnNetMask( NULL, ulIPAddress );
     }
 /*-----------------------------------------------------------*/
 
@@ -1337,13 +1277,11 @@ struct xIPv6_Couple
  * @return An end-point that has the same network mask as the given IP-address.
  */
     NetworkEndPoint_t * FreeRTOS_InterfaceEndPointOnNetMask( const NetworkInterface_t * pxInterface,
-                                                             uint32_t ulIPAddress,
-                                                             uint32_t ulWhere )
+                                                             uint32_t ulIPAddress )
     {
         NetworkEndPoint_t * pxResult = NULL;
 
         ( void ) pxInterface;
-        ( void ) ulWhere;
 
         if( ( ( ulIPAddress ^ pxNetworkEndPoints->ipv4_settings.ulIPAddress ) & pxNetworkEndPoints->ipv4_settings.ulNetMask ) == 0U )
         {
@@ -1473,12 +1411,13 @@ struct xIPv6_Couple
         BaseType_t xIndex;
         static const struct xIPv6_Couple xIPCouples[] =
         {
-            /*    IP-type          Mask     Value */
-            { eIPv6_Global,    0xE000U, 0x2000U }, /* 001 */
-            { eIPv6_LinkLocal, 0xFFC0U, 0xFE80U }, /* 1111 1110 10 */
-            { eIPv6_SiteLocal, 0xFFC0U, 0xFEC0U }, /* 1111 1110 11 */
-            { eIPv6_Multicast, 0xFF00U, 0xFF00U }, /* 1111 1111 */
-            { eIPv6_Loopback,  0xFFFFU, 0x0000U }, /* 0000 0000 ::1 */
+            /*    IP-type         Mask     Value */
+            { eIPv6_Global,      0xE000U, 0x2000U }, /* 001 */
+            { eIPv6_LinkLocal,   0xFFC0U, 0xFE80U }, /* 1111 1110 10 */
+            { eIPv6_SiteLocal,   0xFFC0U, 0xFEC0U }, /* 1111 1110 11 */
+            { eIPv6_UniqueLocal, 0xFE00U, 0xFC00U }, /* 1111 110 */
+            { eIPv6_Multicast,   0xFF00U, 0xFF00U }, /* 1111 1111 */
+            { eIPv6_Loopback,    0xFFFFU, 0x0000U }, /* 0000 0000 ::1 */
         };
 
         if( pxAddress != NULL )
@@ -1491,17 +1430,21 @@ struct xIPv6_Couple
 
                 if( xIPCouples[ xIndex ].eType == eIPv6_Loopback )
                 {
+                    /* Checking for the loopback address requires an explicit full-length test */
                     if( xIsIPv6Loopback( pxAddress ) != pdFALSE )
                     {
                         eResult = eIPv6_Loopback;
                         break;
                     }
                 }
-
-                if( ( usAddress & xIPCouples[ xIndex ].usMask ) == xIPCouples[ xIndex ].usExpected )
+                else if( ( usAddress & xIPCouples[ xIndex ].usMask ) == xIPCouples[ xIndex ].usExpected )
                 {
                     eResult = xIPCouples[ xIndex ].eType;
                     break;
+                }
+                else
+                {
+                    /* Keep on checking... */
                 }
             }
         }
@@ -1539,7 +1482,7 @@ struct xIPv6_Couple
             switch( pxEndPoint->bits.bIPv6 ) /* LCOV_EXCL_BR_LINE */
             {
                 #if ( ipconfigUSE_IPv4 != 0 )
-                    case pdFALSE_UNSIGNED:
+                    case ipFALSE_BOOL:
                         ( void ) FreeRTOS_inet_ntop( FREERTOS_AF_INET4,
                                                      ( const void * ) &( pxEndPoint->ipv4_settings.ulIPAddress ),
                                                      pcBuffer,
@@ -1548,7 +1491,7 @@ struct xIPv6_Couple
                 #endif /* ( ipconfigUSE_IPv4 != 0 ) */
 
                 #if ( ipconfigUSE_IPv6 != 0 )
-                    case pdTRUE_UNSIGNED:
+                    case ipTRUE_BOOL:
                         ( void ) FreeRTOS_inet_ntop( FREERTOS_AF_INET6,
                                                      pxEndPoint->ipv6_settings.xIPAddress.ucBytes,
                                                      pcBuffer,
@@ -1570,3 +1513,38 @@ struct xIPv6_Couple
     }
 /*-----------------------------------------------------------*/
 #endif /* ( ( ipconfigHAS_PRINTF != 0 ) || ( ipconfigHAS_DEBUG_PRINTF != 0 ) ) */
+
+/**
+ * @brief Check whether a packet needs resolution if it is on local subnet. If required send a request.
+ *
+ * @param[in] pxNetworkBuffer The network buffer with the packet to be checked.
+ *
+ * @return pdTRUE if the packet needs resolution, pdFALSE otherwise.
+ */
+BaseType_t xCheckRequiresResolution( const NetworkBufferDescriptor_t * pxNetworkBuffer )
+{
+    BaseType_t xNeedsResolution = pdFALSE;
+
+    switch( uxIPHeaderSizePacket( pxNetworkBuffer ) )
+    {
+        #if ( ipconfigUSE_IPv4 != 0 )
+            case ipSIZE_OF_IPv4_HEADER:
+                xNeedsResolution = xCheckRequiresARPResolution( pxNetworkBuffer );
+                break;
+        #endif /* ( ipconfigUSE_IPv4 != 0 ) */
+
+        #if ( ipconfigUSE_IPv6 != 0 )
+            case ipSIZE_OF_IPv6_HEADER:
+                xNeedsResolution = xCheckRequiresNDResolution( pxNetworkBuffer );
+                break;
+        #endif /* ( ipconfigUSE_IPv6 != 0 ) */
+
+        default:
+            /* Shouldn't reach here */
+            /* MISRA 16.4 Compliance */
+            break;
+    }
+
+    return xNeedsResolution;
+}
+/*-----------------------------------------------------------*/

@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -49,16 +49,15 @@
  *        call the handler.
  *
  * @param[in,out] pxSet a set of variables that are shared among the helper functions.
- * @param[in] pxAddress Pointer to address info ( IPv4/IPv6 ) obtained from the DNS server.
- *
- * @return Returns pdTRUE if uxIdentifier was recognized.
+ * @param[out] ppvSearchID The search ID of the matching request. Only written
+ *             when a matching request was found.
+ * @return Returns not NULL if a matching callback function was found.
  */
-    BaseType_t xDNSDoCallback( ParseSet_t * pxSet,
-                               struct freertos_addrinfo * pxAddress )
+    FOnDNSEvent xDNSDoCallback( ParseSet_t * pxSet,
+                                void ** ppvSearchID )
     {
-        BaseType_t xResult = pdFALSE;
         const ListItem_t * pxIterator;
-        const ListItem_t * xEnd = listGET_END_MARKER( &xCallbackList );
+        const ListItem_t * pxEnd = listGET_END_MARKER( &xCallbackList );
         TickType_t uxIdentifier = ( TickType_t ) pxSet->pxDNSMessageHeader->usIdentifier;
 
         /* While iterating through the list, the scheduler is suspended.
@@ -69,15 +68,15 @@
 
         vTaskSuspendAll();
         {
-            for( pxIterator = ( const ListItem_t * ) listGET_NEXT( xEnd );
-                 pxIterator != ( const ListItem_t * ) xEnd;
+            for( pxIterator = ( const ListItem_t * ) listGET_HEAD_ENTRY( &xCallbackList );
+                 pxIterator != ( const ListItem_t * ) pxEnd;
                  pxIterator = ( const ListItem_t * ) listGET_NEXT( pxIterator ) )
             {
                 BaseType_t xMatching;
                 DNSCallback_t * pxCallback = ( ( DNSCallback_t * ) listGET_LIST_ITEM_OWNER( pxIterator ) );
                 #if ( ipconfigUSE_MDNS == 1 )
-                    /* mDNS port 5353. */
-                    if( pxSet->usPortNumber == FreeRTOS_htons( ipMDNS_PORT ) )
+                    /* mDNS port 5353. Host byte order comparison. */
+                    if( pxSet->usPortNumber == ipMDNS_PORT )
                     {
                         /* In mDNS, the query ID field is ignored and the
                          * hostname will be compared with outstanding requests. */
@@ -87,7 +86,10 @@
                     else
                 #endif /* if ( ipconfigUSE_MDNS == 1 ) */
                 {
-                    xMatching = ( listGET_LIST_ITEM_VALUE( pxIterator ) == uxIdentifier ) ? pdTRUE : pdFALSE;
+                    /* The identifier alone is not enough: every name in a
+                     * reply is supplied by whoever sent it. */
+                    xMatching = ( ( listGET_LIST_ITEM_VALUE( pxIterator ) == uxIdentifier ) &&
+                                  ( strcasecmp( pxCallback->pcName, pxSet->pcName ) == 0 ) ) ? pdTRUE : pdFALSE;
                 }
 
                 if( xMatching == pdTRUE )
@@ -103,7 +105,6 @@
                         vIPSetDNSTimerEnableState( pdFALSE );
                     }
 
-                    xResult = pdTRUE;
                     break;
                 }
             }
@@ -112,10 +113,12 @@
 
         if( pCallbackFunction != NULL )
         {
-            pCallbackFunction( pxSet->pcName, pvSearchID, pxAddress );
+            /* Called once per address record, and the entry is removed on the
+            * first match, so writing unconditionally would clear it again. */
+            *( ppvSearchID ) = pvSearchID;
         }
 
-        return xResult;
+        return pCallbackFunction;
     }
 
 /**
@@ -125,7 +128,7 @@
  * @param[in] pcHostName The hostname whose IP address is being searched for.
  * @param[in] pvSearchID The search ID of the DNS callback function to set.
  * @param[in] pCallbackFunction The callback function pointer.
- * @param[in] uxTimeout Timeout of the callback function.
+ * @param[in] uxTimeout Timeout of the callback function in ms.
  * @param[in] uxIdentifier Random number used as ID in the DNS message.
  * @param[in] xIsIPv6 pdTRUE if the address type should be IPv6.
  */
@@ -145,7 +148,7 @@
         DNSCallback_t * pxCallback = ( ( DNSCallback_t * ) pvPortMalloc( sizeof( *pxCallback ) + lLength ) );
 
         /* Translate from ms to number of clock ticks. */
-        uxTimeout /= portTICK_PERIOD_MS;
+        uxTimeout = pdMS_TO_TICKS( uxTimeout );
 
         if( pxCallback != NULL )
         {
@@ -194,7 +197,7 @@
     void vDNSCheckCallBack( void * pvSearchID )
     {
         const ListItem_t * pxIterator;
-        const ListItem_t * xEnd = listGET_END_MARKER( &xCallbackList );
+        const ListItem_t * pxEnd = listGET_END_MARKER( &xCallbackList );
 
         /* When a DNS-search times out, the call-back function shall
          * be called. Store theses item in a temporary list.
@@ -206,8 +209,8 @@
 
         vTaskSuspendAll();
         {
-            for( pxIterator = ( const ListItem_t * ) listGET_NEXT( xEnd );
-                 pxIterator != xEnd; )
+            for( pxIterator = ( const ListItem_t * ) listGET_HEAD_ENTRY( &xCallbackList );
+                 pxIterator != pxEnd; )
             {
                 DNSCallback_t * pxCallback = ( ( DNSCallback_t * ) listGET_LIST_ITEM_OWNER( pxIterator ) );
                 /* Move to the next item because we might remove this item */
@@ -239,10 +242,10 @@
         if( listLIST_IS_EMPTY( &xTempList ) == pdFALSE )
         {
             /* There is at least one item in xTempList which must be removed and deleted. */
-            xEnd = listGET_END_MARKER( &xTempList );
+            pxEnd = listGET_END_MARKER( &xTempList );
 
-            for( pxIterator = ( const ListItem_t * ) listGET_NEXT( xEnd );
-                 pxIterator != xEnd;
+            for( pxIterator = ( const ListItem_t * ) listGET_HEAD_ENTRY( &xTempList );
+                 pxIterator != pxEnd;
                  )
             {
                 DNSCallback_t * pxCallback = ( ( DNSCallback_t * ) listGET_LIST_ITEM_OWNER( pxIterator ) );

@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -47,10 +47,10 @@
 #include "FreeRTOS_IP_Utils.h"
 #include "FreeRTOS_Sockets.h"
 #include "FreeRTOS_IP_Private.h"
-#include "FreeRTOS_ARP.h"
-#include "FreeRTOS_ND.h"
 #include "FreeRTOS_UDP_IP.h"
 #include "FreeRTOS_DHCP.h"
+#include "FreeRTOS_ARP.h"
+#include "FreeRTOS_ND.h"
 #include "NetworkInterface.h"
 #include "NetworkBufferManagement.h"
 #include "FreeRTOS_Routing.h"
@@ -94,13 +94,24 @@ static void prvIPTimerReload( IPTimer_t * pxTimer,
  * regular basis
  */
 
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv4 )
+
 /** @brief Timer to limit the maximum time a packet should be stored while
  *         awaiting an ARP resolution. */
-static IPTimer_t xARPResolutionTimer;
+    static IPTimer_t xARPResolutionTimer;
 
 /** @brief ARP timer, to check its table entries. */
-static IPTimer_t xARPTimer;
+    static IPTimer_t xARPTimer;
+#endif
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv6 )
 
+/** @brief Timer to limit the maximum time a packet should be stored while
+ *         awaiting an ND resolution. */
+    static IPTimer_t xNDResolutionTimer;
+
+/** @brief ND timer, to check its table entries. */
+    static IPTimer_t xNDTimer;
+#endif
 #if ( ipconfigUSE_TCP != 0 )
     /** @brief TCP timer, to check for timeouts, resends. */
     static IPTimer_t xTCPTimer;
@@ -137,13 +148,25 @@ TickType_t xCalculateSleepTime( void )
      * time in any other timers that are active. */
     uxMaximumSleepTime = ipconfigMAX_IP_TASK_SLEEP_TIME;
 
-    if( xARPTimer.bActive != pdFALSE_UNSIGNED )
-    {
-        if( xARPTimer.ulRemainingTime < uxMaximumSleepTime )
+    #if ipconfigIS_ENABLED( ipconfigUSE_IPv4 )
+        if( xARPTimer.bActive != pdFALSE_UNSIGNED )
         {
-            uxMaximumSleepTime = xARPTimer.ulRemainingTime;
+            if( xARPTimer.ulRemainingTime < uxMaximumSleepTime )
+            {
+                uxMaximumSleepTime = xARPTimer.ulRemainingTime;
+            }
         }
-    }
+    #endif
+
+    #if ipconfigIS_ENABLED( ipconfigUSE_IPv6 )
+        if( xNDTimer.bActive != pdFALSE_UNSIGNED )
+        {
+            if( xNDTimer.ulRemainingTime < uxMaximumSleepTime )
+            {
+                uxMaximumSleepTime = xNDTimer.ulRemainingTime;
+            }
+        }
+    #endif
 
     #if ( ipconfigUSE_DHCP == 1 ) || ( ipconfigUSE_RA == 1 )
     {
@@ -193,7 +216,7 @@ TickType_t xCalculateSleepTime( void )
 /*-----------------------------------------------------------*/
 
 /**
- * @brief Check the network timers (ARP/DHCP/DNS/TCP) and if they are
+ * @brief Check the network timers (ARP/ND/DHCP/DNS/TCP) and if they are
  *        expired, send an event to the IP-Task.
  */
 /* MISRA Ref 8.9.1 [File scoped variables] */
@@ -204,30 +227,59 @@ void vCheckNetworkTimers( void )
 {
     NetworkInterface_t * pxInterface;
 
-    /* Is it time for ARP processing? */
-    if( prvIPTimerCheck( &xARPTimer ) != pdFALSE )
-    {
-        ( void ) xSendEventToIPTask( eARPTimerEvent );
-    }
-
-    /* Is the ARP resolution timer expired? */
-    if( prvIPTimerCheck( &xARPResolutionTimer ) != pdFALSE )
-    {
-        if( pxARPWaitingNetworkBuffer != NULL )
+    #if ipconfigIS_ENABLED( ipconfigUSE_IPv4 )
+        /* Is it time for ARP processing? */
+        if( prvIPTimerCheck( &xARPTimer ) != pdFALSE )
         {
-            /* Disable the ARP resolution timer. */
-            vIPSetARPResolutionTimerEnableState( pdFALSE );
-
-            /* We have waited long enough for the ARP response. Now, free the network
-             * buffer. */
-            vReleaseNetworkBufferAndDescriptor( pxARPWaitingNetworkBuffer );
-
-            /* Clear the pointer. */
-            pxARPWaitingNetworkBuffer = NULL;
-
-            iptraceDELAYED_ARP_TIMER_EXPIRED();
+            ( void ) xSendEventToIPTask( eARPTimerEvent );
         }
-    }
+
+        /* Is the ARP resolution timer expired? */
+        if( prvIPTimerCheck( &xARPResolutionTimer ) != pdFALSE )
+        {
+            if( pxARPWaitingNetworkBuffer != NULL )
+            {
+                /* Disable the ARP resolution timer. */
+                vIPSetARPResolutionTimerEnableState( pdFALSE );
+
+                /* We have waited long enough for the ARP response. Now, free the network
+                 * buffer. */
+                vReleaseNetworkBufferAndDescriptor( pxARPWaitingNetworkBuffer );
+
+                /* Clear the pointer. */
+                pxARPWaitingNetworkBuffer = NULL;
+
+                iptraceDELAYED_ARP_TIMER_EXPIRED();
+            }
+        }
+    #endif /* if ipconfigIS_ENABLED( ipconfigUSE_IPv4 ) */
+
+    #if ipconfigIS_ENABLED( ipconfigUSE_IPv6 )
+        /* Is it time for ND processing? */
+        if( prvIPTimerCheck( &xNDTimer ) != pdFALSE )
+        {
+            ( void ) xSendEventToIPTask( eNDTimerEvent );
+        }
+
+        /* Is the ND resolution timer expired? */
+        if( prvIPTimerCheck( &xNDResolutionTimer ) != pdFALSE )
+        {
+            if( pxNDWaitingNetworkBuffer != NULL )
+            {
+                /* Disable the ND resolution timer. */
+                vIPSetNDResolutionTimerEnableState( pdFALSE );
+
+                /* We have waited long enough for the ND response. Now, free the network
+                 * buffer. */
+                vReleaseNetworkBufferAndDescriptor( pxNDWaitingNetworkBuffer );
+
+                /* Clear the pointer. */
+                pxNDWaitingNetworkBuffer = NULL;
+
+                iptraceDELAYED_ND_TIMER_EXPIRED();
+            }
+        }
+    #endif /* if ipconfigIS_ENABLED( ipconfigUSE_IPv6 ) */
 
     #if ( ipconfigUSE_DHCP == 1 ) || ( ipconfigUSE_RA == 1 )
     {
@@ -349,26 +401,43 @@ static void prvIPTimerStart( IPTimer_t * pxTimer,
 
     if( xTime == ( TickType_t ) 0 )
     {
-        pxTimer->bExpired = pdTRUE_UNSIGNED;
+        pxTimer->bExpired = ipTRUE_BOOL;
     }
     else
     {
-        pxTimer->bExpired = pdFALSE_UNSIGNED;
+        pxTimer->bExpired = ipFALSE_BOOL;
     }
 
-    pxTimer->bActive = pdTRUE_UNSIGNED;
+    pxTimer->bActive = ipTRUE_BOOL;
 }
 /*-----------------------------------------------------------*/
+
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv4 )
 
 /**
  * @brief Start an ARP Resolution timer.
  *
  * @param[in] xTime Time to be loaded into the ARP Resolution timer.
  */
-void vIPTimerStartARPResolution( TickType_t xTime )
-{
-    prvIPTimerStart( &( xARPResolutionTimer ), xTime );
-}
+    void vIPTimerStartARPResolution( TickType_t xTime )
+    {
+        prvIPTimerStart( &( xARPResolutionTimer ), xTime );
+    }
+#endif
+/*-----------------------------------------------------------*/
+
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv6 )
+
+/**
+ * @brief Start an ND Resolution timer.
+ *
+ * @param[in] xTime Time to be loaded into the ND Resolution timer.
+ */
+    void vIPTimerStartNDResolution( TickType_t xTime )
+    {
+        prvIPTimerStart( &( xNDResolutionTimer ), xTime );
+    }
+#endif
 /*-----------------------------------------------------------*/
 
 /**
@@ -399,16 +468,32 @@ static void prvIPTimerReload( IPTimer_t * pxTimer,
 #endif
 /*-----------------------------------------------------------*/
 
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv4 )
+
 /**
  * @brief Sets the reload time of the ARP timer and restarts it.
  *
  * @param[in] xTime Time to be reloaded into the ARP timer.
  */
-void vARPTimerReload( TickType_t xTime )
-{
-    prvIPTimerReload( &xARPTimer, xTime );
-}
+    void vARPTimerReload( TickType_t xTime )
+    {
+        prvIPTimerReload( &xARPTimer, xTime );
+    }
+#endif
+/*-----------------------------------------------------------*/
 
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv6 )
+
+/**
+ * @brief Sets the reload time of the ND timer and restarts it.
+ *
+ * @param[in] xTime Time to be reloaded into the ND timer.
+ */
+    void vNDTimerReload( TickType_t xTime )
+    {
+        prvIPTimerReload( &xNDTimer, xTime );
+    }
+#endif
 /*-----------------------------------------------------------*/
 
 #if ( ipconfigDNS_USE_CALLBACKS != 0 )
@@ -437,7 +522,7 @@ void vARPTimerReload( TickType_t xTime )
     void vDHCP_RATimerReload( NetworkEndPoint_t * pxEndPoint,
                               TickType_t uxClockTicks )
     {
-        FreeRTOS_printf( ( "vDHCP_RATimerReload: %lu\n", uxClockTicks ) );
+        FreeRTOS_printf( ( "vDHCP_RATimerReload: %lu\n", ( unsigned long ) uxClockTicks ) );
         prvIPTimerReload( &( pxEndPoint->xDHCP_RATimer ), uxClockTicks );
     }
 #endif /* ( ipconfigUSE_DHCP == 1 ) || ( ipconfigUSE_RA == 1 ) */
@@ -474,15 +559,15 @@ static BaseType_t prvIPTimerCheck( IPTimer_t * pxTimer )
     {
         /* The timer might have set the bExpired flag already, if not, check the
          * value of xTimeOut against ulRemainingTime. */
-        if( pxTimer->bExpired == pdFALSE_UNSIGNED )
+        if( pxTimer->bExpired == ipFALSE_BOOL )
         {
             if( xTaskCheckForTimeOut( &( pxTimer->xTimeOut ), &( pxTimer->ulRemainingTime ) ) != pdFALSE )
             {
-                pxTimer->bExpired = pdTRUE_UNSIGNED;
+                pxTimer->bExpired = ipTRUE_BOOL;
             }
         }
 
-        if( pxTimer->bExpired != pdFALSE_UNSIGNED )
+        if( pxTimer->bExpired != ipFALSE_BOOL )
         {
             prvIPTimerStart( pxTimer, pxTimer->ulReloadTime );
             xReturn = pdTRUE;
@@ -506,54 +591,96 @@ static BaseType_t prvIPTimerCheck( IPTimer_t * pxTimer )
  */
     void vIPSetTCPTimerExpiredState( BaseType_t xExpiredState )
     {
-        xTCPTimer.bActive = pdTRUE_UNSIGNED;
+        xTCPTimer.bActive = ipTRUE_BOOL;
 
         if( xExpiredState != pdFALSE )
         {
-            xTCPTimer.bExpired = pdTRUE_UNSIGNED;
+            xTCPTimer.bExpired = ipTRUE_BOOL;
         }
         else
         {
-            xTCPTimer.bExpired = pdFALSE_UNSIGNED;
+            xTCPTimer.bExpired = ipFALSE_BOOL;
         }
     }
 #endif /* if ( ipconfigUSE_TCP == 1 ) */
 /*-----------------------------------------------------------*/
+
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv4 )
 
 /**
  * @brief Enable/disable the ARP timer.
  *
  * @param[in] xEnableState pdTRUE - enable timer; pdFALSE - disable timer.
  */
-void vIPSetARPTimerEnableState( BaseType_t xEnableState )
-{
-    if( xEnableState != pdFALSE )
+    void vIPSetARPTimerEnableState( BaseType_t xEnableState )
     {
-        xARPTimer.bActive = pdTRUE_UNSIGNED;
+        if( xEnableState != pdFALSE )
+        {
+            xARPTimer.bActive = ipTRUE_BOOL;
+        }
+        else
+        {
+            xARPTimer.bActive = ipFALSE_BOOL;
+        }
     }
-    else
-    {
-        xARPTimer.bActive = pdFALSE_UNSIGNED;
-    }
-}
-/*-----------------------------------------------------------*/
+    /*-----------------------------------------------------------*/
 
 /**
  * @brief Enable or disable the ARP resolution timer.
  *
  * @param[in] xEnableState pdTRUE if the timer must be enabled, pdFALSE otherwise.
  */
-void vIPSetARPResolutionTimerEnableState( BaseType_t xEnableState )
-{
-    if( xEnableState != pdFALSE )
+    void vIPSetARPResolutionTimerEnableState( BaseType_t xEnableState )
     {
-        xARPResolutionTimer.bActive = pdTRUE_UNSIGNED;
+        if( xEnableState != pdFALSE )
+        {
+            xARPResolutionTimer.bActive = ipTRUE_BOOL;
+        }
+        else
+        {
+            xARPResolutionTimer.bActive = ipFALSE_BOOL;
+        }
     }
-    else
+#endif /* if ipconfigIS_ENABLED( ipconfigUSE_IPv4 ) */
+/*-----------------------------------------------------------*/
+
+#if ipconfigIS_ENABLED( ipconfigUSE_IPv6 )
+
+/**
+ * @brief Enable/disable the ND timer.
+ *
+ * @param[in] xEnableState pdTRUE - enable timer; pdFALSE - disable timer.
+ */
+    void vIPSetNDTimerEnableState( BaseType_t xEnableState )
     {
-        xARPResolutionTimer.bActive = pdFALSE_UNSIGNED;
+        if( xEnableState != pdFALSE )
+        {
+            xNDTimer.bActive = ipTRUE_BOOL;
+        }
+        else
+        {
+            xNDTimer.bActive = ipFALSE_BOOL;
+        }
     }
-}
+    /*-----------------------------------------------------------*/
+
+/**
+ * @brief Enable or disable the ND resolution timer.
+ *
+ * @param[in] xEnableState pdTRUE if the timer must be enabled, pdFALSE otherwise.
+ */
+    void vIPSetNDResolutionTimerEnableState( BaseType_t xEnableState )
+    {
+        if( xEnableState != pdFALSE )
+        {
+            xNDResolutionTimer.bActive = ipTRUE_BOOL;
+        }
+        else
+        {
+            xNDResolutionTimer.bActive = ipFALSE_BOOL;
+        }
+    }
+#endif /* if ipconfigIS_ENABLED( ipconfigUSE_IPv6 ) */
 /*-----------------------------------------------------------*/
 
 #if ( ipconfigUSE_DHCP == 1 ) || ( ipconfigUSE_RA == 1 ) || ( ipconfigUSE_DHCPv6 == 1 )
@@ -567,16 +694,19 @@ void vIPSetARPResolutionTimerEnableState( BaseType_t xEnableState )
     void vIPSetDHCP_RATimerEnableState( NetworkEndPoint_t * pxEndPoint,
                                         BaseType_t xEnableState )
     {
-        FreeRTOS_printf( ( "vIPSetDHCP_RATimerEnableState: %s\n", ( xEnableState != 0 ) ? "On" : "Off" ) );
+        if( ( pxEndPoint->xDHCP_RATimer.bActive != 0 ) != ( xEnableState != 0 ) )
+        {
+            FreeRTOS_printf( ( "vIPSetDHCP_RATimerEnableState: %s\n", ( xEnableState != 0 ) ? "On" : "Off" ) );
+        }
 
         /* 'xDHCP_RATimer' is shared between DHCP (IPv4) and RA/SLAAC (IPv6). */
         if( xEnableState != 0 )
         {
-            pxEndPoint->xDHCP_RATimer.bActive = pdTRUE_UNSIGNED;
+            pxEndPoint->xDHCP_RATimer.bActive = ipTRUE_BOOL;
         }
         else
         {
-            pxEndPoint->xDHCP_RATimer.bActive = pdFALSE_UNSIGNED;
+            pxEndPoint->xDHCP_RATimer.bActive = ipFALSE_BOOL;
         }
     }
 #endif /* if ( ipconfigUSE_DHCP == 1 ) || ( ipconfigUSE_RA == 1 ) || ( ipconfigUSE_DHCPv6 == 1 ) */
@@ -593,11 +723,11 @@ void vIPSetARPResolutionTimerEnableState( BaseType_t xEnableState )
     {
         if( xEnableState != 0 )
         {
-            xDNSTimer.bActive = pdTRUE_UNSIGNED;
+            xDNSTimer.bActive = ipTRUE_BOOL;
         }
         else
         {
-            xDNSTimer.bActive = pdFALSE_UNSIGNED;
+            xDNSTimer.bActive = ipFALSE_BOOL;
         }
     }
 

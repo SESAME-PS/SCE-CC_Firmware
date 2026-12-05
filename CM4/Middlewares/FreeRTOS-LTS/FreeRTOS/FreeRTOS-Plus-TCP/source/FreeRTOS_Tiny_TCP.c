@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -124,7 +124,7 @@
             TickType_t uxNow = xTaskGetTickCount();
             TickType_t uxDiff = uxNow - pxTimer->uxBorn;
 
-            return uxDiff * portTICK_PERIOD_MS;
+            return pdTICKS_TO_MS( uxDiff );
         }
 /*-----------------------------------------------------------*/
 
@@ -427,7 +427,15 @@
 
             if( ulDataLength != 0U )
             {
-                if( ulSequenceNumber < ( pxWindow->tx.ulCurrentSequenceNumber + ulDataLength ) )
+                if( pxSegment->u.bits.bOutstanding == pdFALSE_UNSIGNED )
+                {
+                    /* The segment holds data that has not been put on the wire
+                     * yet: 'bOutstanding' is cleared by lTCPWindowTxAdd() and is
+                     * only set by ulTCPWindowTxGet().  The peer cannot have
+                     * received these bytes */
+                    ulDataLength = 0U;
+                }
+                else if( ulSequenceNumber < ( pxWindow->tx.ulCurrentSequenceNumber + ulDataLength ) )
                 {
                     if( ipconfigTCP_MAY_LOG_PORT( pxWindow->usOurPortNumber ) != pdFALSE )
                     {

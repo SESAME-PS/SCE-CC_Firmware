@@ -11,6 +11,8 @@
 #include "FreeRTOS_CLI.h"
 #include "FreeRTOS_IP.h"
 #include "NetworkBufferManagement.h"
+#include "application_config.h"   /* NI_TEST switch */
+#include "eth_counters.h"         /* network driver counters (sys-stats) */
 
 #include <stdint.h>
 #include <string.h>
@@ -102,6 +104,27 @@ void systemStats( char * pcWriteBuffer)
     pcWriteBuffer += strlen(pcWriteBuffer);
     sprintf(pcWriteBuffer, "--- Network Buffer Failures: \t\t%lu\r\n", (unsigned long)ulNetworkBufferFailures);
     pcWriteBuffer += strlen(pcWriteBuffer);
+    {
+        /* Network driver counters (spec network_interface, F11). */
+        eth_counters_t xEth;
+
+        vEthCountersGet( &xEth );
+        sprintf(pcWriteBuffer, "--- Network RX: frames %lu, lost %lu (no buffer %lu, queue %lu, missed %lu), RBU %lu\r\n",
+                (unsigned long)xEth.rx_frames,
+                (unsigned long)(xEth.rx_lost_nobuf + xEth.rx_lost_queue + xEth.rx_missed),
+                (unsigned long)xEth.rx_lost_nobuf, (unsigned long)xEth.rx_lost_queue,
+                (unsigned long)xEth.rx_missed, (unsigned long)xEth.rbu);
+        pcWriteBuffer += strlen(pcWriteBuffer);
+        sprintf(pcWriteBuffer, "--- Network TX: frames %lu, time-outs %lu, failures %lu, longest wait %lu ms\r\n",
+                (unsigned long)xEth.tx_frames,
+                (unsigned long)(xEth.tx_sem_timeout + xEth.tx_mutex_timeout),
+                (unsigned long)xEth.tx_hal_fail, (unsigned long)xEth.tx_wait_max_ms);
+        pcWriteBuffer += strlen(pcWriteBuffer);
+        sprintf(pcWriteBuffer, "--- Network errors: DMA %lu (FBE %lu), MAC %lu, restarts %lu, init failures %lu, link down %lu\r\n",
+                (unsigned long)xEth.dma_err, (unsigned long)xEth.dma_fbe, (unsigned long)xEth.mac_err,
+                (unsigned long)xEth.err_restart, (unsigned long)xEth.init_fail, (unsigned long)xEth.link_down);
+        pcWriteBuffer += strlen(pcWriteBuffer);
+    }
     sprintf(pcWriteBuffer, "--- Time since startup [s]: \t\t%0.4f\r\n", fGetRunTimeCounterValueInSeconds());
     pcWriteBuffer += strlen(pcWriteBuffer);
 }
@@ -308,9 +331,119 @@ static BaseType_t prvSystemStats( char *pcWriteBuffer, size_t xWriteBufferLen, c
 
 /*-----------------------------------------------------------*/
 
+#ifdef NI_TEST
+/* Test build of the network driver (spec network_interface, section 6).
+ * NET:STAT prints the test counters and the driver state as key=value pairs.
+ * NET:STAT CLR clears the counters. NET:FAULT makes a fault on purpose. */
+#include "ni_test.h"
+#include <stdlib.h>
+
+static BaseType_t prvNetStat( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    static ni_test_stat_t xStat;   /* static: too large for the CLI task stack */
+    BaseType_t xLen = 0;
+    const char *pcArg = FreeRTOS_CLIGetParameter( pcCommandString, 1, &xLen );
+    const ni_test_counters_t *c = &xStat.cnt;
+
+    vNiTestGetStat( &xStat );
+    snprintf( pcWriteBuffer, xWriteBufferLen,
+              "NI rx=%lu mc=%lu csum=%lu csum_pass=%lu frag_pass=%lu other_ip_pass=%lu\r\n"
+              "NI lost_nobuf=%lu lost_queue=%lu missed=%lu rbu=%lu\r\n"
+              "NI tx=%lu sem_to=%lu mutex_to=%lu hal_fail=%lu cfg_unlocked=%lu wait_max_ms=%lu\r\n"
+              "NI dma_err=%lu fbe=%lu mac_err=%lu link_down=%lu link_up=%lu init_fail=%lu restart=%lu\r\n"
+              "NI netbuf=%lu netbuf_min=%lu tx_sem=%lu tx_owned=%lu tx_desc0=%lu cur_tx=%lu tail_tx=%lu dma_tx=%lu rx_owned=%lu\r\n"
+              "NI macpfr=0x%08lX maccr=0x%08lX dmacsr=0x%08lX gstate=0x%02lX init=%lu\r\n"
+              "NI sup_gap_max_ms=%lu sup_late=%lu\r\n",
+              (unsigned long)c->rx_frames, (unsigned long)c->rx_mcast, (unsigned long)c->rx_csum_err,
+              (unsigned long)c->rx_csum_err_pass, (unsigned long)c->rx_frag_pass, (unsigned long)c->rx_other_ip_pass,
+              (unsigned long)c->rx_lost_nobuf, (unsigned long)c->rx_lost_queue, (unsigned long)c->rx_missed,
+              (unsigned long)c->rbu,
+              (unsigned long)c->tx_frames, (unsigned long)c->tx_sem_timeout, (unsigned long)c->tx_mutex_timeout,
+              (unsigned long)c->tx_hal_fail, (unsigned long)c->tx_cfg_unlocked, (unsigned long)c->tx_wait_max_ms,
+              (unsigned long)c->dma_err, (unsigned long)c->dma_fbe, (unsigned long)c->mac_err,
+              (unsigned long)c->link_down, (unsigned long)c->link_up, (unsigned long)c->init_fail, (unsigned long)c->err_restart,
+              (unsigned long)xStat.free_netbuf, (unsigned long)xStat.min_netbuf, (unsigned long)xStat.tx_sem,
+              (unsigned long)xStat.tx_dma_owned, (unsigned long)xStat.tx_desc0_set, (unsigned long)xStat.cur_tx,
+              (unsigned long)xStat.tail_tx, (unsigned long)xStat.dma_cur_tx, (unsigned long)xStat.rx_dma_owned,
+              (unsigned long)xStat.macpfr, (unsigned long)xStat.maccr, (unsigned long)xStat.dmacsr,
+              (unsigned long)xStat.gstate, (unsigned long)xStat.init_status,
+              (unsigned long)ulNiSupGapMaxMs, (unsigned long)ulNiSupLate );
+
+    /* "CLR" clears the counters after this snapshot. */
+    if( ( pcArg != NULL ) && ( strncmp( pcArg, "CLR", 3 ) == 0 ) )
+    {
+        vNiTestClear();
+        ulNiSupGapMaxMs = 0u;
+        ulNiSupLate = 0u;
+    }
+    return pdFALSE;
+}
+
+static BaseType_t prvNetFault( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    BaseType_t xLen = 0, xLenMs = 0;
+    const char *pcArg = FreeRTOS_CLIGetParameter( pcCommandString, 1, &xLen );
+    const char *pcMs = FreeRTOS_CLIGetParameter( pcCommandString, 2, &xLenMs );
+    const uint32_t ulMs = ( pcMs != NULL ) ? ( uint32_t ) strtoul( pcMs, NULL, 10 ) : 1000u;
+
+    /* Map the fault name to the driver fault. */
+    if( ( pcArg != NULL ) && ( strncmp( pcArg, "FBE", 3 ) == 0 ) )
+    {
+        vNiTestFault( ni_fault_FBE, 0u );
+    }
+    else if( ( pcArg != NULL ) && ( strncmp( pcArg, "MAC", 3 ) == 0 ) )
+    {
+        vNiTestFault( ni_fault_MAC, 0u );
+    }
+    else if( ( pcArg != NULL ) && ( strncmp( pcArg, "RBU", 3 ) == 0 ) )
+    {
+        vNiTestFault( ni_fault_RBU, ulMs );
+    }
+    else if( ( pcArg != NULL ) && ( strncmp( pcArg, "TXHOLD", 6 ) == 0 ) )
+    {
+        vNiTestFault( ni_fault_TXHOLD, ulMs );
+    }
+    else if( ( pcArg != NULL ) && ( strncmp( pcArg, "MUTEX", 5 ) == 0 ) )
+    {
+        vNiTestFault( ni_fault_MUTEX, ulMs );
+    }
+    else if( ( pcArg != NULL ) && ( strncmp( pcArg, "TXFAIL", 6 ) == 0 ) )
+    {
+        vNiTestFault( ni_fault_TXFAIL, ulMs );   /* ulMs is a count here */
+    }
+    else
+    {
+        snprintf( pcWriteBuffer, xWriteBufferLen, "use NET:FAULT FBE|MAC|RBU [ms]|TXHOLD [ms]|MUTEX [ms]|TXFAIL [n]\r\n" );
+        return pdFALSE;
+    }
+    snprintf( pcWriteBuffer, xWriteBufferLen, "fault %.*s %lu ms requested\r\n", (int)xLen, pcArg, (unsigned long)ulMs );
+    return pdFALSE;
+}
+
+static const CLI_Command_Definition_t NetStat =
+{
+    "NET:STAT",
+    "\r\nNET:STAT [CLR] :\r\n Test build: network driver counters and state. CLR clears the counters.\r\n",
+    prvNetStat,
+    -1
+};
+
+static const CLI_Command_Definition_t NetFault =
+{
+    "NET:FAULT",
+    "\r\nNET:FAULT FBE|MAC|RBU [ms]|TXHOLD [ms]|MUTEX [ms]|TXFAIL [n] :\r\n Test build: make a network driver fault on purpose.\r\n",
+    prvNetFault,
+    -1
+};
+#endif /* NI_TEST */
+
 void vRegisterTaskStats_CLICommands( void )
 {
     /* Register all the command line commands defined immediately above. */
     FreeRTOS_CLIRegisterCommand( &TaskStats );
     FreeRTOS_CLIRegisterCommand( &SystemStats );
+#ifdef NI_TEST
+    FreeRTOS_CLIRegisterCommand( &NetStat );
+    FreeRTOS_CLIRegisterCommand( &NetFault );
+#endif
 }

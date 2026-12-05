@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -113,10 +113,13 @@
 
     #define PHY_ID_DP83848I        0x20005C90
     #define PHY_ID_DP83TC811S      0x2000A250
+    #define PHY_ID_DP83822HF       0x2000A240
 
     #define PHY_ID_TM4C129X        0x2000A221
 
     #define PHY_ID_MV88E6071       0xFF000710
+
+    #define PHY_ID_ADIN1200        0x0283BC20
 
 /* Initialise the struct and assign a PHY-read and -write function. */
     void vPhyInitialise( EthernetPhy_t * pxPhyObject,

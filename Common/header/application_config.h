@@ -158,6 +158,11 @@
 // a normal build. The rig scripts are in the spec folder.
 // #define FLASH_STORE_CUT_TEST            // CLI "CUT:ARM ms": reset the MCU ms after the next save or load starts
 // #define MX25L_FORCE_OFFLINE          // treat the QSPI chip as absent (boot on defaults, OFFLINE)
+
+// Network driver test builds only (network_interface spec, section 6). Keep
+// all off in a normal build. The rig scripts are in the spec folder.
+// #define NI_TEST                         // test counters, CLI "NET:STAT [CLR]" and "NET:FAULT FBE|MAC|RBU|TXHOLD|MUTEX|TXFAIL"
+// #define NI_TEST_INIT_FAIL            // with NI_TEST: act as if HAL_ETH_Init() failed (T8)
 #define DEFAULT_DEVICE_ID               (uint32_t)(0xFFFFFFFF - 0x000000AA)         // Some unique ID for the device as a default
 
 /************************

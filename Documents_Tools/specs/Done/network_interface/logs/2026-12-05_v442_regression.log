@@ -1,0 +1,68 @@
+FreeRTOS+TCP V4.4.2 regression, base 9149586 + library update, 2026-12-05T01:08:29+03:00
+
+### tcpsrv_test.py probe 2008
+01:08:29 port 2008: ok in 1 ms
+
+### tcpsrv_test.py probe 2020
+01:08:29 port 2020: ok in 1 ms
+
+### tcpsrv_test.py reconnect 2008 20
+01:08:29 port 2008: 20 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+
+### tcpsrv_test.py synabort 2008 20
+01:08:30 port 2008: after 20 synabort connects, a normal connect gives: ok (1 ms)
+
+### tcpsrv_test.py takeover 2008
+01:08:31 client A: ok, help ok
+01:08:31 client B (same IP): ok after 59 ms
+01:08:31 client A after B: closed (FIN)
+01:08:32 client B first command: ok
+
+### tcpsrv_test.py quit 10
+01:08:32 session 0: first command ok
+01:08:33 session 1: first command ok
+01:08:34 session 2: first command ok
+01:08:41 quit: 0 of 10 sessions had a failed first command (session 0 follows no quit)
+
+### tcpsrv_test.py drop 10
+01:08:42 session 0: first command ok
+01:08:43 session 1: first command ok
+01:08:44 session 2: first command ok
+01:08:51 drop: 0 of 10 sessions had a failed first command (session 0 follows no drop)
+
+### tcpsrv_test.py cliout 5
+01:08:56 help: 5 runs, output lengths [1362], last line b' Calls FreeRTOS_netstat()'
+01:09:01 task-stats: 5 runs, output lengths [979], last line b'[A] Supervisor \tB\t7\t63\t6\t92.8            <1%'
+01:09:06 sys-stats: 5 runs, output lengths [233], last line b'--- Time since startup [s]: \t\t64.9357'
+
+### tcpsrv_test.py heap
+01:09:09 free heap, no session: 154200
+01:09:12 free heap, session open (no command yet): 150720
+01:09:16 free heap, session open after task-stats: 150176
+01:09:21 free heap, session closed: 154200
+
+### tcptest.py reconnect 20
+{'ok': 20}
+
+### tcptest.py single 2000
+2000 single requests: 1855 reads/s
+
+### tcptest.py pipe 32 3
+32 requests: 4.0 ms, 7951 reads/s; gaps > 5 ms (reply index, ms): []
+32 requests: 3.3 ms, 9739 reads/s; gaps > 5 ms (reply index, ms): []
+32 requests: 3.5 ms, 9129 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.7 ms, 9903 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10846 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.3 ms, 10353 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 10.2 ms, 9396 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10747 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.0 ms, 10713 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.6 ms, 10001 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.0 ms, 10654 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.1 ms, 10501 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.5 ms, 10079 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10745 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.0 ms, 10633 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.7 ms, 9897 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.0 ms, 10631 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10764 reads/s; gaps > 5 ms (reply index, ms): []

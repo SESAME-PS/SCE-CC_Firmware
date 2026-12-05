@@ -1,0 +1,19 @@
+Driver code lines without the NI_TEST blocks: 653; built 548; not built 105
+  lines 161-161: uint8_t Rx_Buff[ ETH_RX_DESC_CNT ][ ETH_RX_BUF_SIZE ] __attribute__( ( section( 
+  lines 169-169: uint8_t Tx_Buff[ ETH_TX_DESC_CNT ][ ETH_TX_BUF_SIZE ]                __attribute
+  lines 205-205: static size_t uxGetOwnCount( ETH_HandleTypeDef * heth );
+  lines 402-404: {
+  lines 427-429: {
+  lines 436-444: {
+  lines 582-605: BaseType_t xGetPhyLinkStatus( void )
+  lines 656-658: pucTXBuffer = Tx_Buff[ xEthHandle.TxDescList.CurTxDesc ];
+  lines 706-712: {
+  lines 799-799: xPhyObject.ulLinkStatusMask,
+  lines 839-841: {
+  lines 915-917: {
+  lines 927-930: {
+  lines 960-970: {
+  lines 1195-1214: uint8_t ucNetworkPackets[ ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS * ETH_RX_BUF_SI
+  lines 1228-1247: static size_t uxGetOwnCount( ETH_HandleTypeDef * heth )
+  lines 1259-1260: size_t uxTXDescriptorsUsed = 0U;
+  lines 1270-1299: {

@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -374,7 +374,7 @@
         TickType_t uxNow = xTaskGetTickCount();
         TickType_t uxDiff = uxNow - pxTimer->uxBorn;
 
-        return ( uint32_t ) ( uxDiff * portTICK_PERIOD_MS );
+        return ( uint32_t ) pdTICKS_TO_MS( uxDiff );
     }
 /*-----------------------------------------------------------*/
 
@@ -835,7 +835,7 @@
         const int32_t l500ms = 500;
 
         pxWindow->u.ulFlags = 0U;
-        pxWindow->u.bits.bHasInit = pdTRUE_UNSIGNED;
+        pxWindow->u.bits.bHasInit = ipTRUE_BOOL;
 
         if( ulMSS != 0U )
         {
@@ -1429,7 +1429,7 @@
              * verified). */
             if( ( pxSegment != NULL ) &&
                 ( pxSegment->lDataLength < pxSegment->lMaxLength ) &&
-                ( pxSegment->u.bits.bOutstanding == pdFALSE_UNSIGNED ) &&
+                ( pxSegment->u.bits.bOutstanding == ipFALSE_BOOL ) &&
                 ( pxSegment->lDataLength != 0 ) )
             {
                 lToWrite = prvTCPWindowTxAdd_FrontSegment( pxWindow, pxSegment, lBytesLeft );
@@ -1649,7 +1649,7 @@
                         /* Too many outstanding messages. */
                         xReturn = pdFALSE;
                     }
-                    else if( ( pxWindow->u.bits.bSendFullSize != pdFALSE_UNSIGNED ) &&
+                    else if( ( pxWindow->u.bits.bSendFullSize != ipFALSE_BOOL ) &&
                              ( pxSegment->lDataLength < pxSegment->lMaxLength ) )
                     {
                         /* 'bSendFullSize' is a special optimisation.  If true, the
@@ -1694,7 +1694,7 @@
                     /* A normal (non-fast) retransmission.  Move it from the
                      * head of the waiting queue. */
                     pxSegment = xTCPWindowGetHead( &( pxWindow->xWaitQueue ) );
-                    pxSegment->u.bits.ucDupAckCount = ( uint8_t ) pdFALSE_UNSIGNED;
+                    pxSegment->u.bits.ucDupAckCount = ( uint8_t ) 0U;
 
                     /* Some detailed logging. */
                     if( ( xTCPWindowLoggingLevel != 0 ) && ( ipconfigTCP_MAY_LOG_PORT( pxWindow->usOurPortNumber ) ) )
@@ -1739,7 +1739,7 @@
             {
                 /* No segments queued. */
             }
-            else if( ( pxWindow->u.bits.bSendFullSize != pdFALSE_UNSIGNED ) &&
+            else if( ( pxWindow->u.bits.bSendFullSize != ipFALSE_BOOL ) &&
                      ( pxSegment->lDataLength < pxSegment->lMaxLength ) )
             {
                 /* A segment has been queued but the driver waits until it
@@ -1850,7 +1850,7 @@
                 vListInsertFifo( &pxWindow->xWaitQueue, &pxSegment->xQueueItem );
 
                 /* And mark it as outstanding. */
-                pxSegment->u.bits.bOutstanding = pdTRUE_UNSIGNED;
+                pxSegment->u.bits.bOutstanding = ipTRUE_BOOL;
 
                 /* Administer the transmit count, needed for fast
                  * retransmissions. */
@@ -1901,17 +1901,32 @@
                                                      const TCPSegment_t * pxSegment )
         {
             int32_t mS = ( int32_t ) ulTimerGetAge( &( pxSegment->xTransmitTimer ) );
+            int32_t lSum = 0;
+            int32_t lWeight = 0;
+            int32_t lDivisor = 0;
+
+            mS = ( mS < 0 ) ? ipINT32_MAX_VALUE : mS;
 
             if( pxWindow->lSRTT >= mS )
             {
                 /* RTT becomes smaller: adapt slowly. */
-                pxWindow->lSRTT = ( ( winSRTT_DECREMENT_NEW * mS ) + ( winSRTT_DECREMENT_CURRENT * pxWindow->lSRTT ) ) / ( winSRTT_DECREMENT_NEW + winSRTT_DECREMENT_CURRENT );
+                lWeight = winSRTT_DECREMENT_CURRENT;
+                lDivisor = winSRTT_DECREMENT_NEW + winSRTT_DECREMENT_CURRENT;
+                mS = FreeRTOS_multiply_int32( mS,
+                                              winSRTT_DECREMENT_NEW );
             }
             else
             {
                 /* RTT becomes larger: adapt quicker */
-                pxWindow->lSRTT = ( ( winSRTT_INCREMENT_NEW * mS ) + ( winSRTT_INCREMENT_CURRENT * pxWindow->lSRTT ) ) / ( winSRTT_INCREMENT_NEW + winSRTT_INCREMENT_CURRENT );
+                lWeight = winSRTT_INCREMENT_CURRENT;
+                lDivisor = winSRTT_INCREMENT_NEW + winSRTT_INCREMENT_CURRENT;
+                mS = FreeRTOS_multiply_int32( mS,
+                                              winSRTT_INCREMENT_NEW );
             }
+
+            lSum = FreeRTOS_multiply_int32( pxWindow->lSRTT, lWeight );
+            lSum = FreeRTOS_add_int32( lSum, mS );
+            pxWindow->lSRTT = lSum / lDivisor;
 
             /* Cap to the minimum of 50ms. */
             if( pxWindow->lSRTT < winSRTT_CAP_mS )
@@ -1946,7 +1961,7 @@
             const ListItem_t * pxIterator;
 
             /* MISRA Ref 11.3.1 [Misaligned access] */
-/* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
+            /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
             /* coverity[misra_c_2012_rule_11_3_violation] */
             const ListItem_t * pxEnd = ( ( const ListItem_t * ) &( pxWindow->xTxSegments.xListEnd ) );
             BaseType_t xDoUnlink;
@@ -1997,9 +2012,16 @@
                     break;
                 }
 
+                /* Every segment beyond this one is unsent as well so stop here. */
+                if( pxSegment->u.bits.bOutstanding == ipFALSE_BOOL )
+                {
+                    /* coverity[break_stmt] : Break statement terminating the loop */
+                    break;
+                }
+
                 ulDataLength = ( uint32_t ) pxSegment->lDataLength;
 
-                if( pxSegment->u.bits.bAcked == pdFALSE_UNSIGNED )
+                if( pxSegment->u.bits.bAcked == ipFALSE_BOOL )
                 {
                     if( xSequenceGreaterThan( pxSegment->ulSequenceNumber + ( uint32_t ) ulDataLength, ulLast ) != pdFALSE )
                     {
@@ -2025,7 +2047,7 @@
                     }
 
                     /* This segment is fully ACK'd, set the flag. */
-                    pxSegment->u.bits.bAcked = pdTRUE;
+                    pxSegment->u.bits.bAcked = ipTRUE_BOOL;
 
                     /* Calculate the RTT only if the segment was sent-out for the
                      * first time and if this is the last ACK'd segment in a range. */
@@ -2057,6 +2079,11 @@
                     /* This function will return the number of bytes that the tail
                      * of txStream may be advanced. */
                     ulBytesConfirmed += ulDataLength;
+
+                    if( pxWindow->pxHeadSegment == pxSegment )
+                    {
+                        pxWindow->pxHeadSegment = NULL;
+                    }
 
                     /* All segments below tx.ulCurrentSequenceNumber may be freed. */
                     vTCPWindowFree( pxSegment );
@@ -2119,7 +2146,7 @@
                  * When 3 packets with a higher sequence number have been acknowledged
                  * by the peer, it is very unlikely a current packet will ever arrive.
                  * It will be retransmitted far before the RTO. */
-                if( pxSegment->u.bits.bAcked == pdFALSE_UNSIGNED )
+                if( pxSegment->u.bits.bAcked == ipFALSE_BOOL )
                 {
                     if( xSequenceLessThan( pxSegment->ulSequenceNumber, ulFirst ) != pdFALSE )
                     {
@@ -2169,14 +2196,36 @@
                                    uint32_t ulSequenceNumber )
         {
             uint32_t ulFirstSequence;
+            uint32_t ulLastPossible;
             uint32_t ulReturn;
 
             /* Receive a normal ACK. */
-
             ulFirstSequence = pxWindow->tx.ulCurrentSequenceNumber;
+
+            /* 'tx.ulHighestSequenceNumber' is SND.NXT */
+            ulLastPossible = pxWindow->tx.ulHighestSequenceNumber;
+
+            if( pxWindow->tx.ulFINSequenceNumber == ulLastPossible )
+            {
+                /* A FIN was sent along with the last data segment.  The FIN
+                 * occupies a sequence number of its own, so the peer's
+                 * cumulative ACK is one beyond the last data byte. */
+                ulLastPossible++;
+            }
 
             if( xSequenceLessThanOrEqual( ulSequenceNumber, ulFirstSequence ) != pdFALSE )
             {
+                /* The ACK is at or below the left-hand side of the window: it
+                 * confirms nothing that is still outstanding. */
+                ulReturn = 0U;
+            }
+            else if( xSequenceGreaterThan( ulSequenceNumber, ulLastPossible ) != pdFALSE )
+            {
+                /* The peer acknowledges data that was never sent, which
+                 * RFC 9293 section 3.10.7.4 calls an unacceptable ACK.
+                 *
+                 * TODO: Drop the packet to furthe conform. This needs to live earlier
+                 * up the call chain. */
                 ulReturn = 0U;
             }
             else

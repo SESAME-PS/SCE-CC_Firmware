@@ -1,0 +1,159 @@
+After-fix runs (N2-N5 applied), NI_TEST build, 2026-12-05T03:10:11+03:00
+### T4 mcast
+03:10:17 sent 200 UDP packets to 239.1.2.3; RX multicast count change 0
+03:10:17 MACPFR = 0x00000406, PM (bit 4) = 0
+### T5/T21 fault MAC
+03:10:19 before: (True, True, True)
+03:10:22 NET:FAULT MAC
+fault MAC 1000 ms requested
+03:10:22 after: ping/udp/tcp = (True, True, True)
+03:10:25 after: ping/udp/tcp = (True, True, True)
+03:10:28 after: ping/udp/tcp = (True, True, True)
+03:10:31 after: ping/udp/tcp = (True, True, True)
+03:10:34 after: ping/udp/tcp = (True, True, True)
+03:10:37 after: ping/udp/tcp = (True, True, True)
+03:10:40 after: ping/udp/tcp = (True, True, True)
+03:10:43 after: ping/udp/tcp = (True, True, True)
+03:10:46 after: ping/udp/tcp = (True, True, True)
+03:10:49 after: ping/udp/tcp = (True, True, True)
+03:10:54 NET:STAT change: {'dma_err': 0, 'fbe': 0, 'mac_err': 0, 'hal_fail': 0, 'sem_to': 0, 'tx': 67}
+03:10:54 state after: {'gstate': 16, 'dmacsr': 1028, 'tx_sem': 16, 'netbuf': 56, 'rx_owned': 8}
+restart=1
+netbuf=56 
+tx_sem=16 
+### T5 fault FBE
+03:10:59 before: (True, True, True)
+03:11:02 NET:FAULT FBE
+fault FBE 1000 ms requested
+03:11:02 after: ping/udp/tcp = (True, False, True)
+03:11:05 after: ping/udp/tcp = (True, True, True)
+03:11:08 after: ping/udp/tcp = (True, True, True)
+03:11:11 after: ping/udp/tcp = (True, True, True)
+03:11:14 after: ping/udp/tcp = (True, True, True)
+03:11:17 after: ping/udp/tcp = (True, True, True)
+03:11:20 after: ping/udp/tcp = (True, True, True)
+03:11:23 after: ping/udp/tcp = (True, True, True)
+03:11:26 after: ping/udp/tcp = (True, True, True)
+03:11:29 after: ping/udp/tcp = (True, True, True)
+03:11:35 NET:STAT change: {'dma_err': 1, 'fbe': 1, 'mac_err': 0, 'hal_fail': 0, 'sem_to': 0, 'tx': 66}
+03:11:35 state after: {'gstate': 16, 'dmacsr': 1028, 'tx_sem': 16, 'netbuf': 56, 'rx_owned': 8}
+restart=2
+netbuf=56 
+tx_sem=16 
+### T21 txfail 20
+03:12:37 NET:FAULT TXFAIL 20
+fault TXFAIL 20 ms requested
+03:13:07 ping: 100 packets transmitted, 69 received, +30 errors, 31% packet loss, time 21785ms
+03:13:07 NET:STAT change: {'tx': 71, 'hal_fail': 20}  netbuf 56 -> 56  tx_sem 16 -> 16
+### T22 mutex 500 (x2)
+03:13:12 NET:FAULT MUTEX 500
+fault MUTEX 500 ms requested
+03:13:20 ping: 538 packets transmitted, 495 received, 7.99257% packet loss, time 5995ms
+03:13:20 NET:STAT change: {'tx': 495, 'sem_to': 0, 'mutex_to': 43}  tx_sem when idle = 16  (start 16 )
+03:13:25 NET:FAULT MUTEX 500
+fault MUTEX 500 ms requested
+03:13:33 ping: 537 packets transmitted, 493 received, 8.19367% packet loss, time 5989ms
+03:13:33 NET:STAT change: {'tx': 494, 'sem_to': 0, 'mutex_to': 44}  tx_sem when idle = 16  (start 16 )
+### T12 txwait 1000
+03:13:40 NET:FAULT TXHOLD 1000
+fault TXHOLD 1000 ms requested
+03:13:46 ping: 721 packets transmitted, 647 received, 10.2635% packet loss, time 7998ms | rtt min/avg/max/mdev = 0.303/0.424/0.675/0.070 ms
+03:13:46 wait_max_ms = 10  sem_to = 74  mutex_to = 0  tx_sem = 16
+### T13 burst 50
+03:13:54 50 bursts of 20: NET:STAT change: {'rx': 1000, 'rbu': 2, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 36
+03:13:55 NET:FAULT RBU 3000
+fault RBU 3000 ms requested
+03:14:01 RBU 3000 ms hold: NET:STAT change: {'rx': 36, 'rbu': 2, 'missed': 66, 'lost_nobuf': 0}
+03:14:02 after the hold: ping/udp/tcp = (True, True, True)
+### T6 (normal setting 1): IPC
+maccr=0x3830E003 IPC=1
+### N6 build: rings 16 RX / 8 TX, F9, F10, C3, C5
+NI rx=2 mc=0 csum=0 csum_pass=0 frag_pass=0 other_ip_pass=0
+NI lost_nobuf=0 lost_queue=0 missed=0 rbu=0
+NI tx=0 sem_to=0 mutex_to=0 hal_fail=0 cfg_unlocked=0 wait_max_ms=0
+NI dma_err=0 fbe=0 mac_err=0 link_down=1 link_up=1 init_fail=0 restart=0
+NI netbuf=48 netbuf_min=47 tx_sem=8 tx_owned=0 tx_desc0=0 cur_tx=0 tail_tx=0 dma_tx=0 rx_owned=16
+NI macpfr=0x00000406 maccr=0x3830E003 dmacsr=0x00000000 gstate=0x10 init=1
+NI sup_gap_max_ms=10 sup_late=0
+### T13 burst 50 (16 RX / 8 TX)
+03:16:30 50 bursts of 20: NET:STAT change: {'rx': 1001, 'rbu': 0, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 28
+03:16:31 NET:FAULT RBU 3000
+fault RBU 3000 ms requested
+03:16:38 RBU 3000 ms hold: NET:STAT change: {'rx': 44, 'rbu': 2, 'missed': 56, 'lost_nobuf': 0}
+03:16:38 after the hold: ping/udp/tcp = (True, True, True)
+03:16:46 50 bursts of 20: NET:STAT change: {'rx': 1000, 'rbu': 0, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 4
+03:16:47 NET:FAULT RBU 3000
+fault RBU 3000 ms requested
+03:16:54 RBU 3000 ms hold: NET:STAT change: {'rx': 44, 'rbu': 2, 'missed': 56, 'lost_nobuf': 0}
+03:16:54 after the hold: ping/udp/tcp = (True, True, True)
+### T9 (cfg_unlocked after traffic)
+200 packets transmitted, 200 received, 0% packet loss, time 2216ms
+tx=1875 
+cfg_unlocked=0
+tx=3 
+tx=3 
+tx=3 
+### T6 after: ipconfigDRIVER_INCLUDED_RX_IP_CHECKSUM 0
+maccr=0x3030E003 IPC(bit27)=0
+3 packets transmitted, 3 received, 0% packet loss, time 2044ms
+### T8 after: NI_TEST_INIT_FAIL, read 30 s after boot
+--- Number of tasks: 			12
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 10, link down 0
+--- Time since startup [s]: 		30.8756
+### T2 csum (after)
+sudo: timed out reading password
+sudo: a password is required
+### T3 frag (after)
+### T2 csum (after)
+sudo: timed out reading password
+sudo: a password is required
+### T3 frag (after)
+sudo: timed out reading password
+sudo: a password is required
+### T1 stronger (after): pull 5 hold
+04:09:06 start: {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 5, 'tail_tx': 5, 'dma_tx': 5, 'link_down': 1, 'link_up': 1, 'sem_to': 0, 'hal_fail': 0}
+04:09:07 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+04:09:07 pull 1/5: PULL the cable now (within 30 s)
+11:35:50 pull 1/5: link down seen; wait 5 s, then CONNECT the cable
+11:36:06 pull 1/5: ping works 0.0 s after the link return
+11:36:14 pull 1/5: after return: {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 0, 'tail_tx': 0, 'dma_tx': 0, 'link_down': 2, 'link_up': 2, 'sem_to': 2999, 'hal_fail': 0} tx 29389904
+11:36:15 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+11:36:15 pull 2/5: PULL the cable now (within 30 s)
+11:36:38 pull 2/5: link down seen; wait 5 s, then CONNECT the cable
+11:36:59 pull 2/5: ping works 0.0 s after the link return
+11:37:07 pull 2/5: after return: {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 2, 'tail_tx': 2, 'dma_tx': 2, 'link_down': 3, 'link_up': 3, 'sem_to': 3417, 'hal_fail': 0} tx 29398162
+11:37:08 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+11:37:08 pull 3/5: PULL the cable now (within 30 s)
+11:37:31 pull 3/5: link down seen; wait 5 s, then CONNECT the cable
+11:38:09 pull 3/5: ping works 1.0 s after the link return
+11:38:16 pull 3/5: after return: {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 6, 'tail_tx': 6, 'dma_tx': 6, 'link_down': 4, 'link_up': 4, 'sem_to': 3955, 'hal_fail': 0} tx 29405126
+11:38:17 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+11:38:17 pull 4/5: PULL the cable now (within 30 s)
+11:38:40 pull 4/5: link down seen; wait 5 s, then CONNECT the cable
+11:39:17 pull 4/5: ping works 0.0 s after the link return
+11:39:24 pull 4/5: after return: {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 4, 'tail_tx': 4, 'dma_tx': 4, 'link_down': 5, 'link_up': 5, 'sem_to': 4408, 'hal_fail': 0} tx 29413260
+11:39:26 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+11:39:26 pull 5/5: PULL the cable now (within 30 s)
+11:40:06 pull 5/5: link down seen; wait 5 s, then CONNECT the cable
+11:40:17 pull 5/5: ping works 1.0 s after the link return
+11:40:25 pull 5/5: after return: {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 2, 'tail_tx': 2, 'dma_tx': 2, 'link_down': 6, 'link_up': 6, 'sem_to': 6217, 'hal_fail': 0} tx 29420138
+11:40:29 end (idle): {'netbuf': 48, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 5, 'tail_tx': 5, 'dma_tx': 5, 'link_down': 6, 'link_up': 6, 'sem_to': 6217, 'hal_fail': 0} tx 29421765
+11:40:29 UDP requests sent during the test: 24289818
+11:40:40 1000 pings after the test: 1000 packets transmitted, 1000 received, 0% packet loss, time 11045ms
+### T2 csum (after, run 2)
+11:44:58 UDP bad UDP checksum: board answered 0 frame(s)
+11:44:59 UDP bad IP header checksum: board answered 0 frame(s)
+11:44:59 TCP SYN bad TCP checksum: board answered 0 frame(s)
+11:45:00 UDP good (control): board answered 1 frame(s)
+11:45:00 TCP SYN good (control): board answered 1 frame(s)
+11:45:03 NET:STAT change: {'rx': 4, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 0}
+### T3 frag (after, run 2)
+11:45:06 (a) fragments: board answered 0 frame(s)
+11:45:08 (a) NET:STAT change: {'rx': 2, 'csum': 0, 'csum_pass': 0, 'frag_pass': 2, 'other_ip_pass': 0}
+11:45:09 (b) IP 10.1.22.250 to board MAC: board answered 0 frame(s)
+11:45:11 (b) NET:STAT change: {'rx': 1, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 1}

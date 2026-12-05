@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -57,6 +57,52 @@
 #include "FreeRTOS_DNS_Callback.h"
 
 
+/** @brief The MAC address used for LLMNR. */
+const MACAddress_t xLLMNR_MacAddress = { { 0x01, 0x00, 0x5e, 0x00, 0x00, 0xfc } };
+
+/** @brief The IPv6 link-scope multicast MAC address */
+const MACAddress_t xLLMNR_MacAddressIPv6 = { { 0x33, 0x33, 0x00, 0x01, 0x00, 0x03 } };
+
+#if ( ( ipconfigUSE_LLMNR != 0 ) && ( ipconfigUSE_IPv6 != 0 ) )
+/** @brief The IPv6 link-scope multicast address */
+    const IPv6_Address_t ipLLMNR_IP_ADDR_IPv6 =
+    {
+        { /* ff02::1:3 */
+            0xff, 0x02,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x01,
+            0x00, 0x03,
+        }
+    };
+#endif /* ( ( ipconfigUSE_LLMNR != 0 ) && ( ipconfigUSE_IPv6 != 0 ) ) */
+
+/** @brief The MAC address used for MDNS. */
+const MACAddress_t xMDNS_MacAddress = { { 0x01, 0x00, 0x5e, 0x00, 0x00, 0xfb } };
+
+/** @brief The IPv6 multicast DNS MAC address. */
+const MACAddress_t xMDNS_MacAddressIPv6 = { { 0x33, 0x33, 0x00, 0x00, 0x00, 0xFB } };
+
+#if ( ( ipconfigUSE_MDNS != 0 ) && ( ipconfigUSE_IPv6 != 0 ) )
+/** @brief multicast DNS IPv6 address */
+    const IPv6_Address_t ipMDNS_IP_ADDR_IPv6 =
+    {
+        { /* ff02::fb */
+            0xff, 0x02,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0x00,
+            0x00, 0xfb,
+        }
+    };
+#endif /* ( ( ipconfigUSE_MDNS != 0 ) && ( ipconfigUSE_IPv6 != 0 ) ) */
+
 /* Exclude the entire file if DNS is not enabled. */
 #if ( ipconfigUSE_DNS != 0 )
 
@@ -95,69 +141,7 @@
                                       struct freertos_addrinfo ** ppxAddressInfo,
                                       BaseType_t xFamily );
 
-    #if ( ipconfigUSE_LLMNR == 1 )
-    /** @brief The MAC address used for LLMNR. */
-    const MACAddress_t xLLMNR_MacAddress = { { 0x01, 0x00, 0x5e, 0x00, 0x00, 0xfc } };
-    #endif /* ipconfigUSE_LLMNR == 1 */
-
 /*-----------------------------------------------------------*/
-    #if ( ipconfigUSE_LLMNR == 1 ) && ( ipconfigUSE_IPv6 != 0 )
-
-/**
- * @brief The IPv6 link-scope multicast address
- */
-        const IPv6_Address_t ipLLMNR_IP_ADDR_IPv6 =
-        {
-            { /* ff02::1:3 */
-                0xff, 0x02,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x01,
-                0x00, 0x03,
-            }
-        };
-
-/**
- * @brief The IPv6 link-scope multicast MAC address
- */
-        const MACAddress_t xLLMNR_MacAddressIPv6 = { { 0x33, 0x33, 0x00, 0x01, 0x00, 0x03 } };
-    #endif /* ipconfigUSE_LLMNR && ipconfigUSE_IPv6 */
-
-    #if ( ipconfigUSE_MDNS == 1 ) && ( ipconfigUSE_IPv6 != 0 )
-
-/**
- * @brief multicast DNS IPv6 address
- */
-        const IPv6_Address_t ipMDNS_IP_ADDR_IPv6 =
-        {
-            { /* ff02::fb */
-                0xff, 0x02,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0x00,
-                0x00, 0xfb,
-            }
-        };
-
-/**
- * @brief The IPv6 multicast DNS MAC address.
- * The MAC-addresses are provided here in case a network
- * interface needs it.
- */
-        const MACAddress_t xMDNS_MACAddressIPv6 = { { 0x33, 0x33, 0x00, 0x00, 0x00, 0xFB } };
-    #endif /* ( ipconfigUSE_MDNS == 1 ) && ( ipconfigUSE_IPv6 != 0 ) */
-
-
-    #if ( ipconfigUSE_MDNS == 1 )
-    /** @brief The MAC address used for MDNS. */
-    const MACAddress_t xMDNS_MacAddress = { { 0x01, 0x00, 0x5e, 0x00, 0x00, 0xfb } };
-    #endif /* ipconfigUSE_MDNS == 1 */
 
 /** @brief This global variable is being used to indicate to the driver which IP type
  *         is preferred for name service lookup, either IPv6 or IPv4. */
@@ -273,6 +257,9 @@
 
         /* 'xFamily' might not be used when IPv6 is disabled. */
         ( void ) xFamily;
+        /* 'pcName' might not be used when DNS cache is disabled. */
+        ( void ) pcName;
+
         pvBuffer = pvPortMalloc( sizeof( *pxAddrInfo ) );
 
         if( pvBuffer != NULL )
@@ -668,7 +655,7 @@
                             else
                         #endif
                         {
-                            FreeRTOS_printf( ( "prvPrepareLookup: found '%s' in cache: %xip\n", pcHostName, ( unsigned ) ulIPAddress ) );
+                            FreeRTOS_printf( ( "prvPrepareLookup: found '%s' in cache: %xip\n", pcHostName, ( unsigned ) FreeRTOS_ntohl( ulIPAddress ) ) );
                         }
                     }
                 }
@@ -819,7 +806,14 @@
         uxExpectedPayloadLength = sizeof( DNSMessage_t ) +
                                   strlen( pcHostName ) +
                                   sizeof( uint16_t ) +
-                                  sizeof( uint16_t ) + 2U;
+                                  sizeof( uint16_t ) +
+                                  2U; /* Accounts for the extra length fields
+                                       * used while encoding the domain name being
+                                       * queried into sequence of labels
+                                       * (2 - length of the first label and ending NULL
+                                       * byte; rest of the length fields placed in
+                                       * the location of ASCII_BASELINE_DOT of the
+                                       * respective labels). */
 
         /* Get a buffer.  This uses a maximum delay, but the delay will be
          * capped to ipconfigUDP_MAX_SEND_BLOCK_TIME_TICKS so the return value
@@ -906,6 +900,7 @@
                             case xPreferenceIPv4:
                                 pxAddress->sin_address.ulIP_IPv4 = ipMDNS_IP_ADDRESS;     /* Is in network byte order. */
                                 /* sin_family is default set to FREERTOS_AF_INET */
+                                pxAddress->sin_family = FREERTOS_AF_INET4;
                                 break;
                         #endif /* ( ipconfigUSE_IPv4 != 0 ) */
 
@@ -1012,7 +1007,7 @@
                                 configASSERT( ucIndex < ipconfigENDPOINT_DNS_ADDRESS_COUNT );
                                 ulIPAddress = pxEndPoint->ipv4_settings.ulDNSServerAddresses[ ucIndex ];
 
-                                if( ( ulIPAddress != 0U ) && ( ulIPAddress != ipBROADCAST_IP_ADDRESS ) )
+                                if( ( ulIPAddress != 0U ) && ( ulIPAddress != FREERTOS_INADDR_BROADCAST ) )
                                 {
                                     pxAddress->sin_family = FREERTOS_AF_INET;
                                     pxAddress->sin_len = ( uint8_t ) sizeof( struct freertos_sockaddr );
@@ -1070,16 +1065,18 @@
  *                will be stored.
  * @param [in] uxIdentifier matches sent and received packets
  * @param [in] usPort Port from which DNS reply was read
+ * @param [in] pcHostName the name that was asked for
  * @returns ip address or zero on error
  *
  */
     static uint32_t prvDNSReply( const struct xDNSBuffer * pxReceiveBuffer,
                                  struct freertos_addrinfo ** ppxAddressInfo,
                                  TickType_t uxIdentifier,
-                                 uint16_t usPort )
+                                 uint16_t usPort,
+                                 const char * pcHostName )
     {
         uint32_t ulIPAddress = 0U;
-        BaseType_t xExpected;
+        BaseType_t xExpected = pdFALSE;
 
         /* MISRA Ref 11.3.1 [Misaligned access] */
         /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
@@ -1118,7 +1115,8 @@
                                              pxReceiveBuffer->uxPayloadLength,
                                              ppxAddressInfo,
                                              xExpected,
-                                             usPort );
+                                             usPort,
+                                             pcHostName );
         }
 
         return ulIPAddress;
@@ -1239,6 +1237,7 @@
  * @param[in] xFamily Either FREERTOS_AF_INET4 or FREERTOS_AF_INET6.
  * @param[in] uxReadTimeOut_ticks The timeout in ticks for waiting. In case the user has supplied
  *                                 a call-back function, this value should be zero.
+ * @param[out] pxTargetAddress The IP-address of the DNS server that answered the request.
  * @returns ip address or zero on error
  */
     static uint32_t prvGetHostByNameOp( const char * pcHostName,
@@ -1246,7 +1245,8 @@
                                         Socket_t xDNSSocket,
                                         struct freertos_addrinfo ** ppxAddressInfo,
                                         BaseType_t xFamily,
-                                        TickType_t uxReadTimeOut_ticks )
+                                        TickType_t uxReadTimeOut_ticks,
+                                        IPv46_Address_t * pxTargetAddress )
     {
         uint32_t ulIPAddress = 0;
         struct freertos_sockaddr xAddress;
@@ -1258,8 +1258,26 @@
 
         /* Make sure all fields of the 'sockaddr' are cleared. */
         ( void ) memset( ( void * ) &xAddress, 0, sizeof( xAddress ) );
+        ( void ) memset( ( void * ) &xRecvAddress, 0, sizeof( xRecvAddress ) );
 
         pxEndPoint = prvFillSockAddress( &xAddress, pcHostName );
+
+        /* 'xFamily' is the record type being asked for, not the address family
+         * of the server, so it must not be overwritten here. */
+        ( void ) memset( pxTargetAddress, 0, sizeof( *pxTargetAddress ) );
+
+        if( xAddress.sin_family == ( uint8_t ) FREERTOS_AF_INET6 )
+        {
+            pxTargetAddress->xIs_IPv6 = pdTRUE;
+            ( void ) memcpy( pxTargetAddress->xIPAddress.xIP_IPv6.ucBytes,
+                             xAddress.sin_address.xIP_IPv6.ucBytes,
+                             ipSIZE_OF_IPv6_ADDRESS );
+        }
+        else
+        {
+            pxTargetAddress->xIs_IPv6 = pdFALSE;
+            pxTargetAddress->xIPAddress.ulIP_IPv4 = xAddress.sin_address.ulIP_IPv4;
+        }
 
         if( pxEndPoint != NULL )
         {
@@ -1300,7 +1318,8 @@
                 /* receive a dns reply message */
                 xBytes = DNS_ReadReply( xDNSSocket,
                                         &xRecvAddress,
-                                        &xReceiveBuffer );
+                                        &xReceiveBuffer,
+                                        pxTargetAddress );
 
                 if( ( uxReadTimeOut_ticks > 0U ) &&
                     ( ( xBytes == -pdFREERTOS_ERRNO_EWOULDBLOCK ) ||
@@ -1337,7 +1356,7 @@
                         /* MISRA Ref 4.14.2 [The validity of values received from external sources]. */
                         /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#directive-414. */
                         /* coverity[misra_c_2012_directive_4_14_violation] */
-                        ulIPAddress = prvDNSReply( &xReceiveBuffer, ppxAddressInfo, uxIdentifier, xRecvAddress.sin_port );
+                        ulIPAddress = prvDNSReply( &xReceiveBuffer, ppxAddressInfo, uxIdentifier, xRecvAddress.sin_port, pcHostName );
                     }
 
                     /* Finished with the buffer.  The zero copy interface
@@ -1368,6 +1387,7 @@
  * @param[in] xFamily Either FREERTOS_AF_INET4 or FREERTOS_AF_INET6.
  * @param[in] uxReadTimeOut_ticks The timeout in ticks for waiting. In case the user has supplied
  *                                 a call-back function, this value should be zero.
+ * @param[out] pxTargetAddress The IP-address of the DNS server that answered the request.
  * @returns ip address or zero on error
  *
  */
@@ -1376,7 +1396,8 @@
                                                   Socket_t xDNSSocket,
                                                   struct freertos_addrinfo ** ppxAddressInfo,
                                                   BaseType_t xFamily,
-                                                  TickType_t uxReadTimeOut_ticks )
+                                                  TickType_t uxReadTimeOut_ticks,
+                                                  IPv46_Address_t * pxTargetAddress )
     {
         uint32_t ulIPAddress = 0;
         BaseType_t xAttempt;
@@ -1388,7 +1409,8 @@
                                               xDNSSocket,
                                               ppxAddressInfo,
                                               xFamily,
-                                              uxReadTimeOut_ticks );
+                                              uxReadTimeOut_ticks,
+                                              pxTargetAddress );
 
             if( ulIPAddress != 0U )
             { /* ip found, no need to retry */
@@ -1422,7 +1444,11 @@
         Socket_t xDNSSocket;
         uint32_t ulIPAddress = 0U;
 
+        /* The IP-address of the DNS server will be stored in
+         * 'xTargetAddress'. */
+        IPv46_Address_t xTargetAddress;
 
+        ( void ) memset( &( xTargetAddress ), 0, sizeof( xTargetAddress ) );
         xDNSSocket = DNS_CreateSocket( uxReadTimeOut_ticks );
 
         if( xDNSSocket != NULL )
@@ -1435,7 +1461,8 @@
                                                   xDNSSocket,
                                                   ppxAddressInfo,
                                                   xFamily,
-                                                  uxReadTimeOut_ticks );
+                                                  uxReadTimeOut_ticks,
+                                                  &xTargetAddress );
             }
             else
             {
@@ -1444,7 +1471,8 @@
                                                             xDNSSocket,
                                                             ppxAddressInfo,
                                                             xFamily,
-                                                            uxReadTimeOut_ticks );
+                                                            uxReadTimeOut_ticks,
+                                                            &xTargetAddress );
             }
 
             /* Finished with the socket. */
@@ -1517,7 +1545,7 @@
         uxIndex = uxStart + 1U;
 
         /* Copy in the host name. */
-        ( void ) strncpy( ( char * ) &( pucUDPPayloadBuffer[ uxIndex ] ), pcHostName, strlen( pcHostName ) + 1U );
+        ( void ) strcpy( ( char * ) &( pucUDPPayloadBuffer[ uxIndex ] ), pcHostName );
 
         /* Walk through the string to replace the '.' characters with byte
          * counts.  pucStart holds the address of the byte count.  Walking the
@@ -1579,7 +1607,7 @@
  * @return Always pdFAIL to indicate that the packet was not consumed and must
  *         be released by the caller.
  */
-    uint32_t ulDNSHandlePacket( const NetworkBufferDescriptor_t * pxNetworkBuffer )
+    BaseType_t xDNSHandlePacket( const NetworkBufferDescriptor_t * pxNetworkBuffer )
     {
         uint8_t * pucPayLoadBuffer;
         size_t uxPayloadSize;
@@ -1596,12 +1624,14 @@
                 struct freertos_addrinfo * pxAddressInfo = NULL;
                 pucPayLoadBuffer = &( pxNetworkBuffer->pucEthernetBuffer[ uxUDPPacketSize ] );
 
-                /* The parameter pdFALSE indicates that the reply was not expected. */
+                /* NULL: the IP task does not know which look-up a reply
+                 * belongs to, so xDNSDoCallback() binds it by name instead. */
                 ( void ) DNS_ParseDNSReply( pucPayLoadBuffer,
                                             uxPayloadSize,
                                             &( pxAddressInfo ),
                                             pdFALSE,
-                                            FreeRTOS_ntohs( pxNetworkBuffer->usPort ) );
+                                            FreeRTOS_ntohs( pxNetworkBuffer->usPort ),
+                                            NULL );
 
                 if( pxAddressInfo != NULL )
                 {

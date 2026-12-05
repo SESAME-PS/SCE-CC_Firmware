@@ -27,6 +27,14 @@
 #include "ADC.h"
 #include "machine.h"
 #include "LED.h"
+#include "ni_test.h"
+
+#ifdef NI_TEST
+/* Test build (spec network_interface, T15): the longest gap between two
+ * 10 ms polls, and the number of gaps over 15 ms (a missed period). */
+volatile uint32_t ulNiSupGapMaxMs = 0u;
+volatile uint32_t ulNiSupLate = 0u;
+#endif
 
 #include "dsRegisters.h"
 #include "dsParameters.h"
@@ -362,6 +370,27 @@ static void prvSupervisorTask( void *pvParameters )
                 break;
             case supervisor_message_POLL:
 
+#ifdef NI_TEST
+            {
+                /* T15: time since the previous poll. */
+                static TickType_t xLastPoll = 0;
+                const TickType_t xNow = xTaskGetTickCount();
+                const uint32_t ulGap = (uint32_t)((xNow - xLastPoll) * portTICK_PERIOD_MS);
+
+                if (xLastPoll != 0)
+                {
+                    if (ulGap > ulNiSupGapMaxMs)
+                    {
+                        ulNiSupGapMaxMs = ulGap;
+                    }
+                    if (ulGap > 15u)
+                    {
+                        ulNiSupLate++;
+                    }
+                }
+                xLastPoll = xNow;
+            }
+#endif
                 // Pick up a new per-channel scale if CM7 reconfigured the ADC.
                 ADC_RefreshScaling();
 

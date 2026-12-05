@@ -22,6 +22,18 @@ with ( Assuming rule 11.4 violation; with justification in point 2 ):
 grep 'MISRA Ref 11.4.2' . -rI
 ```
 
+#### Directive 4.7
+
+_Ref 4.7.1_
+
+- MISRA C:2012 Directive 4.7: Return value shall be checked.
+  MISRA warns against not checking the return value of functions that
+  does return. However, the violations reported in FreeRTOS-Plus-TCP
+  library for this directive are for the cases where the validity of the
+  subsequent expressions are validated by ways other than return
+  value of the called function, for example pointer value
+  that was passed as argument.
+
 #### Directive 4.12
 
 _Ref 4.12.1_
@@ -85,7 +97,17 @@ _Ref 10.5.1_
 
 - MISRA C-2012 Rule 10.5 Converting from an unsigned to an enum type. The
   operation is safe to perform in that case, as we are using a generic API to
-  send and receive data, in that case the exact data sent it is received
+  send and receive data, in that case the exact data sent it is received.
+
+#### Rule 10.8
+
+_Ref 10.8.1_
+
+- MISRA C-2012 Rule 10.8 Casting a composite expression from a signed to an
+  unsigned type. The operation is safe to perform in this case as we have verified
+  that the pointer being subtracted from is greater than or equal to the pointer
+  being subtracted thereby making the result positive. This result can be safely
+  casted to an unsigned type like size_t.
 
 #### Rule 11.1
 
@@ -177,6 +199,9 @@ _Ref 14.3.1_
 
 - MISRA C-2012 Rule 14.3 False positive as the value might be changed depending
   on the conditionally compiled code
+- MISRA C-2012 Rule 14.3 The controlling expression compares sizeof against a
+  configuration constant. The result is invariant for a given configuration but
+  varies across different user configurations.
 
 #### Rule 17.2
 

@@ -1,0 +1,151 @@
+N0 upstream comparison, 2026-12-05
+upstream main: b86ad08 Fri Oct 16 09:59:30 2026 -0700 (latest tag V4.4.2)
+
+=== local NetworkInterface.c vs V4.2.2 STM32Hxx
+--- v422/source/portable/NetworkInterface/STM32Hxx/NetworkInterface.c	2026-12-05 00:57:27.736681837 +0300
++++ /home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/CM4/Middlewares/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Plus-TCP/source/portable/NetworkInterface/STM32Hxx/NetworkInterface.c	2026-12-03 15:59:08.682319423 +0300
+@@ -533,6 +533,25 @@
+ 
+     return xReturn;
+ }
++
++#if( ipconfigIPv4_BACKWARD_COMPATIBLE != 1 )
++    BaseType_t xGetPhyLinkStatus( struct xNetworkInterface * pxInterface ) 
++    {
++        return xSTM32H_GetPhyLinkStatus( pxInterface );
++    }
++#else
++    BaseType_t xGetPhyLinkStatus( void )
++    {
++        BaseType_t xReturn;
++        // Get endpoint to read network configuration
++        NetworkEndPoint_t * pxEndPoint;
++        /* Get the first end-point. */
++        pxEndPoint = FreeRTOS_FirstEndPoint( NULL );
++        
++        return xSTM32H_GetPhyLinkStatus( pxEndPoint->pxNetworkInterface );
++    }
++#endif
++
+ /*-----------------------------------------------------------*/
+ 
+ #if ( ipconfigIPv4_BACKWARD_COMPATIBLE != 0 )
+@@ -1025,6 +1044,14 @@
+ *                   END Ethernet Handling Functions
+ *******************************************************************************/
+ 
++/* SCE-CC: the static pool is only for BufferAllocation_1. With
++ * BufferAllocation_2 (this project) it is 96 KB of unused RAM, so it is built
++ * only when niSTATIC_PACKET_POOL is 1 (FreeRTOSIPConfig.h). */
++#ifndef niSTATIC_PACKET_POOL
++    #define niSTATIC_PACKET_POOL    1
++#endif
++
++#if ( niSTATIC_PACKET_POOL != 0 )
+ uint8_t ucNetworkPackets[ ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS * ETH_RX_BUF_SIZE ]
+ #if ( ipconfigZERO_COPY_RX_DRIVER != 0 || ipconfigZERO_COPY_TX_DRIVER != 0 )
+     __attribute__( ( section( ".ethernet_data" ) ) )
+@@ -1043,6 +1070,7 @@
+         ucRAMBuffer += ETH_RX_BUF_SIZE;
+     }
+ }
++#endif /* niSTATIC_PACKET_POOL */
+ /*-----------------------------------------------------------*/
+ 
+ static void vClearOptionBit( volatile uint32_t * pulValue,
+@@ -1073,7 +1101,7 @@
+             }
+         }
+ 
+-        return xCount;
++        return (size_t)xCount;
+     }
+ #endif /* if ( ipconfigHAS_PRINTF != 0 ) */
+ /*-----------------------------------------------------------*/
+@@ -1180,6 +1208,9 @@
+                 memset( &( DMATxDscrTab ), '\0', sizeof( DMATxDscrTab ) );
+                 /* Since the link is down, clear the descriptors. */
+                 ETH_Clear_Tx_Descriptors( &( xEthHandle ) );
++                
++                /* Signal network down to FreeRTOS+TCP stack. */
++                FreeRTOS_NetworkDown( pxMyInterface );
+             }
+             else
+             {
+
+=== local stm32hxx_hal_eth.c/.h vs V4.2.2
+same.c
+same.h
+
+=== upstream main STM32/Legacy/STM32Hxx vs V4.2.2
+--- v422/source/portable/NetworkInterface/STM32Hxx/NetworkInterface.c	2026-12-05 00:57:27.736681837 +0300
++++ main/source/portable/NetworkInterface/STM32/Legacy/STM32Hxx/NetworkInterface.c	2026-12-05 00:57:25.725773626 +0300
+@@ -4,7 +4,7 @@
+  */
+ 
+ /*
+- * FreeRTOS+TCP V4.2.2
++ * FreeRTOS+TCP V2.3.2
+  * Copyright (C) 2020 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
+  *
+  * Permission is hereby granted, free of charge, to any person obtaining a copy of
+@@ -87,6 +87,9 @@
+     #define niEMAC_HANDLER_TASK_PRIORITY    configMAX_PRIORITIES - 1
+ #endif
+ 
++#ifndef ipconfigEMAC_TASK_HOOK
++    #define ipconfigEMAC_TASK_HOOK()
++#endif
+ 
+ /* Bit map of outstanding ETH interrupt events for processing. */
+ static volatile uint32_t ulISREvents;
+@@ -389,7 +392,8 @@
+ 
+                 #if ( ipconfigZERO_COPY_RX_DRIVER != 0 )
+                 {
+-                    pucBuffer = pucGetRXBuffer( ETH_RX_BUF_SIZE );
++                    /* Subtracted 'ipBUFFER_PADDING', which is the size of the meta data. */
++                    pucBuffer = pucGetRXBuffer( ETH_RX_BUF_SIZE - ipBUFFER_PADDING );
+                     configASSERT( pucBuffer != NULL );
+                 }
+                 #else
+@@ -1031,7 +1035,7 @@
+ #endif /* ( ipconfigZERO_COPY_RX_DRIVER != 0 || ipconfigZERO_COPY_TX_DRIVER != 0 ) */
+ __attribute__( ( aligned( 32 ) ) );
+ 
+-void vNetworkInterfaceAllocateRAMToBuffers( NetworkBufferDescriptor_t pxNetworkBuffers[ ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS ] )
++size_t uxNetworkInterfaceAllocateRAMToBuffers( NetworkBufferDescriptor_t pxNetworkBuffers[ ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS ] )
+ {
+     uint8_t * ucRAMBuffer = ucNetworkPackets;
+     uint32_t ul;
+@@ -1042,6 +1046,8 @@
+         *( ( unsigned * ) ucRAMBuffer ) = ( unsigned ) ( &( pxNetworkBuffers[ ul ] ) );
+         ucRAMBuffer += ETH_RX_BUF_SIZE;
+     }
++
++    return( ETH_RX_BUF_SIZE - ipBUFFER_PADDING );
+ }
+ /*-----------------------------------------------------------*/
+ 
+@@ -1174,6 +1180,12 @@
+              */
+             if( xSTM32H_GetPhyLinkStatus( pxMyInterface ) == pdFALSE )
+             {
++                #if ( ipconfigSUPPORT_NETWORK_DOWN_EVENT != 0 )
++                {
++                    FreeRTOS_NetworkDown( pxMyInterface );
++                }
++                #endif /* ( ipconfigSUPPORT_NETWORK_DOWN_EVENT != 0 ) */
++
+                 /* Stop the DMA transfer. */
+                 HAL_ETH_Stop_IT( &( xEthHandle ) );
+                 /* Clear the Transmit buffers. */
+@@ -1187,6 +1199,8 @@
+                 prvEthernetUpdateConfig( pdFALSE );
+             }
+         }
++
++        ipconfigEMAC_TASK_HOOK();
+     }
+ }
+ 

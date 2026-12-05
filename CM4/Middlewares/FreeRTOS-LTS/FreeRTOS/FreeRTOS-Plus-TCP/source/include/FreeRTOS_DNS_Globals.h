@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -65,7 +65,8 @@
     #endif /* ( ipconfigUSE_NBNS == 1 ) */
 
 /* Host types. */
-    #define dnsTYPE_A_HOST            0x01U /**< DNS type A host. */
+    #define dnsTYPE_A_HOST            0x01U   /**< DNS type A host. */
+    #define dnsTYPE_CNAME_HOST        0x0005U /**< DNS type CNAME, the canonical name of an alias. */
     #define dnsTYPE_AAAA_HOST         0x001CU
     #define dnsTYPE_ANY_HOST          0x00FFU
 
@@ -109,12 +110,14 @@
         #define ipLLMNR_IP_ADDR    0xFC0000E0UL
     #endif /* ipconfigBYTE_ORDER == pdFREERTOS_BIG_ENDIAN */
 
-    #define ipMDNS_TIME_TO_LIVE    255U
+/* MDNS constants. */
+    #define ipMDNS_TIME_TO_LIVE          255U
+    #define dnsMDNS_FLAGS_IS_RESPONSE    0x8400U /**< MDNS flag value for response. */
 
-    #define ipLLMNR_PORT           5355U  /* Standard LLMNR port. */
-    #define ipDNS_PORT             53U    /* Standard DNS port. */
-    #define ipNBNS_PORT            137U   /* NetBIOS Name Service. */
-    #define ipNBDGM_PORT           138U   /* Datagram Service, not included. */
+    #define ipLLMNR_PORT                 5355U   /* Standard LLMNR port. */
+    #define ipDNS_PORT                   53U     /* Standard DNS port. */
+    #define ipNBNS_PORT                  137U    /* NetBIOS Name Service. */
+    #define ipNBDGM_PORT                 138U    /* Datagram Service, not included. */
 
 /** @brief freertos_addrinfo is the equivalent of 'struct addrinfo'. */
     struct freertos_addrinfo
@@ -175,6 +178,7 @@
         uint16_t usAnswers;                /**< The number of DNS answers that were given. */
         uint8_t * pucUDPPayloadBuffer;     /**< A pointer to the original UDP load buffer. */
         uint8_t * pucByte;                 /**< A pointer that is used while parsing. */
+        size_t uxSkipCount;                /**< Points to the byte after the complete name (mDNS only) */
         size_t uxBufferLength;             /**< The total number of bytes received in the UDP payload. */
         size_t uxSourceBytesRemaining;     /**< As pucByte is incremented, 'uxSourceBytesRemaining' will be decremented. */
         uint16_t usType;                   /**< The type of address, recognised are dnsTYPE_A_HOST ( Ipv4 ) and
@@ -189,7 +193,8 @@
             uint16_t usClass;              /**< Only the value 'dnsCLASS_IN' is recognised, which stands for "Internet". */
             char * pcRequestedName;        /**< A pointer to the full name of the host being looked up. */
         #endif
-        #if ( ipconfigUSE_DNS_CACHE == 1 ) || ( ipconfigDNS_USE_CALLBACKS == 1 ) || ( ipconfigUSE_MDNS == 1 )
+
+        #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
             BaseType_t xDoStore;                          /**< Becomes true when a DNS reply was requested by this device,
                                                            *   i.e. it has a matching request ID. */
             char pcName[ ipconfigDNS_CACHE_NAME_LENGTH ]; /**< A copy of the name that is mentioned in the questions. */

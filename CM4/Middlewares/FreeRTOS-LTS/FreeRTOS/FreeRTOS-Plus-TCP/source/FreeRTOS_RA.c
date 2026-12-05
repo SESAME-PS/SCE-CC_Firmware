@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2020 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -42,7 +42,6 @@
 #include "FreeRTOS_Sockets.h"
 #include "FreeRTOS_IP_Private.h"
 #include "FreeRTOS_IP_Timers.h"
-#include "FreeRTOS_ARP.h"
 #include "FreeRTOS_UDP_IP.h"
 #include "FreeRTOS_Routing.h"
 #include "FreeRTOS_ND.h"
@@ -75,7 +74,8 @@
                                             IPv6_Address_t * pxAddress );
 
 /* Read the reply received from the RA server. */
-    static ICMPPrefixOption_IPv6_t * vReceiveRA_ReadReply( const NetworkBufferDescriptor_t * pxNetworkBuffer );
+    static ICMPPrefixOption_IPv6_t * vReceiveRA_ReadReply( const NetworkBufferDescriptor_t * pxNetworkBuffer,
+                                                           size_t uxPayloadLength );
 
 /* Handle the states that are limited by a timer. See if any of the timers has expired. */
     static TickType_t xRAProcess_HandleWaitStates( NetworkEndPoint_t * pxEndPoint,
@@ -141,7 +141,7 @@
         NetworkBufferDescriptor_t * pxNewDescriptor = NULL;
 
         configASSERT( pxEndPoint != NULL );
-        configASSERT( pxEndPoint->bits.bIPv6 != pdFALSE_UNSIGNED );
+        configASSERT( pxEndPoint->bits.bIPv6 != ipFALSE_BOOL );
 
         xHasLocal = xGetLinkLocalAddress( pxEndPoint->pxNetworkInterface, &( xSourceAddress ) );
 
@@ -248,11 +248,11 @@
              pxPoint != NULL;
              pxPoint = FreeRTOS_NextEndPoint( pxInterface, pxPoint ) )
         {
-            if( ( pxPoint->bits.bWantRA != pdFALSE_UNSIGNED ) && ( pxPoint->xRAData.eRAState == eRAStateIPWait ) )
+            if( ( pxPoint->bits.bWantRA != ipFALSE_BOOL ) && ( pxPoint->xRAData.eRAState == eRAStateIPWait ) )
             {
                 if( memcmp( pxPoint->ipv6_settings.xIPAddress.ucBytes, pxICMPHeader_IPv6->xIPv6Address.ucBytes, ipSIZE_OF_IPv6_ADDRESS ) == 0 )
                 {
-                    pxPoint->xRAData.bits.bIPAddressInUse = pdTRUE_UNSIGNED;
+                    pxPoint->xRAData.bits.bIPAddressInUse = ipTRUE_BOOL;
                     vDHCP_RATimerReload( pxPoint, 100U );
                 }
             }
@@ -264,19 +264,33 @@
  * @brief Read a received RA reply and return the prefix option from the packet.
  *
  * @param[in] pxNetworkBuffer The buffer that contains the message.
+ * @param[in] uxPayloadLength The IPv6 payload length, i.e. the number of bytes that
+ *                            follow the IPv6 header. RFC 4861 section 6.1.2 requires
+ *                            the ICMP length to be derived from the IP length, so the
+ *                            options are bounded by this value rather than by the
+ *                            length of the received Ethernet frame.
+ *
+ * @note vReceiveRA() has already established that uxPayloadLength is at least
+ *       sizeof( ICMPRouterAdvertisement_IPv6_t ) and that the message it describes
+ *       fits inside the received frame. Both properties are relied upon here: the
+ *       subtraction below cannot underflow, and the resulting bound cannot reach
+ *       past the end of the Ethernet buffer.
  *
  * @returns Returns the ICMP prefix option pointer, pointing to its location in the
- *          input RA reply message buffer.
+ *          input RA reply message buffer, or NULL when no prefix option was found
+ *          or when any option in the message was malformed.
  */
-    static ICMPPrefixOption_IPv6_t * vReceiveRA_ReadReply( const NetworkBufferDescriptor_t * pxNetworkBuffer )
+    static ICMPPrefixOption_IPv6_t * vReceiveRA_ReadReply( const NetworkBufferDescriptor_t * pxNetworkBuffer,
+                                                           size_t uxPayloadLength )
     {
         size_t uxIndex = 0U;
         const size_t uxICMPSize = sizeof( ICMPRouterAdvertisement_IPv6_t );
         const size_t uxNeededSize = ipSIZE_OF_ETH_HEADER + ipSIZE_OF_IPv6_HEADER + uxICMPSize;
-        /* uxLast points to the first byte after the buffer. */
-        const size_t uxLast = pxNetworkBuffer->xDataLength - uxNeededSize;
+        /* uxLast is the number of option bytes that the ICMP length accounts for. */
+        const size_t uxLast = uxPayloadLength - uxICMPSize;
         uint8_t * pucBytes = &( pxNetworkBuffer->pucEthernetBuffer[ uxNeededSize ] );
         ICMPPrefixOption_IPv6_t * pxPrefixOption = NULL;
+        BaseType_t xMalformed = pdFALSE;
 
         while( ( uxIndex + 1U ) < uxLast )
         {
@@ -286,14 +300,16 @@
 
             if( uxPrefixLength == 0U )
             {
-                /* According to RFC 4861, length of the option value 0 is invalid. Hence returning from here */
-                FreeRTOS_printf( ( "RA: Invalid length of the option value as zero. " ) );
+                FreeRTOS_printf( ( "RA: Invalid length of the option value as zero.\n" ) );
+                xMalformed = pdTRUE;
                 break;
             }
 
             if( uxLast < ( uxIndex + uxLength ) )
             {
+                /* An option that runs past the end of the message makes it malformed. */
                 FreeRTOS_printf( ( "RA: Not enough bytes ( %u > %u )\n", ( unsigned ) ( uxIndex + uxLength ), ( unsigned ) uxLast ) );
+                xMalformed = pdTRUE;
                 break;
             }
 
@@ -313,16 +329,29 @@
                     break;
 
                 case ndICMP_PREFIX_INFORMATION: /* 3 */
-                    /* MISRA Ref 11.3.1 [Misaligned access] */
-                    /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
-                    /* coverity[misra_c_2012_rule_11_3_violation] */
-                    pxPrefixOption = ( ( ICMPPrefixOption_IPv6_t * ) &( pucBytes[ uxIndex ] ) );
 
-                    FreeRTOS_printf( ( "RA: Prefix len %d Life %u, %u (%pip)\n",
-                                       pxPrefixOption->ucPrefixLength,
-                                       ( unsigned ) FreeRTOS_ntohl( pxPrefixOption->ulValidLifeTime ),
-                                       ( unsigned ) FreeRTOS_ntohl( pxPrefixOption->ulPreferredLifeTime ),
-                                       ( void * ) pxPrefixOption->ucPrefix ) );
+                    if( uxLength < sizeof( ICMPPrefixOption_IPv6_t ) )
+                    {
+                        FreeRTOS_printf(
+                            ( "RA: Prefix option too short ( %u < %u )\n",
+                              ( unsigned ) uxLength,
+                              ( unsigned ) sizeof( ICMPPrefixOption_IPv6_t ) ) );
+                        xMalformed = pdTRUE;
+                    }
+                    else
+                    {
+                        /* MISRA Ref 11.3.1 [Misaligned access] */
+                        /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
+                        /* coverity[misra_c_2012_rule_11_3_violation] */
+                        pxPrefixOption = ( ( ICMPPrefixOption_IPv6_t * ) &( pucBytes[ uxIndex ] ) );
+
+                        FreeRTOS_printf( ( "RA: Prefix len %d Life %u, %u (%pip)\n",
+                                           pxPrefixOption->ucPrefixLength,
+                                           ( unsigned ) FreeRTOS_ntohl( pxPrefixOption->ulValidLifeTime ),
+                                           ( unsigned ) FreeRTOS_ntohl( pxPrefixOption->ulPreferredLifeTime ),
+                                           ( void * ) pxPrefixOption->ucPrefix ) );
+                    }
+
                     break;
 
                 case ndICMP_REDIRECTED_HEADER: /* 4 */
@@ -330,12 +359,14 @@
 
                 case ndICMP_MTU_OPTION: /* 5 */
                    {
-                       uint32_t ulMTU;
-                       ( void ) ulMTU;
+                       #if ipconfigHAS_PRINTF == 1
+                           uint32_t ulMTU;
+                           ( void ) ulMTU;
 
-                       /* ulChar2u32 returns host-endian numbers. */
-                       ulMTU = ulChar2u32( &( pucBytes[ uxIndex + 4U ] ) );
-                       FreeRTOS_printf( ( "RA: MTU = %u\n", ( unsigned int ) ulMTU ) );
+                           /* ulChar2u32 returns host-endian numbers. */
+                           ulMTU = ulChar2u32( &( pucBytes[ uxIndex + 4U ] ) );
+                           FreeRTOS_printf( ( "RA: MTU = %u\n", ( unsigned int ) ulMTU ) );
+                       #endif /* ipconfigHAS_PRINTF == 1 */
                    }
                    break;
 
@@ -344,8 +375,33 @@
                     break;
             }
 
+            if( xMalformed != pdFALSE )
+            {
+                FreeRTOS_printf( ( "RA: Malformed packet.\n" ) );
+                break;
+            }
+
             uxIndex = uxIndex + uxLength;
         } /* while( ( uxIndex + 1 ) < uxLast ) */
+
+        if( ( xMalformed == pdFALSE ) && ( uxIndex != uxLast ) )
+        {
+            /* Every option is a whole number of 8 octet units, so the options must
+             * end exactly on the ICMP length. A trailing byte that is too short to
+             * form an option header leaves the loop above without being inspected,
+             * and makes the message malformed just as a longer remnant would. */
+            FreeRTOS_printf( ( "RA: %u trailing byte( s ) after the last option\n",
+                               ( unsigned ) ( uxLast - uxIndex ) ) );
+            xMalformed = pdTRUE;
+        }
+
+        if( xMalformed != pdFALSE )
+        {
+            /* A single malformed option invalidates the entire Router Advertisement,
+             * including any prefix option that was successfully parsed before it. */
+            pxPrefixOption = NULL;
+            iptraceRA_DISCARDED( "a malformed option" );
+        }
 
         return pxPrefixOption;
     }
@@ -367,20 +423,61 @@
         const ICMPPacket_IPv6_t * pxICMPPacket = ( ( const ICMPPacket_IPv6_t * ) pxNetworkBuffer->pucEthernetBuffer );
         const ICMPPrefixOption_IPv6_t * pxPrefixOption = NULL;
         const size_t uxICMPSize = sizeof( ICMPRouterAdvertisement_IPv6_t );
-        const size_t uxNeededSize = ipSIZE_OF_ETH_HEADER + ipSIZE_OF_IPv6_HEADER + uxICMPSize;
+        const size_t uxIPHeaderBytes = ipSIZE_OF_ETH_HEADER + ipSIZE_OF_IPv6_HEADER;
 
-        /* A Router Advertisement was received, handle it here. */
-        if( uxNeededSize > pxNetworkBuffer->xDataLength )
+        /* MISRA Ref 11.3.1 [Misaligned access] */
+        /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
+        /* coverity[misra_c_2012_rule_11_3_violation] */
+        const ICMPRouterAdvertisement_IPv6_t * pxAdvertisement = ( ( const ICMPRouterAdvertisement_IPv6_t * ) &( pxICMPPacket->xICMPHeaderIPv6 ) );
+
+        /* Number of bytes following the IPv6 header. The ICMP length is derived from the IP length. */
+        const size_t uxPayloadLength = ( size_t ) FreeRTOS_ntohs( pxICMPPacket->xIPHeader.usPayloadLength );
+
+        /* A Router Advertisement was received, handle it here.
+         *
+         * The IPv6 ingress checks guarantee that at least the Ethernet and IPv6
+         * headers were received, which is what makes reading usPayloadLength above
+         * safe. Nothing past those headers is read until the two length checks below
+         * have both passed; together they establish that the ICMP message described
+         * by the IP header was received in full, and therefore that xDataLength is at
+         * least ipSIZE_OF_ETH_HEADER + ipSIZE_OF_IPv6_HEADER + uxICMPSize. */
+        if( ( uxPayloadLength + uxIPHeaderBytes ) > pxNetworkBuffer->xDataLength )
         {
-            FreeRTOS_printf( ( "vReceiveRA: The buffer provided is too small\n" ) );
+            FreeRTOS_printf( ( "vReceiveRA: ICMP length %u exceeds the %u bytes received\n",
+                               ( unsigned ) uxPayloadLength,
+                               ( unsigned ) pxNetworkBuffer->xDataLength ) );
+            iptraceRA_DISCARDED( "ICMP length exceeds the frame" );
+        }
+        /* First verify it's validity. */
+        else if( uxPayloadLength < uxICMPSize )
+        {
+            FreeRTOS_printf( ( "vReceiveRA: Error: ICMP length %u is less than %u\n",
+                               ( unsigned ) uxPayloadLength,
+                               ( unsigned ) uxICMPSize ) );
+            iptraceRA_DISCARDED( "ICMP length below the minimum" );
+        }
+        else if( pxICMPPacket->xIPHeader.ucHopLimit != raDEFAULT_HOP_LIMIT )
+        {
+            FreeRTOS_printf( ( "vReceiveRA: Error: ucHopLimit equals %u\n", ( unsigned ) pxICMPPacket->xIPHeader.ucHopLimit ) );
+            iptraceRA_DISCARDED( "hop limit is not 255" );
+        }
+        else if( pxAdvertisement->ucTypeOfService != 0U )
+        {
+            FreeRTOS_printf( ( "vReceiveRA: Error: ICMP Code = %u\n", ( unsigned ) pxAdvertisement->ucTypeOfService ) );
+            iptraceRA_DISCARDED( "ICMP code is not zero" );
+        }
+
+        /* Classify the source address last, so that the cheaper header checks above
+         * run first and no field is read before the size check. */
+        else if( xIPv6_GetIPType( &( pxICMPPacket->xIPHeader.xSourceAddress ) ) != eIPv6_LinkLocal )
+        {
+            FreeRTOS_printf( ( "vReceiveRA: The source address %pip is not a link-local address\n",
+                               ( void * ) pxICMPPacket->xIPHeader.xSourceAddress.ucBytes ) );
+            iptraceRA_DISCARDED( "source address is not link-local" );
         }
         else
         {
-            /* MISRA Ref 11.3.1 [Misaligned access] */
-            /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
-            /* coverity[misra_c_2012_rule_11_3_violation] */
-            const ICMPRouterAdvertisement_IPv6_t * pxAdvertisement = ( ( const ICMPRouterAdvertisement_IPv6_t * ) &( pxICMPPacket->xICMPHeaderIPv6 ) );
-            FreeRTOS_printf( ( "RA: Type %02x Srv %02x Checksum %04x Hops %d Flags %02x Life %d\n",
+            FreeRTOS_printf( ( "RA: Type %02x Code %02x Checksum %04x Hops %d Flags %02x Life %d\n",
                                pxAdvertisement->ucTypeOfMessage,
                                pxAdvertisement->ucTypeOfService,
                                FreeRTOS_ntohs( pxAdvertisement->usChecksum ),
@@ -390,7 +487,7 @@
 
             if( pxAdvertisement->usLifetime != 0U )
             {
-                pxPrefixOption = vReceiveRA_ReadReply( pxNetworkBuffer );
+                pxPrefixOption = vReceiveRA_ReadReply( pxNetworkBuffer, uxPayloadLength );
 
                 configASSERT( pxNetworkBuffer->pxInterface != NULL );
 
@@ -402,17 +499,25 @@
                          pxEndPoint != NULL;
                          pxEndPoint = FreeRTOS_NextEndPoint( pxNetworkBuffer->pxInterface, pxEndPoint ) )
                     {
-                        if( ( pxEndPoint->bits.bWantRA != pdFALSE_UNSIGNED ) && ( pxEndPoint->xRAData.eRAState == eRAStateWait ) )
+                        if( ( pxEndPoint->bits.bWantRA != ipFALSE_BOOL ) && ( pxEndPoint->xRAData.eRAState == eRAStateWait ) )
                         {
+                            if( ( pxPrefixOption->ucPrefixLength == 0U ) ||
+                                ( pxPrefixOption->ucPrefixLength > ( 8U * ipSIZE_OF_IPv6_ADDRESS ) ) )
+                            {
+                                FreeRTOS_printf( ( "vReceiveRA: The prefix length "
+                                                   "is invalid\n" ) );
+                                break;
+                            }
+
                             pxEndPoint->ipv6_settings.uxPrefixLength = pxPrefixOption->ucPrefixLength;
                             ( void ) memcpy( pxEndPoint->ipv6_settings.xPrefix.ucBytes, pxPrefixOption->ucPrefix, ipSIZE_OF_IPv6_ADDRESS );
                             ( void ) memcpy( pxEndPoint->ipv6_settings.xGatewayAddress.ucBytes, pxICMPPacket->xIPHeader.xSourceAddress.ucBytes, ipSIZE_OF_IPv6_ADDRESS );
 
-                            pxEndPoint->xRAData.bits.bRouterReplied = pdTRUE_UNSIGNED;
+                            pxEndPoint->xRAData.bits.bRouterReplied = ipTRUE_BOOL;
                             pxEndPoint->xRAData.uxRetryCount = 0U;
                             pxEndPoint->xRAData.ulPreferredLifeTime = FreeRTOS_ntohl( pxPrefixOption->ulPreferredLifeTime );
                             /* Force taking a new random IP-address. */
-                            pxEndPoint->xRAData.bits.bIPAddressInUse = pdTRUE_UNSIGNED;
+                            pxEndPoint->xRAData.bits.bIPAddressInUse = ipTRUE_BOOL;
                             pxEndPoint->xRAData.eRAState = eRAStateIPTest;
                             vRAProcess( pdFALSE, pxEndPoint );
                         }
@@ -458,10 +563,10 @@
                 FreeRTOS_printf( ( "RA: Giving up waiting for a Router.\n" ) );
                 ( void ) memcpy( &( pxEndPoint->ipv6_settings ), &( pxEndPoint->ipv6_defaults ), sizeof( pxEndPoint->ipv6_settings ) );
 
-                pxEndPoint->xRAData.bits.bRouterReplied = pdFALSE_UNSIGNED;
+                pxEndPoint->xRAData.bits.bRouterReplied = ipFALSE_BOOL;
                 pxEndPoint->xRAData.uxRetryCount = 0U;
                 /* Force taking a new random IP-address. */
-                pxEndPoint->xRAData.bits.bIPAddressInUse = pdTRUE_UNSIGNED;
+                pxEndPoint->xRAData.bits.bIPAddressInUse = ipTRUE_BOOL;
                 pxEndPoint->xRAData.eRAState = eRAStateIPTest;
             }
         }
@@ -469,7 +574,7 @@
         {
             /* A Neighbour Solicitation has been sent, waited for a reply.
              * Repeat this 'ipconfigRA_IP_TEST_COUNT' times to be sure. */
-            if( pxEndPoint->xRAData.bits.bIPAddressInUse != pdFALSE_UNSIGNED )
+            if( pxEndPoint->xRAData.bits.bIPAddressInUse != ipFALSE_BOOL )
             {
                 /* Another device has responded with the same IPv4 address. */
                 pxEndPoint->xRAData.uxRetryCount = 0U;
@@ -486,7 +591,7 @@
             else
             {
                 /* Now it is assumed that there is no other device using the same IP-address. */
-                if( pxEndPoint->xRAData.bits.bRouterReplied != pdFALSE_UNSIGNED )
+                if( pxEndPoint->xRAData.bits.bRouterReplied != ipFALSE_BOOL )
                 {
                     /* Obtained configuration from a router. */
                     uxNewReloadTime = pdMS_TO_TICKS( ( 1000U * ( uint64_t ) pxEndPoint->xRAData.ulPreferredLifeTime ) );
@@ -509,7 +614,7 @@
                 }
 
                 /* Now call vIPNetworkUpCalls() to send the network-up event and
-                 * start the ARP timer. */
+                 * start the Resolution timer. */
                 vIPNetworkUpCalls( pxEndPoint );
             }
         }
@@ -572,9 +677,9 @@
                    NetworkBufferDescriptor_t * pxNetworkBuffer;
 
                    /* Get an IP-address, using the network prefix and a random host address. */
-                   if( pxEndPoint->xRAData.bits.bIPAddressInUse != 0U )
+                   if( pxEndPoint->xRAData.bits.bIPAddressInUse != ipFALSE_BOOL )
                    {
-                       pxEndPoint->xRAData.bits.bIPAddressInUse = pdFALSE_UNSIGNED;
+                       pxEndPoint->xRAData.bits.bIPAddressInUse = ipFALSE_BOOL;
 
                        ( void ) FreeRTOS_CreateIPv6Address( &pxEndPoint->ipv6_settings.xIPAddress, &pxEndPoint->ipv6_settings.xPrefix, pxEndPoint->ipv6_settings.uxPrefixLength, pdTRUE );
 

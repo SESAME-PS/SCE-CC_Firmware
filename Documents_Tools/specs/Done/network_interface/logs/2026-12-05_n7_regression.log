@@ -1,0 +1,75 @@
+N7 regression, final normal build (NI_TEST off), 2026-12-05T03:25:04+03:00
+
+### tcpsrv_test.py probe 2008
+03:25:04 port 2008: ok in 2 ms
+
+### tcpsrv_test.py probe 2020
+03:25:04 port 2020: ok in 1 ms
+
+### tcpsrv_test.py reconnect 2008 20
+03:25:04 port 2008: 20 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+
+### tcpsrv_test.py synabort 2008 20
+03:25:05 port 2008: after 20 synabort connects, a normal connect gives: ok (2 ms)
+
+### tcpsrv_test.py takeover 2008
+03:25:06 client A: ok, help ok
+03:25:06 client B (same IP): ok after 59 ms
+03:25:06 client A after B: closed (FIN)
+03:25:06 client B first command: ok
+
+### tcpsrv_test.py quit 10
+03:25:07 session 0: first command ok
+03:25:08 session 1: first command ok
+03:25:09 session 2: first command ok
+03:25:15 quit: 0 of 10 sessions had a failed first command (session 0 follows no quit)
+
+### tcpsrv_test.py drop 10
+03:25:16 session 0: first command ok
+03:25:17 session 1: first command ok
+03:25:18 session 2: first command ok
+03:25:26 drop: 0 of 10 sessions had a failed first command (session 0 follows no drop)
+
+### tcpsrv_test.py cliout 5
+03:25:31 help: 5 runs, output lengths [1362], last line b' Calls FreeRTOS_netstat()'
+03:25:36 task-stats: 5 runs, output lengths [979], last line b'[A] Supervisor \tB\t7\t57\t6\t69.5            <1%'
+03:25:41 sys-stats: 5 runs, output lengths [465], last line b'--- Time since startup [s]: \t\t49.2923'
+
+### tcpsrv_test.py heap
+03:25:44 free heap, no session: ?
+03:25:46 free heap, session open (no command yet): ?
+03:25:50 free heap, session open after task-stats: ?
+03:25:55 free heap, session closed: ?
+
+### tcptest.py reconnect 20
+{'ok': 20}
+
+### tcptest.py single 2000
+2000 single requests: 1703 reads/s
+
+### tcptest.py pipe 96 5
+96 requests: 9.4 ms, 10199 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.5 ms, 10134 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.1 ms, 10556 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.4 ms, 10160 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.0 ms, 10636 reads/s; gaps > 5 ms (reply index, ms): []
+
+### sys-stats (T11 after)
+sys-stats
+--- Number of tasks: 			18
+--- Free Heap: 				141720
+--- Minimum Free Heap: 			126584
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	40
+--- Network Buffer Failures: 		0
+--- Network RX: frames 2835, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 5279, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		67.6337
+
+
+### tcpsrv_test.py heap (script fixed: it now sends sys-stats)
+03:26:29 free heap, no session: 141720
+03:26:32 free heap, session open (no command yet): 138240
+03:26:36 free heap, session open after task-stats: 137696
+03:26:41 free heap, session closed: 141720

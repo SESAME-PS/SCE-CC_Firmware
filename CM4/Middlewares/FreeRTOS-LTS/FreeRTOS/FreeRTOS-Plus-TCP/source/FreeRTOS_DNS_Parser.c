@@ -1,5 +1,5 @@
 /*
- * FreeRTOS+TCP V4.2.2
+ * FreeRTOS+TCP
  * Copyright (C) 2022 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
  *
  * SPDX-License-Identifier: MIT
@@ -47,6 +47,7 @@
 
 #if ( ipconfigUSE_DNS != 0 )
 
+    #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
 
 /**
  * @brief Read the Name field out of a DNS response packet.
@@ -56,110 +57,111 @@
  *
  * @return If a fully formed name was found, then return the number of bytes processed in pucByte.
  */
-    size_t DNS_ReadNameField( ParseSet_t * pxSet,
-                              size_t uxDestLen )
-    {
-        size_t uxNameLen = 0U;
-        size_t uxIndex = 0U;
-        size_t uxSourceLen = pxSet->uxSourceBytesRemaining;
-        const uint8_t * pucByte = pxSet->pucByte;
-
-        /* uxCount gets the values from pucByte and counts down to 0.
-         * No need to have a different type than that of pucByte */
-        size_t uxCount;
-
-        if( uxSourceLen == ( size_t ) 0U )
+        size_t DNS_ReadNameField( ParseSet_t * pxSet,
+                                  size_t uxDestLen )
         {
-            /* Return 0 value in case of error. */
-            uxIndex = 0U;
-        }
+            size_t uxNameLen = 0U;
+            size_t uxIndex = 0U;
+            size_t uxSourceLen = pxSet->uxSourceBytesRemaining;
+            const uint8_t * pucByte = pxSet->pucByte;
 
-        /* Determine if the name is the fully coded name, or an offset to the name
-         * elsewhere in the message. */
-        else if( ( pucByte[ uxIndex ] & dnsNAME_IS_OFFSET ) == dnsNAME_IS_OFFSET )
-        {
-            /* Jump over the two byte offset. */
-            if( uxSourceLen > sizeof( uint16_t ) )
+            /* uxCount gets the values from pucByte and counts down to 0.
+             * No need to have a different type than that of pucByte */
+            size_t uxCount;
+
+            if( uxSourceLen == ( size_t ) 0U )
             {
-                uxIndex += sizeof( uint16_t );
-            }
-            else
-            {
+                /* Return 0 value in case of error. */
                 uxIndex = 0U;
             }
-        }
-        else
-        {
-            /* 'uxIndex' points to the full name. Walk over the string. */
-            while( ( uxIndex < uxSourceLen ) && ( pucByte[ uxIndex ] != ( uint8_t ) 0x00U ) )
+
+            /* Determine if the name is the fully coded name, or an offset to the name
+             * elsewhere in the message. */
+            else if( ( pucByte[ uxIndex ] & dnsNAME_IS_OFFSET ) == dnsNAME_IS_OFFSET )
             {
-                /* If this is not the first time through the loop, then add a
-                 * separator in the output. */
-                if( ( uxNameLen > 0U ) )
+                /* Jump over the two byte offset. */
+                if( uxSourceLen > sizeof( uint16_t ) )
                 {
-                    /*
-                     * uxNameLen can never be greater than uxDestLen, since there are checks
-                     * outside this condition, so the check is removed.
-                     */
-                    pxSet->pcName[ uxNameLen ] = '.';
-                    uxNameLen++;
-                }
-
-                /* Process the first/next sub-string. */
-                uxCount = ( size_t ) pucByte[ uxIndex ];
-
-                /* uxIndex should point to the first character now, unless uxCount
-                 * is an offset field. */
-                uxIndex++;
-
-                if( ( uxIndex + uxCount ) > uxSourceLen )
-                {
-                    uxIndex = 0U;
-                    break;
-                }
-
-                if( ( uxNameLen + uxCount ) >= uxDestLen )
-                {
-                    uxIndex = 0U;
-                    break;
-                }
-
-                while( uxCount-- != 0U )
-                {
-                    /*
-                     * uxNameLen can never be greater than uxDestLen, since there are checks
-                     * outside this condition, so the check is removed.
-                     */
-                    pxSet->pcName[ uxNameLen ] = ( char ) pucByte[ uxIndex ];
-                    uxNameLen++;
-                    uxIndex++;
-                }
-            }
-
-            /* Confirm that a fully formed name was found. */
-            if( uxIndex > 0U )
-            {
-                /* Here, there is no need to check for pucByte[ uxindex ] == 0 because:
-                 * When we break out of the above while loop, uxIndex is made 0 thereby
-                 * failing above check. Whenever we exit the loop otherwise, either
-                 * pucByte[ uxIndex ] == 0 (which makes the check here unnecessary) or
-                 * uxIndex >= uxSourceLen (which makes sure that we do not go in the 'if'
-                 * case).
-                 */
-                if( uxIndex < uxSourceLen )
-                {
-                    pxSet->pcName[ uxNameLen ] = '\0';
-                    uxIndex++;
+                    uxIndex += sizeof( uint16_t );
                 }
                 else
                 {
                     uxIndex = 0U;
                 }
             }
-        }
+            else
+            {
+                /* 'uxIndex' points to the full name. Walk over the string. */
+                while( ( uxIndex < uxSourceLen ) && ( pucByte[ uxIndex ] != ( uint8_t ) 0x00U ) )
+                {
+                    /* If this is not the first time through the loop, then add a
+                     * separator in the output. */
+                    if( ( uxNameLen > 0U ) )
+                    {
+                        /*
+                         * uxNameLen can never be greater than uxDestLen, since there are checks
+                         * outside this condition, so the check is removed.
+                         */
+                        pxSet->pcName[ uxNameLen ] = '.';
+                        uxNameLen++;
+                    }
 
-        return uxIndex;
-    }
+                    /* Process the first/next sub-string. */
+                    uxCount = ( size_t ) pucByte[ uxIndex ];
+
+                    /* uxIndex should point to the first character now, unless uxCount
+                     * is an offset field. */
+                    uxIndex++;
+
+                    if( ( uxIndex + uxCount ) > uxSourceLen )
+                    {
+                        uxIndex = 0U;
+                        break;
+                    }
+
+                    if( ( uxNameLen + uxCount ) >= uxDestLen )
+                    {
+                        uxIndex = 0U;
+                        break;
+                    }
+
+                    while( uxCount-- != 0U )
+                    {
+                        /*
+                         * uxNameLen can never be greater than uxDestLen, since there are checks
+                         * outside this condition, so the check is removed.
+                         */
+                        pxSet->pcName[ uxNameLen ] = ( char ) pucByte[ uxIndex ];
+                        uxNameLen++;
+                        uxIndex++;
+                    }
+                }
+
+                /* Confirm that a fully formed name was found. */
+                if( uxIndex > 0U )
+                {
+                    /* Here, there is no need to check for pucByte[ uxindex ] == 0 because:
+                     * When we break out of the above while loop, uxIndex is made 0 thereby
+                     * failing above check. Whenever we exit the loop otherwise, either
+                     * pucByte[ uxIndex ] == 0 (which makes the check here unnecessary) or
+                     * uxIndex >= uxSourceLen (which makes sure that we do not go in the 'if'
+                     * case).
+                     */
+                    if( uxIndex < uxSourceLen )
+                    {
+                        pxSet->pcName[ uxNameLen ] = '\0';
+                        uxIndex++;
+                    }
+                    else
+                    {
+                        uxIndex = 0U;
+                    }
+                }
+            }
+
+            return uxIndex;
+        }
+    #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS || ipconfigUSE_MDNS || ipconfigUSE_LLMNR */
 
 /**
  * @brief Simple routine that jumps over the NAME field of a resource record.
@@ -197,9 +199,28 @@
         }
         else
         {
+            BaseType_t xEndsWithOffset = pdFALSE;
+
             /* pucByte points to the full name. Walk over the string. */
             while( ( pucByte[ uxIndex ] != 0U ) && ( uxSourceLenCpy > 1U ) )
             {
+                if( ( pucByte[ uxIndex ] & dnsNAME_IS_OFFSET ) == dnsNAME_IS_OFFSET )
+                {
+                    /* RFC 1035 section 4.1.4: a pointer may terminate a
+                     * sequence of labels, and takes two bytes. */
+                    if( uxSourceLenCpy > sizeof( uint16_t ) )
+                    {
+                        uxIndex += sizeof( uint16_t );
+                        xEndsWithOffset = pdTRUE;
+                    }
+                    else
+                    {
+                        uxIndex = 0U;
+                    }
+
+                    break;
+                }
+
                 /* Conversion to size_t causes addition to be done
                  * in size_t */
                 uxChunkLength = ( ( size_t ) pucByte[ uxIndex ] ) + 1U;
@@ -216,8 +237,9 @@
                 }
             }
 
-            /* Confirm that a fully formed name was found. */
-            if( uxIndex > 0U )
+            /* A name that ended in a compression pointer has no terminating
+             * zero length octet. */
+            if( ( uxIndex > 0U ) && ( xEndsWithOffset == pdFALSE ) )
             {
                 if( pucByte[ uxIndex ] == 0U )
                 {
@@ -244,6 +266,8 @@
  *                       was expected, and thus if the DNS cache may be
  *                       updated with the reply.
  * @param[in] usPort The server port number in order to identify the protocol.
+ * @param[in] pcRequestedName The name this device asked for, or NULL when the
+ *                       caller does not know it. Only a response about that name is accepted.
  *
  *
  * @return The IP address in the DNS response if present and if xExpected is set to pdTRUE.
@@ -254,17 +278,24 @@
                                 size_t uxBufferLength,
                                 struct freertos_addrinfo ** ppxAddressInfo,
                                 BaseType_t xExpected,
-                                uint16_t usPort )
+                                uint16_t usPort,
+                                const char * pcRequestedName )
     {
         ParseSet_t xSet;
         uint16_t x;
         BaseType_t xReturn = pdTRUE;
         uint32_t ulIPAddress = 0U;
-        BaseType_t xDNSHookReturn;
+        BaseType_t xDNSHookReturn = 0;
+        NetworkBufferDescriptor_t * pxNewBuffer = NULL;
 
         ( void ) memset( &( xSet ), 0, sizeof( xSet ) );
         xSet.usPortNumber = usPort;
         xSet.ppxLastAddress = &( xSet.pxLastAddress );
+
+        #if ( ( ipconfigUSE_DNS_CACHE == 0 ) && ( ipconfigDNS_USE_CALLBACKS == 0 ) && ( ipconfigUSE_MDNS == 0 ) && ( ipconfigUSE_LLMNR == 0 ) )
+            /* Without ParseSet_t::pcName there is no reply name to compare. */
+            ( void ) pcRequestedName;
+        #endif
 
         #if ( ipconfigUSE_DNS_CACHE == 1 ) || ( ipconfigDNS_USE_CALLBACKS == 1 )
             xSet.xDoStore = xExpected;
@@ -285,7 +316,7 @@
              * for easier access. */
 
             /* MISRA Ref 11.3.1 [Misaligned access] */
-/* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
+            /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
             /* coverity[misra_c_2012_rule_11_3_violation] */
             xSet.pxDNSMessageHeader = ( ( DNSMessage_t * )
                                         pucUDPPayloadBuffer );
@@ -327,7 +358,10 @@
                         }
                         #endif
 
-                        #if ( ipconfigUSE_DNS_CACHE == 1 ) || ( ipconfigDNS_USE_CALLBACKS == 1 )
+                        #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+
+                            /* No question to take the name from: use the first
+                             * answer, without advancing the parse position. */
                             uxResult = DNS_ReadNameField( &xSet,
                                                           sizeof( xSet.pcName ) );
                             ( void ) uxResult;
@@ -355,7 +389,7 @@
                     }
                     #endif
 
-                    #if ( ipconfigUSE_DNS_CACHE == 1 ) || ( ipconfigDNS_USE_CALLBACKS == 1 )
+                    #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
                         if( x == 0U )
                         {
                             uxResult = DNS_ReadNameField( &xSet,
@@ -363,7 +397,7 @@
                             ( void ) uxResult;
                         }
                         else
-                    #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS */
+                    #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS || ipconfigUSE_MDNS || ipconfigUSE_LLMNR */
                     {
                         /* Skip the variable length pcName field. */
                         uxResult = DNS_SkipNameField( xSet.pucByte,
@@ -380,6 +414,16 @@
                     uxBytesRead += uxResult;
                     xSet.pucByte = &( xSet.pucByte[ uxResult ] );
                     xSet.uxSourceBytesRemaining -= uxResult;
+
+                    if( ( x == 0U ) && ( xSet.usPortNumber == ipMDNS_PORT ) )
+                    {
+                        /* Note that the Questions section turns into the Answers section.
+                         * uxSkipCount points to the first byte after e.g. 'name.local' */
+                        /* MISRA Ref 10.8.1 [Misaligned access] */
+                        /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-108 */
+                        /* coverity[misra_c_2012_rule_10_8_violation] */
+                        xSet.uxSkipCount = ( size_t ) ( xSet.pucByte - pucUDPPayloadBuffer );
+                    }
 
                     /* Check the remaining buffer size. */
                     if( xSet.uxSourceBytesRemaining >= sizeof( uint32_t ) )
@@ -411,6 +455,22 @@
 
                 if( xIsResponse == pdTRUE )
                 {
+                    #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                        if( pcRequestedName != NULL )
+                        {
+                            /* Every name in a reply is supplied by whoever sent
+                             * it, so the identifier alone proves nothing. */
+                            if( strcasecmp( xSet.pcName, pcRequestedName ) != 0 )
+                            {
+                                FreeRTOS_printf( ( "DNS: Reply is about '%s' but '%s' was asked for\n",
+                                                   xSet.pcName,
+                                                   pcRequestedName ) );
+                                xReturn = pdFALSE;
+                                break;
+                            }
+                        }
+                    #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS || ipconfigUSE_MDNS || ipconfigUSE_LLMNR */
+
                     /* Search through the answer records. */
                     ulIPAddress = parseDNSAnswer( &( xSet ), ppxAddressInfo, &uxBytesRead );
                 }
@@ -427,6 +487,21 @@
                         NetworkBufferDescriptor_t * pxNetworkBuffer;
                         NetworkEndPoint_t * pxEndPoint, xEndPoint;
                         size_t uxUDPOffset;
+
+                        #if ( ipconfigUSE_IPv6 == 0 )
+                            /* Don't treat AAAA request when IPv6 is not enabled. */
+                            if( xSet.usType == dnsTYPE_AAAA_HOST )
+                            {
+                                break;
+                            }
+                        #endif
+                        #if ( ipconfigUSE_IPv4 == 0 )
+                            /* Don't treat A request when IPv4 is not enabled. */
+                            if( xSet.usType == dnsTYPE_A_HOST )
+                            {
+                                break;
+                            }
+                        #endif
 
                         pxNetworkBuffer = pxUDPPayloadBuffer_to_NetworkBuffer( pucUDPPayloadBuffer );
 
@@ -456,7 +531,7 @@
                         #if ( ipconfigUSE_IPv6 != 0 )
                         {
                             /*logging*/
-                            FreeRTOS_printf( ( "prvParseDNS_HandleLLMNRRequest[%s]: type %04X\n", xSet.pcName, xSet.usType ) );
+                            FreeRTOS_printf( ( "DNS_ParseDNSReply[%s]: type %04X\n", xSet.pcName, xSet.usType ) );
 
                             xEndPoint.usDNSType = ( uint8_t ) xSet.usType;
                         }
@@ -480,36 +555,40 @@
                         if( xDNSHookReturn != pdFALSE )
                         {
                             int16_t usLength;
-                            NetworkBufferDescriptor_t * pxNewBuffer = NULL;
                             LLMNRAnswer_t * pxAnswer;
                             uint8_t * pucNewBuffer = NULL;
-                            size_t uxExtraLength;
+                            /* Number of bytes to write the Answers section: 16 (A) or 28 (AAAA). */
+                            size_t uxExtraLength = 0U;
+                            size_t uxDataLength = uxBufferLength +                         /* Length of the UDP payload buffer */
+                                                  sizeof( UDPHeader_t ) +                  /* Length of the UDP header */
+                                                  sizeof( EthernetHeader_t ) +             /* Length of the Ethernet header */
+                                                  uxIPHeaderSizePacket( pxNetworkBuffer ); /* Lentgh of IP 20 or 40. */
+
+                            #if ( ipconfigUSE_IPv6 != 0 )
+                                if( xSet.usType == dnsTYPE_AAAA_HOST )
+                                {
+                                    /* The number of bytes needed by Answers section (28 bytes). */
+                                    uxExtraLength = sizeof( LLMNRAnswer_t ) + ipSIZE_OF_IPv6_ADDRESS - sizeof( pxAnswer->ulIPAddress );
+                                }
+                                else
+                            #endif /* ( ipconfigUSE_IPv6 != 0 ) */
+                            #if ( ipconfigUSE_IPv4 != 0 )
+                            {
+                                /* The number of bytes needed by Answers section (16 bytes). */
+                                uxExtraLength = sizeof( LLMNRAnswer_t );
+                            }
+                            #else /* ( ipconfigUSE_IPv4 != 0 ) */
+                            {
+                                /* do nothing, coverity happy */
+                            }
+                            #endif /* ( ipconfigUSE_IPv4 != 0 ) */
 
                             if( xBufferAllocFixedSize == pdFALSE )
                             {
-                                size_t uxDataLength = uxBufferLength +
-                                                      sizeof( UDPHeader_t ) +
-                                                      sizeof( EthernetHeader_t ) +
-                                                      uxIPHeaderSizePacket( pxNetworkBuffer );
+                                /* network buffers are allocated dynamically. */
 
-                                #if ( ipconfigUSE_IPv6 != 0 )
-                                    if( xSet.usType == dnsTYPE_AAAA_HOST )
-                                    {
-                                        uxExtraLength = sizeof( LLMNRAnswer_t ) + ipSIZE_OF_IPv6_ADDRESS - sizeof( pxAnswer->ulIPAddress );
-                                    }
-                                    else
-                                #endif /* ( ipconfigUSE_IPv6 != 0 ) */
-                                #if ( ipconfigUSE_IPv4 != 0 )
-                                {
-                                    uxExtraLength = sizeof( LLMNRAnswer_t );
-                                }
-                                #else /* ( ipconfigUSE_IPv4 != 0 ) */
-                                {
-                                    /* do nothing, coverity happy */
-                                }
-                                #endif /* ( ipconfigUSE_IPv4 != 0 ) */
-
-                                /* Set the size of the outgoing packet. */
+                                /* Set the size of the outgoing packet.
+                                 * setting 'xDataLength' determines the minimum number of bytes copied. */
                                 pxNetworkBuffer->xDataLength = uxDataLength;
                                 pxNewBuffer = pxDuplicateNetworkBufferWithDescriptor( pxNetworkBuffer,
                                                                                       uxDataLength +
@@ -537,55 +616,80 @@
                             }
                             else
                             {
-                                pucNewBuffer = &( pxNetworkBuffer->pucEthernetBuffer[ uxUDPOffset ] );
+                                /* network buffers are allocated statically. */
+
+                                /* When xBufferAllocFixedSize is TRUE, check if the buffer size is big enough to
+                                 * store the answer. */
+                                if( ( uxDataLength + uxExtraLength ) <= ipconfigNETWORK_MTU + ipSIZE_OF_ETH_HEADER )
+                                {
+                                    pucNewBuffer = &( pxNetworkBuffer->pucEthernetBuffer[ uxUDPOffset ] );
+                                }
+                                else
+                                {
+                                    /* Just to indicate that the message may not be answered. */
+                                    pxNetworkBuffer = NULL;
+                                }
                             }
 
                             if( ( pxNetworkBuffer != NULL ) )
                             {
-                                pxAnswer = ( ( LLMNRAnswer_t * ) xSet.pucByte );
-                                /* We leave 'usIdentifier' and 'usQuestions' untouched */
-                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usFlags, dnsLLMNR_FLAGS_IS_RESPONSE ); /* Set the response flag */
-                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usAnswers, 1 );                        /* Provide a single answer */
-                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usAuthorityRRs, 0 );                   /* No authority */
-                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usAdditionalRRs, 0 );                  /* No additional info */
+                                size_t uxDistance;
 
-                                pxAnswer->ucNameCode = dnsNAME_IS_OFFSET;
-                                pxAnswer->ucNameOffset = ( uint8_t ) ( xSet.pcRequestedName - ( char * ) pucNewBuffer );
+                                /* We leave 'usIdentifier' and 'usQuestions' untouched */
+                                if( xSet.uxSkipCount >= 2 )
+                                {
+                                    /* Four bytes back to write usType/usClass. */
+                                    pxAnswer = ( LLMNRAnswer_t * ) ( &( pucNewBuffer[ xSet.uxSkipCount - 2 ] ) );
+                                    /* Follow RFC6762 to set QR bit (section 18.2) and authoritative answer (AA) bit (section 18.4). */
+                                    vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usFlags, dnsMDNS_FLAGS_IS_RESPONSE );
+                                    /* When replying to an mDNS request, do not include the Questions section. */
+                                    xSet.usQuestions = 0;
+                                }
+                                else
+                                {
+                                    pxAnswer = ( ( LLMNRAnswer_t * ) xSet.pucByte );
+                                    /* Follow RFC4795 to set QR bit (section 2.1.1) */
+                                    vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usFlags, dnsLLMNR_FLAGS_IS_RESPONSE );
+                                }
+
+                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usQuestions, xSet.usQuestions ); /* Might be zero. */
+                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usAnswers, 1 );                  /* Provide a single answer */
+                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usAuthorityRRs, 0 );             /* No authority */
+                                vSetField16( xSet.pxDNSMessageHeader, DNSMessage_t, usAdditionalRRs, 0 );            /* No additional info */
+
+                                if( xSet.usQuestions > 0 )
+                                {
+                                    pxAnswer->ucNameCode = dnsNAME_IS_OFFSET;
+                                    pxAnswer->ucNameOffset = ( uint8_t ) ( xSet.pcRequestedName - ( char * ) pucNewBuffer );
+                                }
 
                                 vSetField16( pxAnswer, LLMNRAnswer_t, usType, xSet.usType );  /* Type A or AAAA: host */
                                 vSetField16( pxAnswer, LLMNRAnswer_t, usClass, dnsCLASS_IN ); /* 1: Class IN */
                                 vSetField32( pxAnswer, LLMNRAnswer_t, ulTTL, dnsLLMNR_TTL_VALUE );
 
-                                usLength = ( int16_t ) ( sizeof( *pxAnswer ) + ( size_t ) ( xSet.pucByte - pucNewBuffer ) );
+                                uxDistance = ( size_t ) ( ( ( const uint8_t * ) pxAnswer ) - pucNewBuffer );
 
                                 #if ( ipconfigUSE_IPv6 != 0 )
                                     if( xSet.usType == dnsTYPE_AAAA_HOST )
                                     {
-                                        size_t uxDistance;
                                         vSetField16( pxAnswer, LLMNRAnswer_t, usDataLength, ipSIZE_OF_IPv6_ADDRESS );
                                         ( void ) memcpy( &( pxAnswer->ulIPAddress ), xEndPoint.ipv6_settings.xIPAddress.ucBytes, ipSIZE_OF_IPv6_ADDRESS );
-                                        uxDistance = ( size_t ) ( xSet.pucByte - pucNewBuffer );
                                         /* An extra 12 bytes will be sent compared to an A-record. */
                                         usLength = ( int16_t ) ( sizeof( *pxAnswer ) + uxDistance + ipSIZE_OF_IPv6_ADDRESS - sizeof( pxAnswer->ulIPAddress ) );
                                     }
                                     else
                                 #endif /* ( ipconfigUSE_IPv6 != 0 ) */
                                 {
-                                    size_t uxDistance;
                                     vSetField16( pxAnswer, LLMNRAnswer_t, usDataLength, ( uint16_t ) sizeof( pxAnswer->ulIPAddress ) );
                                     vSetField32( pxAnswer, LLMNRAnswer_t, ulIPAddress, FreeRTOS_ntohl( xEndPoint.ipv4_settings.ulIPAddress ) );
-                                    uxDistance = ( size_t ) ( xSet.pucByte - pucNewBuffer );
                                     usLength = ( int16_t ) ( sizeof( *pxAnswer ) + uxDistance );
                                 }
 
                                 prepareReplyDNSMessage( pxNetworkBuffer, usLength );
-                                /* This function will fill in the eth addresses and send the packet */
-                                vReturnEthernetFrame( pxNetworkBuffer, pdFALSE );
 
-                                if( pxNewBuffer != NULL )
-                                {
-                                    vReleaseNetworkBufferAndDescriptor( pxNewBuffer );
-                                }
+                                /* This function will fill in the eth addresses and send the packet.
+                                 * xReleaseAfterSend = pdFALSE. */
+                                vReturnEthernetFrame( pxNetworkBuffer, pdFALSE );
                             }
                         }
                         else
@@ -596,6 +700,12 @@
                 #endif /* ipconfigUSE_LLMNR == 1 */
                 ( void ) uxBytesRead;
             } while( ipFALSE_BOOL );
+
+            /* coverity[deadcode] */
+            if( pxNewBuffer != NULL )
+            {
+                vReleaseNetworkBufferAndDescriptor( pxNewBuffer );
+            }
         }
 
         if( xReturn == pdFALSE )
@@ -616,6 +726,152 @@
         return ulIPAddress;
     }
 
+    #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+
+/**
+ * @brief Pointers followed while decoding one name, bounded because a pointer
+ *        may target another. Overridable only to keep the CBMC proof tractable.
+ */
+        #ifndef dnsMAX_COMPRESSION_HOPS
+            #define dnsMAX_COMPRESSION_HOPS    ( 8U )
+        #endif
+
+/**
+ * @brief Decode the DNS name at @p pucName into @p pcNameOut, reading only from
+ *        the message and never from @p pcNameOut. Does not advance the cursor.
+ *
+ * @param[in] pucMessage The first byte of the DNS message, against which any
+ *            compression pointer is resolved.
+ * @param[in] uxMessageLength The total length of the DNS message.
+ * @param[in] pucName The first byte of the name to decode.
+ * @param[in] uxNameBytesRemaining The number of bytes available at @p pucName.
+ * @param[out] pcNameOut Destination buffer for the decoded name.
+ * @param[in] uxDestLen Size of @p pcNameOut.
+ * @return pdTRUE if a complete name was decoded, pdFALSE when the message is
+ *         malformed, the name does not fit, or the pointer limit is reached.
+ */
+        BaseType_t DNS_DecodeName( const uint8_t * pucMessage,
+                                   size_t uxMessageLength,
+                                   const uint8_t * pucName,
+                                   size_t uxNameBytesRemaining,
+                                   char * pcNameOut,
+                                   size_t uxDestLen )
+        {
+            BaseType_t xReturn = pdFALSE;
+            size_t uxNameLen = 0U;
+            size_t uxHops = 0U;
+            const uint8_t * pucPos = pucName;
+            size_t uxRemaining = uxNameBytesRemaining;
+
+            if( uxDestLen > 0U )
+            {
+                /* Never seed the output from caller state: a name that
+                 * decodes to nothing must not compare equal to anything. */
+                pcNameOut[ 0 ] = '\0';
+
+                for( ; ; )
+                {
+                    size_t uxCount;
+
+                    if( uxRemaining == 0U )
+                    {
+                        break;
+                    }
+
+                    uxCount = ( size_t ) pucPos[ 0 ];
+
+                    if( ( uxCount & ( size_t ) dnsNAME_IS_OFFSET ) == ( size_t ) dnsNAME_IS_OFFSET )
+                    {
+                        size_t uxTarget;
+
+                        /* The low 14 bits hold an offset into the message. */
+                        if( ( uxRemaining < sizeof( uint16_t ) ) ||
+                            ( pucMessage == NULL ) ||
+                            ( uxHops >= dnsMAX_COMPRESSION_HOPS ) )
+                        {
+                            break;
+                        }
+
+                        uxTarget = ( ( uxCount & 0x3FU ) << 8 ) |
+                                   ( ( size_t ) pucPos[ 1 ] );
+
+                        if( uxTarget >= uxMessageLength )
+                        {
+                            break;
+                        }
+
+                        uxHops++;
+                        pucPos = &( pucMessage[ uxTarget ] );
+                        uxRemaining = uxMessageLength - uxTarget;
+                        continue;
+                    }
+
+                    if( uxCount == 0U )
+                    {
+                        /* A name of no labels is not a usable owner name. */
+                        if( uxNameLen > 0U )
+                        {
+                            xReturn = pdTRUE;
+                        }
+
+                        break;
+                    }
+
+                    /* The label must fit the message, and the destination
+                     * along with a separator and the terminator. */
+                    if( ( uxRemaining < ( uxCount + 1U ) ) ||
+                        ( ( uxNameLen + uxCount + 1U ) >= uxDestLen ) )
+                    {
+                        break;
+                    }
+
+                    if( uxNameLen > 0U )
+                    {
+                        pcNameOut[ uxNameLen ] = '.';
+                        uxNameLen++;
+                    }
+
+                    ( void ) memcpy( &( pcNameOut[ uxNameLen ] ),
+                                     &( pucPos[ 1 ] ),
+                                     uxCount );
+                    uxNameLen += uxCount;
+                    pcNameOut[ uxNameLen ] = '\0';
+
+                    pucPos = &( pucPos[ uxCount + 1U ] );
+                    uxRemaining -= ( uxCount + 1U );
+                }
+
+                if( xReturn == pdFALSE )
+                {
+                    /* Leave no partial name for the caller to compare. */
+                    pcNameOut[ 0 ] = '\0';
+                }
+            }
+
+            return xReturn;
+        }
+
+/**
+ * @brief Decode the name at the current parse position into @p pcNameOut.
+ *
+ * @param[in] pxSet The active parse set.
+ * @param[out] pcNameOut Destination buffer for the decoded name.
+ * @param[in] uxDestLen Size of @p pcNameOut.
+ * @return pdTRUE if a complete name was decoded, pdFALSE otherwise.
+ */
+        static BaseType_t prvReadCurrentName( const ParseSet_t * pxSet,
+                                              char * pcNameOut,
+                                              size_t uxDestLen )
+        {
+            return DNS_DecodeName( pxSet->pucUDPPayloadBuffer,
+                                   pxSet->uxBufferLength,
+                                   pxSet->pucByte,
+                                   pxSet->uxSourceBytesRemaining,
+                                   pcNameOut,
+                                   uxDestLen );
+        }
+    #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS || ipconfigUSE_MDNS || ipconfigUSE_LLMNR */
+
 /**
  * @brief Process DNS answer field in a DNS response packet from a DNS server.
  * @param[in] pxSet a set of variables that are shared among the helper functions.
@@ -635,276 +891,380 @@
         const DNSAnswerRecord_t * pxDNSAnswerRecord;
         IPv46_Address_t xIP_Address;
 
-        struct freertos_addrinfo * pxNewAddress = NULL;
-
-        for( x = 0U; x < pxSet->usAnswers; x++ )
+        /* Sanity check: each answer record is at minimum a 2-byte compressed
+         * name reference (0xC00C), the fixed-size header, and 1 byte of
+         * payload.  If ANCOUNT claims more records than the remaining buffer
+         * can physically contain, the packet is malformed. */
+        if( pxSet->usAnswers > ( uint16_t )
+            ( pxSet->uxSourceBytesRemaining / ( sizeof( DNSAnswerRecord_t ) + 1U + 2U ) ) )
         {
-            BaseType_t xDoAccept = pdFALSE;
+            xReturn = pdFALSE;
+        }
 
-            if( pxSet->usNumARecordsStored >= usCount )
+        if( xReturn == pdTRUE )
+        {
+            #if ( ipconfigDNS_USE_CALLBACKS == 1 )
+                FOnDNSEvent xCallbackEvent = NULL;
+                void * pvSearchID = NULL;
+            #endif
+            #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+
+                /* The name an answer record must own to be accepted. Starts as
+                 * the queried name and follows any CNAME in the response. */
+                char pcExpectedName[ ipconfigDNS_CACHE_NAME_LENGTH ];
+                ( void ) strncpy( pcExpectedName, pxSet->pcName, sizeof pcExpectedName );
+                pcExpectedName[ ipconfigDNS_CACHE_NAME_LENGTH - 1 ] = 0;
+            #endif
+
+            for( x = 0U; x < pxSet->usAnswers; x++ )
             {
-                /* Only count ipconfigDNS_CACHE_ADDRESSES_PER_ENTRY number of records. */
-                break;
-            }
+                BaseType_t xDoAccept = pdFALSE;
+                struct freertos_addrinfo * pxNewAddress = NULL;
+                #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                    BaseType_t xNameMatch = pdTRUE;
+                #endif
 
-            uxResult = DNS_SkipNameField( pxSet->pucByte,
-                                          pxSet->uxSourceBytesRemaining );
-
-            /* Check for a malformed response. */
-            if( uxResult == 0U )
-            {
-                xReturn = pdFALSE;
-                break;
-            }
-
-            if( uxBytesRead != NULL )
-            {
-                *uxBytesRead += uxResult;
-            }
-
-            pxSet->pucByte = &( pxSet->pucByte[ uxResult ] );
-            pxSet->uxSourceBytesRemaining -= uxResult;
-
-            /* Is there enough data for an IPv4 A record answer and, if so,
-             * is this an A record? */
-            if( pxSet->uxSourceBytesRemaining < sizeof( uint16_t ) )
-            {
-                xReturn = pdFALSE;
-                break;
-            }
-
-            pxSet->usType = usChar2u16( pxSet->pucByte );
-
-            if( pxSet->usType == ( uint16_t ) dnsTYPE_AAAA_HOST )
-            {
-                pxSet->uxAddressLength = ipSIZE_OF_IPv6_ADDRESS;
-
-                if( pxSet->uxSourceBytesRemaining >= ( sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength ) )
+                if( pxSet->usNumARecordsStored >= usCount )
                 {
-                    xDoAccept = pdTRUE;
+                    /* Only count ipconfigDNS_CACHE_ADDRESSES_PER_ENTRY number of records. */
+                    break;
                 }
-            }
-            else if( pxSet->usType == ( uint16_t ) dnsTYPE_A_HOST )
-            {
-                pxSet->uxAddressLength = ipSIZE_OF_IPv4_ADDRESS;
 
-                if( pxSet->uxSourceBytesRemaining >= ( sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength ) )
-                {
-                    /* Ignore responses containing an IP of 0.0.0.0.
-                     * If we don't stop parsing this now, the code below will
-                     * invoke the user callback and also store this invalid address in our cache. */
-                    void * pvCopyDest;
-                    const void * pvCopySource;
-                    uint32_t ulTestAddress;
+                /* Skipping, not reading, keeps 'pxSet->pcName' on the queried
+                 * name so the cache and call-backs stay keyed on it. */
+                uxResult = DNS_SkipNameField( pxSet->pucByte,
+                                              pxSet->uxSourceBytesRemaining );
 
-                    pvCopySource = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] );
-                    pvCopyDest = &( ulTestAddress );
-                    ( void ) memcpy( pvCopyDest, pvCopySource, pxSet->uxAddressLength );
-
-                    if( ulTestAddress != 0U )
+                #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                    if( uxResult != 0U )
                     {
-                        xDoAccept = pdTRUE;
-                    }
-                }
-            }
-            else
-            {
-                /* Unknown host type, AAAA nor A.
-                 * 'xDoAccept' was already initialised as pdFALSE. */
-            }
+                        char pcDecodedAnswer[ ipconfigDNS_CACHE_NAME_LENGTH ];
 
-            if( xDoAccept != pdFALSE )
-            {
-                /* This is the required record type and is of sufficient size. */
-
-                /* Mapping pucBuffer to a DNSAnswerRecord allows easy access of the
-                 * fields of the structure. */
-
-                /* MISRA Ref 11.3.1 [Misaligned access] */
-/* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
-                /* coverity[misra_c_2012_rule_11_3_violation] */
-                pxDNSAnswerRecord = ( ( DNSAnswerRecord_t * ) pxSet->pucByte );
-
-                /* Sanity check the data length of an IPv4 answer. */
-                if( FreeRTOS_ntohs( pxDNSAnswerRecord->usDataLength ) ==
-                    ( uint16_t ) pxSet->uxAddressLength )
-                {
-                    if( pxSet->uxAddressLength == ipSIZE_OF_IPv6_ADDRESS ) /*No check needed for pxSet->usType as uxAddressLength is set based on usType*/
-                    {
-                        ( void ) memcpy( xIP_Address.xIPAddress.xIP_IPv6.ucBytes,
-                                         &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] ),
-                                         ipSIZE_OF_IPv6_ADDRESS );
-
-                        if( ppxAddressInfo != NULL )
+                        /* DNS_SkipNameField() steps over the name without
+                         * decoding it, so decode it here to compare. */
+                        if( prvReadCurrentName( pxSet, pcDecodedAnswer, sizeof pcDecodedAnswer ) == pdFALSE )
                         {
-                            pxNewAddress = pxNew_AddrInfo( pxSet->pcName, FREERTOS_AF_INET6, xIP_Address.xIPAddress.xIP_IPv6.ucBytes );
+                            FreeRTOS_printf( ( "DNS: could not decode the name of answer %u\n",
+                                               ( unsigned ) x ) );
+                            xNameMatch = pdFALSE;
                         }
-
-                        xIP_Address.xIs_IPv6 = pdTRUE;
-
-                        /* Return non-zero to inform the caller that a valid
-                         * IPv6 address was found. */
-                        pxSet->ulIPAddress = 1U;
-                    }
-                    else
-                    {
-                        void * pvCopyDest;
-                        const void * pvCopySource;
-
-                        /* Copy the IP address out of the record. Using different pointers
-                         * to copy only the portion we want is intentional here. */
-
-                        /*
-                         * Use helper variables for memcpy() to remain
-                         * compliant with MISRA Rule 21.15.  These should be
-                         * optimized away.
-                         */
-                        pvCopySource = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] );
-                        pvCopyDest = &( pxSet->ulIPAddress );
-                        ( void ) memcpy( pvCopyDest, pvCopySource, pxSet->uxAddressLength );
-
-                        if( ppxAddressInfo != NULL )
+                        else if( strcasecmp( pcDecodedAnswer, pcExpectedName ) != 0 )
                         {
-                            const uint8_t * ucBytes = ( uint8_t * ) &( pxSet->ulIPAddress );
-
-                            pxNewAddress = pxNew_AddrInfo( pxSet->pcName, FREERTOS_AF_INET4, ucBytes );
-                        }
-
-                        xIP_Address.xIPAddress.ulIP_IPv4 = pxSet->ulIPAddress;
-                        xIP_Address.xIs_IPv6 = pdFALSE;
-                    }
-
-                    if( pxNewAddress != NULL )
-                    {
-                        if( *( ppxAddressInfo ) == NULL )
-                        {
-                            /* For the first address found. */
-                            *( ppxAddressInfo ) = pxNewAddress;
+                            /* Keep parsing: a response may legally carry
+                             * records for names that were not asked for. */
+                            FreeRTOS_printf( ( "DNS: ignoring answer for '%s', expected '%s'\n",
+                                               pcDecodedAnswer,
+                                               pcExpectedName ) );
+                            xNameMatch = pdFALSE;
                         }
                         else
                         {
-                            /* For the next address found. */
-                            *( pxSet->ppxLastAddress ) = pxNewAddress;
-                        }
-
-                        pxSet->ppxLastAddress = &( pxNewAddress->ai_next );
-                    }
-
-                    #if ( ipconfigDNS_USE_CALLBACKS == 1 )
-                    {
-                        BaseType_t xCallbackResult;
-
-                        xCallbackResult = xDNSDoCallback( pxSet, ( ppxAddressInfo != NULL ) ? *( ppxAddressInfo ) : NULL );
-
-                        /* See if any asynchronous call was made to FreeRTOS_gethostbyname_a() */
-                        if( xCallbackResult != pdFALSE )
-                        {
-                            /* This device has requested this DNS look-up.
-                             * The result may be stored in the DNS cache. */
-                            pxSet->xDoStore = pdTRUE;
+                            /* The record is owned by the queried name. */
                         }
                     }
-                    #endif /* ipconfigDNS_USE_CALLBACKS == 1 */
-                    #if ( ipconfigUSE_DNS_CACHE == 1 )
-                    {
-                        char cBuffer[ 40 ];
+                #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS || ipconfigUSE_MDNS || ipconfigUSE_LLMNR */
 
-                        /* The reply will only be stored in the DNS cache when the
-                         * request was issued by this device. */
-                        if( pxSet->xDoStore != pdFALSE )
-                        {
-                            ( void ) FreeRTOS_dns_update(
-                                pxSet->pcName,
-                                &xIP_Address,
-                                pxDNSAnswerRecord->ulTTL,
-                                pdFALSE,
-                                NULL );
-                            pxSet->usNumARecordsStored++; /* Track # of A records stored */
-                        }
-
-                        if( pxSet->usType == ( uint16_t ) dnsTYPE_AAAA_HOST )
-                        {
-                            ( void ) FreeRTOS_inet_ntop( FREERTOS_AF_INET6, ( const void * ) xIP_Address.xIPAddress.xIP_IPv6.ucBytes, cBuffer, sizeof( cBuffer ) );
-                            FreeRTOS_printf( ( "DNS[0x%04X]: The answer to '%s' (%s) will%s be stored\n",
-                                               ( unsigned ) pxSet->pxDNSMessageHeader->usIdentifier,
-                                               pxSet->pcName,
-                                               cBuffer,
-                                               ( pxSet->xDoStore != 0 ) ? "" : " NOT" ) );
-                        }
-                        else
-                        {
-                            ( void ) FreeRTOS_inet_ntop( FREERTOS_AF_INET,
-                                                         ( const void * ) &( pxSet->ulIPAddress ),
-                                                         cBuffer,
-                                                         ( socklen_t ) sizeof( cBuffer ) );
-                            /* Show what has happened. */
-                            FreeRTOS_printf( ( "DNS[0x%04X]: The answer to '%s' (%s) will%s be stored\n",
-                                               pxSet->pxDNSMessageHeader->usIdentifier,
-                                               pxSet->pcName,
-                                               cBuffer,
-                                               ( pxSet->xDoStore != 0 ) ? "" : " NOT" ) );
-                        }
-                    }
-                    #endif /* ipconfigUSE_DNS_CACHE */
-
-                    if( ulReturnIPAddress == 0U )
-                    {
-                        /* Here pxSet->ulIPAddress should be not equal tp 0 since pxSet->ulIPAddress is copied from
-                         * pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] and os verified to be non zero above. */
-                        /* Remember the first IP-address that is found. */
-                        ulReturnIPAddress = pxSet->ulIPAddress;
-                    }
-                }
-                else
+                /* Check for a malformed response. */
+                if( uxResult == 0U )
                 {
-                    FreeRTOS_printf( ( "DNS sanity check failed: %u != %u\n",
-                                       FreeRTOS_ntohs( pxDNSAnswerRecord->usDataLength ),
-                                       ( unsigned ) pxSet->uxAddressLength ) );
-                }
-
-                pxSet->pucByte = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength ] );
-                pxSet->uxSourceBytesRemaining -= ( sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength );
-            }
-            else if( pxSet->uxSourceBytesRemaining >= sizeof( DNSAnswerRecord_t ) )
-            {
-                uint16_t usDataLength;
-
-                /* It's not an A record, so skip it. Get the header location
-                 * and then jump over the header. */
-                /* Cast the response to DNSAnswerRecord for easy access to fields of the DNS response. */
-
-                /* MISRA Ref 11.3.1 [Misaligned access] */
-/* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
-                /* coverity[misra_c_2012_rule_11_3_violation] */
-                pxDNSAnswerRecord = ( ( DNSAnswerRecord_t * ) pxSet->pucByte );
-
-                pxSet->pucByte = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] );
-                pxSet->uxSourceBytesRemaining -= sizeof( DNSAnswerRecord_t );
-
-                /* Determine the length of the answer data from the header. */
-                usDataLength = FreeRTOS_ntohs( pxDNSAnswerRecord->usDataLength );
-
-                /* Jump over the answer. */
-                if( pxSet->uxSourceBytesRemaining >= usDataLength )
-                {
-                    pxSet->pucByte = &( pxSet->pucByte[ usDataLength ] );
-                    pxSet->uxSourceBytesRemaining -= usDataLength;
-                }
-                else
-                {
-                    /* Malformed response. */
                     xReturn = pdFALSE;
                     break;
                 }
-            }
-            else
-            {
-                /* Do nothing */
-            }
-        }
+
+                if( uxBytesRead != NULL )
+                {
+                    *uxBytesRead += uxResult;
+                }
+
+                pxSet->pucByte = &( pxSet->pucByte[ uxResult ] );
+                pxSet->uxSourceBytesRemaining -= uxResult;
+
+                /* Is there enough data for an IPv4 A record answer and, if so,
+                 * is this an A record? */
+                if( pxSet->uxSourceBytesRemaining < sizeof( uint16_t ) )
+                {
+                    xReturn = pdFALSE;
+                    break;
+                }
+
+                pxSet->usType = usChar2u16( pxSet->pucByte );
+
+                if( pxSet->usType == ( uint16_t ) dnsTYPE_AAAA_HOST )
+                {
+                    #if ( ipconfigUSE_IPv6 != 0 )
+                    {
+                        pxSet->uxAddressLength = ipSIZE_OF_IPv6_ADDRESS;
+
+                        if( pxSet->uxSourceBytesRemaining >= ( sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength ) )
+                        {
+                            xDoAccept = pdTRUE;
+                        }
+                    }
+                    #endif /* ipconfigUSE_IPv6 != 0 */
+                }
+                else if( pxSet->usType == ( uint16_t ) dnsTYPE_A_HOST )
+                {
+                    pxSet->uxAddressLength = ipSIZE_OF_IPv4_ADDRESS;
+
+                    if( pxSet->uxSourceBytesRemaining >= ( sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength ) )
+                    {
+                        /* Ignore responses containing an IP of 0.0.0.0.
+                         * If we don't stop parsing this now, the code below will
+                         * invoke the user callback and also store this invalid address in our cache. */
+                        void * pvCopyDest;
+                        const void * pvCopySource;
+                        uint32_t ulTestAddress;
+
+                        pvCopySource = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] );
+                        pvCopyDest = &( ulTestAddress );
+                        ( void ) memcpy( pvCopyDest, pvCopySource, pxSet->uxAddressLength );
+
+                        if( ulTestAddress != 0U )
+                        {
+                            xDoAccept = pdTRUE;
+                        }
+                    }
+                }
+                else
+                {
+                    /* Unknown host type, AAAA nor A.
+                     * 'xDoAccept' was already initialised as pdFALSE. */
+                    /* Do not break here, just continue looking for A and AAAA records. */
+                }
+
+                #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                    if( xNameMatch == pdFALSE )
+                    {
+                        /* Falls through to the branch that skips the record. */
+                        xDoAccept = pdFALSE;
+                    }
+                #endif
+
+                if( xDoAccept != pdFALSE )
+                {
+                    /* This is the required record type and is of sufficient size. */
+
+                    /* Mapping pucBuffer to a DNSAnswerRecord allows easy access of the
+                     * fields of the structure. */
+
+                    /* MISRA Ref 11.3.1 [Misaligned access] */
+                    /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
+                    /* coverity[misra_c_2012_rule_11_3_violation] */
+                    pxDNSAnswerRecord = ( ( DNSAnswerRecord_t * ) pxSet->pucByte );
+
+                    /* Sanity check the data length of an IPv4 answer. */
+                    if( FreeRTOS_ntohs( pxDNSAnswerRecord->usDataLength ) ==
+                        ( uint16_t ) pxSet->uxAddressLength )
+                    {
+                        if( pxSet->uxAddressLength == ipSIZE_OF_IPv6_ADDRESS ) /*No check needed for pxSet->usType as uxAddressLength is set based on usType*/
+                        {
+                            ( void ) memcpy( xIP_Address.xIPAddress.xIP_IPv6.ucBytes,
+                                             &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] ),
+                                             ipSIZE_OF_IPv6_ADDRESS );
+
+                            #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                                if( ppxAddressInfo != NULL )
+                                {
+                                    pxNewAddress = pxNew_AddrInfo( pxSet->pcName, FREERTOS_AF_INET6, xIP_Address.xIPAddress.xIP_IPv6.ucBytes );
+                                }
+                            #endif
+
+                            xIP_Address.xIs_IPv6 = pdTRUE;
+
+                            /* Return non-zero to inform the caller that a valid
+                             * IPv6 address was found. */
+                            pxSet->ulIPAddress = 1U;
+                        }
+                        else
+                        {
+                            void * pvCopyDest;
+                            const void * pvCopySource;
+
+                            /* Copy the IP address out of the record. Using different pointers
+                             * to copy only the portion we want is intentional here. */
+
+                            /*
+                             * Use helper variables for memcpy() to remain
+                             * compliant with MISRA Rule 21.15.  These should be
+                             * optimized away.
+                             */
+                            pvCopySource = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] );
+                            pvCopyDest = &( pxSet->ulIPAddress );
+                            ( void ) memcpy( pvCopyDest, pvCopySource, pxSet->uxAddressLength );
+
+                            #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                                if( ppxAddressInfo != NULL )
+                                {
+                                    const uint8_t * ucBytes = ( uint8_t * ) &( pxSet->ulIPAddress );
+
+                                    pxNewAddress = pxNew_AddrInfo( pxSet->pcName, FREERTOS_AF_INET4, ucBytes );
+                                }
+                            #endif
+
+                            xIP_Address.xIPAddress.ulIP_IPv4 = pxSet->ulIPAddress;
+                            xIP_Address.xIs_IPv6 = pdFALSE;
+                        }
+
+                        if( pxNewAddress != NULL )
+                        {
+                            if( *( ppxAddressInfo ) == NULL )
+                            {
+                                /* For the first address found. */
+                                *( ppxAddressInfo ) = pxNewAddress;
+                            }
+                            else
+                            {
+                                /* For the next address found. */
+                                *( pxSet->ppxLastAddress ) = pxNewAddress;
+                            }
+
+                            pxSet->ppxLastAddress = &( pxNewAddress->ai_next );
+                        }
+
+                        #if ( ipconfigDNS_USE_CALLBACKS == 1 )
+                        {
+                            if( xCallbackEvent == NULL )
+                            {
+                                xCallbackEvent = xDNSDoCallback( pxSet, &( pvSearchID ) );
+
+                                /* See if any asynchronous call was made to FreeRTOS_gethostbyname_a() */
+                                if( xCallbackEvent != NULL )
+                                {
+                                    /* This device has requested this DNS look-up.
+                                     * The result may be stored in the DNS cache. */
+                                    pxSet->xDoStore = pdTRUE;
+                                }
+                            }
+                        }
+                        #endif /* ipconfigDNS_USE_CALLBACKS == 1 */
+                        #if ( ipconfigUSE_DNS_CACHE == 1 )
+                        {
+                            char cBuffer[ 40 ];
+
+                            /* The reply will only be stored in the DNS cache when the
+                             * request was issued by this device. */
+                            if( pxSet->xDoStore != pdFALSE )
+                            {
+                                ( void ) FreeRTOS_dns_update(
+                                    pxSet->pcName,
+                                    &xIP_Address,
+                                    pxDNSAnswerRecord->ulTTL,
+                                    pdFALSE,
+                                    NULL );
+                                pxSet->usNumARecordsStored++; /* Track # of A records stored */
+                            }
+
+                            if( pxSet->usType == ( uint16_t ) dnsTYPE_AAAA_HOST )
+                            {
+                                ( void ) FreeRTOS_inet_ntop( FREERTOS_AF_INET6, ( const void * ) xIP_Address.xIPAddress.xIP_IPv6.ucBytes, cBuffer, sizeof( cBuffer ) );
+                                FreeRTOS_printf( ( "DNS[0x%04X]: The answer to '%s' (%s) will%s be stored\n",
+                                                   ( unsigned ) pxSet->pxDNSMessageHeader->usIdentifier,
+                                                   pxSet->pcName,
+                                                   cBuffer,
+                                                   ( pxSet->xDoStore != 0 ) ? "" : " NOT" ) );
+                            }
+                            else
+                            {
+                                ( void ) FreeRTOS_inet_ntop( FREERTOS_AF_INET,
+                                                             ( const void * ) &( pxSet->ulIPAddress ),
+                                                             cBuffer,
+                                                             ( socklen_t ) sizeof( cBuffer ) );
+                                /* Show what has happened. */
+                                FreeRTOS_printf( ( "DNS[0x%04X]: The answer to '%s' (%s) will%s be stored\n",
+                                                   pxSet->pxDNSMessageHeader->usIdentifier,
+                                                   pxSet->pcName,
+                                                   cBuffer,
+                                                   ( pxSet->xDoStore != 0 ) ? "" : " NOT" ) );
+                            }
+                        }
+                        #endif /* ipconfigUSE_DNS_CACHE */
+
+                        if( ulReturnIPAddress == 0U )
+                        {
+                            /* Here pxSet->ulIPAddress should be not equal tp 0 since pxSet->ulIPAddress is copied from
+                             * pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] and os verified to be non zero above. */
+                            /* Remember the first IP-address that is found. */
+                            ulReturnIPAddress = pxSet->ulIPAddress;
+                        }
+                    }
+                    else
+                    {
+                        FreeRTOS_printf( ( "DNS sanity check failed: %u != %u\n",
+                                           FreeRTOS_ntohs( pxDNSAnswerRecord->usDataLength ),
+                                           ( unsigned ) pxSet->uxAddressLength ) );
+                    }
+
+                    pxSet->pucByte = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength ] );
+                    pxSet->uxSourceBytesRemaining -= ( sizeof( DNSAnswerRecord_t ) + pxSet->uxAddressLength );
+                } /* if( xDoAccept != pdFALSE ) */
+                else if( pxSet->uxSourceBytesRemaining >= sizeof( DNSAnswerRecord_t ) )
+                {
+                    uint16_t usDataLength;
+
+                    /* It's not an A record, so skip it. Get the header location
+                     * and then jump over the header. */
+                    /* Cast the response to DNSAnswerRecord for easy access to fields of the DNS response. */
+
+                    /* MISRA Ref 11.3.1 [Misaligned access] */
+                    /* More details at: https://github.com/FreeRTOS/FreeRTOS-Plus-TCP/blob/main/MISRA.md#rule-113 */
+                    /* coverity[misra_c_2012_rule_11_3_violation] */
+                    pxDNSAnswerRecord = ( ( DNSAnswerRecord_t * ) pxSet->pucByte );
+
+                    pxSet->pucByte = &( pxSet->pucByte[ sizeof( DNSAnswerRecord_t ) ] );
+                    pxSet->uxSourceBytesRemaining -= sizeof( DNSAnswerRecord_t );
+
+                    /* Determine the length of the answer data from the header. */
+                    usDataLength = FreeRTOS_ntohs( pxDNSAnswerRecord->usDataLength );
+
+                    #if ( ( ipconfigUSE_DNS_CACHE != 0 ) || ( ipconfigDNS_USE_CALLBACKS != 0 ) || ( ipconfigUSE_MDNS != 0 ) || ( ipconfigUSE_LLMNR != 0 ) )
+                        if( ( xNameMatch != pdFALSE ) &&
+                            ( pxSet->usType == ( uint16_t ) dnsTYPE_CNAME_HOST ) )
+                        {
+                            /* Follow the alias. A target that cannot be decoded
+                            * empties the name, rejecting every later record. */
+                            ( void ) prvReadCurrentName( pxSet,
+                                                         pcExpectedName,
+                                                         sizeof pcExpectedName );
+                            FreeRTOS_printf( ( "DNS: '%s' is an alias for '%s'\n",
+                                               pxSet->pcName,
+                                               pcExpectedName ) );
+                        }
+                    #endif /* ipconfigUSE_DNS_CACHE || ipconfigDNS_USE_CALLBACKS || ipconfigUSE_MDNS || ipconfigUSE_LLMNR */
+
+                    /* Jump over the answer. */
+                    if( pxSet->uxSourceBytesRemaining >= usDataLength )
+                    {
+                        pxSet->pucByte = &( pxSet->pucByte[ usDataLength ] );
+                        pxSet->uxSourceBytesRemaining -= usDataLength;
+                    }
+                    else
+                    {
+                        /* Malformed response. */
+                        xReturn = pdFALSE;
+                        break;
+                    }
+                }
+                else
+                {
+                    /* Not enough data remaining to read the fixed-size record
+                     * header for a record type we need to skip.  Stop parsing
+                     * but keep any addresses already collected. */
+                    break;
+                }
+            } /* for( x = 0U; x < pxSet->usAnswers; x++ ) */
+
+            #if ( ipconfigDNS_USE_CALLBACKS == 1 )
+                if( xCallbackEvent != NULL )
+                {
+                    struct freertos_addrinfo * pxAddressInfo = ( ppxAddressInfo != NULL ) ? *( ppxAddressInfo ) : NULL;
+                    /* pxSet->pcName, pvSearchID */
+                    xCallbackEvent( pxSet->pcName, pvSearchID, pxAddressInfo );
+                }
+            #endif
+        } /* if( xReturn == pdTRUE ) */
 
         return ( xReturn != 0 ) ? ulReturnIPAddress : 0U;
-    }
+    } /* parseDNSAnswer() */
 
     #if ( ( ipconfigUSE_MDNS == 1 ) || ( ipconfigUSE_LLMNR == 1 ) || ( ipconfigUSE_NBNS == 1 ) )
 
@@ -1093,7 +1453,7 @@
                     /* Define the ASCII value of the capital "A". */
                     const uint8_t ucCharA = ( uint8_t ) 0x41U;
 
-                    ucByte = ( uint8_t ) ( ( ( pucSource[ 0 ] - ucCharA ) << 4 ) |
+                    ucByte = ( uint8_t ) ( ( ( ( pucSource[ 0 ] - ucCharA ) & 0x0F ) << 4 ) |
                                            ( pucSource[ 1 ] - ucCharA ) );
 
                     /* Make sure there are no trailing spaces in the name. */
@@ -1208,7 +1568,11 @@
                 {
                     /* BufferAllocation_1.c is used, the Network Buffers can contain at least
                      * ipconfigNETWORK_MTU + ipSIZE_OF_ETH_HEADER. */
-                    configASSERT( uxSizeNeeded < ipconfigNETWORK_MTU + ipSIZE_OF_ETH_HEADER );
+                    if( uxSizeNeeded > ( ipconfigNETWORK_MTU + ipSIZE_OF_ETH_HEADER ) )
+                    {
+                        /* The buffer is too small to reply. Drop silently. */
+                        break;
+                    }
                 }
 
                 pxNetworkBuffer->xDataLength = uxSizeNeeded;

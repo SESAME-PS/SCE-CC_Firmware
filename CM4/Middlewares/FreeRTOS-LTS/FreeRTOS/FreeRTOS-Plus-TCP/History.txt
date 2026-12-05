@@ -1,10 +1,231 @@
 Documentation and download available at https://www.FreeRTOS.org/
 
-Changes between FreeRTOS-plus-TCP V4.2.2 and V4.2.1 released July 12, 2024
-    + Update version information in public header file
+Changes between FreeRTOS-plus-TCP V4.4.2 and V4.4.1 released October 16, 2026:
+	+ Add Router Advertisement validations for RFC 4861 section 6.1.2
+	  (#1369). An RA is now accepted only when it arrives from a link-local
+	  source with a hop limit of 255 and an ICMPv6 code of zero, and a
+	  malformed option discards the whole message, so an RA that previously
+	  drove SLAAC may now be rejected. The new iptraceRA_DISCARDED( pcReason )
+	  trace macro reports why a message was dropped. We thank Causal Security
+	  (https://causalsecurity.com) for reporting this issue and @htibosch for
+	  collaborating on the fix.
+	+ Add Neighbor Discovery cache validations (#1368). Unsolicited neighbor
+	  advertisements can no longer create or overwrite a cache binding, and
+	  received IPv6 packets now only refresh the age of an existing, already
+	  validated entry instead of seeding the cache from an unknown source.
+	  Neighbor Unreachability Detection states from RFC 4861 section 7.3.2
+	  (INCOMPLETE, REACHABLE, STALE, DELAY, PROBE) replace the previous
+	  binary valid/invalid entry, so NDCacheRow_t::ucValid is now
+	  NDCacheRow_t::ucState and code that inspects the ND cache directly
+	  must be updated. We thank Causal Security
+	  (https://causalsecurity.com) for reporting this issue and @htibosch for
+	  collaborating on the fix.
+	+ Increase DNS response validations (#1370). A reply is now accepted only
+	  when the name it answers matches the name that was queried, callbacks
+	  registered with FreeRTOS_gethostbyname_a() and getaddrinfo_a() are
+	  matched on name as well as transaction identifier, and compressed names
+	  are decoded with a bounded number of compression hops. The new
+	  ipconfigDNS_CHECK_REPLY_SOURCE_IP option, disabled by default, also
+	  requires a reply to come from the server that was queried; it is off by
+	  default because it rejects replies from a transparent DNS proxy that
+	  answers from a different address. We thank Causal Security
+	  (https://causalsecurity.com) for reporting this issue and @htibosch for
+	  collaborating on the fix.
+	+ Reject ACKs outside of the possible window (#1367). An ACK that
+	  acknowledges data never sent is no longer applied to the transmit
+	  window, as required by RFC 9293 section 3.10.7.4. We thank Causal
+	  Security (https://causalsecurity.com) for reporting this issue.
+	+ Rename the ICMP header field ucTypeOfService to ucCode in
+	  ICMPHeader_t, ICMPHeader_IPv6_t, ICMPEcho_IPv6_t,
+	  ICMPRouterSolicitation_IPv6_t and ICMPRouterAdvertisement_IPv6_t
+	  (#1369). RFC 792 and RFC 4443 both name this byte "Code"; an ICMP
+	  header has no Type-of-Service field. The old name is aliased while
+	  ipconfigENABLE_BACKWARD_COMPATIBILITY is 1, its default, so existing
+	  application and port code keeps compiling.
+	+ Support IPv6 Unique Local Addresses. ULAs in fc00::/7 are now
+	  identified as eIPv6_UniqueLocal, so they can be assigned to an endpoint
+	  and matched against received packets. The new value is inserted into
+	  IPv6_Type_t, which shifts the numeric values of eIPv6_Multicast,
+	  eIPv6_Loopback and eIPv6_Unknown. We thank @MarcusBetter for their
+	  contribution.
+	+ Fix IPv6 address printing bounds checks (#1357). FreeRTOS_inet_ntop6()
+	  no longer writes the NUL terminator one byte past the end of a
+	  destination buffer that exactly fits the address text.
+	+ Remove the risk of underflow when configuration macros size the DHCP
+	  option fields (#1345), and add coverage tests for the DNS, ICMP and ND
+	  parsers.
+	+ Fix PIC32 MAC initialization call (#1350). The pic32mzef network
+	  interface now passes the NetworkInterface_t pointer to StartInitMac()
+	  and compiles again. We thank @Old-Ding for their contribution.
+	+ Fix MSP432 DNS query hook match check. The middleware treated a
+	  non-zero strcmp() result as a name match, so LLMNR and NBNS replies
+	  were generated for unrelated names and not for the device's own name.
+	  We thank @Old-Ding for their contribution.
+	+ Add support for PHY ID_DP83822HF in PHY handling (#1304). We thank
+	  @kzorer for their contribution.
+	+ Remove the unused xuartps.h include from the Xilinx UltraScale and
+	  Zynq network interfaces (#1343). We thank @ismailemrecanitez for their
+	  contribution.
+	+ Fix the buffer allocation model named in a NetworkBufferManagement.h
+	  comment: the FromISR functions live in BufferAllocation_1.c, not
+	  BufferAllocation_2.c. We thank @fbrack for their contribution.
+	+ Add CBMC memory-safety proofs for further receive-path parsers (#1360):
+	  the BitConfig readers, parseDNSAnswer(), the TCP header option and SACK
+	  parsers, the DHCPv6 option handlers, prvAllowIPPacketIPv4() and
+	  prvProcessICMPEchoReply().
+	+ Fix the empty navigation tree in the published doxygen output (#1349).
+	+ Update CMock so that test runner generation works with Ruby 4 (#1351),
+	  and escape the Windows include path in the CBMC makefile help text
+	  (#1353). We thank @Old-Ding for their contributions.
 
-Changes between FreeRTOS-plus-TCP V4.2.1 and V4.2.0 released June 27, 2024
-    + Update version information in source files.
+Changes between FreeRTOS-plus-TCP V4.4.1 and V4.4.0 released April 28, 2026:
+	+ Fix heap OOB read in prvProcessICMPEchoReply() (#1335).
+	+ Remove MAC-based loopback validation bypass (#1335).
+	+ Fix size_t underflow in ICMPv6 echo reply handler (#1335).
+	+ Fix DNS reply parsing loop and stall (#1335).
+	+ Fix DHCPv6 sub-option default case skip (#1335).
+	+ Validate PREFIX_INFORMATION option size in RA (#1335).
+	+ Validate RA prefix length bounds (#1335).
+
+Changes between FreeRTOS-plus-TCP V4.4.0 and V4.3.1 released February 25, 2026:
+	+ [Security] Fix CWE-126/476/822: IPv6 buffer validation and bounds
+	  checking. Fix missing NULL pointer checks in ND, add ICMPv6 minimum
+	  packet size validation, move IPv6 version field check after buffer
+	  validation, and fix integer wrap-around in IPv6 payload length
+	  processing.
+	+ [Security] Fix potential out of bounds write (CWE-787) when processing
+	  LLMNR or mDNS queries (#1258).
+	+ Fix DHCP race condition (#1230).
+	+ Fix possible network buffer leak in DHCP v4 and v6 state machines
+	  (#1231).
+	+ Fix ARP lookups for gateway address when destination is outside of
+	  subnet (#1248). We thank @htibosch for their contribution.
+	+ Fix endpoint mismatch in FreeRTOS_MatchingEndpoint (#1239).
+	  We thank @ravitd for their contribution.
+	+ Fix compilation error if DNS features are disabled (#1243).
+	  We thank @MarcusBetter for their contribution.
+	+ Fix buffer allocation failure handling in STM32 NetworkInterface.
+	  We thank @PhilGreenland for their contribution.
+	+ Fix Windows Simulator demo build failures by adding missing windows.h
+	  includes (#1305).
+	+ Fix TI CCS compiler errors (#1281).
+	  We thank @SvenP91 for their contribution.
+	+ Fix warning concerning return value of non-void function (#1275).
+	  We thank @EmilioLopes for their contribution.
+	+ Fix IPv4 and IPv6 broadcast address detection. We thank @evpopov for
+	  their contribution.
+	+ Fix IPv6 loopback type detection (#1220). We thank @evpopov for their
+	  contribution.
+	+ Fix Zynq network interface incoming packet filtering by correcting
+	  endianness.
+	+ Fix printf format warnings by casting to unsigned long (#1222).
+	  We thank @concatime for their contribution.
+	+ Fix smsc9220_eth_drv.c warnings from gcc -Wconversion (#1245).
+	  We thank @FlorianLaRoche for their contribution.
+	+ Fix Coverity dead code and MISRA 10.4 findings.
+	+ Use the expected sequence number for challenge ACK messages (#1236).
+	  We thank @MathiasJochum for their contribution.
+	+ mDNS: when a reply do not repeat the questions, set authoritative
+	  flag (#1292). We thank @htibosch for their contribution.
+	+ Allow the use of IP-clash detection, also when auto-IP is not enabled
+	  (#1299). We thank @htibosch for their contribution.
+	+ Let valid broadcast packets in when endpoint is not yet up (#1240).
+	+ Update IPv4 packet filtering to let packets destined to endpoint's
+	  MAC address when endpoint is not yet up (#1232).
+	+ Add ipconfigIP_TASK_AFFINITY (#1288). We thank @mike919192 for their
+	  contribution.
+	+ Add configuration option to prevent configASSERT checks on
+	  ipBUFFER_PADDING (#1271). We thank @DaveSkok for their contribution.
+	+ Add #include "FreeRTOS_ARP.h" to loopbackNetworkInterface.c (#1290).
+	  We thank @NikolayPokhilchenko for their contribution.
+	+ Alternative function for potential optimization of data copying in
+	  stream buffers (#1233). We thank @DenisZaikin for their contribution.
+	+ Support ADIN1200 (#1280). We thank @GeorgeElliott-Hunter for their
+	  contribution.
+	+ Rename ETH_TxPacketConfig in STM32F4 to match other STMs (#1278).
+	  We thank @GeorgeElliott-Hunter for their contribution.
+	+ STM32H legacy driver: change parameter to pucGetRXBuffer() (#1285).
+	  We thank @htibosch for their contribution.
+	+ Zynq driver: avoid race conditions (#1286). We thank @htibosch for
+	  their contribution.
+	+ Zynq port: Add niEMAC_HANDLER_TASK_AFFINITY (#1291). We thank
+	  @mike919192 for their contribution.
+	+ Update Zynq portable for Xilinx SDT drivers (#1227). We thank
+	  @mike919192 for their contribution.
+	+ Workaround in Zynq port for missing macros when using SDT drivers.
+	+ Remove unused variable in ultrascale port (ulDMAReg) (#1269).
+	  We thank @PeteBone for their contribution.
+	+ Avoid portTICK_PERIOD_MS usage in library code (#1242). We thank
+	  @StefanBalt for their contribution.
+	+ Remove redundant function declaration (#1241). We thank
+	  @FlorianLaRoche for their contribution.
+	+ Improve maximum network buffer allocation size check when Buffer
+	  Allocation scheme 1 is used (#1263).
+	+ Move FreeRTOS_printf from suspended scheduler region in
+	  prvAcceptWaitClient (#1250).
+	+ Remove xHigherPriorityTaskWoken (#1215).
+	+ Fix MISRA 2012 violations (#1272).
+	+ Fix MISRA violations.
+	+ Unittest: Fix, enable and forbid specific warnings (#1228). We thank
+	  @AndreasNordal for their contribution.
+	+ Update scripts to run unit tests with respect to Ubuntu 24.04 (#1237).
+	+ Update CI script to use latest lcov (#1251).
+	+ Fix CI: replace hardcoded gcov-9 with gcov.
+	+ Make CBMC use 64 core runners.
+	+ Add CI build with compiler optimizations.
+
+Changes between FreeRTOS-plus-TCP V4.3.1 and V4.3.0 released December 16, 2024:
+	+ Update README.md with information related to migrating to V4.3.0 and above
+	  for users utilising the STM32 network interface.
+
+Changes between FreeRTOS-plus-TCP V4.3.0 and V4.2.2 released December 10, 2024:
+	+ Fix TCP RX sequence number when handling refusal of FIN packets.
+	+ Fix unicast packets being sent over inactive endpoints. We thank
+	  @AlfaSegato for their contribution.
+	+ Fix the initialization of the DNS callback list every time there is a
+	  Network-UP event. We thank @evpopov for their contribution.
+	+ Full ARP/ND build level separation.
+	  We thank @HTRamsey for their contribution.
+	+ Update the `eARPGetCacheEntry` to handle loopback addresses correctly
+	  and assign the loopback endpoint's MAC address as the lookup MAC address.
+	  We thank @htibosch for their contribution.
+	+ Replace the costly `vTaskSuspendAll`/`xTaskResumeAll` locking
+	  mechanism with the more efficient `taskENTER_CRITICAL`/`taskEXIT_CRITICAL`
+	  pair in frequenly used `uxStreamBufferAdd()`.
+	  We thank @lzungri for their contribution.
+	+ Improve frame filtering by expanding the checks in
+	  eConsiderFrameForProcessing to drop invalid frames earlier.
+	  We thank @HTRamsey for their contribution.
+	+ Fix reception of multicast custom Ethernet frames, where custom multicast
+	  frames were filtered out. We thank @evpopov for their contribution.
+	+ Update the Zynq Ultrascale port to support the V4.x.x version of
+	  FreeRTOS+TCP. We thank @StefanBalt and @pete-pjb for their contribution.
+	+ New unified STM32 network interface for STM32 F4/F7/H5/H7.
+	  We thank @HTRamsey for their contribution.
+	+ Fix ATSAME5x network interface related to incorrect detection of ICMP.
+	  We thank @cruxic for their contribution.
+	+ Update Renesas portable layer for backward compatibility.
+	  We thank @xuan97z1 for their contribution.
+	+ Replace any missing functions by assert-false in all CBMC proofs to
+	  improve tests. We thank @tautschnig for their contribution.
+	+ Add ipconfigEMAC_TASK_HOOK macro to allow for a configurable
+	  watchdog timer for STMH7xx MCUs. We thank @kzorer for their contribution.
+	+ Improve CMake to allow usage of `FetchContent` in external projects.
+	  We thank @nicovanduijn for their contribution.
+	+ Add warning logs if the TCP stream buffer or window properties
+	  are changed. We thank @evpopov for their contribution.
+	+ Remove unused `ipconfigHAS_ROUTING_STATISTICS` macro.
+	  We thank @HTRamsey for their contribution.
+	+ Fix MISRA 2012 violations with the latest version of
+	  MISRA evalution tools.
+	+ Adjust CBMC proof tooling to support CBMC v6.
+	  We thank @tautschnig for their contribution.
+
+Changes between FreeRTOS-plus-TCP V4.2.2 and V4.2.1 released July 12, 2024:
+	+ Update version information in public header file which were not present earlier.
+
+Changes between FreeRTOS-plus-TCP V4.2.1 and V4.2.0 released June 27, 2024:
+	+ Update version information in source files which were not present earlier.
 
 Changes between FreeRTOS-plus-TCP V4.2.0 and V4.1.0 released June 24, 2024
     + It was possible for a carefully crafted DNS response with domain name

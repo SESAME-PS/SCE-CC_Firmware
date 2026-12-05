@@ -149,6 +149,11 @@ http://www.FreeRTOS.org/FreeRTOS-Plus/FreeRTOS_Plus_UDP/API/vApplicationIPNetwor
 */
 #define ipconfigUSE_NETWORK_EVENT_HOOK 1
 
+/* The STM32Hxx driver calls FreeRTOS_NetworkDown() on a link loss only when
+this is 1 (FreeRTOS+TCP V4.3.0 and later). Before V4.4.2 the call was a local
+change in the driver. Spec: Documents_Tools/specs/Done/network_interface. */
+#define ipconfigSUPPORT_NETWORK_DOWN_EVENT 1
+
 /* Sockets have a send block time attribute.  If FreeRTOS_sendto() is called but
 a network buffer cannot be obtained then the calling task is held in the Blocked
 state (so other tasks can continue to executed) until either a network buffer
@@ -594,7 +599,10 @@ messages. */
 
 #define ipconfigARP_STORES_REMOTE_ADDRESSES		( 1 )
 
-#define ipconfigETHERNET_DRIVER_FILTERS_PACKETS	( 1 )
+/* 0: the stack checks the destination IP address and drops IP fragments.
+The STM32Hxx driver does not do these checks, so 1 let fragments and packets for
+other IP addresses into the stack (spec network_interface, F3). */
+#define ipconfigETHERNET_DRIVER_FILTERS_PACKETS	( 0 )
 
 /* The UDP logging facility buffers messages until the UDP logging task is able
 to transmit them.  configUDP_LOGGING_MAX_MESSAGES_IN_BUFFER sets the maximum

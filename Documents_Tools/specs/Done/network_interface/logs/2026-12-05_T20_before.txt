@@ -1,0 +1,1 @@
+../Middlewares/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Plus-TCP/source/portable/NetworkInterface/STM32Hxx/NetworkInterface.c:560:66: warning: unused parameter 'pxInterface' [-Wunused-parameter]

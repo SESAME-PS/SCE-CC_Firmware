@@ -1,0 +1,371 @@
+N1 before-fix runs, NI_TEST build on base 9149586 + V4.4.2, 2026-12-05T01:52:51+03:00
+### stat at start
+NI rx=8 mc=6 csum=0 csum_pass=0 frag_pass=0 other_ip_pass=0
+NI lost_nobuf=0 lost_queue=0 missed=0 rbu=0
+NI tx=2 sem_to=0 mutex_to=0 hal_fail=0 cfg_unlocked=2 wait_max_ms=0
+NI dma_err=0 fbe=0 mac_err=0 link_down=1 link_up=1 init_fail=0
+NI netbuf=56 netbuf_min=55 tx_sem=16 tx_owned=0 tx_desc0=0 cur_tx=2 tail_tx=2 dma_tx=2 rx_owned=8
+NI macpfr=0x00000416 maccr=0x3830E003 dmacsr=0x00000404 gstate=0x10 init=1
+### T4 mcast
+01:52:59 sent 200 UDP packets to 239.1.2.3; RX multicast count change 200
+01:52:59 MACPFR = 0x00000416, PM (bit 4) = 1
+### T13 burst
+01:53:07 50 bursts of 20: NET:STAT change: {'rx': 1001, 'rbu': 5, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 36
+01:53:10 NET:FAULT RBU 300
+fault RBU 300 ms requested
+01:53:14 RBU 300 ms hold: NET:STAT change: {'rx': 40, 'rbu': 0, 'missed': 0, 'lost_nobuf': 0}
+01:53:14 after the hold: ping/udp/tcp = (True, True, True)
+### T12 txwait 1000
+01:53:21 NET:FAULT TXHOLD 1000
+fault TXHOLD 1000 ms requested
+01:53:27 ping: 717 packets transmitted, 682 received, 4.88145% packet loss, time 7991ms | rtt min/avg/max/mdev = 0.293/30.059/738.290/124.954 ms, pipe 67
+01:53:27 wait_max_ms = 100  sem_to = 8  mutex_to = 0  tx_sem = 16
+### T13 burst (hold 3000 ms)
+01:53:52 50 bursts of 20: NET:STAT change: {'rx': 1000, 'rbu': 5, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 0
+01:53:53 NET:FAULT RBU 3000
+fault RBU 3000 ms requested
+01:53:59 RBU 3000 ms hold: NET:STAT change: {'rx': 36, 'rbu': 2, 'missed': 0, 'lost_nobuf': 0}
+01:54:00 after the hold: ping/udp/tcp = (True, True, True)
+### T5 fault MAC
+01:54:13 before: (True, True, True)
+01:54:15 NET:FAULT MAC
+fault MAC 1000 ms requested
+01:54:18 after: ping/udp/tcp = (False, False, False)
+01:54:23 after: ping/udp/tcp = (False, False, False)
+01:54:29 after: ping/udp/tcp = (False, False, False)
+01:54:34 after: ping/udp/tcp = (False, False, False)
+01:54:40 after: ping/udp/tcp = (False, False, False)
+01:54:45 after: ping/udp/tcp = (False, False, False)
+01:54:51 NET:STAT change: {'dma_err': 0, 'fbe': 0, 'mac_err': 0, 'hal_fail': 19, 'sem_to': 0, 'tx': 6}
+01:54:51 state after: {'gstate': 224, 'dmacsr': 1028, 'tx_sem': 16, 'netbuf': 37, 'rx_owned': 8}
+### T5 fault FBE (after a J-Link reset)
+01:55:16 before: (True, True, True)
+01:55:18 NET:FAULT FBE
+fault FBE 1000 ms requested
+01:55:20 after: ping/udp/tcp = (True, False, False)
+01:55:25 after: ping/udp/tcp = (False, False, False)
+01:55:31 after: ping/udp/tcp = (False, False, False)
+01:55:36 after: ping/udp/tcp = (False, False, False)
+01:55:42 after: ping/udp/tcp = (False, False, False)
+01:55:47 after: ping/udp/tcp = (False, False, False)
+01:55:53 NET:STAT change: {'dma_err': 18, 'fbe': 18, 'mac_err': 0, 'hal_fail': 0, 'sem_to': 0, 'tx': 9}
+01:55:53 state after: {'gstate': 16, 'dmacsr': 0, 'tx_sem': 16, 'netbuf': 56, 'rx_owned': 8}
+### T6 build with ipconfigDRIVER_INCLUDED_RX_IP_CHECKSUM 0, read after boot
+### T6 build with ipconfigDRIVER_INCLUDED_RX_IP_CHECKSUM 0, read after boot
+maccr=0x3830E003 IPC(bit27)=1
+### T8 build with NI_TEST_INIT_FAIL, read after boot
+2 packets transmitted, 0 received, 100% packet loss, time 1059ms
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 16 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+SDRAM timer register: 19 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+
+sys-stats
+--- Number of tasks: 			12
+--- Free Heap: 				187128
+--- Minimum Free Heap: 			186640
+--- Free Network Buffers: 		64
+--- Minimum Free Network Buffers: 	64
+--- Network Buffer Failures: 		0
+--- Time since startup [s]: 		28.4057
+NET:STAT
+NI rx=0 mc=0 csum=0 csum_pass=0 frag_pass=0 other_ip_pass=0
+NI lost_nobuf=0 lost_queue=0 missed=0 rbu=0
+NI tx=0 sem_to=0 mutex_to=0 hal_fail=0 cfg_unlocked=0 wait_max_ms=0
+NI dma_err=0 fbe=0 mac_err=0 link_down=0 link_up=0 init_fail=10
+NI netbuf=64 netbuf_min=64 tx_sem=0 tx_owned=0 tx_desc0=0 cur_tx=0 tail_tx=0 dma_tx=0 rx_owned=0
+NI macpfr=0x00000000 maccr=0x3830E000 dmacsr=0x00000000 gstate=0x10 init=2
+### T14: load (burst, txwait, FBE excluded), then task-stats
+02:00:41 50 bursts of 20: NET:STAT change: {'rx': 1001, 'rbu': 4, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 36
+02:00:43 NET:FAULT RBU 3000
+fault RBU 3000 ms requested
+--- Number of tasks: 			18
+--- Free Heap: 				158272
+--- Minimum Free Heap: 			127072
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	36
+--- Time since startup [s]: 		21.4263
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	15.3            <1%
+IDLE           	R	0	51	11	21126.6         98%
+Tmr Svc        	B	10	92	12	25.2            <1%
+[A] ANA Board  	B	2	54	7	26.3            <1%
+EMAC-task      	B	12	185	13	37.0            <1%
+IP-task        	B	11	259	1	40.7            <1%
+[DS] UDP       	B	6	25	16	19.2            <1%
+[A] LED1       	B	12	41	2	0.0             <1%
+[A] LED2       	B	12	41	3	0.0             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.1             <1%
+[DS] TCP       	B	6	57	15	0.0             <1%
+[A] TCP CLI    	B	5	291	14	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.0             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[A] USB CLI    	B	1	499	5	1.1             <1%
+[A] Supervisor 	B	7	63	6	32.6            <1%
+
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 21 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+02:00:52 RBU 3000 ms hold: NET:STAT change: {'rx': 37, 'rbu': 2, 'missed': 0, 'lost_nobuf': 0}
+02:00:52 after the hold: ping/udp/tcp = (True, True, True)
+02:00:59 NET:FAULT TXHOLD 1000
+fault TXHOLD 1000 ms requested
+02:01:05 ping: 719 packets transmitted, 684 received, 4.86787% packet loss, time 7998ms | rtt min/avg/max/mdev = 0.303/29.829/735.499/124.248 ms, pipe 67
+02:01:05 wait_max_ms = 100  sem_to = 8  mutex_to = 0  tx_sem = 16
+PING: 23741 packets transmitted, 23567 received, 0.732909% packet loss, time 120001ms | rtt min/avg/max/mdev = 0.540/0.731/2.924/0.153 ms
+   137s heap ? min ? netbuf ? min ? fail ? | {'tcp': 199296, 'udp_tx': 106944, 'udp_rx': 17944, 'conn': 12, 'err': 0}
+DONE {'tcp': 199296, 'udp_tx': 106944, 'udp_rx': 17944, 'conn': 12, 'err': 0}
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+EMAC-task      	B	12	185	13	13577.2         7%
+IP-task        	B	11	217	1	23261.4         12%
+### T13 burst again (missed now includes the MTL RX FIFO drops; info page off)
+02:05:17 50 bursts of 20: NET:STAT change: {'rx': 1001, 'rbu': 13, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 36
+02:05:18 NET:FAULT RBU 3000
+fault RBU 3000 ms requested
+02:05:25 RBU 3000 ms hold: NET:STAT change: {'rx': 37, 'rbu': 2, 'missed': 64, 'lost_nobuf': 0}
+02:05:25 after the hold: ping/udp/tcp = (True, True, True)
+### T22 mutex 500
+02:06:51 NET:FAULT MUTEX 500
+fault MUTEX 500 ms requested
+02:06:59 ping: 540 packets transmitted, 520 received, 3.7037% packet loss, time 5996ms
+02:06:59 NET:STAT change: {'tx': 522, 'sem_to': 0, 'mutex_to': 0}  tx_sem when idle = 16  (start 16 )
+02:07:03 NET:FAULT MUTEX 500
+fault MUTEX 500 ms requested
+02:07:12 ping: 540 packets transmitted, 520 received, 3.7037% packet loss, time 5996ms
+02:07:12 NET:STAT change: {'tx': 520, 'sem_to': 0, 'mutex_to': 0}  tx_sem when idle = 16  (start 16 )
+### T22 mutex 500 (hold in the CLI task)
+02:07:53 NET:FAULT MUTEX 500
+fault MUTEX 500 ms requested
+02:08:01 ping: 538 packets transmitted, 534 received, 0.743494% packet loss, time 5991ms
+02:08:01 NET:STAT change: {'tx': 536, 'sem_to': 0, 'mutex_to': 4}  tx_sem when idle = 12  (start 16 )
+02:08:06 NET:FAULT MUTEX 500
+fault MUTEX 500 ms requested
+02:08:14 ping: 538 packets transmitted, 534 received, 0.743494% packet loss, time 5991ms
+02:08:14 NET:STAT change: {'tx': 534, 'sem_to': 0, 'mutex_to': 4}  tx_sem when idle = 8  (start 12 )
+### T2 csum
+02:19:02 NET:STAT gave no values (is this the NI_TEST build?): 
+02:19:02 UDP bad UDP checksum: board answered 0 frame(s)
+02:19:03 UDP bad IP header checksum: board answered 0 frame(s)
+02:19:03 TCP SYN bad TCP checksum: board answered 0 frame(s)
+02:19:04 UDP good (control): board answered 1 frame(s)
+02:19:04 TCP SYN good (control): board answered 1 frame(s)
+02:19:04 NET:STAT gave no values (is this the NI_TEST build?): 
+02:19:04 NET:STAT change: {'rx': 0, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 0}
+### T3 frag
+02:19:05 NET:STAT gave no values (is this the NI_TEST build?): 
+02:19:05 (a) fragments: board answered 0 frame(s)
+02:19:05 NET:STAT gave no values (is this the NI_TEST build?): 
+02:19:05 (a) NET:STAT change: {'rx': 0, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 0}
+02:19:06 (b) IP 10.1.22.250 to board MAC: board answered 1 frame(s)
+02:19:06 NET:STAT gave no values (is this the NI_TEST build?): 
+02:19:06 (b) NET:STAT change: {'rx': 0, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 0}
+### T2 csum (counters read, TMPDIR set)
+02:21:05 UDP bad UDP checksum: board answered 0 frame(s)
+02:21:05 UDP bad IP header checksum: board answered 0 frame(s)
+02:21:06 TCP SYN bad TCP checksum: board answered 0 frame(s)
+02:21:06 UDP good (control): board answered 1 frame(s)
+02:21:07 TCP SYN good (control): board answered 1 frame(s)
+02:21:09 NET:STAT change: {'rx': 3, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 0}
+### T3 frag (counters read, TMPDIR set)
+02:21:12 (a) fragments: board answered 0 frame(s)
+02:21:15 (a) NET:STAT change: {'rx': 2, 'csum': 0, 'csum_pass': 0, 'frag_pass': 2, 'other_ip_pass': 0}
+02:21:15 (b) IP 10.1.22.250 to board MAC: board answered 1 frame(s)
+02:21:18 (b) NET:STAT change: {'rx': 2, 'csum': 0, 'csum_pass': 0, 'frag_pass': 0, 'other_ip_pass': 1}
+### J-Link: ETH_MTLRQOMR (0x40028D30) = 0x00700020: RSF=1, DIS_TCP_EF=0, FEP=0 (the MTL drops TCP/IP checksum-error frames)
+### T1/T7 pull 20
+02:21:49 start: {'netbuf': 56, 'tx_sem': 8, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 10, 'tail_tx': 10, 'dma_tx': 10, 'link_down': 1, 'link_up': 1, 'sem_to': 0, 'hal_fail': 0}
+02:21:49 pull 1/20: PULL the cable now
+### (the run above stopped: tx_sem was 8 after T22; board reset)
+### T1/T7 pull 20 (after a reset)
+02:22:45 start: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 1, 'tail_tx': 1, 'dma_tx': 1, 'link_down': 0, 'link_up': 0, 'sem_to': 0, 'hal_fail': 0}
+02:22:45 pull 1/20: PULL the cable now
+02:23:23 pull 1/20: link down seen; wait 5 s, then CONNECT the cable
+02:23:41 pull 1/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 3, 'tail_tx': 3, 'dma_tx': 3, 'link_down': 1, 'link_up': 1, 'sem_to': 0, 'hal_fail': 0}
+02:23:41 pull 2/20: PULL the cable now
+02:24:01 pull 2/20: link down seen; wait 5 s, then CONNECT the cable
+02:24:20 pull 2/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 4, 'tail_tx': 4, 'dma_tx': 4, 'link_down': 2, 'link_up': 2, 'sem_to': 0, 'hal_fail': 0}
+02:24:20 pull 3/20: PULL the cable now
+02:24:39 pull 3/20: link down seen; wait 5 s, then CONNECT the cable
+02:24:58 pull 3/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 9, 'tail_tx': 9, 'dma_tx': 9, 'link_down': 3, 'link_up': 3, 'sem_to': 0, 'hal_fail': 0}
+02:24:58 pull 4/20: PULL the cable now
+### (the run above stopped at pull 3: the next pull came before the network was up; script changed to wait for ping)
+### T1/T7 pull 20 (waits for ping before each pull)
+02:25:28 start: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 10, 'tail_tx': 10, 'dma_tx': 10, 'link_down': 4, 'link_up': 3, 'sem_to': 0, 'hal_fail': 0}
+02:25:28 pull 1/20: PULL the cable now
+02:26:05 pull 1/20: link down seen; wait 5 s, then CONNECT the cable
+02:26:27 pull 1/20: ping works 0.0 s after the link return
+02:26:35 pull 1/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 14, 'tail_tx': 14, 'dma_tx': 14, 'link_down': 5, 'link_up': 5, 'sem_to': 0, 'hal_fail': 0} tx 2078
+02:26:35 pull 2/20: PULL the cable now
+02:26:57 pull 2/20: link down seen; wait 5 s, then CONNECT the cable
+02:27:07 pull 2/20: ping works 0.0 s after the link return
+02:27:15 pull 2/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 1, 'tail_tx': 1, 'dma_tx': 1, 'link_down': 6, 'link_up': 6, 'sem_to': 0, 'hal_fail': 0} tx 2081
+02:27:15 pull 3/20: PULL the cable now
+02:27:38 pull 3/20: link down seen; wait 5 s, then CONNECT the cable
+02:27:50 pull 3/20: ping works 0.0 s after the link return
+02:27:58 pull 3/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 4, 'tail_tx': 4, 'dma_tx': 4, 'link_down': 7, 'link_up': 7, 'sem_to': 0, 'hal_fail': 0} tx 2084
+02:27:58 pull 4/20: PULL the cable now
+### (the run above stopped at pull 4: the background ping got no answers after the first pull, so TX was not busy; the traffic is now a UDP request stream)
+### T1/T7 pull 20 (UDP stream + new ping for each pull)
+02:28:49 start: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 6, 'tail_tx': 6, 'dma_tx': 6, 'link_down': 8, 'link_up': 8, 'sem_to': 0, 'hal_fail': 0}
+02:28:49 pull 1/20: PULL the cable now
+02:30:16 pull 1/20: link down seen; wait 5 s, then CONNECT the cable
+02:30:29 pull 1/20: ping works 0.0 s after the link return
+02:30:36 pull 1/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 8, 'tail_tx': 8, 'dma_tx': 8, 'link_down': 9, 'link_up': 9, 'sem_to': 0, 'hal_fail': 0} tx 84504
+02:30:36 pull 2/20: PULL the cable now
+02:31:11 pull 2/20: link down seen; wait 5 s, then CONNECT the cable
+02:31:21 pull 2/20: ping works 0.0 s after the link return
+02:31:28 pull 2/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 14, 'tail_tx': 14, 'dma_tx': 14, 'link_down': 10, 'link_up': 10, 'sem_to': 0, 'hal_fail': 0} tx 107342
+02:31:28 pull 3/20: PULL the cable now
+02:31:51 pull 3/20: link down seen; wait 5 s, then CONNECT the cable
+02:32:04 pull 3/20: ping works 0.0 s after the link return
+02:32:11 pull 3/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 13, 'tail_tx': 13, 'dma_tx': 13, 'link_down': 11, 'link_up': 11, 'sem_to': 0, 'hal_fail': 0} tx 119245
+02:32:11 pull 4/20: PULL the cable now
+02:32:40 pull 4/20: link down seen; wait 5 s, then CONNECT the cable
+02:32:56 pull 4/20: ping works 0.0 s after the link return
+02:33:03 pull 4/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 4, 'tail_tx': 4, 'dma_tx': 4, 'link_down': 12, 'link_up': 12, 'sem_to': 0, 'hal_fail': 0} tx 137380
+02:33:03 pull 5/20: PULL the cable now
+02:33:26 pull 5/20: link down seen; wait 5 s, then CONNECT the cable
+02:33:36 pull 5/20: ping works 0.0 s after the link return
+02:33:43 pull 5/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 11, 'tail_tx': 11, 'dma_tx': 11, 'link_down': 13, 'link_up': 13, 'sem_to': 0, 'hal_fail': 0} tx 146891
+02:33:43 pull 6/20: PULL the cable now
+02:34:03 pull 6/20: link down seen; wait 5 s, then CONNECT the cable
+02:35:03 pull 6/20: ping works 0.0 s after the link return
+02:35:11 pull 6/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 2, 'tail_tx': 2, 'dma_tx': 2, 'link_down': 14, 'link_up': 14, 'sem_to': 0, 'hal_fail': 0} tx 156626
+02:35:11 pull 7/20: PULL the cable now
+02:35:42 pull 7/20: link down seen; wait 5 s, then CONNECT the cable
+02:35:58 pull 7/20: ping works 0.0 s after the link return
+02:36:06 pull 7/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 11, 'tail_tx': 11, 'dma_tx': 11, 'link_down': 15, 'link_up': 15, 'sem_to': 0, 'hal_fail': 0} tx 178523
+02:36:06 pull 8/20: PULL the cable now
+02:36:34 pull 8/20: link down seen; wait 5 s, then CONNECT the cable
+02:36:44 pull 8/20: ping works 0.0 s after the link return
+02:36:52 pull 8/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 10, 'tail_tx': 10, 'dma_tx': 10, 'link_down': 16, 'link_up': 16, 'sem_to': 0, 'hal_fail': 0} tx 195434
+02:36:52 pull 9/20: PULL the cable now
+02:37:17 pull 9/20: link down seen; wait 5 s, then CONNECT the cable
+02:37:45 pull 9/20: ping works 0.0 s after the link return
+02:37:52 pull 9/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 5, 'tail_tx': 5, 'dma_tx': 5, 'link_down': 17, 'link_up': 17, 'sem_to': 0, 'hal_fail': 0} tx 208341
+02:37:52 pull 10/20: PULL the cable now
+02:38:12 pull 10/20: link down seen; wait 5 s, then CONNECT the cable
+02:38:28 pull 10/20: ping works 0.0 s after the link return
+02:38:35 pull 10/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 15, 'tail_tx': 15, 'dma_tx': 15, 'link_down': 18, 'link_up': 18, 'sem_to': 0, 'hal_fail': 0} tx 217695
+02:38:35 pull 11/20: PULL the cable now
+02:38:58 pull 11/20: link down seen; wait 5 s, then CONNECT the cable
+02:39:20 pull 11/20: ping works 0.0 s after the link return
+02:39:27 pull 11/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 10, 'tail_tx': 10, 'dma_tx': 10, 'link_down': 19, 'link_up': 19, 'sem_to': 0, 'hal_fail': 0} tx 227050
+02:39:27 pull 12/20: PULL the cable now
+02:40:02 pull 12/20: link down seen; wait 5 s, then CONNECT the cable
+02:40:24 pull 12/20: ping works 0.0 s after the link return
+02:40:31 pull 12/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 4, 'tail_tx': 4, 'dma_tx': 4, 'link_down': 20, 'link_up': 20, 'sem_to': 0, 'hal_fail': 0} tx 251252
+02:40:31 pull 13/20: PULL the cable now
+02:40:51 pull 13/20: link down seen; wait 5 s, then CONNECT the cable
+02:41:10 pull 13/20: ping works 0.0 s after the link return
+02:41:17 pull 13/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 14, 'tail_tx': 14, 'dma_tx': 14, 'link_down': 21, 'link_up': 21, 'sem_to': 0, 'hal_fail': 0} tx 261102
+02:41:17 pull 14/20: PULL the cable now
+02:41:43 pull 14/20: link down seen; wait 5 s, then CONNECT the cable
+02:41:59 pull 14/20: ping works 0.0 s after the link return
+02:42:06 pull 14/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 8, 'tail_tx': 8, 'dma_tx': 8, 'link_down': 22, 'link_up': 22, 'sem_to': 0, 'hal_fail': 0} tx 273576
+02:42:06 pull 15/20: PULL the cable now
+02:42:29 pull 15/20: link down seen; wait 5 s, then CONNECT the cable
+02:42:45 pull 15/20: ping works 0.0 s after the link return
+02:42:52 pull 15/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 5, 'tail_tx': 5, 'dma_tx': 5, 'link_down': 23, 'link_up': 23, 'sem_to': 0, 'hal_fail': 0} tx 285797
+02:42:52 pull 16/20: PULL the cable now
+02:43:15 pull 16/20: link down seen; wait 5 s, then CONNECT the cable
+02:43:25 pull 16/20: ping works 0.0 s after the link return
+02:43:32 pull 16/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 14, 'tail_tx': 14, 'dma_tx': 14, 'link_down': 24, 'link_up': 24, 'sem_to': 0, 'hal_fail': 0} tx 297422
+02:43:32 pull 17/20: PULL the cable now
+02:44:01 pull 17/20: link down seen; wait 5 s, then CONNECT the cable
+02:44:14 pull 17/20: ping works 0.0 s after the link return
+02:44:21 pull 17/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 6, 'tail_tx': 6, 'dma_tx': 6, 'link_down': 25, 'link_up': 25, 'sem_to': 0, 'hal_fail': 0} tx 315302
+02:44:21 pull 18/20: PULL the cable now
+02:44:44 pull 18/20: link down seen; wait 5 s, then CONNECT the cable
+02:45:00 pull 18/20: ping works 0.0 s after the link return
+02:45:07 pull 18/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 9, 'tail_tx': 9, 'dma_tx': 9, 'link_down': 26, 'link_up': 26, 'sem_to': 0, 'hal_fail': 0} tx 328665
+02:45:07 pull 19/20: PULL the cable now
+02:45:45 pull 19/20: link down seen; wait 5 s, then CONNECT the cable
+02:46:00 pull 19/20: ping works 0.0 s after the link return
+02:46:08 pull 19/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 13, 'tail_tx': 13, 'dma_tx': 13, 'link_down': 27, 'link_up': 27, 'sem_to': 0, 'hal_fail': 0} tx 355453
+02:46:08 pull 20/20: PULL the cable now
+02:48:10 pull 20/20: link down seen; wait 5 s, then CONNECT the cable
+02:52:20 pull 20/20: ping works 0.0 s after the link return
+02:52:27 pull 20/20: after return: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 12, 'tail_tx': 12, 'dma_tx': 12, 'link_down': 28, 'link_up': 28, 'sem_to': 0, 'hal_fail': 0} tx 474876
+02:52:32 end (idle): {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 15, 'tail_tx': 15, 'dma_tx': 15, 'link_down': 28, 'link_up': 28, 'sem_to': 0, 'hal_fail': 0} tx 476511
+02:52:32 UDP requests sent during the test: 1162037
+02:52:43 1000 pings after the test: 1000 packets transmitted, 1000 received, 0% packet loss, time 11106ms
+### T1 stronger: pull 5 hold (NET:FAULT TXHOLD 30000 before each pull)
+02:54:42 start: {'netbuf': 56, 'tx_sem': 16, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 11, 'tail_tx': 11, 'dma_tx': 11, 'link_down': 28, 'link_up': 28, 'sem_to': 0, 'hal_fail': 0}
+02:54:44 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+02:54:44 pull 1/5: PULL the cable now (within 30 s)
+02:55:06 pull 1/5: link down seen; wait 5 s, then CONNECT the cable
+02:58:17 pull 1/5: no ping 180 s after the link return
+02:58:17 pull 1/5: ping works 180.2 s after the link return
+02:58:24 pull 1/5: after return: {'netbuf': 40, 'tx_sem': 0, 'tx_owned': 0, 'tx_desc0': 0, 'cur_tx': 0, 'tail_tx': 0, 'dma_tx': 0, 'link_down': 29, 'link_up': 29, 'sem_to': 282, 'hal_fail': 0} tx 478144
+02:58:25 NET:FAULT TXHOLD 30000
+fault TXHOLD 30000 ms requested
+02:58:25 pull 2/5: PULL the cable now (within 30 s)
+### (stronger T1 stopped after pull 1: F1 confirmed, network dead; board reset)
+### T15: Supervisor poll gaps under load
+03:02:09 50 bursts of 20: NET:STAT change: {'rx': 1001, 'rbu': 4, 'missed': 0, 'lost_nobuf': 0, 'lost_queue': 0} netbuf_min 36
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/Documents_Tools/specs/network_interface/nitest.py", line 409, in <module>
+    mode_burst(int(args[0]) if args else 50)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/Documents_Tools/specs/network_interface/nitest.py", line 312, in mode_burst
+    log(console("NET:FAULT RBU 3000", wait=0.3).strip())
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/Documents_Tools/specs/network_interface/nitest.py", line 41, in log
+    print(ts(), *a, flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored while flushing sys.stdout:
+BrokenPipeError: [Errno 32] Broken pipe
+   137s heap ? min ? netbuf ? min ? fail ? | {'tcp': 182208, 'udp_tx': 160512, 'udp_rx': 26792, 'conn': 12, 'err': 0}
+DONE {'tcp': 182208, 'udp_tx': 160512, 'udp_rx': 26792, 'conn': 12, 'err': 0}
+NI rx=351470 mc=4 csum=0 csum_pass=0 frag_pass=0 other_ip_pass=0
+NI tx=415153 sem_to=0 mutex_to=0 hal_fail=0 cfg_unlocked=415153 wait_max_ms=2
+NI netbuf=56 netbuf_min=0 tx_sem=16 tx_owned=0 tx_desc0=0 cur_tx=2 tail_tx=2 dma_tx=2 rx_owned=8
+NI sup_gap_max_ms=12 sup_late=0
+IDLE           	R	0	51	11	140517.8        77%
+Tmr Svc        	B	10	83	12	210.7           <1%
+EMAC-task      	B	12	185	13	13498.6         7%
+IP-task        	B	11	217	1	22164.3         12%
+[A] Supervisor 	B	7	57	6	292.6           <1%

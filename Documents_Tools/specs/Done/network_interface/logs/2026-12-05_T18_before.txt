@@ -1,0 +1,7 @@
+76: * Enable either Hash or Perfect Filter, Multicast filter - None,
+131:    /* An address that the ETH DMA cannot reach (reserved, above D2 SRAM3): a write gives a fatal bus error. */
+143: * RAM3 memory, which can be added to the .LD file as follows::
+145: * RAM3 (xrw)      : ORIGIN = 0x24040000, LENGTH = 0x8000
+153: * } >RAM3
+657:            /* The copy method, left here for educational purposes. */
+1254: * be occupied.  In stat case, the program will wait (block) for the counting

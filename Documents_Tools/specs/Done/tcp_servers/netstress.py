@@ -57,7 +57,8 @@ def pinger():
 def stats():
     if USB:
         # The USB console prints its info page (with sys-stats) every second.
-        out = subprocess.run([sys.executable, CON, "-t", "2.5"], capture_output=True, text=True).stdout
+        # The USB info page is off after a boot (console.c), so ask for sys-stats.
+        out = subprocess.run([sys.executable, CON, "-t", "2.5", "sys-stats"], capture_output=True, text=True).stdout
         return dict((k.strip(), v.strip()) for k, v in re.findall(r"--- ([^:]+):\s+(\S+)", out))
     try:
         s = socket.create_connection((IP, 2008), timeout=3); time.sleep(0.3); s.recv(4096)
