@@ -1,0 +1,57 @@
+# Merge check, build 5ceecea (no firmware change), 2026-12-05 15:58:06
+## B2
+100 packets transmitted, 100 received, 0% packet loss, time 20588ms
+rtt min/avg/max/mdev = 0.340/0.485/0.688/0.079 ms
+## B3
+--- Number of tasks: 			18
+--- Free Heap: 				137624
+--- Minimum Free Heap: 			119368
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Network Buffer Failures: 		0
+--- Network RX: frames 5324688, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 9830352, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		1957.6993
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	457	5	31.4            <1%
+IDLE           	R	0	51	11	1071878.1       54%
+Tmr Svc        	B	10	83	12	2296.0          <1%
+[A] ANA Board  	B	2	29	7	2092.7          <1%
+EMAC-task      	B	12	185	13	262671.6        13%
+[DS] UDP       	B	6	25	16	11151.7         <1%
+IP-task        	B	11	217	1	513053.2        26%
+[A] LED2       	B	12	41	3	3.5             <1%
+[A] LED1       	B	12	41	2	3.0             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	481	9	0.1             <1%
+[A] TCP DEBUG C	B	8	419	18	0.1             <1%
+[A] TCP CLI    	B	5	291	14	0.0             <1%
+[A] Log Dump   	B	2	155	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	94418.3         4%
+[A] Supervisor 	B	7	57	6	3127.4          <1%
+
+## B4
+## N1
+15:58:52 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+15:59:13 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 203 ms
+15:59:18 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+## N2
+15:59:22 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+## N3
+15:59:42 help: 20 runs, output lengths [1362], last line b' Calls FreeRTOS_netstat()'
+16:00:02 task-stats: 20 runs, output lengths [978], last line b'[A] Supervisor \tB\t7\t57\t6\t3277.9          <1%'
+16:00:23 sys-stats: 20 runs, output lengths [475], last line b'--- Time since startup [s]: \t\t2077.8091'
+16:00:24 session 1: first command ok
+16:00:25 session 2: first command ok
+16:00:41 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+## N4
+{'ok': 200}
+96 requests: 9.1 ms, 10563 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.0 ms, 10714 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.1 ms, 10578 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1734 reads/s

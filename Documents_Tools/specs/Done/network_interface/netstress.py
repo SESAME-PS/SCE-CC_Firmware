@@ -5,7 +5,10 @@ Stats come from the TCP CLI (2008), or with --usb from the USB console info page
 --usb to measure the heap margin as the M3/M4 tests did.
 Threads: TCP register-read stream on 2009 (one request, then its reply; a new
 connection every 10 s), UDP read bursts on 2011 (96 packets every 2 s; no pause
-after FLOOD_AT seconds), ping with 1400 B packets every 5 ms.
+after FLOOD_AT seconds; at least UDP_GAP_S = 100 us between two packets, the
+client rule of the datastream guide), ping with 1400 B packets every 5 ms.
+The UDP counters: bursts, full (bursts with all 96 replies), udp_min (fewest
+replies in one burst).
 Main loop: sys-stats every 20 s."""
 import socket, struct, threading, time, subprocess, sys, re, os
 USB = "--usb" in sys.argv
@@ -14,7 +17,8 @@ IP, DUR = "10.1.22.208", float(args[0])
 t0 = time.time(); end = t0 + DUR
 FLOOD_AT = t0 + (float(args[1]) if len(args) > 1 else DUR)
 CON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "con.py")
-cnt = {"tcp": 0, "udp_tx": 0, "udp_rx": 0, "conn": 0, "err": 0}
+UDP_GAP_S = 100e-6  # time.sleep() waits at least this long (about 150 us on Linux)
+cnt = {"tcp": 0, "udp_tx": 0, "udp_rx": 0, "bursts": 0, "full": 0, "udp_min": 96, "conn": 0, "err": 0}
 lock = threading.Lock()
 def bump(k, n=1):
     with lock: cnt[k] += n
@@ -40,12 +44,18 @@ def tcp_stream():
 def udp_burst():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(0.05)
     while time.time() < end:
+        # One burst: 96 read requests, one in each packet, with a gap between them.
         for a in range(96):
             s.sendto(struct.pack("<HHI", 1, a, 0), (IP, 2011)); bump("udp_tx")
+            time.sleep(UDP_GAP_S)
+        # Read the replies until 50 ms pass with no data, then count the burst.
+        got = 0
         try:
-            while True: s.recv(64); bump("udp_rx")
+            while True: s.recv(64); got += 1
         except socket.timeout: pass
         except Exception: bump("err")
+        bump("udp_rx", got); bump("bursts"); bump("full", int(got >= 96))
+        with lock: cnt["udp_min"] = min(cnt["udp_min"], got)
         if time.time() < FLOOD_AT: time.sleep(2.0)
 
 def pinger():

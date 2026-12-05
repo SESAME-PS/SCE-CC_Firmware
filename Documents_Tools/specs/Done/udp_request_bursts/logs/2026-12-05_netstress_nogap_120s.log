@@ -1,0 +1,21 @@
+# BEFORE: netstress.py with UDP_GAP_S = 0 (old send pattern), 120 s, --usb, build 5ceecea
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 2, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 1, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		22.4279
+    23s heap 133520 min 58624 netbuf 48 min 0 fail 467 | {'tcp': 52800, 'udp_tx': 1152, 'udp_rx': 197, 'bursts': 12, 'full': 0, 'udp_min': 16, 'conn': 3, 'err': 0}
+    46s heap 133520 min 58624 netbuf 48 min 0 fail 1030 | {'tcp': 106848, 'udp_tx': 2208, 'udp_rx': 373, 'bursts': 23, 'full': 0, 'udp_min': 16, 'conn': 5, 'err': 0}
+    69s heap 133520 min 58624 netbuf 48 min 0 fail 1545 | {'tcp': 161472, 'udp_tx': 3264, 'udp_rx': 549, 'bursts': 34, 'full': 0, 'udp_min': 16, 'conn': 7, 'err': 0}
+    92s heap 133520 min 58624 netbuf 48 min 0 fail 2068 | {'tcp': 216864, 'udp_tx': 4320, 'udp_rx': 725, 'bursts': 45, 'full': 0, 'udp_min': 16, 'conn': 10, 'err': 0}
+   115s heap 133520 min 58624 netbuf 48 min 0 fail 2588 | {'tcp': 272256, 'udp_tx': 5376, 'udp_rx': 901, 'bursts': 56, 'full': 0, 'udp_min': 16, 'conn': 12, 'err': 0}
+PING: 23992 packets transmitted, 23982 received, 0.0416806% packet loss, time 119997ms | rtt min/avg/max/mdev = 0.541/0.781/2.199/0.124 ms
+   138s heap 137624 min 58624 netbuf 48 min 0 fail 2774 | {'tcp': 284352, 'udp_tx': 5664, 'udp_rx': 949, 'bursts': 59, 'full': 0, 'udp_min': 16, 'conn': 12, 'err': 0}
+DONE {'tcp': 284352, 'udp_tx': 5664, 'udp_rx': 949, 'bursts': 59, 'full': 0, 'udp_min': 16, 'conn': 12, 'err': 0}
+--- Minimum Free Network Buffers: 	0
+--- Network Buffer Failures: 		2774
+--- Network RX: frames 313956, lost 2893 (no buffer 2765, queue 0, missed 128), RBU 59
+--- Network TX: frames 593670, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		170.3976
