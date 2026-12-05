@@ -10,3 +10,27 @@
 4. For a finished spec, write a short record: a brief of one or two lines, and two to five benefits that it brought to the system. Use measured numbers (before → after) where the spec has them. Write the open items of a Closed spec.
 5. Keep the tracker short. Do not copy the details of the spec. A human reader must see the state of all specs in less than a minute.
 6. Update the tracker in the same commit as the spec change.
+
+## Spec orchestration
+
+One session is the **orchestrator**. It writes or starts the specs, starts one **spec session** for each spec, gives out the rig, checks the finished work, and merges it. Decisions O1–O8 of 2026-12-05.
+
+### Rules for a spec session
+1. Work on one spec only, on your own branch `<area>/<task>` in your own worktree, from the latest master.
+2. Change only the files that your brief permits. Do not touch the files of another active session.
+3. Confirm each finding with a test before the fix. Run the same test after the fix. Record both results in the spec.
+4. Keep the scripts and `logs/` in the spec folder. Update the spec tracker.
+5. Ask the user before your commit. Make one commit for the finished spec, on your branch (O2).
+6. **Do not merge into master. Do not push.** Only the orchestrator merges and pushes (O4).
+7. **The rig is shared.** Ask the orchestrator for the rig before you flash or test. Tell it when you stop, and which build is on the board.
+8. Ask the user directly for rig actions (cable, sudo, power). Tell the orchestrator about the request too (O3).
+9. Report to the orchestrator: at each finished target, at each decision for the user, when you are blocked, and when the spec is finished.
+10. After a merge to master, rebase your branch when the orchestrator tells you.
+
+### Rules for the orchestrator
+1. At most **2** active spec sessions (O1). Two sessions never change the same files at the same time. One session at a time holds each shared file (`application_config.h`, `FreeRTOSIPConfig.h`, the `.ioc`, the linker scripts).
+2. Give the rig to one session at a time.
+3. Before a merge, check: the targets and their before/after results; the full diff (no test switches on, no debug code, no files outside the brief); a clean CM7 and CM4 build with no new warnings; the regression lists in `Documents_Tools/specs/REGRESSION.md` for the changed areas (O5); the spec, its logs, the tracker, and the memory map if the layout changed; the commit text.
+4. Merge: rebase onto master, run the tests again if master changed, fast-forward only. Push only when the user says "push" (O4).
+5. After a merge: tell the other active sessions to rebase; delete the branch; move the spec folder to `specs/Done`; update the tracker; archive the session after the user agrees.
+6. Tell the user in one line about each request from a session for a user action or decision.

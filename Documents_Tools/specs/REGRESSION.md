@@ -1,0 +1,58 @@
+# Regression lists for a merge to master
+
+The orchestrator runs these lists before each merge (decision O5, `CLAUDE.md`, "Spec orchestration"). Run **Base** for each merge. Then run the list of each area that the spec changed. Record the results in the spec, in a "Merge check" section.
+
+Board 10.1.22.208, host 10.1.22.101. Run the scripts from their spec folder. Set `TMPDIR` to a folder that you can write (the console log goes there).
+
+## Base (each merge)
+| # | Check | Pass |
+|---|---|---|
+| B1 | Clean build: CM7, then CM4 (`jf.sh` builds and flashes) | no errors, no new warnings; sizes compared with master and recorded |
+| B2 | Boot, then `ping -c 100 10.1.22.208` | 100 of 100 |
+| B3 | USB console: `sys-stats`, `task-stats` (`con.py`) | no error counters above 0 after the boot; each task stack has at least 25 % free |
+| B4 | Test switches in `application_config.h` (for example `NI_TEST`) | all off |
+
+## Network (FreeRTOS+TCP, the driver, the TCP and UDP servers, the datastream library)
+Scripts: `Done/tcp_servers/tcpsrv_test.py`, `Done/datastream_tcp/tcptest.py`, `Done/network_interface/netstress.py`.
+
+| # | Check | Pass |
+|---|---|---|
+| N1 | `tcpsrv_test.py reconnect 2008 100`, the same for 2011 and 2020 | 100 of 100 first attempts |
+| N2 | `tcpsrv_test.py synabort 2008 200` | the normal connect after it works |
+| N3 | `tcpsrv_test.py cliout 20` and `quit 20` | the output length does not change; the next session works |
+| N4 | `tcptest.py reconnect 200`, `pipe 96 5`, `single 2000` | 200 of 200; about 10 000 reads/s pipelined; about 1 600 reads/s single |
+| N5 | `netstress.py 1800 1530 --usb` (30 minutes) | no halt; 0 errors; ping loss below 1 %; minimum free heap at least 32 KB |
+| N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
+
+## ADC and CM7 (ADC interrupt, regulator, filters, SDRAM store, MDMA)
+Scripts: `adc_sdram_storage/read_prof.py` (profiling build), `adc_sdram_storage/con.py`.
+
+| # | Check | Pass |
+|---|---|---|
+| A1 | `REGS.ADC` with the inputs as before | the same values as on master, within noise |
+| A2 | Calibration commands 10, then 11 | both DONE |
+| A3 | `ADC:STORE` after at least 10 minutes | RUNNING; 0 blocks dropped; 0 MDMA errors; headers continuous |
+| A4 | ISR profile (profiling build, `read_prof.py`) | the mean and the worst case of each site are not higher than on master |
+| A5 | Regulator on, at its normal rate, 10 minutes | the same behaviour as on master; no fault |
+
+## Parameters (QSPI parameter sets, value checks)
+Scripts: `Done/parameter_sets_qspi/` (`ds.py`, `tcli.py`, `con.py`).
+
+| # | Check | Pass |
+|---|---|---|
+| P1 | Save a set, reboot, load it | the values are the same after the reboot |
+| P2 | `ds.py` (bad values over datastream: NaN, infinity, out of range) | each bad value is refused; the stored value does not change |
+| P3 | `PARAMS_SET` select, save and load over the TCP CLI | as in the spec parameter_sets_qspi, T4 |
+
+## Console and CLI (USB console, TCP CLI, commands)
+| # | Check | Pass |
+|---|---|---|
+| C1 | `help`, `sys-stats`, `task-stats` on the USB console and the TCP CLI | complete output, no "not recognised" |
+| C2 | `tcpsrv_test.py emptyline` and `longline` | as in the spec tcp_servers |
+
+## Memory layout (linker scripts, sections, MPU)
+| # | Check | Pass |
+|---|---|---|
+| M1 | Compare the `.map` files with master | no section moved by accident; ASSERTs pass |
+| M2 | `Documents_Tools/memory_map.html` | refreshed if the layout changed |
+| M3 | Run the Base list and the ADC list | pass |
