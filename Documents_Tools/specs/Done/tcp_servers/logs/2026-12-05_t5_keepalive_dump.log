@@ -1,0 +1,6 @@
+00:48:31 session from 10.1.22.102 to 2011: ok
+00:48:31 dumps run one after the other. PULL THE CABLE NOW, wait 3-5 s, then plug it in again
+00:48:59 link down; 8 dumps complete, last data 29 ms before the pull
+00:49:07 link up after 7.9 s
+00:49:07 10.1.22.102 still on the host after the link change: False
+00:49:08 port 2011: free 9.1 s after the cable pull

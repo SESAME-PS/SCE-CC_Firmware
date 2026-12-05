@@ -1,0 +1,10 @@
+00:37:13 session from 10.1.22.102 to 2008: ok
+00:37:13 session from 10.1.22.102 to 2011: ok
+00:37:13 session from 10.1.22.102 to 2020: ok
+00:37:13 PULL THE CABLE NOW, wait 3-5 s, then plug it in again
+00:37:51 link down
+00:37:59 link up after 8.2 s
+00:37:59 10.1.22.102 still on the host after the link change: False
+00:39:02 port 2011: free 71.3 s after the cable pull
+00:39:03 port 2008: free 71.8 s after the cable pull
+00:39:03 port 2020: free 71.8 s after the cable pull

@@ -1,0 +1,11 @@
+00:36:51 client A: ok
+00:36:51 client B from 10.1.22.102: fin after 50 ms
+00:36:51 client A: ok
+00:36:51 client B from 10.1.22.102: fin after 50 ms
+00:36:51 client A: ok
+00:36:51 client B from 10.1.22.102: fin after 50 ms
+00:36:52 client A after B: ok
+2011: client B from 10.1.22.102: fin after 49 ms
+2011: client A after B: dump 4 gave 49152 bytes (expected 49152)
+2020: client B from 10.1.22.102: fin after 49 ms
+2020: client A after B: open

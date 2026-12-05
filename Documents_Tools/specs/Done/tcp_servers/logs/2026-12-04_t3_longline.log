@@ -1,0 +1,5 @@
+15:16:19 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+15:16:21 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+15:16:23 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+15:16:25 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+15:16:27 after the tests, ping/TCP CLI answers: True

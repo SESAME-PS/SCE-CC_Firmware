@@ -1,0 +1,4 @@
+12:27:16 boot 0: 44 synabort connects during boot (4.1 s); port 2008: refused
+12:27:21 boot 1: 44 synabort connects during boot (4.1 s); port 2008: refused
+12:27:25 boot 2: 44 synabort connects during boot (4.1 s); port 2008: refused
+12:27:25 port 2008: 3 of 3 boots left the port locked

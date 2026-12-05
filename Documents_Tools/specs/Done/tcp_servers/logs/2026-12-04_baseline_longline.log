@@ -1,0 +1,5 @@
+12:27:41 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+12:27:43 length 60: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+12:27:45 length 61: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+12:27:47 length 500: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+12:27:48 after the tests, ping/TCP CLI answers: True

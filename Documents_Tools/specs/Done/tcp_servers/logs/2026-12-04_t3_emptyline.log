@@ -1,0 +1,3 @@
+15:16:15 after a session that ran task-stats and closed: empty first line gives 0 bytes: b''
+15:16:17 after a session that ended with quit: empty first line gives 0 bytes; session still open: True
+15:16:36 in one session: task-stats gives 979 bytes, then an empty line gives 979 bytes, same header: True

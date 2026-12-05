@@ -1,0 +1,541 @@
+=== TCP CLI (stats.py)
+help:
+ Lists all the registered commands
+PAR:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in parameter <LIST>.
+PAR:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.
+REG:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in register struct.
+REG:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in temp register struct.
+SYS:COM <VALUE> :
+ Send a command to the power supply.
+CONTROL :
+ Sets the current interface as the interface in control.
+ADC:R <CH> :
+ Reads the 16bit ADC value of <CH> in decimal. [0 - 4048]
+FIRMWARE:RESET :
+ Reset firmware and reload new parameters from flash
+STATE:GENERAL :
+ Get a hex number representing the status of the power supply.
+STATE:GENERAL:S :
+ Get string status of the power supply tasks.
+task-stats:
+ Displays a table showing the state of each FreeRTOS task
+sys-stats:
+ Print FreeRTOS statistics
+ADC:STORE [FREEZE|REARM] :
+ ADC sample store status and ring check; optionally freeze or resume copying.
+SDRAM:TEST :
+ Pattern-test the 6 MB ADC ring area of the SDRAM (destroys the stored history).
+ip-config:
+ Displays IP address configuration
+net-stats:
+ Calls FreeRTOS_netstat()
+1090519040
+0.000000e-308
+1036831949
+0 0 0 0 999
+Machine:    OFF 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: UNDEFINED 
+IP address 10.1.22.208
+Net mask 255.255.255.0
+Gateway address 10.1.22.1
+DNS server address 88.88.88.88
+state RUNNING  live_count 0  live_pos 0
+blocks written 0  dropped 0  mdma errors 0  write_slot 0
+ring: 0 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+block copy: last 0 us, max 0 us
+Command not recognised.  Enter 'help' to view a list of available commands.
+
+=== USB console help
+help:
+ Lists all the registered commands
+
+
+PAR:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in parameter <LIST>.
+
+PAR:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.
+
+REG:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in register struct.
+
+REG:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in temp register struct.
+
+SYS:COM <VALUE> :
+ Send a command to the power supply.
+
+CONTROL :
+ Sets the current interface as the interface in control.
+
+ADC:R <CH> :
+ Reads the 16bit ADC value of <CH> in decimal. [0 - 4048]
+
+FIRMWARE:RESET :
+ Reset firmware and reload new parameters from flash
+
+STATE:GENERAL :
+ Get a hex number representing the status of the power supply.
+
+STATE:GENERAL:S :
+ Get string status of the power supply tasks.
+
+task-stats:
+ Displays a table showing the state of each FreeRTOS task
+
+sys-stats:
+ Print FreeRTOS statistics
+
+ADC:STORE [FREEZE|REARM] :
+ ADC sample store status and ring check; optionally freeze or resume copying.
+
+SDRAM:TEST :
+ Pattern-test the 6 MB ADC ring area of the SDRAM (destroys the stored history).
+
+ip-config:
+ Displays IP address configuration
+
+net-stats:
+ Calls FreeRTOS_netstat()
+
+=== USB console (con.py), with the info print
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8480.8438
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	445.7           <1%
+IDLE           	R	0	51	11	7659531.2       90%
+Tmr Svc        	B	10	83	12	9846.5          <1%
+[A] ANA Board  	B	2	29	7	10139.9         <1%
+EMAC-task      	B	12	187	13	240280.3        2%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+IP-task        	B	11	221	1	451830.3        5%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	601	5	0.0             <1%
+[A] Supervisor 	B	7	57	6	13320.0         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 5 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+^
+Command not recognised.  Enter 'help' to view a list of available commands.
+PAR:R 0 i
+1090519040
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8481.9229
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	447.1           <1%
+IDLE           	R	0	51	11	7660604.8       90%
+Tmr Svc        	B	10	83	12	9848.1          <1%
+[A] ANA Board  	B	2	29	7	10141.1         <1%
+EMAC-task      	B	12	187	13	240280.4        2%
+IP-task        	B	11	221	1	451830.3        5%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	531	5	0.5             <1%
+[A] Supervisor 	B	7	57	6	13321.4         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8481 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+PAR:R 1 f
+0.000000e-308
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8483.0059
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	449.3           <1%
+IDLE           	R	0	51	11	7661680.0       90%
+Tmr Svc        	B	10	83	12	9849.2          <1%
+[A] ANA Board  	B	2	29	7	10142.4         <1%
+EMAC-task      	B	12	187	13	240280.5        2%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+IP-task        	B	11	221	1	451830.3        5%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	498	5	0.8             <1%
+[A] Supervisor 	B	7	57	6	13323.4         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8483 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+REG:R 0 i
+1036831949
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8484.0840
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	451.0           <1%
+IDLE           	R	0	51	11	7662752.8       90%
+[A] ANA Board  	B	2	29	7	10143.8         <1%
+Tmr Svc        	B	10	83	12	9850.3          <1%
+EMAC-task      	B	12	187	13	240280.5        2%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+IP-task        	B	11	221	1	451830.3        5%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	498	5	0.9             <1%
+[A] Supervisor 	B	7	57	6	13325.1         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8484 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+STATE:GENERAL
+0 0 0 0 999
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8485.1611
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	453.0           <1%
+IDLE           	R	0	51	11	7663824.0       90%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+Tmr Svc        	B	10	83	12	9851.7          <1%
+[A] ANA Board  	B	2	29	7	10145.1         <1%
+EMAC-task      	B	12	187	13	240280.6        2%
+IP-task        	B	11	221	1	451830.3        5%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	498	5	1.3             <1%
+[A] Supervisor 	B	7	57	6	13326.6         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8485 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+STATE:GENERAL:S
+Machine:    OFF 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: UNDEFINED 
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8486.2383
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	455.0           <1%
+IDLE           	R	0	51	11	7664893.6       90%
+Tmr Svc        	B	10	83	12	9853.1          <1%
+[A] ANA Board  	B	2	29	7	10146.4         <1%
+EMAC-task      	B	12	187	13	240280.7        2%
+IP-task        	B	11	221	1	451830.3        5%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	498	5	1.7             <1%
+[A] Supervisor 	B	7	57	6	13328.3         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8486 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+ip-config
+IP address 10.1.22.208
+Net mask 255.255.255.0
+Gateway address 10.1.22.1
+DNS server address 88.88.88.88
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8487.3184
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	456.4           <1%
+IDLE           	R	0	51	11	7665968.0       90%
+Tmr Svc        	B	10	83	12	9853.7          <1%
+[A] ANA Board  	B	2	29	7	10147.9         <1%
+EMAC-task      	B	12	187	13	240280.7        2%
+IP-task        	B	11	221	1	451830.3        5%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	498	5	1.9             <1%
+[A] Supervisor 	B	7	57	6	13330.3         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8487 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+ADC:STORE
+state RUNNING  live_count 0  live_pos 0
+blocks written 0  dropped 0  mdma errors 0  write_slot 0
+ring: 0 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+block copy: last 0 us, max 0 us
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8488.4004
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	458.4           <1%
+IDLE           	R	0	51	11	7667043.2       90%
+Tmr Svc        	B	10	83	12	9855.2          <1%
+EMAC-task      	B	12	187	13	240280.7        2%
+[A] ANA Board  	B	2	29	7	10149.2         <1%
+IP-task        	B	11	221	1	451830.3        5%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	482	5	2.2             <1%
+[A] Supervisor 	B	7	57	6	13331.7         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8488 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print
+nosuchcmd
+Command not recognised.  Enter 'help' to view a list of available commands.
+--- Number of tasks: 			18
+--- Free Heap: 				154200
+--- Minimum Free Heap: 			58688
+--- Free Network Buffers: 		56
+--- Minimum Free Network Buffers: 	0
+--- Time since startup [s]: 		8489.4795
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	166	4	460.1           <1%
+IDLE           	R	0	51	11	7668115.2       90%
+Tmr Svc        	B	10	83	12	9856.5          <1%
+[A] ANA Board  	B	2	29	7	10150.5         <1%
+[DS] UDP       	B	6	25	16	2041.4          <1%
+EMAC-task      	B	12	187	13	240280.9        2%
+IP-task        	B	11	221	1	451830.3        5%
+[A] LED1       	B	12	41	2	14.8            <1%
+[A] LED2       	B	12	41	3	13.1            <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	119	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[DS] TCP       	B	6	51	15	93229.7         1%
+[A] TCP CLI    	B	5	224	14	48.2            <1%
+[A] USB CLI    	B	1	482	5	2.5             <1%
+[A] Supervisor 	B	7	57	6	13333.5         <1%
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+AD7606C: ID MISMATCH  detail 0x2F  ID 0x00  STATUS 0x00  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	UNDEFINED
+Interlocks: 0 
+Warnings: 0 
+This is Bank 0 
+SDRAM timer register: 8489 
+QSPI flash: ID 0xC22018, init 0
+--- Press ENTER to stop the info print

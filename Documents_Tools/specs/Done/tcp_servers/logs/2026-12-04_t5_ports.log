@@ -1,0 +1,12 @@
+16:13:26 port 2011: after 200 synabort connects, a normal connect gives: ok (201 ms)
+16:13:27 client A: ok
+16:13:27 client B (same IP): ok after 201 ms
+16:13:27 client A after B: closed (FIN)
+16:13:27 client A: ok
+16:13:27 client B from 10.1.22.102: error 99 after 0 ms
+16:13:32 port 2020: after 200 synabort connects, a normal connect gives: ok (1 ms)
+16:13:32 client A: ok
+16:13:32 client B (same IP): ok after 60 ms
+16:13:32 client A after B: closed (FIN)
+16:13:32 client A: ok
+16:13:32 client B from 10.1.22.102: error 99 after 0 ms

@@ -1,0 +1,4 @@
+12:24:31 port 2008: 50 cycles, first-attempt failures 49 {'refused': 49}, slowest good connect 2 ms
+12:24:43 port 2011: 50 cycles, first-attempt failures 49 {'refused': 49}, slowest good connect 202 ms
+12:24:54 cycle 0: port does not answer after 10 s, stop
+12:24:54 port 2020: 50 cycles, first-attempt failures 1 {'refused': 1}, slowest good connect 0 ms

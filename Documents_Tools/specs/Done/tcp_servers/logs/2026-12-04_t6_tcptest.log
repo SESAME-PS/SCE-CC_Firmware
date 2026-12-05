@@ -1,0 +1,20 @@
+=== tcptest.py reconnect 1000
+{'ok': 1000}
+=== tcptest.py second
+second connect accepted after 0 ms
+second client request: OSError after 49 ms
+first client still works
+=== tcptest.py secondbusy 30
+{'refused (closed)': 30} refusal time: median 50 ms, max 50 ms; first client: 7778 replies, 0 errors
+=== tcptest.py pipe 96 5
+96 requests: 9.1 ms, 10519 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10816 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10796 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.9 ms, 10771 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 8.8 ms, 10852 reads/s; gaps > 5 ms (reply index, ms): []
+=== tcptest.py pipe 500 3
+500 requests: 43.9 ms, 11392 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 44.5 ms, 11229 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 45.3 ms, 11041 reads/s; gaps > 5 ms (reply index, ms): []
+=== tcptest.py single 2000
+2000 single requests: 1995 reads/s

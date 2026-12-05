@@ -1,0 +1,2 @@
+12:26:09 after a session that ran task-stats and closed: empty first line gives 979 bytes: b'Tasks Name\tState\tPri\tStack\tNum\tAbs. Time [ms]\t% Time\r\n******'
+12:26:10 after a session that ended with quit: empty first line gives 0 bytes; session still open: False

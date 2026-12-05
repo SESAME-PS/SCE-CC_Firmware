@@ -1,0 +1,9 @@
+15:10:05 client A: ok
+15:10:05 client B from 10.1.22.102: fin after 52 ms
+15:10:06 client A after B: ok
+15:10:06 client A: ok
+15:10:06 client B from 10.1.22.102: fin after 50 ms
+15:10:07 client A after B: ok
+15:10:07 client A: ok
+15:10:07 client B from 10.1.22.102: fin after 50 ms
+15:10:07 client A after B: ok

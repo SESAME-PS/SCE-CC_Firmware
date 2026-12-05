@@ -1,0 +1,9 @@
+12:26:15 port 2008: after 1 synabort connects, a normal connect gives: refused (1 ms)
+12:26:15 port 2008: refused in 1 ms
+12:26:16 port 2011: after 1 synabort connects, a normal connect gives: refused (1 ms)
+12:26:16 port 2011: refused in 1 ms
+after 45 s more:
+12:27:06 port 2008: refused in 0 ms
+12:27:06 port 2011: refused in 0 ms
+12:27:06 port 2020: refused in 0 ms
+port 2009 (datastream): ok

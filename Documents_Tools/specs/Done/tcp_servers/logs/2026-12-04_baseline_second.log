@@ -1,0 +1,6 @@
+12:24:54 client A: ok
+12:24:54 client B: refused after 1 ms
+12:24:55 client A after B: FAIL (not recognised)
+12:24:55 client A: ok
+12:24:55 client B: refused after 1 ms
+12:24:55 client A: refused

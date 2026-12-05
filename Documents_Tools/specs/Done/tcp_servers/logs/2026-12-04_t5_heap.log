@@ -1,0 +1,4 @@
+16:16:34 free heap, no session: 150080
+16:16:37 free heap, session open (no command yet): 146600
+16:16:41 free heap, session open after task-stats: 146056
+16:16:46 free heap, session closed: 150080

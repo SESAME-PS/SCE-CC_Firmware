@@ -1,0 +1,2 @@
+15:03:32 after a session that ran task-stats and closed: empty first line gives 79 bytes: b"Command not recognised.  Enter 'help' to view a list of avai"
+15:03:34 after a session that ended with quit: empty first line gives 79 bytes; session still open: True

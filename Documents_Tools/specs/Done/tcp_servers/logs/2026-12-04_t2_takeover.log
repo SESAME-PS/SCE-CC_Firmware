@@ -1,0 +1,4 @@
+14:58:15 client A: ok, help ok
+14:58:15 client B (same IP): ok after 60 ms
+14:58:15 client A after B: closed (FIN)
+14:58:16 client B first command: ok
