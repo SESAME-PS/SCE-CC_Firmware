@@ -11,6 +11,18 @@
 5. Keep the tracker short. Do not copy the details of the spec. A human reader must see the state of all specs in less than a minute.
 6. Update the tracker in the same commit as the spec change.
 
+## CM4 heap diagram
+
+Section 5 of `Documents_Tools/memory_map.html` shows how the CM4 FreeRTOS heap is used, and the stack of each task. Keep it current at all times.
+
+1. `Documents_Tools/heap_diagram/heap_section.py` generates the section. Change the data in the script, run it, then refresh the published copy. Do not edit the section by hand.
+2. Each task has one line in `TASKS`. When a change adds or removes a task, or changes a stack size, update the script in the same commit.
+3. Also update the script when a change affects other heap users: the heap size, the network buffers, the sockets and their buffers, queues or timers.
+4. Give each value at boot and under the highest load (REGRESSION N5, the 30-minute stress test).
+5. If the change can make a considerable difference to the measured values, ask the user to measure: `sys-stats` and `task-stats` after the boot and after N5. Examples: a new task, a new socket or server, a change to the network buffers, or a stack or heap change of more than about 5 %.
+6. Otherwise, a calculated value is permitted. Mark it as calculated (source `"c"` in the script).
+7. Give the build and the date of the values. Do not name a rig.
+
 ## Spec orchestration
 
 One session is the **orchestrator**. It writes or starts the specs, starts one **spec session** for each spec, gives out the rig, checks the finished work, and merges it. Decisions O1–O8 of 2026-12-05.

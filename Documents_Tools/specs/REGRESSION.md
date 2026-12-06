@@ -54,5 +54,5 @@ Scripts: `Done/parameter_sets_qspi/` (`ds.py`, `tcli.py`, `con.py`).
 | # | Check | Pass |
 |---|---|---|
 | M1 | Compare the `.map` files with master | no section moved by accident; ASSERTs pass |
-| M2 | `Documents_Tools/memory_map.html` | refreshed if the layout changed |
+| M2 | `Documents_Tools/memory_map.html` | refreshed if the layout changed; section 5 (CM4 heap diagram) updated if a task, a stack, the heap or a network buffer changed (rule "CM4 heap diagram" in `CLAUDE.md`) |
 | M3 | Run the Base list and the ADC list | pass |
