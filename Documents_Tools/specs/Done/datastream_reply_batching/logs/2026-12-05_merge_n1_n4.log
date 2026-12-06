@@ -1,0 +1,26 @@
+Sat Dec  5 06:20:11 PM +03 2026
+final build
+== N1 reconnect 2008 100
+18:20:12 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+== N1 reconnect 2011 100
+18:20:32 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 201 ms
+== N1 reconnect 2020 100
+18:20:37 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+== N2 synabort 2008 200
+18:20:41 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+== N3 cliout 20
+18:21:02 help: 20 runs, output lengths [1362], last line b' Calls FreeRTOS_netstat()'
+18:21:22 task-stats: 20 runs, output lengths [979], last line b'[A] Supervisor \tB\t7\t63\t6\t236.7           <1%'
+18:21:42 sys-stats: 20 runs, output lengths [468], last line b'--- Time since startup [s]: \t\t173.0326'
+== N3 quit 20
+18:21:43 session 1: first command ok
+18:21:44 session 2: first command ok
+18:22:00 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+== N4
+{'ok': 200}
+96 requests: 1.0 ms, 95055 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.1 ms, 85200 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.3 ms, 75136 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.8 ms, 117838 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.8 ms, 116273 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1843 reads/s

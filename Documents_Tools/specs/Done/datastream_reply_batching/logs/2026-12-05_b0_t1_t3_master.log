@@ -1,0 +1,28 @@
+Sat Dec  5 05:54:33 PM +03 2026
+build bf13bbe (master) on board
+write 1: 96 requests, 96 reply segments, 10.0 ms, 9634 reads/s
+write 2: 96 requests, 96 reply segments, 9.5 ms, 10053 reads/s
+write 3: 96 requests, 96 reply segments, 9.5 ms, 10136 reads/s
+write 4: 96 requests, 96 reply segments, 9.7 ms, 9882 reads/s
+write 5: 96 requests, 96 reply segments, 9.5 ms, 10077 reads/s
+reply segments for each write of 96 requests: min 96, max 96
+write 1: 1 requests, 1 reply segments, 0.5 ms, 1865 reads/s
+write 2: 1 requests, 1 reply segments, 0.5 ms, 1847 reads/s
+write 3: 1 requests, 1 reply segments, 0.4 ms, 2539 reads/s
+write 4: 1 requests, 1 reply segments, 0.5 ms, 2091 reads/s
+write 5: 1 requests, 1 reply segments, 0.5 ms, 1872 reads/s
+reply segments for each write of 1 requests: min 1, max 1
+write 1: 200 requests, 200 reply segments, 20.1 ms, 9935 reads/s
+write 2: 200 requests, 200 reply segments, 19.8 ms, 10111 reads/s
+write 3: 200 requests, 200 reply segments, 19.2 ms, 10411 reads/s
+reply segments for each write of 200 requests: min 200, max 200
+96 requests: 10.4 ms, 9256 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.8 ms, 9791 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.8 ms, 9758 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.6 ms, 10012 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 9.6 ms, 10021 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 49.4 ms, 10118 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 48.7 ms, 10267 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 48.2 ms, 10368 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1682 reads/s
+{'ok': 200}

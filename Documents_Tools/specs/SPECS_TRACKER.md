@@ -24,7 +24,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [firmware_download](firmware_download/firmware_download.md) | Draft | 2026-12-04 | — | — |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
-| [datastream_reply_batching](datastream_reply_batching/datastream_reply_batching.md) | Draft | 2026-12-05 | — | — |
+| [datastream_reply_batching](Done/datastream_reply_batching/datastream_reply_batching.md) | Done | 2026-12-05 | 2026-12-06 | One TCP segment for 96 replies; a lost client no longer stops other TCP sockets |
 | [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
@@ -77,6 +77,16 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - DSHub checked: it is stop-and-wait over UDP, so it already obeys the rule.
 - **Follow-up:** the `[DS] UDP` task stack has 20 % free after the stress test (limit 25 %).
 
+### datastream_reply_batching — Done 2026-12-06
+- **Brief:** the datastream TCP server (port 2009) sends the replies to all the requests of one read with one send, not one segment for each reply. Library release 0.3.6.0 (submodule, not pushed).
+- **Benefits:**
+  - Reply segments for one write of 96 requests: 96 → 1 (500 requests: 500 → 8).
+  - A client lost during a pipelined write: the TCP CLI had no reply for about 12 s → no delay.
+  - Pipelined reads, 96 in one write: about 10 000 → 76 000–134 000 reads/s; single requests not slower (1 682 → 1 719 reads/s).
+  - New loss checks (`segcount.py`, `losscheck.py`, `edgecases.py`): each reply and the `sys-stats` loss counters are checked; 288 000 replies with 0 errors before and after.
+- **Cost:** CM4 +152 B code, +2 KB static RAM.
+- **Note:** a last fix from the user review (a system command must run when the client is gone) is checked by code review only, not on the rig (user decision).
+
 ## Active specs
 
 ### dump_cable_stall — Done 2026-12-05
@@ -99,7 +109,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **machine_task:** a CM4 machine task and system commands (fault A).
 - **firmware_download:** firmware download over TCP port 2025.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
-- **datastream_reply_batching:** send the replies of one pipelined request write in one TCP send, so a lost client cannot hold the shared segment descriptors (library 0.3.6.0).
 - **link_loss_detection:** the board misses a cable pull shorter than about 15 s (PHY check time). Decide and measure a shorter check time.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
 - **udp_multi_request:** many datastream requests in one UDP datagram, and one reply datagram for all of them (up to 184 records). Starts after datastream_reply_batching.

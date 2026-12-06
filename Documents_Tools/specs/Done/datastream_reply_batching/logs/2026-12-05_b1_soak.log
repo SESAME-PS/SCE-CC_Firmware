@@ -1,0 +1,8 @@
+Sat Dec  5 06:11:17 PM +03 2026
+build B1; soak: 3000 writes of 96 requests
+18:11:20 [B1] run: python3 segcount.py 96 3000
+summary K=96: reply segments for each write min 1, max 1; rate min 37783, max 142886 reads/s; reply errors 0
+RESULT PASS
+18:13:58 [B1] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+18:13:58 [B1] ping: 746 of 746 replies; min free heap 126232 -> 126232 B
+18:13:58 [B1] LOSSCHECK PASS

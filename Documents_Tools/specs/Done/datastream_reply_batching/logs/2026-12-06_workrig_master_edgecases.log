@@ -1,0 +1,20 @@
+Sun Dec  6 08:39:53 AM +03 2026
+work rig (ANA board, ST-LINK); build master bf13bbe
+08:39:56 [master-work] run: python3 edgecases.py 50
+split: 50 streams of 96 requests in random pieces, 0 wrong replies
+syscmd: 96 replies, 0 wrong, system command status -6, 96 reply segments
+RESULT PASS
+08:40:02 [master-work] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+08:40:02 [master-work] ping: 13 of 13 replies; min free heap 144352 -> 125720 B
+08:40:02 [master-work] LOSSCHECK PASS
+08:40:06 [master-work] run: python3 segcount.py 96 5
+write 1: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.8 ms, 9816 reads/s
+write 2: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.6 ms, 10031 reads/s
+write 3: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.9 ms, 9692 reads/s
+write 4: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.8 ms, 9768 reads/s
+write 5: 96 requests, 96 replies, 0 wrong, 96 reply segments, 10.0 ms, 9641 reads/s
+summary K=96: reply segments for each write min 96, max 96; rate min 9641, max 10031 reads/s; reply errors 0
+RESULT PASS
+08:40:10 [master-work] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+08:40:10 [master-work] ping: 2 of 2 replies; min free heap 125720 -> 125720 B
+08:40:10 [master-work] LOSSCHECK PASS

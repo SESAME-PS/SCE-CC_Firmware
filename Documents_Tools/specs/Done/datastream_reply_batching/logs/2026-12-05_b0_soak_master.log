@@ -1,0 +1,8 @@
+Sat Dec  5 05:56:56 PM +03 2026
+build bf13bbe (master); soak: 3000 writes of 96 requests
+17:56:59 [master] run: python3 segcount.py 96 3000
+summary K=96: reply segments for each write min 96, max 96; rate min 8290, max 11104 reads/s; reply errors 0
+RESULT PASS
+18:00:04 [master] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+18:00:04 [master] ping: 871 of 871 replies; min free heap 119368 -> 119368 B
+18:00:04 [master] LOSSCHECK PASS

@@ -1,0 +1,22 @@
+Sun Dec  6 08:40:38 AM +03 2026
+work rig (ANA board, ST-LINK); final build (bf13bbe + datastream 0.3.6.0 work tree)
+3 packets transmitted, 3 received, 0% packet loss, time 2047ms
+rtt min/avg/max/mdev = 0.395/0.543/0.744/0.147 ms
+08:40:43 [final-work] run: python3 edgecases.py 50
+split: 50 streams of 96 requests in random pieces, 0 wrong replies
+syscmd: 96 replies, 0 wrong, system command status -6, 2 reply segments
+RESULT PASS
+08:40:49 [final-work] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+08:40:49 [final-work] ping: 13 of 13 replies; min free heap 144352 -> 127280 B
+08:40:49 [final-work] LOSSCHECK PASS
+08:40:53 [final-work] run: python3 segcount.py 96 5
+write 1: 96 requests, 96 replies, 0 wrong, 1 reply segments, 0.7 ms, 133861 reads/s
+write 2: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.1 ms, 90382 reads/s
+write 3: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.1 ms, 88224 reads/s
+write 4: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.1 ms, 87438 reads/s
+write 5: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.0 ms, 95529 reads/s
+summary K=96: reply segments for each write min 1, max 1; rate min 87438, max 133861 reads/s; reply errors 0
+RESULT PASS
+08:40:57 [final-work] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+08:40:57 [final-work] ping: 2 of 2 replies; min free heap 127280 -> 127280 B
+08:40:57 [final-work] LOSSCHECK PASS

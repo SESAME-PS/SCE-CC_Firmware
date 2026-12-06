@@ -1,0 +1,57 @@
+Sat Dec  5 05:56:11 PM +03 2026
+build bf13bbe (master) on board
+17:56:14 [master] run: python3 segcount.py 96 5
+write 1: 96 requests, 96 replies, 0 wrong, 96 reply segments, 10.8 ms, 8879 reads/s
+write 2: 96 requests, 96 replies, 0 wrong, 96 reply segments, 10.3 ms, 9300 reads/s
+write 3: 96 requests, 96 replies, 0 wrong, 96 reply segments, 10.0 ms, 9628 reads/s
+write 4: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.9 ms, 9684 reads/s
+write 5: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.9 ms, 9702 reads/s
+summary K=96: reply segments for each write min 96, max 96; rate min 8879, max 9702 reads/s; reply errors 0
+RESULT PASS
+17:56:18 [master] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+17:56:18 [master] ping: 3 of 3 replies; min free heap 119368 -> 119368 B
+17:56:18 [master] LOSSCHECK PASS
+17:56:22 [master] run: python3 segcount.py 1 20
+write 1: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.5 ms, 2097 reads/s
+write 2: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.4 ms, 2423 reads/s
+write 3: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.4 ms, 2256 reads/s
+write 4: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1712 reads/s
+write 5: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.8 ms, 1324 reads/s
+write 6: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1605 reads/s
+write 7: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1646 reads/s
+write 8: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.7 ms, 1389 reads/s
+write 9: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1720 reads/s
+write 10: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.7 ms, 1442 reads/s
+write 11: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.7 ms, 1478 reads/s
+write 12: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.8 ms, 1291 reads/s
+write 13: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.7 ms, 1505 reads/s
+write 14: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1618 reads/s
+write 15: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1601 reads/s
+write 16: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1653 reads/s
+write 17: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1629 reads/s
+write 18: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.7 ms, 1533 reads/s
+write 19: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1614 reads/s
+write 20: 1 requests, 1 replies, 0 wrong, 1 reply segments, 0.6 ms, 1684 reads/s
+summary K=1: reply segments for each write min 1, max 1; rate min 1291, max 2423 reads/s; reply errors 0
+RESULT PASS
+17:56:27 [master] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+17:56:27 [master] ping: 6 of 6 replies; min free heap 119368 -> 119368 B
+17:56:27 [master] LOSSCHECK PASS
+17:56:30 [master] run: python3 segcount.py 200 3
+write 1: 200 requests, 200 replies, 0 wrong, 200 reply segments, 21.4 ms, 9361 reads/s
+write 2: 200 requests, 200 replies, 0 wrong, 200 reply segments, 20.1 ms, 9945 reads/s
+write 3: 200 requests, 200 replies, 0 wrong, 200 reply segments, 20.0 ms, 9993 reads/s
+summary K=200: reply segments for each write min 200, max 200; rate min 9361, max 9993 reads/s; reply errors 0
+RESULT PASS
+17:56:34 [master] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+17:56:34 [master] ping: 3 of 3 replies; min free heap 119368 -> 119368 B
+17:56:34 [master] LOSSCHECK PASS
+17:56:38 [master] run: python3 segcount.py 500 3
+write 1: 500 requests, 500 replies, 0 wrong, 500 reply segments, 47.6 ms, 10514 reads/s
+write 2: 500 requests, 500 replies, 0 wrong, 500 reply segments, 48.7 ms, 10270 reads/s
+write 3: 500 requests, 500 replies, 0 wrong, 500 reply segments, 49.0 ms, 10208 reads/s
+summary K=500: reply segments for each write min 500, max 500; rate min 10208, max 10514 reads/s; reply errors 0
+RESULT PASS
+17:56:42 [master] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+17:56:42 [master] ping: 3 of 3 replies; min free heap 119368 -> 119368 B
+17:56:42 [master] LOSSCHECK PASS

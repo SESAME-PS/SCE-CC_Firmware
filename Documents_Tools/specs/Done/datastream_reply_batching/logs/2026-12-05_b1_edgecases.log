@@ -1,0 +1,9 @@
+Sat Dec  5 06:14:22 PM +03 2026
+build B1
+18:14:26 [B1] run: python3 edgecases.py 50
+split: 50 streams of 96 requests in random pieces, 0 wrong replies
+syscmd: 96 replies, 0 wrong, system command status -6, 2 reply segments
+RESULT PASS
+18:14:32 [B1] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+18:14:32 [B1] ping: 13 of 13 replies; min free heap 126232 -> 126232 B
+18:14:32 [B1] LOSSCHECK PASS

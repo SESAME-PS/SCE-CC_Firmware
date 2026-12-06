@@ -1,0 +1,44 @@
+Sat Dec  5 06:19:21 PM +03 2026
+final build: bf13bbe + datastream 0.3.6.0 work tree (clean build)
+master:    text	   data	    bss	    dec	    hex	filename
+master:   34652	    184	  22280	  57116	   df1c	CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+master:  213556	    808	 248644	 463008	  710a0	CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+final:     text	   data	    bss	    dec	    hex	filename
+final:    34652	    184	  22280	  57116	   df1c	CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+final:   213708	    808	 250692	 465208	  71938	CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+warnings: CM7 6 (master 6), CM4 44 (master 44); the same list
+100 packets transmitted, 100 received, 0% packet loss, time 20588ms
+rtt min/avg/max/mdev = 0.312/0.461/0.652/0.076 ms
+sys-stats
+--- Number of tasks: 			18
+--- Free Heap: 				145824
+--- Minimum Free Heap: 			144264
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 106, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 106, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		48.7184
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	509	5	0.9             <1%
+IDLE           	R	0	51	11	50624.8         99%
+Tmr Svc        	B	10	92	12	58.7            <1%
+EMAC-task      	B	12	187	13	7.8             <1%
+[A] ANA Board  	B	2	54	7	62.4            <1%
+IP-task        	B	11	259	1	7.3             <1%
+[A] LED1       	B	12	41	2	0.0             <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[DS] UDP       	B	6	43	16	0.1             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	481	9	0.1             <1%
+[A] TCP DEBUG C	B	8	419	18	0.1             <1%
+[DS] TCP       	B	6	53	15	0.1             <1%
+[A] TCP CLI    	B	5	291	14	0.0             <1%
+[A] Log Dump   	B	2	155	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	103.2           <1%
+[A] Supervisor 	B	7	63	6	79.5            <1%
+

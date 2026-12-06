@@ -1,0 +1,13 @@
+Sat Dec  5 06:11:07 PM +03 2026
+build B1
+96 requests: 1.3 ms, 76492 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.8 ms, 114618 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.8 ms, 115110 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.8 ms, 116576 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.8 ms, 115110 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 3.5 ms, 142566 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 3.4 ms, 148639 reads/s; gaps > 5 ms (reply index, ms): []
+500 requests: 3.7 ms, 135283 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1719 reads/s
+{'ok': 200}
+{'refused (closed)': 20} refusal time: median 50 ms, max 50 ms; first client: 5554 replies, 0 errors

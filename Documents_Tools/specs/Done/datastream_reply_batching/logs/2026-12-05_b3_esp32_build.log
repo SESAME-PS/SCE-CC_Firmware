@@ -1,0 +1,9 @@
+ESP32 compile check, 2026-12-05. Project: copy of ~/esp/projects/tcp_server (Xtensa ESP32), ESP-IDF v5.5.2.
+== library ac111b7 (0.3.5.0)
+Project build complete. To flash, run:
+== library ac111b7 + new dsTCP.c and ds_default_config.h (0.3.6.0)
+[5/15] Building C object esp-idf/datastream/CMakeFiles/__idf_datastream.dir/src/dsTCP.c.obj
+                 from /tmp/claude-1000/s/248996654551/scratchpad/esp32/components/datastream/include/dsTCP.h:26,
+                 from /tmp/claude-1000/s/248996654551/scratchpad/esp32/components/datastream/src/dsTCP.c:8:
+Project build complete. To flash, run:
+Note: the 'from dsTCP.h' lines are the library's own #pragma message notes (default register and parameter definitions), the same as for the other library files. Warnings: 0 in both builds.

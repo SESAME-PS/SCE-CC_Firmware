@@ -1,0 +1,53 @@
+Sat Dec  5 06:54:44 PM +03 2026
+final build; N6: cable pull > 15 s during netstress 240 --usb
+sys-stats
+--- Number of tasks: 			18
+--- Free Heap: 				137624
+--- Minimum Free Heap: 			119480
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	39
+--- Network Buffer Failures: 		0
+--- Network RX: frames 5279991, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 9736214, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		2258.9873
+
+    23s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 51648, 'udp_tx': 1152, 'udp_rx': 1152, 'bursts': 12, 'full': 12, 'udp_min': 96, 'conn': 3, 'err': 0}
+    46s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 112224, 'udp_tx': 2208, 'udp_rx': 2208, 'bursts': 23, 'full': 23, 'udp_min': 96, 'conn': 5, 'err': 0}
+    69s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 167328, 'udp_tx': 3264, 'udp_rx': 3264, 'bursts': 34, 'full': 34, 'udp_min': 96, 'conn': 7, 'err': 0}
+    92s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 225888, 'udp_tx': 4320, 'udp_rx': 4320, 'bursts': 45, 'full': 45, 'udp_min': 96, 'conn': 10, 'err': 0}
+   115s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 283392, 'udp_tx': 5376, 'udp_rx': 5376, 'bursts': 56, 'full': 56, 'udp_min': 96, 'conn': 12, 'err': 0}
+   138s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 339744, 'udp_tx': 6432, 'udp_rx': 6432, 'bursts': 67, 'full': 67, 'udp_min': 96, 'conn': 14, 'err': 0}
+   161s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 398400, 'udp_tx': 7488, 'udp_rx': 7488, 'bursts': 78, 'full': 78, 'udp_min': 96, 'conn': 17, 'err': 0}
+   184s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 454464, 'udp_tx': 8544, 'udp_rx': 8544, 'bursts': 89, 'full': 89, 'udp_min': 96, 'conn': 19, 'err': 0}
+   206s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 513120, 'udp_tx': 9600, 'udp_rx': 9600, 'bursts': 100, 'full': 100, 'udp_min': 96, 'conn': 21, 'err': 0}
+   229s heap 133520 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 566976, 'udp_tx': 10656, 'udp_rx': 10656, 'bursts': 111, 'full': 111, 'udp_min': 96, 'conn': 23, 'err': 0}
+PING: 47976 packets transmitted, 47976 received, 0% packet loss, time 239999ms | rtt min/avg/max/mdev = 0.541/0.796/1.440/0.128 ms
+   252s heap 137624 min 119480 netbuf 48 min 39 fail 0 | {'tcp': 593952, 'udp_tx': 11232, 'udp_rx': 11232, 'bursts': 117, 'full': 117, 'udp_min': 96, 'conn': 24, 'err': 0}
+DONE {'tcp': 593952, 'udp_tx': 11232, 'udp_rx': 11232, 'bursts': 117, 'full': 117, 'udp_min': 96, 'conn': 24, 'err': 0}
+== after
+sys-stats
+--- Number of tasks: 			18
+--- Free Heap: 				137624
+--- Minimum Free Heap: 			119480
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	39
+--- Network Buffer Failures: 		0
+--- Network RX: frames 5933271, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 10983382, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		2533.3347
+
+20 packets transmitted, 20 received, 0% packet loss, time 3953ms
+rtt min/avg/max/mdev = 0.400/0.472/0.576/0.049 ms
+18:59:16 [N6-after] run: python3 segcount.py 96 5
+write 1: 96 requests, 96 replies, 0 wrong, 1 reply segments, 0.8 ms, 122573 reads/s
+write 2: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.0 ms, 98160 reads/s
+write 3: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.3 ms, 76390 reads/s
+write 4: 96 requests, 96 replies, 0 wrong, 1 reply segments, 0.9 ms, 107460 reads/s
+write 5: 96 requests, 96 replies, 0 wrong, 1 reply segments, 1.1 ms, 89221 reads/s
+summary K=96: reply segments for each write min 1, max 1; rate min 76390, max 122573 reads/s; reply errors 0
+RESULT PASS
+18:59:20 [N6-after] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+18:59:20 [N6-after] ping: 2 of 2 replies; min free heap 119480 -> 119480 B
+18:59:20 [N6-after] LOSSCHECK PASS

@@ -1,0 +1,105 @@
+Sat Dec  5 06:00:28 PM +03 2026
+build bf13bbe (master); T2: lost client K=200, host rule drops PSH to port 45009
+18:00:30 reference: CLI help, first byte after 0.4 ms, 1362 bytes
+18:00:30 datastream client from port 45009: 200 requests sent in one write; its replies are dropped
+18:00:31 t=  0.0 s  CLI: NO REPLY
+18:00:32 t=  1.0 s  CLI: NO REPLY
+18:00:33 t=  2.0 s  CLI: NO REPLY
+18:00:34 t=  3.0 s  CLI: NO REPLY
+18:00:35 t=  4.0 s  CLI: NO REPLY
+18:00:36 t=  5.0 s  CLI: NO REPLY
+18:00:37 t=  6.0 s  CLI: NO REPLY
+18:00:38 t=  7.0 s  CLI: NO REPLY
+18:00:39 t=  8.0 s  CLI: NO REPLY
+18:00:40 t=  9.0 s  CLI: NO REPLY
+18:00:41 t= 10.0 s  CLI: NO REPLY
+18:00:43 t= 11.0 s  CLI: first byte after 990.5 ms, 16262 bytes
+18:00:44 t= 13.0 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:45 t= 14.0 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:46 t= 15.0 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:00:47 t= 16.0 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:00:48 t= 17.0 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:00:49 t= 18.0 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:00:50 t= 19.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:51 t= 20.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:52 t= 21.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:53 t= 22.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:54 t= 23.1 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:00:55 t= 24.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:56 t= 25.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:57 t= 26.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:58 t= 27.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:00:59 t= 28.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:00 t= 29.1 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:01 t= 30.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:02 t= 31.1 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:03 t= 32.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:04 t= 33.1 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:05 t= 34.1 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:06 t= 35.1 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:07 t= 36.1 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:01:08 t= 37.1 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:09 t= 38.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:10 t= 39.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:11 t= 40.1 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:12 t= 41.1 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:13 t= 42.1 s  CLI: first byte after 0.8 ms, 1362 bytes
+18:01:14 t= 43.1 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:15 t= 44.2 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:16 t= 45.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:17 t= 46.2 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:18 t= 47.2 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:19 t= 48.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:20 t= 49.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:21 t= 50.2 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:22 t= 51.2 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:23 t= 52.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:24 t= 53.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:25 t= 54.2 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:01:26 t= 55.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:27 t= 56.2 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:01:28 t= 57.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:29 t= 58.2 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:30 t= 59.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:31 t= 60.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:32 t= 61.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:33 t= 62.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:34 t= 63.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:35 t= 64.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:36 t= 65.2 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:37 t= 66.2 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:38 t= 67.2 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:39 t= 68.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:40 t= 69.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:41 t= 70.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:42 t= 71.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:43 t= 72.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:44 t= 73.3 s  CLI: first byte after 0.7 ms, 1362 bytes
+18:01:45 t= 74.3 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:46 t= 75.3 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:01:47 t= 76.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:48 t= 77.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:49 t= 78.3 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:01:50 t= 79.3 s  CLI: first byte after 0.4 ms, 1362 bytes
+18:01:51 t= 80.3 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:52 t= 81.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:53 t= 82.3 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:54 t= 83.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:55 t= 84.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:56 t= 85.3 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:57 t= 86.3 s  CLI: first byte after 0.6 ms, 1362 bytes
+18:01:58 t= 87.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:01:59 t= 88.3 s  CLI: first byte after 0.5 ms, 1362 bytes
+18:02:00 t= 89.3 s  CLI: first byte after 0.4 ms, 1362 bytes
+summary: K=200, 11 CLI commands with no reply in 1 s, longest time with no CLI reply about 12.0 s
+18:02:13 [master-after-T2] run: python3 segcount.py 96 5
+write 1: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.7 ms, 9925 reads/s
+write 2: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.7 ms, 9910 reads/s
+write 3: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.9 ms, 9669 reads/s
+write 4: 96 requests, 96 replies, 0 wrong, 96 reply segments, 9.9 ms, 9700 reads/s
+write 5: 96 requests, 96 replies, 0 wrong, 96 reply segments, 10.0 ms, 9635 reads/s
+summary K=96: reply segments for each write min 96, max 96; rate min 9635, max 9925 reads/s; reply errors 0
+RESULT PASS
+18:02:17 [master-after-T2] counter changes: net buffer failures +0, RX lost +0, RX no buffer +0, RX queue +0, RX missed +0, RX RBU +0, TX time-outs +0, TX failures +0, DMA errors +0, MAC errors +0, restarts +0, link down +0
+18:02:17 [master-after-T2] ping: 2 of 2 replies; min free heap 119368 -> 119368 B
+18:02:17 [master-after-T2] LOSSCHECK PASS
