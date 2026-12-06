@@ -27,6 +27,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [datastream_reply_batching](datastream_reply_batching/datastream_reply_batching.md) | Draft | 2026-12-05 | — | — |
 | [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
+| [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
 
 ## Finished specs
 
@@ -101,3 +102,4 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **datastream_reply_batching:** send the replies of one pipelined request write in one TCP send, so a lost client cannot hold the shared segment descriptors (library 0.3.6.0).
 - **link_loss_detection:** the board misses a cable pull shorter than about 15 s (PHY check time). Decide and measure a shorter check time.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
+- **udp_multi_request:** many datastream requests in one UDP datagram, and one reply datagram for all of them (up to 184 records). Starts after datastream_reply_batching.
