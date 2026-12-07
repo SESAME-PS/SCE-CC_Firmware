@@ -1,0 +1,7 @@
+# new build v3 (2026-12-06): user holds SDA (PB7) to GND; command 10 (chip calibration)
+before: IDR=0000c058 I2C_STATUS=3 ERRORS=25 RECOVERIES=55 APPLIED=0xffffffff
+trims before: 1 1 1 1 2 1 2 2 
+CONTROL OK OK 
+t=  3.4 s ADC_CAL_STATUS=6
+trims after:  1 1 1 1 2 1 2 2 
+after: IDR=0000c058 WARNINGS=256 TEMP=nan CFG_STATUS=1 ADC_ID=50 CFG_COUNT=3 CAL_STATUS=6 I2C_STATUS=3 ERRORS=25 RECOVERIES=74 APPLIED=0xffffffff

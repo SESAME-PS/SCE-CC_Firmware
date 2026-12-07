@@ -118,6 +118,7 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (5, "Params restored"),
     (6, "Params defaults"),
     (7, "Params store fault"),
+    (8, "ANA board I2C"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
     (0, "On"),
@@ -180,6 +181,15 @@ const ADC_CAL: &[(u32, &str, Role)] = &[
     (3, "DONE · LIMITS", Role::Warn),
     (4, "FAILED · CONFIGURE", Role::Error),
     (5, "FAILED · TIMEOUT", Role::Error),
+    (6, "FAILED · I2C", Role::Error),
+];
+/// ANA_I2C_STATUS (ana_i2c_status_t in ana_board.h).
+const ANA_I2C: &[(u32, &str, Role)] = &[
+    (0, "OK", Role::Ok),
+    (1, "EXPANDER", Role::Error),
+    (2, "TMP117", Role::Warn),
+    (3, "BUS STUCK", Role::Error),
+    (4, "ADC SETUP PENDING", Role::Warn),
 ];
 /// PARAMS_STORE_STATUS (flash_store_status_t in apptypes.h).
 const PARAMS_STORE: &[(u32, &str, Role)] = &[
@@ -326,7 +336,7 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("INTERLOCKS", bits_meta("Latched interlocks. Nonzero means the supply is interlocked.", INTERLOCK_BITS));
     put("FIRST_INTERLOCK", bits_meta("Interlock(s) that tripped first: the root cause.", INTERLOCK_BITS));
     put("SECOND_INTERLOCK", bits_meta("Interlock(s) that tripped after the first.", INTERLOCK_BITS));
-    put("WARNINGS", bits_meta("Active, non-latching warnings.", WARNING_BITS));
+    put("WARNINGS", bits_meta("Latched warnings. Only Reset clears them; a warning whose cause is still present is set again.", WARNING_BITS));
     put("PS_STATUS", bits_meta("Status reported by the power supply.", PS_STATUS_BITS));
     put("ERROR", meta("A", "Instantaneous regulation error (setpoint minus measurement)."));
     put("TRIGGER_COUNT", meta("", "Trigger events received since start-up."));
@@ -399,7 +409,11 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     let mut selected = ranged(meta("", "Parameter set Save Parameters and Load Parameters act on. Selecting changes nothing else; boots at the active set."), Some(0.), Some(7.));
     selected.value_list = vl(PARAM_SETS);
     put("PARAMS_SET", selected);
-    put("ADC_CAL_STATUS", states_meta("Last ADC calibration (ADC calibrate: AD7606C trims into AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM; ADC fine calibrate: ADC_OFFSET / ADC_GAIN). DONE · LIMITS: some channel hit a limit, clipped, could not be measured or came out implausible, and kept its previous value; or the inputs had not settled.", ADC_CAL));
+    put("ADC_CAL_STATUS", states_meta("Last ADC calibration (ADC calibrate: AD7606C trims into AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM; ADC fine calibrate: ADC_OFFSET / ADC_GAIN). DONE · LIMITS: some channel hit a limit, clipped, could not be measured or came out implausible, and kept its previous value; or the inputs had not settled. FAILED · I2C: the calibration switch did not reach the ADC board; nothing was changed.", ADC_CAL));
+    put("ANA_I2C_STATUS", states_meta("ADC (ANA18b) board I2C. EXPANDER: the TCA9555 does not answer (board absent or unpowered). TMP117: the sensor does not answer. BUS STUCK: SDA or SCL stays low after a recovery. ADC SETUP PENDING: board power came back; the AD7606C is programmed again at the next OFF or INTERLOCK. Retried once a second.", ANA_I2C));
+    put("ANA_I2C_ERRORS", meta("", "ADC board I2C transfers that failed since boot."));
+    put("ANA_I2C_RECOVERIES", meta("", "ADC board I2C bus recoveries since boot: SCL pulses sent to free a stuck SDA."));
+    put("ANA_GPIO_APPLIED", bits_meta("ANA_GPIO_OUTPUTS value the TCA9555 has accepted. 0xFFFFFFFF while it does not answer.", ANA_GPIO_BITS));
     let mut loop_on = ranged(meta("", "Voltage loop on CM7. Off turns the buck outputs off. Boots Off; REGULATOR_STATE shows what CM7 is doing."), Some(0.), Some(1.));
     loop_on.value_list = vl(&[(0, "Off"), (1, "On")]);
     put("REGULATOR_ENABLE", loop_on);
@@ -855,6 +869,12 @@ fn operator(p: &Profile) -> Vec<Widget> {
         t(Comparator::Eq, 0., Role::Warn, "Not configured"),
         t(Comparator::Ge, 2., Role::Error, "Fault"),
     ]);
+    alarm(&mut alarms, "ANA_I2C_STATUS", "ADC board I2C", vec![
+        t(Comparator::Eq, 0., Role::Ok, "OK"),
+        t(Comparator::Eq, 2., Role::Warn, "TMP117"),
+        t(Comparator::Eq, 4., Role::Warn, "ADC setup pending"),
+        t(Comparator::Ge, 1., Role::Error, "Fault"),
+    ]);
     alarm(&mut alarms, "ADC_CAL_STATUS", "ADC calibration", vec![
         t(Comparator::Eq, 1., Role::Info, "Running"),
         t(Comparator::Eq, 3., Role::Warn, "Limits"),
@@ -1019,6 +1039,7 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
                     &[
                         ("DIG_OUTPUTS", "Digital outputs"),
                         ("ANA_GPIO_OUTPUTS", "ADC board outputs"),
+                        ("ANA_GPIO_APPLIED", "ADC board applied"),
                         ("DAC_SETPOINT[0]", "DAC 0 setpoint"),
                         ("DAC_SETPOINT[1]", "DAC 1 setpoint"),
                         ("DAC_SETPOINT[2]", "DAC 2 setpoint"),
@@ -1061,6 +1082,14 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
                     GAP,
                 ),
                 Block::sized(trend(p, "ANA_TEMPERATURE", "", 600., 1), qw, 80.),
+                Block::fit(state(p, "ANA_I2C_STATUS", "Board I2C", ANA_I2C), qw),
+                row(
+                    vec![
+                        Block::fit(readout(p, "ANA_I2C_ERRORS", "I2C errors", 0), qhalf),
+                        Block::fit(readout(p, "ANA_I2C_RECOVERIES", "Recoveries", 0), qhalf),
+                    ],
+                    GAP,
+                ),
             ],
             GAP,
         ),
@@ -1620,6 +1649,7 @@ const HEX: &[&str] = &[
     "DIG_OUTPUTS",
     "INTERLOCKS_MASK",
     "ANA_GPIO_OUTPUTS",
+    "ANA_GPIO_APPLIED",
     "ADC_ID",
     "ADC_CONFIG_DETAIL",
     "ADC_CHIP_STATUS",

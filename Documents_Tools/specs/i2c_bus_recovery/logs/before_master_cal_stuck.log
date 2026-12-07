@@ -1,0 +1,9 @@
+# master 8fc9dcf (2026-12-06): user holds SDA (PB7) to GND; command 10 (chip calibration). SDA low at start: IDR=0000c058
+trims before: 1 1 1 1 2 1 2 2 
+CONTROL OK OK 
+t=  3.4 s ADC_CAL_STATUS=1
+t=  4.7 s ADC_CAL_STATUS=1
+t=  6.0 s ADC_CAL_STATUS=1
+t=  7.2 s ADC_CAL_STATUS=1
+t=  8.5 s ADC_CAL_STATUS=3
+trims after:  4294967168 4294967168 4294967168 4294967168 4294967168 4294967168 4294967168 4294967168 

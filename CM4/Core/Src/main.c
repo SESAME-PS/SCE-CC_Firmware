@@ -415,6 +415,11 @@ int main(void)
   // wait for perephirals to properly start
   HAL_Delay(10);
 
+  // Free the I2C1 bus if a slave holds SDA low from a reset in the middle of
+  // a transfer (an MCU reset does not reset the ANA board slaves). Before
+  // initPMIC(), because the PMIC is on I2C1 too.
+  (void)ana_i2c_recover();
+
   initPMIC();
 
   HAL_Delay(10);

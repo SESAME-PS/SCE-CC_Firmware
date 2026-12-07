@@ -1,0 +1,18 @@
+# new build v2 (i2c/bus-recovery, 2026-12-06): bus stuck through an NRST reset (bootstuck.sh), then boot
+after bit-bang: IDR=0x0000c058 SCL(PB6)=1 SDA(PB7)=0
+CM4 halted
+IDR_AT_RESET
+0x58020410: 00000050 
+(IDR bit 6 = SCL, bit 7 = SDA; 0x50 = SCL high, SDA low)
+IDR=0000c0d8 WARNINGS=0 TEMP=27.06 CFG_STATUS=1 ADC_ID=50 CFG_COUNT=1 CAL_STATUS=0 I2C_STATUS=0 ERRORS=0 RECOVERIES=1 APPLIED=0x000005fe
+REG:R 11 i	0
+REG:R 29 f	2.706250e+01
+REG:R 44 i	1
+REG:R 46 i	50
+REG:R 60 i	1
+REG:R 61 i	0
+REG:R 65 i	0
+REG:R 66 i	0
+REG:R 67 i	1
+REG:R 68 i	1534
+	

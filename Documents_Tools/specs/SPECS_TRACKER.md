@@ -18,7 +18,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [dump_cable_stall](Done/dump_cable_stall/dump_cable_stall.md) | Done | 2026-12-05 | 2026-12-05 | No 60 s TCP stall after a cable pull during a log dump; dumps 8–68 × faster |
 | [adc_sdram_storage](adc_sdram_storage/adc_sdram_storage.md) | Active | 2026-12-02 | — (S2, S3 open) | Every ADC reading kept for 4.0 s in SDRAM |
 | [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
-| [i2c_bus_recovery](i2c_bus_recovery/i2c_bus_recovery.md) | Draft | 2026-12-03 | — | — |
+| [i2c_bus_recovery](i2c_bus_recovery/i2c_bus_recovery.md) | Closed | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
 | [machine_task](machine_task/machine_task.md) | Draft | 2026-12-03 | — | — |
 | [firmware_download](firmware_download/firmware_download.md) | Draft | 2026-12-04 | — | — |
@@ -30,6 +30,15 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
 
 ## Finished specs
+
+### i2c_bus_recovery — Closed 2026-12-06
+- **Brief:** recover the ANA board I2C1 bus at boot and at run time, report the I2C state, and program the AD7606C again after a board power loss.
+- **Benefits:**
+  - A slave-held SDA clears at once (master: about 5 s with no report); at boot it clears before the first transfer (1 recovery, 0 failed transfers).
+  - New registers `ANA_I2C_STATUS`, `_ERRORS`, `_RECOVERIES`, `ANA_GPIO_APPLIED` and `WARNINGS` bit 8 show the faults (master: `WARNINGS` 0).
+  - A calibration on a stuck bus ends with FAILED_I2C in less than 0.5 s and keeps the trims (master: DONE_LIMITS, all trims −128).
+  - After a board power loss, CM4 pulses ADC_RST and CM7 programs the AD7606C again (master: the chip stays at its power-on defaults).
+- **Open:** R8 in a running state (setup waits for OFF) is checked by code review only. The ANA Board task stack margin (23 % at N5) is not changed: +32 words proposed. The I2C warning latches (user rule); the operator Reset halts CM4 today (machine_task fault A, also on master).
 
 ### parameter_sets_qspi — Done 2026-12-04
 - **Brief:** keep the parameters in the external QSPI flash, not in the internal code flash. The user can select, save and load parameter sets.
@@ -104,7 +113,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **Brief:** continuous data streaming over UDP with the datastream library. S0 is done.
 
 ## Draft specs
-- **i2c_bus_recovery:** recover the ANA board I2C bus after a fault, and report the errors.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **machine_task:** a CM4 machine task and system commands (fault A).
 - **firmware_download:** firmware download over TCP port 2025.

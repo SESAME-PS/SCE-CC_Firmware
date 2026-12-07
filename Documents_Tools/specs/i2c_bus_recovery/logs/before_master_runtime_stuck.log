@@ -1,0 +1,13 @@
+# master 8fc9dcf: slave-held SDA (TCA9555) made at run time with stuck.sh run, 2026-12-06
+14:00:56.584 0 2.627344e+01 
+14:00:58.850 0 2.628125e+01 
+after bit-bang: IDR=0x0000c058 SCL(PB6)=1 SDA(PB7)=0
+pins back to I2C1, CM4 runs
+14:01:04.946 IDR=0000c058 (bit7 = SDA) 0 nan 
+14:01:07.636 IDR=0000c058 (bit7 = SDA) 0 nan 
+14:01:10.322 IDR=0000c0d8 (bit7 = SDA) 0 2.625781e+01 
+14:01:13.025 IDR=0000c0d8 (bit7 = SDA) 0 2.625000e+01 
+14:01:15.733 IDR=0000c0d8 (bit7 = SDA) 0 2.624219e+01 
+14:01:18.440 IDR=0000c0d8 (bit7 = SDA) 0 2.625000e+01 
+14:01:21.169 IDR=0000c0d8 (bit7 = SDA) 0 2.625781e+01 
+14:01:23.914 IDR=0000c0d8 (bit7 = SDA) 0 2.627344e+01 

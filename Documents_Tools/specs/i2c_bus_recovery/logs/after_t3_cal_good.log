@@ -1,0 +1,14 @@
+# new build v3 (2026-12-06): good bus; command 10 then command 11
+trims before: 1 1 1 1 2 1 2 2 
+CONTROL OK OK 
+t=  3.4 s ADC_CAL_STATUS=1
+t=  4.8 s ADC_CAL_STATUS=1
+t=  6.1 s ADC_CAL_STATUS=1
+t=  7.4 s ADC_CAL_STATUS=2
+trims after:  0 1 0 0 1 1 1 1 
+trims before: 0 1 0 0 1 1 1 1 
+CONTROL OK OK 
+t=  3.4 s ADC_CAL_STATUS=1
+t=  4.7 s ADC_CAL_STATUS=2
+trims after:  0 1 0 0 1 1 1 1 
+after: IDR=0000c0d8 WARNINGS=0 TEMP=28.09 CFG_STATUS=1 ADC_ID=50 CFG_COUNT=10 CAL_STATUS=2 I2C_STATUS=0 ERRORS=25 RECOVERIES=96 APPLIED=0x000005fe

@@ -90,7 +90,8 @@ typedef struct PACKED
     /** Completed configuration passes since boot; changes on every configure */
     uint32_t        ADC_CONFIG_COUNT;
     /** AD7606C calibration (command 10): 0 idle, 1 running, 2 done, 3 done
-     *  with some channels at a limit, 4 failed (configure), 5 failed (timeout).
+     *  with some channels at a limit, 4 failed (configure), 5 failed (timeout),
+     *  6 failed (I2C: the calibration switch did not reach the ANA board).
      *  Results are in the AD7606_OFFSET_TRIM / AD7606_GAIN_TRIM parameters. */
     uint32_t        ADC_CAL_STATUS;
     /** Parameter store, flash_store_status_t: 0 idle, 1 busy, 2 saved,
@@ -101,6 +102,17 @@ typedef struct PACKED
     uint32_t        PARAMS_SET_ACTIVE;
     /** Bit k set = parameter set k holds a valid stored copy. */
     uint32_t        PARAMS_SETS_VALID;
+    /** ANA board I2C1 state (ana_i2c_status_t): 0 OK, 1 expander does not
+     *  answer, 2 TMP117 does not answer, 3 bus stuck, 4 board power came back
+     *  and the AD7606C setup waits for OFF or INTERLOCK. */
+    uint32_t        ANA_I2C_STATUS;
+    /** ANA board I2C transfers that failed since boot. */
+    uint32_t        ANA_I2C_ERRORS;
+    /** ANA board I2C bus recoveries since boot (SCL pulses sent to free SDA). */
+    uint32_t        ANA_I2C_RECOVERIES;
+    /** ANA_GPIO_OUTPUTS value that the expander has accepted.
+     *  0xFFFFFFFF while the expander does not answer. */
+    uint32_t        ANA_GPIO_APPLIED;
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */
@@ -150,6 +162,6 @@ typedef struct PACKED
     uint32_t        PARAMS_SET;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    65
+#define DS_REGISTERS_READ_ONLY_COUNT    69
 
 #endif /* DS_REGISTER_NAMES_H_ */

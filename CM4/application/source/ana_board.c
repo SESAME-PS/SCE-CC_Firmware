@@ -18,12 +18,16 @@
 /* HAL / app includes. */
 #include "i2c.h"
 #include "application_config.h"
+#include "apptypes.h"
 #include "dsRegisters.h"
+#include "adc_cal.h"
 
 /* TCA9555 command bytes. Writing two data bytes after an even command byte
  * fills the port 0 / port 1 pair in one transaction. */
 #define TCA9555_REG_OUTPUT_PORT0    0x02u
 #define TCA9555_REG_CONFIG_PORT0    0x06u
+/* Direction register pair after a TCA9555 power-on: all pins inputs. */
+#define TCA9555_CONFIG_POWER_ON     0xFFFFu
 
 /* TMP117 registers. */
 #define TMP117_REG_TEMPERATURE      0x00u
@@ -33,17 +37,182 @@
 
 #define ANA_I2C_TIMEOUT_MS          10u
 
+/* I2C1 pins (CubeMX: PB6 SCL, PB7 SDA, AF4 open-drain). */
+#define ANA_I2C_PORT                GPIOB
+#define ANA_I2C_SCL_PIN             GPIO_PIN_6
+#define ANA_I2C_SDA_PIN             GPIO_PIN_7
+#define ANA_I2C_SCL_POS             6u
+#define ANA_I2C_SDA_POS             7u
+/* Half of one recovery clock period: about 100 kHz. */
+#define ANA_I2C_HALF_PERIOD_US      5u
+/* A slave can hold SDA for at most 8 data bits and one ACK bit. */
+#define ANA_I2C_RECOVERY_PULSES     9u
+
+/* ADC_RST high time of the reset pulse after a board power loss. Two ticks,
+ * so that it is at least 1 ms (a full AD7606C reset needs more than 3 us). */
+#define ANA_ADC_RESET_TICKS         2u
+
 TaskHandle_t xCreatedAnaBoardTask;
 
+/* I2C state. Written by main() before the scheduler, then only by the ANA
+ * board task; other tasks read the registers. */
+static uint32_t m_errors        = 0u;
+static uint32_t m_recoveries    = 0u;
+static uint32_t m_status        = (uint32_t)ana_i2c_status_OK;
+
+/* ANA board task state. Static, not on the task stack: the stack is small
+ * (machine_task.md section 1.1), and the HAL I2C calls use most of it. */
+static struct
+{
+    bool        expander_ok;        /* the expander has the requested outputs */
+    bool        tmp117_ok;          /* the last TMP117 read passed */
+    bool        bus_stuck;          /* SDA or SCL stayed low after a recovery */
+    bool        i2c_fault;          /* the last attempt failed: rate-limited retries */
+    bool        adc_setup_pending;  /* R8: board power came back, CM7 configure to send */
+    uint16_t    outputs_applied;    /* what the expander accepted */
+    uint16_t    config;             /* the last read of the expander direction registers */
+    uint32_t    temperature_tick;
+    uint32_t    retry_tick;
+} m_task;
+
 static void prvAnaBoardTask(void *pvParameters);
+
+/* ------------------------------------------------------------------------ */
+/* Bus recovery                                                              */
+
+/* Busy wait on the cycle counter. Works before the scheduler starts.
+ * The loop count is a second limit: each pass takes at least one cycle, so
+ * the wait also ends if the counter stops (for example, a debugger that
+ * disconnects can clear TRCENA). */
+static void ana_i2c_delay_us(uint32_t us)
+{
+    const uint32_t cycles = (SystemCoreClock / 1000000u) * us;
+
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CTRL        |= DWT_CTRL_CYCCNTENA_Msk;
+    const uint32_t start = DWT->CYCCNT;
+    for (volatile uint32_t pass = 0u; (pass < cycles) && ((DWT->CYCCNT - start) < cycles); pass++)
+    {
+        ;
+    }
+}
+
+static bool ana_i2c_scl_high(void)
+{
+    return (ANA_I2C_PORT->IDR & ANA_I2C_SCL_PIN) != 0u;
+}
+
+static bool ana_i2c_sda_high(void)
+{
+    return (ANA_I2C_PORT->IDR & ANA_I2C_SDA_PIN) != 0u;
+}
+
+/* Drive one pin low (true) or release it to the pull-up (false). */
+static void ana_i2c_pin_low(uint32_t pin, bool low)
+{
+    ANA_I2C_PORT->BSRR = low ? (pin << 16) : pin;
+}
+
+/* Set the MODER field of both pins: 1 = output, 2 = alternate function. */
+static void ana_i2c_pins_mode(uint32_t mode)
+{
+    uint32_t moder = ANA_I2C_PORT->MODER;
+
+    moder &= ~((3u << (2u * ANA_I2C_SCL_POS)) | (3u << (2u * ANA_I2C_SDA_POS)));
+    moder |=  (mode << (2u * ANA_I2C_SCL_POS)) | (mode << (2u * ANA_I2C_SDA_POS));
+    ANA_I2C_PORT->MODER = moder;
+}
+
+bool ana_i2c_recover(void)
+{
+    // Stop the peripheral, so that it does not see the pulses as bus traffic.
+    __HAL_I2C_DISABLE(&hi2c1);
+
+    // Both pins released (output data high), then open-drain GPIO outputs.
+    // OTYPER is already open-drain from the AF_OD setting; set it again to
+    // be sure that the pins never drive high.
+    ANA_I2C_PORT->BSRR    = ANA_I2C_SCL_PIN | ANA_I2C_SDA_PIN;
+    ANA_I2C_PORT->OTYPER |= ANA_I2C_SCL_PIN | ANA_I2C_SDA_PIN;
+    ana_i2c_pins_mode(1u);
+    ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+
+    // A line is low with no transfer: a slave holds the bus. Clock it out.
+    // If SCL itself is held low, the master cannot fix it: skip the pulses.
+    if (ana_i2c_scl_high() && !ana_i2c_sda_high())
+    {
+        m_recoveries++;
+
+        // Up to 9 clock pulses, until the slave releases SDA.
+        for (uint32_t pulse = 0u; (pulse < ANA_I2C_RECOVERY_PULSES) && !ana_i2c_sda_high(); pulse++)
+        {
+            ana_i2c_pin_low(ANA_I2C_SCL_PIN, true);
+            ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+            ana_i2c_pin_low(ANA_I2C_SCL_PIN, false);
+            ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+        }
+
+        // STOP: SDA low while SCL is low, SCL high, then SDA high.
+        ana_i2c_pin_low(ANA_I2C_SCL_PIN, true);
+        ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+        ana_i2c_pin_low(ANA_I2C_SDA_PIN, true);
+        ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+        ana_i2c_pin_low(ANA_I2C_SCL_PIN, false);
+        ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+        ana_i2c_pin_low(ANA_I2C_SDA_PIN, false);
+        ana_i2c_delay_us(ANA_I2C_HALF_PERIOD_US);
+    }
+    else if (!ana_i2c_scl_high())
+    {
+        // SCL held low: count the attempt, nothing else is possible.
+        m_recoveries++;
+    }
+
+    const bool bus_free = ana_i2c_scl_high() && ana_i2c_sda_high();
+
+    // Pins back to I2C1. Then a peripheral reset clears any half-done state.
+    // HAL_I2C_Init() programs the same settings again; it does not call the
+    // MSP init because the handle is not in the RESET state. The analog
+    // filter on and digital filter 0 are the reset values (as MX_I2C1_Init).
+    ana_i2c_pins_mode(2u);
+    __HAL_RCC_I2C1_FORCE_RESET();
+    __HAL_RCC_I2C1_RELEASE_RESET();
+    hi2c1.Lock  = HAL_UNLOCKED;
+    hi2c1.State = HAL_I2C_STATE_READY;
+    (void)HAL_I2C_Init(&hi2c1);
+
+    return bus_free;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Devices                                                                   */
 
 static bool tca9555_write_pair(uint8_t command, uint16_t value)
 {
     uint8_t data[2] = { (uint8_t)(value & 0xFFu), (uint8_t)(value >> 8) };
 
-    return HAL_I2C_Mem_Write(&hi2c1, (uint16_t)(ANA_TCA9555_ADDRESS << 1), command,
-                             I2C_MEMADD_SIZE_8BIT, data, sizeof(data),
-                             ANA_I2C_TIMEOUT_MS) == HAL_OK;
+    if (HAL_I2C_Mem_Write(&hi2c1, (uint16_t)(ANA_TCA9555_ADDRESS << 1), command,
+                          I2C_MEMADD_SIZE_8BIT, data, sizeof(data),
+                          ANA_I2C_TIMEOUT_MS) != HAL_OK)
+    {
+        m_errors++;
+        return false;
+    }
+    return true;
+}
+
+static bool tca9555_read_pair(uint8_t command, uint16_t *value)
+{
+    uint8_t data[2];
+
+    if (HAL_I2C_Mem_Read(&hi2c1, (uint16_t)(ANA_TCA9555_ADDRESS << 1), command,
+                         I2C_MEMADD_SIZE_8BIT, data, sizeof(data),
+                         ANA_I2C_TIMEOUT_MS) != HAL_OK)
+    {
+        m_errors++;
+        return false;
+    }
+    *value = (uint16_t)(data[0] | ((uint16_t)data[1] << 8));
+    return true;
 }
 
 /*
@@ -58,28 +227,41 @@ static bool tca9555_configure(uint16_t outputs)
 }
 
 /*
- * Read the TMP117 in degrees C. Returns NAN if the read failed or no
- * conversion has completed yet.
+ * Read the TMP117 in degrees C into *degc. Returns false if the transfer
+ * failed. *degc is NAN if the transfer failed or no conversion has completed.
  */
-static float tmp117_read_temperature(void)
+static bool tmp117_read_temperature(float *degc)
 {
     uint8_t data[2];
 
+    *degc = NAN;
     if (HAL_I2C_Mem_Read(&hi2c1, (uint16_t)(ANA_TMP117_ADDRESS << 1), TMP117_REG_TEMPERATURE,
                          I2C_MEMADD_SIZE_8BIT, data, sizeof(data),
                          ANA_I2C_TIMEOUT_MS) != HAL_OK)
     {
-        return NAN;
+        m_errors++;
+        return false;
     }
 
     int16_t raw = (int16_t)(((uint16_t)data[0] << 8) | data[1]);
 
-    if (raw == TMP117_TEMPERATURE_RESET)
+    if (raw != TMP117_TEMPERATURE_RESET)
     {
-        return NAN;
+        *degc = (float)raw * TMP117_DEGC_PER_LSB;
     }
+    return true;
+}
 
-    return (float)raw * TMP117_DEGC_PER_LSB;
+/* Expander configured with ADC_RST set, 1 ms, then ADC_RST clear. Blocking
+ * HAL delay: before the scheduler only. */
+static bool ana_board_boot_reset_pulse(void)
+{
+    if (!tca9555_configure((uint16_t)(ANA_GPIO_OUTPUTS_DEFAULT | ANA_GPIO_ADC_RST)))
+    {
+        return false;
+    }
+    HAL_Delay(1);
+    return tca9555_write_pair(TCA9555_REG_OUTPUT_PORT0, (uint16_t)ANA_GPIO_OUTPUTS_DEFAULT);
 }
 
 void ana_board_init(void)
@@ -90,13 +272,38 @@ void ana_board_init(void)
      * state. One I2C transfer of high time is ~0.1 ms plus the 1 ms delay, far
      * past the 3 us that separates a full reset from a partial one. CM7 starts
      * register access tens of milliseconds later, well after the chip's
-     * device-setup time.
-     *
-     * Results deliberately not acted on here: if the board is absent or a write
-     * fails, the task retries the full configuration on its first pass. */
-    (void)tca9555_configure((uint16_t)(ANA_GPIO_OUTPUTS_DEFAULT | ANA_GPIO_ADC_RST));
-    HAL_Delay(1);
-    (void)tca9555_write_pair(TCA9555_REG_OUTPUT_PORT0, (uint16_t)ANA_GPIO_OUTPUTS_DEFAULT);
+     * device-setup time. */
+    bool ok = ana_board_boot_reset_pulse();
+
+    // R5: a failed pulse gets one bus recovery and one more try. If it still
+    // fails, the boot continues: the warning shows it, and the task configures
+    // the expander (and does the ADC setup, R8) when the board answers.
+    if (!ok)
+    {
+        (void)ana_i2c_recover();
+        ok = ana_board_boot_reset_pulse();
+    }
+    m_status = ok ? (uint32_t)ana_i2c_status_OK : (uint32_t)ana_i2c_status_EXPANDER;
+}
+
+uint32_t ana_board_boot_warnings(void)
+{
+    return (m_status != (uint32_t)ana_i2c_status_OK) ? ANA_I2C_WARNING_BIT : NO_WARNINGS;
+}
+
+uint32_t ana_board_i2c_status(void)
+{
+    return m_status;
+}
+
+uint32_t ana_board_i2c_errors(void)
+{
+    return m_errors;
+}
+
+uint32_t ana_board_i2c_recoveries(void)
+{
+    return m_recoveries;
 }
 
 void task_app_ana_board_create(void)
@@ -111,46 +318,203 @@ void task_app_ana_board_create(void)
     }
 }
 
+/* ------------------------------------------------------------------------ */
+/* Task                                                                      */
+
+/*
+ * The expander does not have its outputs configured: the first pass, or a
+ * transfer failed. Read the direction register first: the power-on value
+ * means that the board lost power (R8). Then the AD7606C also lost its setup:
+ * pulse ADC_RST and mark the CM7 configure as pending.
+ * Returns true if the expander is configured to `outputs`.
+ */
+static inline __attribute__((always_inline)) bool ana_board_expander_restore(uint16_t outputs)
+{
+    uint16_t config;
+
+    if (!tca9555_read_pair(TCA9555_REG_CONFIG_PORT0, &config))
+    {
+        return false;
+    }
+
+    // Still configured (a bus fault, no power loss): only write it again.
+    if (config != TCA9555_CONFIG_POWER_ON)
+    {
+        return tca9555_configure(outputs);
+    }
+
+    // Board power came back: ADC_RST high for at least 1 ms, then low.
+    if (!tca9555_configure((uint16_t)(outputs | ANA_GPIO_ADC_RST)))
+    {
+        return false;
+    }
+    vTaskDelay(ANA_ADC_RESET_TICKS);
+    if (!tca9555_write_pair(TCA9555_REG_OUTPUT_PORT0, outputs))
+    {
+        return false;
+    }
+    m_task.adc_setup_pending = true;
+    return true;
+}
+
+/* Publish the I2C state to the registers. The warning bit latches: the task
+ * only sets it. Only the operator Reset clears it (supervisorResetAction());
+ * the next pass sets it again if the fault is still there. */
+static void ana_board_publish(uint32_t applied)
+{
+    REGS.byName.ANA_I2C_STATUS     = m_status;
+    REGS.byName.ANA_I2C_ERRORS     = m_errors;
+    REGS.byName.ANA_I2C_RECOVERIES = m_recoveries;
+    REGS.byName.ANA_GPIO_APPLIED   = applied;
+
+    // Set only, never clear: the status register shows the present state.
+    if (m_status != (uint32_t)ana_i2c_status_OK)
+    {
+        taskENTER_CRITICAL();
+        REGS.byName.WARNINGS |= ANA_I2C_WARNING_BIT;
+        taskEXIT_CRITICAL();
+    }
+}
+
 static void prvAnaBoardTask(void *pvParameters)
 {
     (void)pvParameters;
 
     const uint32_t temperature_every = ANA_BOARD_TEMPERATURE_PERIOD_MS / ANA_BOARD_POLL_PERIOD_MS;
+    const uint32_t retry_every       = ANA_I2C_RETRY_PERIOD_MS / ANA_BOARD_POLL_PERIOD_MS;
 
-    /* Assume nothing about what init achieved: configure on the first pass. */
-    bool        expander_ok      = false;
-    uint16_t    outputs_applied  = 0;
-    uint32_t    temperature_tick = temperature_every;   /* read on the first pass */
+    /* Assume nothing about what init achieved: configure on the first pass.
+     * Read the temperature on the first pass. */
+    m_task.expander_ok      = false;
+    m_task.tmp117_ok        = true;
+    m_task.temperature_tick = temperature_every;
 
     for (;;)
     {
         /* Single 32-bit read; the datastream task is the only other writer. */
         uint16_t outputs = (uint16_t)(REGS.byName.ANA_GPIO_OUTPUTS & ANA_GPIO_OUTPUTS_MASK);
 
-        if (!expander_ok)
+        if (m_task.temperature_tick < temperature_every)
         {
-            /* First pass, or the last transfer failed: the expander may have
-             * been reset or never configured, so rewrite direction as well. */
-            expander_ok = tca9555_configure(outputs);
-            if (expander_ok)
-            {
-                outputs_applied = outputs;
-            }
+            m_task.temperature_tick++;
         }
-        else if (outputs != outputs_applied)
+
+        // While the I2C is not OK, use the bus only once per retry period
+        // (IB2), so a missing or stuck board does not keep the bus busy.
+        bool attempt = true;
+        if (m_task.i2c_fault)
         {
-            expander_ok = tca9555_write_pair(TCA9555_REG_OUTPUT_PORT0, outputs);
-            if (expander_ok)
+            attempt = (++m_task.retry_tick >= retry_every);
+        }
+
+        if (attempt)
+        {
+            // R2: a failed transfer before: free the bus, then try again.
+            if (m_task.i2c_fault)
             {
-                outputs_applied = outputs;
+                m_task.retry_tick = 0;
+                m_task.bus_stuck  = !ana_i2c_recover();
+            }
+
+            if (m_task.bus_stuck)
+            {
+                // No transfer can pass while a line is held low.
+                m_task.expander_ok = false;
+                m_task.tmp117_ok   = false;
+                REGS.byName.ANA_TEMPERATURE = NAN;
+            }
+            else
+            {
+                if (!m_task.expander_ok)
+                {
+                    // First pass, or the last transfer failed: the expander may
+                    // have lost power or never been configured.
+                    m_task.expander_ok = ana_board_expander_restore(outputs);
+                    if (m_task.expander_ok)
+                    {
+                        m_task.outputs_applied = outputs;
+                    }
+                }
+                else if (outputs != m_task.outputs_applied)
+                {
+                    m_task.expander_ok = tca9555_write_pair(TCA9555_REG_OUTPUT_PORT0, outputs);
+                    if (m_task.expander_ok)
+                    {
+                        m_task.outputs_applied = outputs;
+                    }
+                }
+
+                // Temperature once a second, or at each retry while in fault.
+                if (m_task.temperature_tick >= temperature_every)
+                {
+                    float degc;
+                    m_task.temperature_tick = 0;
+
+                    // Also check the expander once a second: it gets a write
+                    // only when the outputs change, so a lost board is not seen
+                    // otherwise. A failed read, or the direction registers not
+                    // at "all outputs" (a power-on reset), sends the next pass
+                    // to the restore path above (R8).
+                    if (m_task.expander_ok &&
+                        (!tca9555_read_pair(TCA9555_REG_CONFIG_PORT0, &m_task.config) ||
+                         (m_task.config != 0x0000u)))
+                    {
+                        m_task.expander_ok = false;
+                    }
+                    m_task.tmp117_ok = tmp117_read_temperature(&degc);
+                    REGS.byName.ANA_TEMPERATURE = degc;
+                }
+            }
+
+            // A failed device makes the next attempts rate-limited. A failed
+            // TMP117 alone does not: it is read once a second only, and the
+            // expander must follow ANA_GPIO_OUTPUTS without delay.
+            const bool fault = m_task.bus_stuck || !m_task.expander_ok ||
+                               (!m_task.tmp117_ok && !(ana_i2c_scl_high() && ana_i2c_sda_high()));
+
+            // A new fault: recover at the next pass, not one period later.
+            if (fault && !m_task.i2c_fault)
+            {
+                m_task.retry_tick = retry_every - 1u;
+            }
+            m_task.i2c_fault = fault;
+        }
+
+        // R8: send the AD7606C configure only while the supply cannot run
+        // (CM7 stops the voltage loop during a configure). The calibration
+        // task sends it; it refuses while a calibration runs.
+        if (m_task.adc_setup_pending && m_task.expander_ok &&
+            ((REGS.byName.MACHINE_STATE == machine_state_OFF) ||
+             (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK)))
+        {
+            if (adc_cal_request_setup())
+            {
+                m_task.adc_setup_pending = false;
             }
         }
 
-        if (++temperature_tick >= temperature_every)
+        // One status, the most serious first.
+        if (m_task.bus_stuck)
         {
-            temperature_tick = 0;
-            REGS.byName.ANA_TEMPERATURE = tmp117_read_temperature();
+            m_status = (uint32_t)ana_i2c_status_BUS_STUCK;
         }
+        else if (!m_task.expander_ok)
+        {
+            m_status = (uint32_t)ana_i2c_status_EXPANDER;
+        }
+        else if (m_task.adc_setup_pending)
+        {
+            m_status = (uint32_t)ana_i2c_status_ADC_SETUP_PENDING;
+        }
+        else if (!m_task.tmp117_ok)
+        {
+            m_status = (uint32_t)ana_i2c_status_TMP117;
+        }
+        else
+        {
+            m_status = (uint32_t)ana_i2c_status_OK;
+        }
+        ana_board_publish(m_task.expander_ok ? (uint32_t)m_task.outputs_applied : ANA_GPIO_APPLIED_NONE);
 
         /* Plain delay: INCLUDE_xTaskDelayUntil is off, and a little drift in a
          * housekeeping poll does not matter. */

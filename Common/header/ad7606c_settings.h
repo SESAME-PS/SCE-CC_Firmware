@@ -256,6 +256,8 @@ typedef enum
                                            clipped, or could not be measured */
     adc_cal_status_FAILED_CONFIG  = 4,  /* a chip configure pass did not verify */
     adc_cal_status_FAILED_TIMEOUT = 5,  /* a configure request was not handled */
+    adc_cal_status_FAILED_I2C     = 6,  /* the ANA board expander did not apply the
+                                           calibration switch (I2C fault) */
     adc_cal_status_dummy          = 0x7FFFFFFF
 } adc_cal_status_t;
 
@@ -269,6 +271,7 @@ static inline const char *adc_cal_status_string(uint32_t status)
         case adc_cal_status_DONE_LIMITS:    return "DONE (LIMITS)";
         case adc_cal_status_FAILED_CONFIG:  return "FAILED (CONFIGURE)";
         case adc_cal_status_FAILED_TIMEOUT: return "FAILED (TIMEOUT)";
+        case adc_cal_status_FAILED_I2C:     return "FAILED (I2C)";
         default:                            return "UNKNOWN";
     }
 }

@@ -171,6 +171,7 @@ typedef enum
 #define PARAMS_RESTORED_WARNING_BIT     (uint32_t)(1 << 5)  // a stored copy was damaged or rejected; an older good copy (or the defaults) was used
 #define PARAMS_DEFAULTS_WARNING_BIT     (uint32_t)(1 << 6)  // no usable stored parameters; running on defaults
 #define PARAMS_STORE_FAULT_WARNING_BIT  (uint32_t)(1 << 7)  // the QSPI flash failed (absent, wrong ID, write or verify error)
+#define ANA_I2C_WARNING_BIT             (uint32_t)(1 << 8)  // ANA board I2C was not OK (ANA_I2C_STATUS not 0); latched: only Reset clears it
 
 // Power supply status bits
 #define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)
@@ -245,7 +246,8 @@ typedef enum
 typedef enum
 {
     adc_cal_message_CHIP        ,   // AD7606C offset/gain trims (system command 10)
-    adc_cal_message_FIRMWARE        // firmware ADC_OFFSET/ADC_GAIN fine calibration (system command 11)
+    adc_cal_message_FIRMWARE    ,   // firmware ADC_OFFSET/ADC_GAIN fine calibration (system command 11)
+    adc_cal_message_ADC_SETUP       // program the AD7606C again after an ANA board power loss (no calibration)
 } adc_cal_message_t;
 // message size
 #define xadc_cal_message_SIZE   ( sizeof(adc_cal_message_t) )

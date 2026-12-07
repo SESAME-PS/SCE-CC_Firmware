@@ -269,12 +269,19 @@ void dsInitializeRegisters(ds_registers_t * regList)
 
     // Starts with whatever the parameter boot load has to report (restored an
     // older record / running on defaults); Reset clears it like any warning.
-    regList->byName.WARNINGS                           = NO_WARNINGS | flash_store_boot_warnings();
+    regList->byName.WARNINGS                           = NO_WARNINGS | flash_store_boot_warnings() |
+                                                         ana_board_boot_warnings();
 
     // ADC board: expander outputs start at the state ana_board_init() drove at
     // boot, and the temperature reads NaN until the TMP117 first answers.
     regList->byName.ANA_GPIO_OUTPUTS                   = ANA_GPIO_OUTPUTS_DEFAULT;
     regList->byName.ANA_TEMPERATURE                    = NAN;
+    // ANA board I2C: the boot result of ana_board_init(). Nothing is applied
+    // until the task has configured the expander on its first pass.
+    regList->byName.ANA_I2C_STATUS                     = ana_board_i2c_status();
+    regList->byName.ANA_I2C_ERRORS                     = ana_board_i2c_errors();
+    regList->byName.ANA_I2C_RECOVERIES                 = ana_board_i2c_recoveries();
+    regList->byName.ANA_GPIO_APPLIED                   = ANA_GPIO_APPLIED_NONE;
 
     // The voltage loop starts off; the operator turns it on.
     regList->byName.REGULATOR_ENABLE                   = 0;

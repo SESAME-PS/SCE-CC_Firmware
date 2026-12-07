@@ -1,0 +1,4 @@
+# REGRESSION B2 (2026-12-07), build v4 = commit 6f59f4f, after the last board reset: ping -c 100 -i 0.2 10.1.22.208
+--- 10.1.22.208 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 20587ms
+rtt min/avg/max/mdev = 0.372/0.475/0.676/0.073 ms

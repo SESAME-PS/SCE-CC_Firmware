@@ -25,6 +25,8 @@
  *   ANA_GPIO_ADC_CAL_2V5_GND picks GND (set) or the reference (clear), whose
  *   value is the ADC_CAL_REFERENCE parameter. They are switched through the
  *   ANA_GPIO_OUTPUTS register, which the ADC board task applies within 100 ms.
+ *   The run waits until ANA_GPIO_APPLIED shows the new value. If the expander
+ *   does not accept it (I2C fault), the run stops with FAILED_I2C.
  *
  * THE FIRMWARE CORRECTION
  *   CM4 and CM7 both read  volts = (raw_volts - ADC_OFFSET) * ADC_GAIN,  from
@@ -67,6 +69,8 @@
 #define CAL_WINDOWS             16u     /* ring passes averaged per measurement (16 x 500 rows) */
 #define CAL_SWITCH_MS           300u    /* ADC board task apply (100 ms) + first settling */
 #define CAL_CONFIG_TIMEOUT_MS   1000u   /* for CM7 to handle one configure pass */
+#define CAL_APPLY_TIMEOUT_MS    500u    /* for the expander to accept a source switch */
+#define CAL_APPLY_POLL_MS       10u
 #define SETTLE_PERIOD_MS        50u     /* settling checks no closer than this */
 #define SETTLE_COUNTS           0.25f   /* a check agrees: no channel moved more than this */
 #define SETTLE_AGREEMENTS       2u      /* consecutive agreeing checks that mean settled */
@@ -148,8 +152,12 @@ static void wait_settled(void)
     m_limited = true;   // measured anyway, but say it was still moving
 }
 
-/* Calibration source on or off, and which input. Waits for it to settle. */
-static void select_source(bool on, bool gnd)
+/*
+ * Calibration source on or off, and which input. Waits until the expander has
+ * accepted it (R4), then for the inputs to settle. Returns false if the
+ * expander did not accept it within CAL_APPLY_TIMEOUT_MS.
+ */
+static bool select_source(bool on, bool gnd)
 {
     uint32_t v = REGS.byName.ANA_GPIO_OUTPUTS;
 
@@ -158,11 +166,24 @@ static void select_source(bool on, bool gnd)
     v = gnd ? (v | ANA_GPIO_ADC_CAL_2V5_GND) : (v & ~ANA_GPIO_ADC_CAL_2V5_GND);
     REGS.byName.ANA_GPIO_OUTPUTS = v;
 
+    // The ANA board task publishes what the expander accepted. Until it
+    // equals the request, the inputs are not switched.
+    const TickType_t start = xTaskGetTickCount();
+    while (REGS.byName.ANA_GPIO_APPLIED != (v & ANA_GPIO_OUTPUTS_MASK))
+    {
+        if ((xTaskGetTickCount() - start) >= pdMS_TO_TICKS(CAL_APPLY_TIMEOUT_MS))
+        {
+            return false;
+        }
+        vTaskDelay(pdMS_TO_TICKS(CAL_APPLY_POLL_MS));
+    }
+
     vTaskDelay(pdMS_TO_TICKS(CAL_SWITCH_MS));
     if (on)
     {
         wait_settled();
     }
+    return true;
 }
 
 /* Measure all channels, from a ring that holds only samples taken after the
@@ -497,6 +518,13 @@ static adc_cal_status_t run_chip(void)
 {
     adc_cal_status_t result;
 
+    // 1. Offset on GND. A switch that does not reach the board stops the run
+    // before anything is changed (R4).
+    if (!select_source(true, true))
+    {
+        return adc_cal_status_FAILED_I2C;
+    }
+
     // New trims invalidate the firmware residual: back to 0/1 until the
     // firmware mode measures it again. The supervisor pushes these to CM7 at
     // its next poll. (Measurements here are raw and do not see them.)
@@ -505,23 +533,26 @@ static adc_cal_status_t run_chip(void)
         PARS.byName.ADC_OFFSET[ch] = 0.0f;
         PARS.byName.ADC_GAIN[ch]   = 1.0f;
     }
-
-    // 1. Offset on GND.
-    select_source(true, true);
     if ((result = correct_offsets()) != adc_cal_status_DONE)
     {
         return result;
     }
 
     // 2. Gain on the reference.
-    select_source(true, false);
+    if (!select_source(true, false))
+    {
+        return adc_cal_status_FAILED_I2C;
+    }
     if ((result = correct_gains()) != adc_cal_status_DONE)
     {
         return result;
     }
 
     // 3. A gain-trim change can move the offset: correct it once more.
-    select_source(true, true);
+    if (!select_source(true, true))
+    {
+        return adc_cal_status_FAILED_I2C;
+    }
     if ((result = correct_offsets()) != adc_cal_status_DONE)
     {
         return result;
@@ -544,14 +575,21 @@ static adc_cal_status_t run_firmware(void)
     const float reference = PARS.byName.ADC_CAL_REFERENCE;
 
     // Raw volts on GND, then on the reference, at each channel's range.
-    select_source(true, true);
+    // No switch, no measurement: nothing is written.
+    if (!select_source(true, true))
+    {
+        return adc_cal_status_FAILED_I2C;
+    }
     measure();
     for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
     {
         v_gnd[ch] = m_counts[ch] * ad7606c_volts_per_lsb(range_of(ch));
     }
 
-    select_source(true, false);
+    if (!select_source(true, false))
+    {
+        return adc_cal_status_FAILED_I2C;
+    }
     measure();
     for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
     {
@@ -601,6 +639,15 @@ static void prvAdcCalTask(void *pvParameters)
     {
         // wait for a command message
         xTaskMessageWait(&(message.xReceived_message));
+
+        // R8: program the chip again after an ANA board power loss. Not a
+        // calibration: ADC_CAL_STATUS, the trims and the inputs stay as they are.
+        if (message.Received_message == adc_cal_message_ADC_SETUP)
+        {
+            (void)apply();
+            m_running = false;
+            continue;
+        }
 
         // Save what the run may change, so it can be put back afterwards.
         m_limited   = false;
@@ -669,6 +716,22 @@ bool adc_cal_start(adc_cal_message_t message)
     set_status(adc_cal_status_RUNNING);
     // notify functions with overwrite, this way this notification has superiority over others
     (void)xTaskNotify(xCreatedAdcCalTask, message, eSetValueWithOverwrite);
+    return true;
+}
+
+bool adc_cal_request_setup(void)
+{
+    // Refused while a calibration runs; the caller tries again later.
+    bool claimed;
+    taskENTER_CRITICAL();
+    claimed   = !m_running;
+    m_running = true;
+    taskEXIT_CRITICAL();
+    if (!claimed)
+    {
+        return false;
+    }
+    (void)xTaskNotify(xCreatedAdcCalTask, adc_cal_message_ADC_SETUP, eSetValueWithOverwrite);
     return true;
 }
 

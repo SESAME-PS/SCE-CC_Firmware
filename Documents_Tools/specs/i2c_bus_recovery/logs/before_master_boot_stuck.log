@@ -1,0 +1,10 @@
+# master 8fc9dcf: slave-held SDA (TCA9555) made with CM4 halted, then MCU reset (stuck.sh reset), 2026-12-06
+after bit-bang: IDR=0x0000c058 SCL(PB6)=1 SDA(PB7)=0
+MCU reset
+after boot: IDR=0000c0d8 I2C1_ISR=00000001
+REG:R 11 i	0
+REG:R 29 f	2.623438e+01
+REG:R 44 i	1
+REG:R 46 i	50
+REG:R 60 i	1
+REG:R 61 i	0

@@ -1,0 +1,20 @@
+# build v4 (2026-12-07): warning latch. Slave-held SDA at run time (stuck.sh run), then the operator Reset (SYS:COM 5)
+start:        IDR=0000c0d8 WARNINGS=0 I2C_STATUS=0 ERRORS=0 RECOVERIES=0 APPLIED=0x000005fe
+after bit-bang: IDR=0x0000c058 SCL(PB6)=1 SDA(PB7)=0
+pins back to I2C1, CM4 runs
+after fault:  IDR=0000c0d8 WARNINGS=256 I2C_STATUS=0 ERRORS=2 RECOVERIES=1 APPLIED=0x000005fe
+5 s later:    IDR=0000c0d8 WARNINGS=256 I2C_STATUS=0 ERRORS=2 RECOVERIES=1 APPLIED=0x000005fe
+CONTROL OK SYS:COM 5 
+after Reset:  IDR=0000c0d8 WARNINGS=256 I2C_STATUS=0 ERRORS=2 RECOVERIES=1 APPLIED=0x000005fe
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/bus-recovery-9cfdee/Documents_Tools/specs/i2c_bus_recovery/con.py", line 35, in <module>
+    os.write(fd, bytes([ch])); time.sleep(0.01)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+after Reset (2nd send): IDR=0000c0d8 WARNINGS=256 I2C_STATUS=0 ERRORS=2 RECOVERIES=1 APPLIED=0x000005fe
+3 s later:              IDR=0000c0d8 WARNINGS=256 I2C_STATUS=0 ERRORS=2 RECOVERIES=1 APPLIED=0x000005fe
+# Result: the warning bit latches (256 after the recovery, status 0). SYS:COM 5 (Reset) halted CM4:
+# vAssertCalled from xTaskGenericNotify, because xCreatedMachineTask is NULL (the machine task is not
+# created). This is fault A of the draft spec machine_task.md and is on master too. So Reset cannot
+# be checked on this firmware. The board was reset with STM32_Programmer_CLI afterwards.

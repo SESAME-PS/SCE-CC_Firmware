@@ -1,0 +1,9 @@
+# new build v3 (2026-12-06): SDA still on GND; command 10 sent, then ADC_CAL_STATUS read over SWD
+t=0.01 s CAL_STATUS=6
+t=0.42 s CAL_STATUS=1
+t=0.83 s CAL_STATUS=6
+t=1.23 s CAL_STATUS=6
+t=1.66 s CAL_STATUS=6
+t=2.06 s CAL_STATUS=6
+t=2.47 s CAL_STATUS=6
+t=2.87 s CAL_STATUS=6

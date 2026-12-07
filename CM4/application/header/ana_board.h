@@ -14,6 +14,7 @@
 #ifndef ANA_BOARD_H_
 #define ANA_BOARD_H_
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <FreeRTOS.h>
@@ -61,13 +62,50 @@
 #define ANA_BOARD_POLL_PERIOD_MS        100u
 #define ANA_BOARD_TEMPERATURE_PERIOD_MS 1000u
 
+/* Run-time bus recovery and retry: at most once in this period while the
+ * ANA board I2C is not OK (decision IB2). */
+#define ANA_I2C_RETRY_PERIOD_MS         1000u
+
+/* ANA_GPIO_APPLIED while the expander does not answer: outside the 16 bits. */
+#define ANA_GPIO_APPLIED_NONE           0xFFFFFFFFu
+
+/* ANA board I2C state, in the ANA_I2C_STATUS register. */
+typedef enum
+{
+    ana_i2c_status_OK                = 0,
+    ana_i2c_status_EXPANDER          = 1,   /* the TCA9555 does not answer (board absent or unpowered) */
+    ana_i2c_status_TMP117            = 2,   /* the TMP117 does not answer; the expander is OK */
+    ana_i2c_status_BUS_STUCK         = 3,   /* SDA or SCL stays low after a recovery */
+    ana_i2c_status_ADC_SETUP_PENDING = 4,   /* board power came back; the AD7606C configure
+                                               waits for machine state OFF or INTERLOCK */
+    ana_i2c_status_dummy             = 0x7FFFFFFF
+} ana_i2c_status_t;
+
 extern TaskHandle_t xCreatedAnaBoardTask;
+
+/*
+ * Free a stuck I2C1 bus: up to 9 SCL pulses on PB6 until a slave releases SDA
+ * (PB7), then a STOP. Then reset I2C1 and initialise it again with the same
+ * settings. Does not call the MSP init (too much stack for the ANA board task).
+ * Busy-waits about 0.1 ms at most. Use before the scheduler starts, or from
+ * the ANA board task only. Returns true if SDA and SCL are both high.
+ */
+bool ana_i2c_recover(void);
 
 /*
  * Configure the expander and drive ANA_GPIO_OUTPUTS_DEFAULT. Blocking HAL
  * calls - call from main() before the scheduler starts, after MX_I2C1_Init().
  */
 void ana_board_init(void);
+
+/* WARNINGS bits from the boot (ANA_I2C_WARNING_BIT if the ADC reset pulse
+ * failed), for the register initialisation. */
+uint32_t ana_board_boot_warnings(void);
+
+/* ANA board I2C state since boot, for the register initialisation. */
+uint32_t ana_board_i2c_status(void);
+uint32_t ana_board_i2c_errors(void);
+uint32_t ana_board_i2c_recoveries(void);
 
 /*
  * Start the task that keeps the expander in step with ANA_GPIO_OUTPUTS and

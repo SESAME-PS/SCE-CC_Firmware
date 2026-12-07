@@ -36,7 +36,17 @@ void task_app_adc_cal_create(void);
  */
 bool adc_cal_start(adc_cal_message_t message);
 
-/* True from adc_cal_start() until the procedure has finished. */
+/*
+ * Ask the calibration task to program the AD7606C again from the AD7606_*
+ * parameters, after an ANA board power loss (spec i2c_bus_recovery, R8). The
+ * task has the stack for the configure request; the ANA board task does not.
+ * Returns false, and sends nothing, while a calibration or setup runs. The
+ * caller checks the machine state. Returns at once.
+ */
+bool adc_cal_request_setup(void);
+
+/* True from adc_cal_start() or adc_cal_request_setup() until the procedure
+ * has finished. */
 bool adc_cal_is_running(void);
 
 #endif /* ADC_CAL_H_ */
