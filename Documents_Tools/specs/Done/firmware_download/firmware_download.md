@@ -1,6 +1,6 @@
 # Spec: firmware download over TCP (port 2025)
 
-**Status:** done 2026-12-07, branch `fw/firmware-download`. Created 2026-12-04 by target T8 of [tcp_servers.md](../Done/tcp_servers/tcp_servers.md) (decision D5). Decisions in section 4: FD1 = A (remove).
+**Status:** done 2026-12-07, branch `fw/firmware-download`. Created 2026-12-04 by target T8 of [tcp_servers.md](../tcp_servers/tcp_servers.md) (decision D5). Decisions in section 4: FD1 = A (remove).
 
 ## 1. Context
 

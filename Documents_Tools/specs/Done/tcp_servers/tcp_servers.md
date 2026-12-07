@@ -159,7 +159,7 @@ This design follows the decisions of section 5.
 - [x] **T6 – Regression and stress (R8, R10)** (2026-12-04, section 8.6)**:**
   - *Accept:* `netstress.py 1800 1530` with the stats over the TCP CLI: no halt, no lock-out, all TCP CLI reads work, heap minimum at least 32 KB. Datastream rates as in datastream_tcp 6.3, and the datastream reconnect test still passes with keep-alive 5 s. All CLI commands give the same output as before. Update `memory_layout.md` if the heap margin changed.
 - [x] **T7 – Clean up** (2026-12-04: pointers added in datastream_tcp section 7 and in parameter_sets_qspi T7, after the rebase onto master `2af7cd9`)**:** add a pointer to this spec in the parameter_sets_qspi spec, next to the `cutsweep.py` work-around. Update the TCP CLI notes in datastream_tcp section 7 with a pointer to this spec.
-- [x] **T8 – Follow-up specs, then close** (2026-12-04: [firmware_download.md](../../firmware_download/firmware_download.md) created; log dump items in section 9; folder moved to `specs/Done`)**:** create a new spec folder for the firmware download server (`firmware.c`, D5), with defect 2.6 and the facts of section 1. Record the log dump `\r` check (2.6) and the NUL byte of `dump 2` (8.4) as follow-ups in that spec or in their own one. Then move this folder to `specs/Done`.
+- [x] **T8 – Follow-up specs, then close** (2026-12-04: [firmware_download.md](../firmware_download/firmware_download.md) created; log dump items in section 9; folder moved to `specs/Done`)**:** create a new spec folder for the firmware download server (`firmware.c`, D5), with defect 2.6 and the facts of section 1. Record the log dump `\r` check (2.6) and the NUL byte of `dump 2` (8.4) as follow-ups in that spec or in their own one. Then move this folder to `specs/Done`.
 
 ## 8. Results
 
@@ -323,7 +323,7 @@ The `secondbusy` reply count depends on the test time used by the 30 refusals, n
 
 ## 9. Follow-ups (not in this spec)
 
-- **Firmware download server:** [firmware_download.md](../../firmware_download/firmware_download.md) (T8, D5). Important: its flash range is the running image.
+- **Firmware download server:** [firmware_download.md](../firmware_download/firmware_download.md) (T8, D5). Important: its flash range is the running image.
 - **Log dump (`logger.c`):**
   - The check `!(cInputBuffer[1] == '\n') || (cInputBuffer[1] == '\r')` refuses `\r` (wrong brackets, 2.6).
   - `dump 2` sends `"\n"` with a length of 2, so a NUL byte follows each channel block (8.4).
