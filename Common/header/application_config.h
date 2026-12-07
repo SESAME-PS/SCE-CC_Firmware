@@ -372,8 +372,9 @@
 /**************** ANA board (I2C1) **********************/
     // Task Priority - slow housekeeping, below everything that matters to regulation
     #define ANA_BOARD_TASK_PRIORITY         tskIDLE_PRIORITY + 2
-    // Task stack size
-    #define ANA_BOARD_TASK_STACK_SIZE       2 * configMINIMAL_STACK_SIZE
+    // Task stack size. +32 words over 2 x minimal: 23 % was free at REGRESSION N5
+    // with 128 words, below the 25 % limit (spec i2c_bus_recovery, 6.4).
+    #define ANA_BOARD_TASK_STACK_SIZE       ( 2 * configMINIMAL_STACK_SIZE + 32 )
     // Task name
     #define ANA_BOARD_TASK_NAME             "[A] ANA Board"
 

@@ -436,41 +436,41 @@ code { font-family: var(--font-mono); font-size: .9em; }
   <p>CM4 uses <code>heap_4</code> with one array, <code>ucHeap</code> (200 KB, <code>configTOTAL_HEAP_SIZE</code>), in the CM4 <code>.bss</code> at 0x3000_0C44 (D2 SRAM). All task stacks, task control blocks, queues, semaphores, timers and sockets come from this heap. FreeRTOS+TCP uses <code>BufferAllocation_2</code>, so each network buffer also comes from this heap, at the time when the stack needs it. CM7 has no RTOS and no heap. Keep this section current: <code>Documents_Tools/heap_diagram/heap_section.py</code> generates it (rule "CM4 heap diagram" in <code>CLAUDE.md</code>).</p>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 17.9 KB, network 31.3 KB at boot, RTOS services 8.4 KB, up to 25.7 KB more for network traffic, and at least 116.7 KB always free.">
+<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 18.0 KB, network 31.3 KB at boot, RTOS services 8.4 KB, up to 25.7 KB more for network traffic, and at least 116.6 KB always free.">
 <text class="band-label" x="980" y="22" text-anchor="end">ucHeap · heap_4 · 0x3000_0C44 · 204 800 B</text>
-<rect class="box b-cm4" x="20.0" y="76" width="86.0" height="56" />
-<rect class="box b-dma" x="106.0" y="76" width="19.1" height="56" />
-<rect class="box b-dma" x="125.0" y="76" width="115.8" height="56" />
-<rect class="box b-dma" x="240.8" y="76" width="15.4" height="56" />
-<rect class="box b-shared" x="256.2" y="76" width="4.7" height="56" />
-<rect class="box b-shared" x="260.9" y="76" width="35.5" height="56" />
-<rect class="box b-peak" x="296.5" y="76" width="123.5" height="56" />
-<rect class="box b-free" x="419.9" y="76" width="560.1" height="56" />
-<text class="t-b" x="63.0" y="101" text-anchor="middle">App tasks</text>
-<text class="t-m" x="63.0" y="119" text-anchor="middle">17.9 KB</text>
-<text class="t-b" x="182.9" y="101" text-anchor="middle">RX buffers</text>
-<text class="t-m" x="182.9" y="119" text-anchor="middle">24.1 KB</text>
-<text class="t-b" x="358.2" y="101" text-anchor="middle">Traffic peak</text>
-<text class="t-m" x="358.2" y="119" text-anchor="middle">25.7 KB</text>
-<text class="t-b" x="700.0" y="101" text-anchor="middle">Free at worst</text>
-<text class="t-m" x="700.0" y="119" text-anchor="middle">116.7 KB</text>
-<path class="a" d="M115.5 76 V24 H372" />
+<rect class="box b-cm4" x="20.0" y="76" width="86.5" height="56" />
+<rect class="box b-dma" x="106.5" y="76" width="19.1" height="56" />
+<rect class="box b-dma" x="125.6" y="76" width="115.8" height="56" />
+<rect class="box b-dma" x="241.4" y="76" width="15.4" height="56" />
+<rect class="box b-shared" x="256.8" y="76" width="4.7" height="56" />
+<rect class="box b-shared" x="261.5" y="76" width="35.5" height="56" />
+<rect class="box b-peak" x="297.1" y="76" width="123.5" height="56" />
+<rect class="box b-free" x="420.5" y="76" width="559.5" height="56" />
+<text class="t-b" x="63.3" y="101" text-anchor="middle">App tasks</text>
+<text class="t-m" x="63.3" y="119" text-anchor="middle">18.0 KB</text>
+<text class="t-b" x="183.5" y="101" text-anchor="middle">RX buffers</text>
+<text class="t-m" x="183.5" y="119" text-anchor="middle">24.1 KB</text>
+<text class="t-b" x="358.8" y="101" text-anchor="middle">Traffic peak</text>
+<text class="t-m" x="358.8" y="119" text-anchor="middle">25.7 KB</text>
+<text class="t-b" x="700.3" y="101" text-anchor="middle">Free at worst</text>
+<text class="t-m" x="700.3" y="119" text-anchor="middle">116.6 KB</text>
+<path class="a" d="M116.1 76 V24 H372" />
 <text class="t-s" x="376" y="28">Network tasks 4.0 KB</text>
-<path class="a" d="M248.5 76 V36 H372" />
+<path class="a" d="M249.1 76 V36 H372" />
 <text class="t-s" x="376" y="40">IP event queue + sockets 3.2 KB</text>
-<path class="a" d="M258.6 76 V48 H372" />
+<path class="a" d="M259.2 76 V48 H372" />
 <text class="t-s" x="376" y="52">Kernel tasks 1.0 KB</text>
-<path class="a" d="M278.7 76 V60 H372" />
+<path class="a" d="M279.3 76 V60 H372" />
 <text class="t-s" x="376" y="64">Other kernel objects 7.4 KB (RTOS total 8.4 KB)</text>
-<path class="a" d="M106.0 140 V146 H256.2 V140" />
-<text class="t" x="181.1" y="162" text-anchor="middle">Network at boot: 31.3 KB</text>
-<path class="a" d="M20.0 178 V184 H296.5 V178" />
-<text class="t" x="158.2" y="200" text-anchor="middle">Used at boot: 58 976 B (29 %) · measured</text>
-<path class="a" d="M20.0 216 V222 H419.9 V216" />
-<text class="t" x="220.0" y="238" text-anchor="middle">Used under the highest load: 85 320 B (42 %) · measured</text>
+<path class="a" d="M106.5 140 V146 H256.8 V140" />
+<text class="t" x="181.7" y="162" text-anchor="middle">Network at boot: 31.3 KB</text>
+<path class="a" d="M20.0 178 V184 H297.1 V178" />
+<text class="t" x="158.5" y="200" text-anchor="middle">Used at boot: 59 104 B (29 %) · calculated</text>
+<path class="a" d="M20.0 216 V222 H420.5 V216" />
+<text class="t" x="220.3" y="238" text-anchor="middle">Used under the highest load: 85 448 B (42 %) · calculated</text>
 </svg>
     </div>
-    <figcaption>Heap use with build bf13bbe + datastream 0.3.6.0 (2026-12-05). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 5 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 480 B (116.7 KB) free.</figcaption>
+    <figcaption>Heap use with build bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated (2026-12-05, calculated change 2026-12-07). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 5 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 352 B (116.6 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -481,7 +481,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
   </div>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 496" role="img" aria-label="Stack of each CM4 task: the full bar is the stack size from the heap, the dark part is the highest use, the light part is the minimum free stack under the highest load. Below the 25 % limit: [DS] UDP, [A] ANA Board.">
+<svg viewBox="0 0 1000 496" role="img" aria-label="Stack of each CM4 task: the full bar is the stack size from the heap, the dark part is the highest use, the light part is the minimum free stack under the highest load. Below the 25 % limit: [DS] UDP.">
 <text class="band-label" x="20" y="18">TASK</text>
 <text class="band-label" x="190" y="18">STACK FROM THE HEAP (WORDS) · USED · FREE</text>
 <text class="band-label" x="740" y="18">MIN FREE (WORDS)</text>
@@ -572,12 +572,12 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-m" x="740" y="323">161 → 161</text>
 <text class="t-fr" x="900" y="323">84 %</text>
 <text class="t" x="20" y="347">[A] ANA Board</text>
-<rect class="box b-free" x="190" y="335" width="64.0" height="16" />
-<rect class="box b-cm4" x="190" y="335" width="49.5" height="16" />
-<line class="lim" x1="238.0" y1="333" x2="238.0" y2="353" />
-<text class="t-m" x="260.0" y="347">128</text>
-<text class="t-m" x="740" y="347">54 → 29</text>
-<text class="t-warn" x="900" y="347">23 % ⚠</text>
+<rect class="box b-free" x="190" y="335" width="80.0" height="16" />
+<rect class="box b-cm4" x="190" y="335" width="50.5" height="16" />
+<line class="lim" x1="250.0" y1="333" x2="250.0" y2="353" />
+<text class="t-m" x="276.0" y="347">160</text>
+<text class="t-m" x="740" y="347" font-style="italic">84 → 59 (c)</text>
+<text class="t-fr" x="900" y="347" font-style="italic">37 %</text>
 <text class="t" x="20" y="371">[A] Supervisor</text>
 <rect class="box b-free" x="190" y="359" width="64.0" height="16" />
 <rect class="box b-cm4" x="190" y="359" width="35.5" height="16" />
@@ -615,7 +615,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="467">80 %</text>
 </svg>
     </div>
-    <figcaption>Stack of each task (18 tasks, 5 312 words = 20.8 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: <code>[DS] UDP</code> (20 %), <code>[A] ANA Board</code> (23 %).</figcaption>
+    <figcaption>Stack of each task (18 tasks, 5 344 words = 20.9 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: <code>[DS] UDP</code> (20 %).</figcaption>
   </figure>
 </section>
 </div>

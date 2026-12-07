@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "bf13bbe + datastream 0.3.6.0"
-DATE = "2026-12-05"
+BUILD = "bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated"
+DATE = "2026-12-05, calculated change 2026-12-07"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -39,8 +39,8 @@ LISTEN_SOCKETS = 5       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (145824, "m")       # Free Heap, 48 s after boot
-MIN_FREE_UNDER_LOAD = (119480, "m")  # Minimum Free Heap after REGRESSION N5
+FREE_AT_BOOT = (145696, "c")       # Free Heap, 48 s after boot: 145824 measured, -128 B for the ANA Board stack (+32 words)
+MIN_FREE_UNDER_LOAD = (119352, "c")  # Minimum Free Heap after REGRESSION N5: 119480 measured, -128 B as above
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -59,7 +59,7 @@ TASKS = [
     ("[A] USB Info",      "app",  384, 361, 361, "m"),
     ("[A] Log Dump",      "app",  256, 155, 155, "m"),
     ("[A] ADC Cal",       "app",  192, 161, 161, "m"),
-    ("[A] ANA Board",     "app",  128,  54,  29, "m"),
+    ("[A] ANA Board",     "app",  160,  84,  59, "c"),  # +32 words: at boot 84 calculated, and 84 measured 2026-12-07; N5: 29 on master, -2, +32 (not measured)
     ("[A] Supervisor",    "app",  128,  63,  57, "m"),
     ("[A] LED1",          "app",   64,  41,  41, "m"),
     ("[A] LED2",          "app",   64,  41,  41, "m"),

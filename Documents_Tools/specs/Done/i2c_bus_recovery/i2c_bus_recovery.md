@@ -135,7 +135,7 @@ Found in the M5 rig checks (memory_layout.md, M5).
   - the task recovery with the rate limit; the status, counters, warning bit and applied outputs of section 3.3; the DSHub profile generated again.
   - *Accept:*
     - with SDA held low for 5 s at run time: the warning bit and `ANA_I2C_STATUS` 3 are set, the recovery count rises by at most 1 per second, CM4 keeps running, and the status clears within 2 s after SDA is released. The warning bit stays set until the operator Reset (changed 2026-12-07, warnings latch);
-    - with the ANA board cable removed: status 1, no CM4 halt, and the ANA Board task stack high-water mark does not fall (see [machine_task.md](../machine_task/machine_task.md) section 1.1).
+    - with the ANA board cable removed: status 1, no CM4 halt, and the ANA Board task stack high-water mark does not fall (see [machine_task.md](../../machine_task/machine_task.md) section 1.1).
 - [x] **T3 – Calibration checks the switch:** 2026-12-06, build v3. Results in section 6.
   - the calibration waits for the applied outputs (R4), and the new FAILED_I2C status.
   - *Accept:*
@@ -191,9 +191,9 @@ Rig: the ANA board and the AD7606C fitted, ST-LINK V3. Before: master 8fc9dcf. A
 
 ### 6.5 Open items
 
-- **The operator Reset halts CM4 (found 2026-12-07, also on master).** `SYS:COM 5` sends a notify to the machine task, but `xCreatedMachineTask` is NULL (the task is not created). `configASSERT` in `xTaskGenericNotify` stops CM4 with the interrupts off. This is fault A of the draft spec [machine_task.md](../machine_task/machine_task.md). Until it is fixed, a latched warning (also the I2C bit of this spec) clears only at a reboot.
+- **The operator Reset halts CM4 (found 2026-12-07, also on master).** `SYS:COM 5` sends a notify to the machine task, but `xCreatedMachineTask` is NULL (the task is not created). `configASSERT` in `xTaskGenericNotify` stops CM4 with the interrupts off. This is fault A of the draft spec [machine_task.md](../../machine_task/machine_task.md). Until it is fixed, a latched warning (also the I2C bit of this spec) clears only at a reboot.
 
 - R8 in a running state (status 4: the configure waits for OFF or INTERLOCK) is checked by code review only. The test needs the supply to run.
-- The ANA Board task stack: 23 % free at REGRESSION N5 on master (machine_task.md section 1.1). This spec does not make the frame larger, but it does not fix the margin. A larger `ANA_BOARD_TASK_STACK_SIZE` (+32 words) is proposed to the orchestrator (`application_config.h` was held by another session).
+- The ANA Board task stack: 23 % free at REGRESSION N5 on master (machine_task.md section 1.1). This spec does not make the frame larger, but it does not fix the margin. A larger `ANA_BOARD_TASK_STACK_SIZE` (+32 words) is proposed to the orchestrator (`application_config.h` was held by another session). Done after the merge (2026-12-07): `ANA_BOARD_TASK_STACK_SIZE` is now 160 words.
 - A run-time FAILED_I2C at step 2 or 3 of command 10 restores the trims, but `ADC_OFFSET` / `ADC_GAIN` stay at 0 / 1 (as for the other failures before this spec). Step 1 fails before anything changes.
 

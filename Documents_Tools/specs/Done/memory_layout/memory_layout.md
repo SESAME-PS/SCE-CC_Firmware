@@ -401,7 +401,7 @@ The publish section is 17 cycles cheaper and its worst case 48 cycles lower: CM4
 **Finding (not M5): the ANA board I2C bus got stuck.**
 - Before the power cycle, calibration failed on the M5, M4 and M1 builds alike: status 3, all offset trims at −128. `ANA_TEMPERATURE` read `nan`.
 - Over SWD: SCL (PB6) high, SDA (PB7) low. A slave on the ANA board held SDA low, so the expander could not switch the inputs to GND. An MCU reset did not release it; a full power cycle did.
-- The likely cause is the many SWD resets of that day, during ANA board I2C transfers. The firmware has no bus recovery, and the failure is silent. This is moved to [i2c_bus_recovery.md](../../i2c_bus_recovery/i2c_bus_recovery.md).
+- The likely cause is the many SWD resets of that day, during ANA board I2C transfers. The firmware has no bus recovery, and the failure is silent. This is moved to [i2c_bus_recovery.md](../i2c_bus_recovery/i2c_bus_recovery.md).
 
 ### 10.5 M6: final record (2026-12-03)
 
@@ -465,7 +465,7 @@ Build: M5 sources. The CM4 code is the same as in M4; M5 changed only CM7 and it
 | R9 | Met: regulation, ADC store and network work; the ISR cost is lower. |
 | R10 | Met: comments on new blocks; the memory map page shows the final layout. |
 
-**Open work moved to other specs:** [machine_task.md](../../machine_task/machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp/datastream_tcp.md), [isr_order.md](../../isr_order/isr_order.md), [i2c_bus_recovery.md](../../i2c_bus_recovery/i2c_bus_recovery.md).
+**Open work moved to other specs:** [machine_task.md](../../machine_task/machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp/datastream_tcp.md), [isr_order.md](../../isr_order/isr_order.md), [i2c_bus_recovery.md](../i2c_bus_recovery/i2c_bus_recovery.md).
 
 ## Scripts
 
