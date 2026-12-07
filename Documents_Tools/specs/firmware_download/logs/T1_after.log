@@ -1,0 +1,18 @@
+# T1 after: branch fw/firmware-download (ea53d48 + T1), 2026-12-07, check.sh
+== 1. Source references (CM4, Common; not Middlewares, not the *.bak backup files)
+PASS: 0 references
+== 2. Files
+PASS: CM4/application/source/firmware.c is not there
+PASS: CM4/application/header/firmware.h is not there
+== 3. CM4 map file (firmware.o, old socket helpers of the application)
+PASS: 0 lines in CM4/Release_Combined/SCE-CC_Firmware_CM4.map
+RESULT: PASS
+
+# arm-none-eabi-size
+   text	   data	    bss	    dec	    hex	filename
+ 215044	    808	 250740	 466592	  71ea0	CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+  34652	    184	  22280	  57116	   df1c	CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+# sha256 of the binaries (same as before: the linker discarded the dead code)
+ba8d4dd5ad40a9b08d843ece2162293a855dbb634a71edb912cee761a968afe2  CM4/Release_Combined/SCE-CC_Firmware_CM4.bin
+ccd99315d00d2cfdf1d8c6d0047979919e1bc3042d47c90d11b63f5e55db459e  CM7/Release_Combined/SCE-CC_Firmware_CM7.bin
+# compiler warnings, clean build with -j1: CM7 6, CM4 44 unique lines; no new warning (comm against the before list)

@@ -49,7 +49,6 @@
 #include "registers.h"
 #include "application_config.h"
 #include "ADC.h"
-#include "firmware.h"
 #include "TCPDebugLog.h"
 
 #include "usb_device.h"

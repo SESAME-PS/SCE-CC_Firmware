@@ -21,7 +21,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Closed | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
 | [machine_task](machine_task/machine_task.md) | Draft | 2026-12-03 | — | — |
-| [firmware_download](firmware_download/firmware_download.md) | Draft | 2026-12-04 | — | — |
+| [firmware_download](firmware_download/firmware_download.md) | Done | 2026-12-04 | 2026-12-07 | Unused TCP download server removed (FD1 = A); binaries unchanged |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
 | [datastream_reply_batching](Done/datastream_reply_batching/datastream_reply_batching.md) | Done | 2026-12-05 | 2026-12-06 | One TCP segment for 96 replies; a lost client no longer stops other TCP sockets |
@@ -86,6 +86,14 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - DSHub checked: it is stop-and-wait over UDP, so it already obeys the rule.
 - **Follow-up:** the `[DS] UDP` task stack has 20 % free after the stress test (limit 25 %).
 
+### firmware_download — Done 2026-12-07
+- **Brief:** decision FD1 = A: remove the unused TCP firmware download server (port 2025, never started). Updates stay on the ST-Link, the J-Link or the Portenta bootloader.
+- **Benefits:**
+  - No dormant code that would erase the running CM4 and CM7 images (its erase range was bank 2, sectors 0–6).
+  - The old socket helpers that could lock a TCP port are gone: application references 21 → 0 (`check.sh`).
+  - No cost: both binaries are byte-identical (the linker had discarded the dead code); warnings unchanged.
+- **Follow-up:** a new draft spec `firmware_update` for a safe update path (preferred: length + CRC32, QSPI staging and a loader).
+
 ### datastream_reply_batching — Done 2026-12-06
 - **Brief:** the datastream TCP server (port 2009) sends the replies to all the requests of one read with one send, not one segment for each reply. Library release 0.3.6.0 (submodule, not pushed).
 - **Benefits:**
@@ -115,7 +123,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 ## Draft specs
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **machine_task:** a CM4 machine task and system commands (fault A).
-- **firmware_download:** firmware download over TCP port 2025.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **link_loss_detection:** the board misses a cable pull shorter than about 15 s (PHY check time). Decide and measure a shorter check time.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

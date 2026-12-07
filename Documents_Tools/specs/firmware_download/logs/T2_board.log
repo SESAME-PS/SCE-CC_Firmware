@@ -1,0 +1,39 @@
+# T2: board runs master ea53d48 (same binaries as the T1 build, sha256 equal), 2026-12-07T12:23:38+03:00, no flash
+2 packets transmitted, 2 received, 0% packet loss, time 1013ms
+rtt min/avg/max/mdev = 0.328/0.371/0.415/0.043 ms
+== control: a working TCP server must accept
+port 2008: accepts
+port 2009: accepts
+== 1. Source references (CM4, Common; not Middlewares, not the *.bak backup files)
+PASS: 0 references
+== 2. Files
+PASS: CM4/application/source/firmware.c is not there
+PASS: CM4/application/header/firmware.h is not there
+== 3. CM4 map file (firmware.o, old socket helpers of the application)
+PASS: 0 lines in CM4/Release_Combined/SCE-CC_Firmware_CM4.map
+== 4. TCP port 2025 on 10.1.22.208 (must refuse)
+PASS: port 2025 does not accept a connection
+RESULT: PASS
+== console: task-stats
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	492	5	2.2             <1%
+IDLE           	R	0	51	11	5637336.0       99%
+Tmr Svc        	B	10	92	12	6597.8          <1%
+[A] ANA Board  	B	2	84	7	2394.8          <1%
+EMAC-task      	B	12	187	13	347.1           <1%
+IP-task        	B	11	259	1	108.1           <1%
+[A] LED1       	B	12	41	2	10.1            <1%
+[A] LED2       	B	12	41	3	8.3             <1%
+[DS] UDP       	B	6	40	16	8.2             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	481	9	0.0             <1%
+[A] TCP DEBUG C	B	8	419	18	0.0             <1%
+[A] Log Dump   	B	2	155	17	0.1             <1%
+[A] SDCard Logg	S	12	536	10	102.4           <1%
+[A] TCP CLI    	B	5	291	14	0.1             <1%
+[DS] TCP       	B	6	51	15	0.1             <1%
+[A] Supervisor 	B	7	63	6	8829.0          <1%
+

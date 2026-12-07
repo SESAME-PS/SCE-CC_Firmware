@@ -296,24 +296,6 @@
     #define UDP_CLI_PORT                2007
 #endif
 
-/**************** Firmware Download ***********************/
-// Task Priority
-#define FIRMWARE_DL_TASK_PRIORITY           (tskIDLE_PRIORITY + 1)
-// Task stack size
-#define FIRMWARE_DL_TASK_STACK_SIZE         ( 4 * configMINIMAL_STACK_SIZE )
-// Task name
-#define FIRMWARE_DL_TASK_NAME               "[A] FIRMWARE DL"
-// Port for TCP socket interface
-#define FIRMWARE_DL_PORT                    2025
-// location to write downloaded file (this should be the begining of Block 2)
-#define FIRMWARE_DL_FLASH_ADDRESS           0x08100000
-// Timeout time in ms for receiving data
-#define FIRMWARE_DL_TIMEOUT                 10000
-// number of sectors used for firmware
-#define FIRMWARE_SECTORS                    7
-// maximum allowed size for firmware
-#define FIRMWARE_MAX_SIZE                   FLASH_SECTOR_SIZE * FIRMWARE_SECTORS
-
 /**************** ADC Logger *******************/
     // Task Priority
     #define LOGGER_TASK_PRIORITY        tskIDLE_PRIORITY + 9

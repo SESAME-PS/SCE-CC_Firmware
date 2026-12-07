@@ -34,9 +34,6 @@
 #include <stdio.h>
 #include <string.h>
 
-/* The maximum time to wait for a closing socket to close. */
-#define cmdSHUTDOWN_DELAY	( pdMS_TO_TICKS( 5000 ) )
-
 
 /* Define names that will be used for DNS, LLMNR and NBNS searches.  This allows
 mainHOST_NAME to be used when the IP address is not known.  For example
@@ -106,92 +103,6 @@ void TCPIP_init(void)
 
 #endif
 }
-
-/* Old server pattern: prvOpenTCPServerSocket() and prvGracefulShutdown() are
-used only by firmware.c (not created). They reuse the listen socket, so one
-aborted connect can lock the port. New TCP servers must use tcp_server.c.
-Spec: Documents_Tools/specs/Done/tcp_servers/tcp_servers.md */
-void prvGracefulShutdown( Socket_t xSocket )
-{
-TickType_t xTimeOnShutdown;
-
-    /* Initiate a shutdown in case it has not already been initiated. */
-    FreeRTOS_shutdown( xSocket, FREERTOS_SHUT_RDWR );
-
-    /* Wait for the shutdown to take effect, indicated by FreeRTOS_recv()
-    returning an error. */
-    xTimeOnShutdown = xTaskGetTickCount();
-    do
-    {
-        if( FreeRTOS_recv( xSocket, NULL, ipconfigTCP_MSS, FREERTOS_MSG_DONTWAIT) < 0 )
-        {
-            break;
-        }
-    } while( ( xTaskGetTickCount() - xTimeOnShutdown ) < cmdSHUTDOWN_DELAY );
-
-    /* Finished with the socket and the task. */
-    FreeRTOS_closesocket( xSocket );
-}
-/*-----------------------------------------------------------*/
-
-Socket_t prvOpenTCPServerSocket( uint16_t usPort )
-{
-struct freertos_sockaddr xBindAddress;
-Socket_t xSocket;
-static const TickType_t xReceiveTimeOut = portMAX_DELAY;
-const BaseType_t xBacklog = 20;
-BaseType_t xReuseSocket = pdTRUE;
-
-    /* Attempt to open the socket. */
-    xSocket = FreeRTOS_socket( FREERTOS_AF_INET, FREERTOS_SOCK_STREAM, FREERTOS_IPPROTO_TCP );
-    configASSERT( xSocket != FREERTOS_INVALID_SOCKET );
-
-    /* Set a time out so accept() will just wait for a connection. */
-    FreeRTOS_setsockopt( xSocket, 0, FREERTOS_SO_RCVTIMEO, &xReceiveTimeOut, sizeof( xReceiveTimeOut ) );
-
-    /* Only one connection will be used at a time, so re-use the listening
-    socket as the connected socket.  See SimpleTCPEchoServer.c for an example
-    that accepts multiple connections. */
-    FreeRTOS_setsockopt( xSocket, 0, FREERTOS_SO_REUSE_LISTEN_SOCKET, &xReuseSocket, sizeof( xReuseSocket ) );
-
-    /* Declare an xWinProperties structure. */
-    WinProperties_t  xWinProps;
-
-    /* Fill in the required buffer and window sizes. */
-    /* Unit: bytes */
-    xWinProps.lTxBufSize = ipconfigTCP_TX_BUFFER_LENGTH;
-    /* Unit: MSS */
-    xWinProps.lTxWinSize = ipconfigTCP_TX_WIN_SIZE;
-    /* Unit: bytes */
-    xWinProps.lRxBufSize = ipconfigTCP_RX_BUFFER_LENGTH;
-    /* Unit: MSS */
-    xWinProps.lRxWinSize = ipconfigTCP_RX_WIN_SIZE;
-
-    /* Use the structure with the
-    FREERTOS_SO_WIN_PROPERTIES parameter in a call to
-    FreeRTOS_setsockopt(). */
-    FreeRTOS_setsockopt( xSocket, 0, FREERTOS_SO_WIN_PROPERTIES, ( void * ) &xWinProps, sizeof( xWinProps ) );
-
-    /* NOTE:  The CLI is a low bandwidth interface (typing characters is slow),
-    so the TCP window properties are left at their default.  See
-    SimpleTCPEchoServer.c for an example of a higher throughput TCP server that
-    uses are larger RX and TX buffer. */
-
-    /* Bind the socket to the port that the client task will send to, then
-    listen for incoming connections. */
-    /* Clear the address first: FreeRTOS_bind() reads sin_family and
-    sin_address too. Stack garbage there could bind the socket as IPv6 or to
-    another address, and the server then refuses IPv4 clients. */
-    memset( &xBindAddress, 0, sizeof( xBindAddress ) );
-    xBindAddress.sin_family = FREERTOS_AF_INET;
-    xBindAddress.sin_port = usPort;
-    xBindAddress.sin_port = FreeRTOS_htons( xBindAddress.sin_port );
-    FreeRTOS_bind( xSocket, &xBindAddress, sizeof( xBindAddress ) );
-    FreeRTOS_listen( xSocket, xBacklog );
-
-    return xSocket;
-}
-/*-----------------------------------------------------------*/
 
 Socket_t prvOpenUDPServerSocket( uint16_t usPort )
 {

@@ -1,6 +1,6 @@
 # Spec: firmware download over TCP (port 2025)
 
-**Status:** draft 2026-12-04, created by target T8 of [tcp_servers.md](../Done/tcp_servers/tcp_servers.md) (decision D5). No code is changed. The decisions in section 4 are open.
+**Status:** done 2026-12-07, branch `fw/firmware-download`. Created 2026-12-04 by target T8 of [tcp_servers.md](../Done/tcp_servers/tcp_servers.md) (decision D5). Decisions in section 4: FD1 = A (remove).
 
 ## 1. Context
 
@@ -60,11 +60,40 @@ Facts (2026-12-04, master `efc7c0e` plus the tcp_servers changes):
 | B | A staging area in the QSPI flash (MX25L), and a small loader that copies it into bank 2 at boot. |
 | C | The Portenta bootloader (DFU) only: no TCP download. Same as FD1 = A. |
 
+### Decisions (2026-12-07, by the user)
+
+| ID | Decision | Effect |
+|---|---|---|
+| FD1 | **A – Remove** | The firmware download server is removed. Updates use the J-Link, the ST-Link or the Portenta bootloader (DFU). |
+| FD2 | A (length + CRC32) – not used now | Preferred option if a later spec makes a TCP update path. |
+| FD3 | B (QSPI staging + loader) – not used now | Preferred option if a later spec makes a TCP update path. Bank 1 keeps the Portenta bootloader. |
+
+With FD1 = A, the defects F1–F6 and the requirements R1–R5 go away with the code. A TCP update path needs a new spec.
+
 ## 5. Targets
 
-- [ ] **T0 – Decisions FD1–FD3 recorded.**
-- Next targets follow the decisions.
+- [x] **T0 – Decisions FD1–FD3 recorded** (2026-12-07).
+- [x] **T1 – Remove the firmware download code** (2026-12-07).
+  - Remove `CM4/application/source/firmware.c` and `CM4/application/header/firmware.h`.
+  - Remove `#include "firmware.h"` in `CM4/Core/Src/main.c`.
+  - Remove the `FIRMWARE_DL_*`, `FIRMWARE_SECTORS` and `FIRMWARE_MAX_SIZE` macros in `Common/header/application_config.h` (shared file: the orchestrator gives it).
+  - Remove the old socket helpers `prvOpenTCPServerSocket()`, `prvGracefulShutdown()` and `cmdSHUTDOWN_DELAY` in `TCPIP.c` and `TCPIP.h`. Only `firmware.c` used them (defect F2, tcp_servers 2.1).
+  - Test: `check.sh` (source references, files, CM4 map file). Before: FAIL. After: PASS. Also a clean CM7 and CM4 build with no new warnings.
+  - The task was never created, so the heap, the stacks and the CM4 binary do not change. The heap diagram does not change.
+- [x] **T2 – Smoke test on the board** (2026-12-07). No flash was necessary: the T1 binaries are byte-identical to master ea53d48, which the board runs. The board runs, the console and the TCP servers work, and port 2025 does not accept a connection (`check.sh <board-ip>`).
+
+### Results
+
+| Target | Before | After |
+|---|---|---|
+| T1 | `check.sh` FAIL: 21 source references, 2 files, 294 map lines (`logs/T1_before.log`) | `check.sh` PASS: 0, 0, 0 (`logs/T1_after.log`). Clean CM7 and CM4 build, no new warnings (CM7 6, CM4 44, same lines). Both binaries are byte-identical to master: the linker had discarded the dead code. |
+| T2 | — (the task was never created on master) | `check.sh 10.1.22.208` PASS: port 2025 refuses a connection; control ports 2008 and 2009 accept. `task-stats`: 18 tasks, no FIRMWARE DL task (`logs/T2_board.log`). |
 
 ## Scripts
 
-None yet. Put the scripts of this spec in this folder, and the run logs in `logs/`.
+- `check.sh [board-ip]` – test of T1/T2. Exit status 0 = PASS. Run it from the repository root after a build.
+- `logs/` – the before and after results.
+
+## 6. Follow-up
+
+A working update path needs a new spec (FD2 = A, FD3 = B are the preferred options). The draft `firmware_update` goes to the orchestrator.

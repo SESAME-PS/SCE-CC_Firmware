@@ -1,0 +1,43 @@
+# T1 before: master ea53d48, 2026-12-07, check.sh
+== 1. Source references (CM4, Common; not Middlewares)
+CM4/Core/Src/main.c:52:#include "firmware.h"
+CM4/Core/Src/main.c.bak:47:#include "firmware.h"
+CM4/application/header/TCPIP.h:31:Socket_t prvOpenTCPServerSocket( uint16_t usPort );
+CM4/application/header/TCPIP.h:42:void prvGracefulShutdown( Socket_t xSocket );
+CM4/application/header/firmware.h:2: * firmware.h
+CM4/application/header/firmware.h:12:void task_app_firmware_create(void);
+CM4/application/source/TCPIP.c:110:/* Old server pattern: prvOpenTCPServerSocket() and prvGracefulShutdown() are
+CM4/application/source/TCPIP.c:114:void prvGracefulShutdown( Socket_t xSocket )
+CM4/application/source/TCPIP.c:137:Socket_t prvOpenTCPServerSocket( uint16_t usPort )
+CM4/application/source/firmware.c:8:#include "firmware.h"
+CM4/application/source/firmware.c:67:void task_app_firmware_create(void)
+CM4/application/source/firmware.c:71:            prvFimwareTask, FIRMWARE_DL_TASK_NAME, FIRMWARE_DL_TASK_STACK_SIZE, ( void * ) FIRMWARE_DL_PORT, FIRMWARE_DL_TASK_PRIORITY, &xCreatedAppFirmwareTask)
+CM4/application/source/firmware.c:84:    TickType_t                  xReceiveTimeOut = pdMS_TO_TICKS(FIRMWARE_DL_TIMEOUT);
+CM4/application/source/firmware.c:112:        xListeningSocket = prvOpenTCPServerSocket( ( uint16_t ) ( ( uint32_t ) pvParameters ) & 0xffffUL );
+CM4/application/source/firmware.c:220:                            xReceiveTimeOut = pdMS_TO_TICKS(FIRMWARE_DL_TIMEOUT);
+CM4/application/source/firmware.c:268:        prvGracefulShutdown( xListeningSocket );
+Common/header/application_config.h:301:#define FIRMWARE_DL_TASK_PRIORITY           (tskIDLE_PRIORITY + 1)
+Common/header/application_config.h:303:#define FIRMWARE_DL_TASK_STACK_SIZE         ( 4 * configMINIMAL_STACK_SIZE )
+Common/header/application_config.h:305:#define FIRMWARE_DL_TASK_NAME               "[A] FIRMWARE DL"
+Common/header/application_config.h:307:#define FIRMWARE_DL_PORT                    2025
+Common/header/application_config.h:309:#define FIRMWARE_DL_FLASH_ADDRESS           0x08100000
+Common/header/application_config.h:311:#define FIRMWARE_DL_TIMEOUT                 10000
+FAIL: 22 references
+== 2. Files
+FAIL: CM4/application/source/firmware.c is there
+FAIL: CM4/application/header/firmware.h is there
+== 3. CM4 map file (firmware.o, old socket helpers of the application)
+FAIL: 294 lines in CM4/Release_Combined/SCE-CC_Firmware_CM4.map
+RESULT: FAIL
+
+# arm-none-eabi-size
+   text	   data	    bss	    dec	    hex	filename
+  34652	    184	  22280	  57116	   df1c	CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+   text	   data	    bss	    dec	    hex	filename
+ 215044	    808	 250740	 466592	  71ea0	CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+# sha256 of the binaries
+ba8d4dd5ad40a9b08d843ece2162293a855dbb634a71edb912cee761a968afe2  CM4/Release_Combined/SCE-CC_Firmware_CM4.bin
+ccd99315d00d2cfdf1d8c6d0047979919e1bc3042d47c90d11b63f5e55db459e  CM7/Release_Combined/SCE-CC_Firmware_CM7.bin
+# compiler warnings (unique lines): CM7 6, CM4 44
+
+# Note: check.sh now skips the *.bak backup files. With that filter, part 1 at ea53d48 gives 21 references (git grep ea53d48).
