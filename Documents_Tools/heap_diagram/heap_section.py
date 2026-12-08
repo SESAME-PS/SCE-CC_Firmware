@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated; CLI stack values of task_stats_overflow (cli/task-stats-overflow) partly calculated"
+BUILD = "bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated; CLI stack values of task_stats_overflow (e83912f) partly calculated"
 DATE = "2026-12-05, calculated changes 2026-12-07 and 2026-12-08"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------

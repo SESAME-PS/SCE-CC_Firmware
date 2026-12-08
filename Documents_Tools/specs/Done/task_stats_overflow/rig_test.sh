@@ -8,7 +8,7 @@
 # The log goes to logs/NAME.log.
 HERE=$(cd "$(dirname "$0")" && pwd)
 LOG=$HERE/logs/$1.log; mkdir -p "$HERE/logs"
-CON=$HERE/../Done/network_interface/con.py
+CON=$HERE/../network_interface/con.py
 export TMPDIR=${TMPDIR:-/tmp}
 {
 echo "# $1: $(basename "$2"), $(date '+%Y-%m-%d %H:%M:%S')"

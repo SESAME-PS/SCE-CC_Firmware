@@ -5,7 +5,7 @@
 # Build CM7 and CM4 Release_Combined first. The result is CM4/Release_TSO/SCE-CC_Firmware_CM4.hex.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../.." && pwd)
+ROOT=$(cd "$HERE/../../../.." && pwd)
 B=$ROOT/CM4/Release_TSO
 rsync -a --delete "$ROOT/CM4/Release_Combined/" "$B/"
 cd "$B"

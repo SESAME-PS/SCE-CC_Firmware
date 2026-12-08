@@ -10,7 +10,7 @@
 #include "NetworkBufferManagement.h"
 #include "eth_counters.h"
 
-#include "../../../../CM4/application/source/taskstats.c"
+#include "../../../../../CM4/application/source/taskstats.c"
 
 #ifndef TSO_API_NEW
 void systemStats( char * pcWriteBuffer );   /* not in the old header */
