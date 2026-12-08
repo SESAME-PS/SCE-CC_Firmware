@@ -42,7 +42,7 @@
 #define cmdUART_MAX_INPUT_SIZE	60
 
 /* Dimensions the buffer into which string outputs can be placed. */
-#define cmdUART_MAX_OUTPUT_SIZE	1024
+#define cmdUART_MAX_OUTPUT_SIZE	2048
 
 /* DEL acts as a backspace. */
 #define cmdASCII_DEL		( 0x7F )
@@ -321,8 +321,9 @@ static void char_write(const char s)
  */
 static void _os_show_statistics(void)
 {
-    // create two buffers to alternate between them so that USB does not mix data
-    static char szList1[1024], szList2[1024];
+    // create two buffers to alternate between them so that USB does not mix data.
+    // szList2 holds the task table: 2048 bytes give the full table for about 40 tasks.
+    static char szList1[1024], szList2[2048];
     uint32_t ulIPAddress, ulNetMask, ulGatewayAddress, ulDNSServerAddress;
     char cBuffer[ 16 ];
     BaseType_t linkStatus = pdFALSE;
@@ -344,7 +345,7 @@ static void _os_show_statistics(void)
     sprintf(szList1, "--- Time since startup [s]: \t\t%0.4f\r\n", fGetRunTimeCounterValueInSeconds());
     str_write(szList1);
     str_write("\nTasks Statistics:\r\n");
-    taskStats(szList2);
+    taskStats(szList2, sizeof(szList2));
     str_write(szList2);
 
     /* Print out the network configuration, which may have come from a DHCP

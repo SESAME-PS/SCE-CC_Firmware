@@ -1,0 +1,97 @@
+=== task-stats 18
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	291	15	0.2             <1%
+IDLE           	R	0	51	12	61386.9         81%
+Tmr Svc        	B	10	85	13	103.2           <1%
+[A] ANA Board  	B	2	103	7	21.8            <1%
+EMAC-task      	B	12	187	14	125.4           <1%
+IP-task        	B	11	236	1	287.1           <1%
+[A] LED1       	B	12	41	2	0.1             <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[DS] UDP       	B	6	40	17	0.3             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	419	19	0.0             <1%
+[A] Log Dump   	B	2	155	18	0.1             <1%
+[A] SDCard Logg	S	12	536	11	101.0           <1%
+[A] USB CLI    	B	1	605	5	0.0             <1%
+[A] Flash store	B	1	389	9	13548.6         17%
+[DS] TCP       	B	6	41	16	17.0            <1%
+[A] Supervisor 	B	7	57	6	121.0           <1%
+=== task-stats 19
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	291	15	0.2             <1%
+IDLE           	R	0	51	12	61386.9         79%
+Tmr Svc        	B	10	85	13	103.2           <1%
+[A] ANA Board  	B	2	103	7	21.8            <1%
+EMAC-task      	B	12	187	14	125.4           <1%
+IP-task        	B	11	236	1	287.1           <1%
+[A] LED1       	B	12	41	2	0.1             <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[A] FW Update  	B	1	295	10	1880.6          2%
+[DS] UDP       	B	6	40	17	0.3             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	419	19	0.0             <1%
+[A] Log Dump   	B	2	155	18	0.1             <1%
+[A] SDCard Logg	S	12	536	11	101.0           <1%
+[A] USB CLI    	B	1	605	5	0.0             <1%
+[A] Flash store	B	1	389	9	13548.6         17%
+[DS] TCP       	B	6	41	16	17.0            <1%
+[A] Supervisor 	B	7	57	6	121.0           <1%
+=== task-stats 40
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	291	15	0.2             <1%
+IDLE           	R	0	51	12	61386.9         79%
+Tmr Svc        	B	10	85	13	103.2           <1%
+[A] ANA Board  	B	2	103	7	21.8            <1%
+EMAC-task      	B	12	187	14	125.4           <1%
+IP-task        	B	11	236	1	287.1           <1%
+[A] LED1       	B	12	41	2	0.1             <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[A] FW Update  	B	1	295	10	1880.6          2%
+[DS] UDP       	B	6	40	17	0.3             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	419	19	0.0             <1%
+[A] Log Dump   	B	2	155	18	0.1             <1%
+[A] SDCard Logg	S	12	536	11	101.0           <1%
+[A] USB CLI    	B	1	605	5	0.0             <1%
+[A] Flash store	B	1	389	9	13548.6         17%
+[DS] TCP       	B	6	41	16	17.0            <1%
+[A] Supervisor 	B	7	57	6	121.0           <1%
+TSO dummy 19   	B	0	100	20	0.0             <1%
+TSO dummy 20   	B	0	100	21	0.0             <1%
+TSO dummy 21   	B	0	100	22	0.0             <1%
+TSO dummy 22   	B	0	100	23	0.0             <1%
+TSO dummy 23   	B	0	100	24	0.0             <1%
+TSO dummy 24   	B	0	100	25	0.0             <1%
+TSO dummy 25   	B	0	100	26	0.0             <1%
+TSO dummy 26   	B	0	100	27	0.0             <1%
+TSO dummy 27   	B	0	100	28	0.0             <1%
+TSO dummy 28   	B	0	100	29	0.0             <1%
+TSO dummy 29   	B	0	100	30	0.0             <1%
+TSO dummy 30   	B	0	100	31	0.0             <1%
+TSO dummy 31   	B	0	100	32	0.0             <1%
+TSO dummy 32   	B	0	100	33	0.0             <1%
+TSO dummy 33   	B	0	100	34	0.0             <1%
+TSO dummy 34   	B	0	100	35	0.0             <1%
+TSO dummy 35   	B	0	100	36	0.0             <1%
+TSO dummy 36   	B	0	100	37	0.0             <1%
+TSO dummy 37   	B	0	100	38	0.0             <1%
+TSO dummy 38   	B	0	100	39	0.0             <1%
+TSO dummy 39   	B	0	100	40	0.0             <1%
+=== sys-stats 19
+--- Number of tasks: 			19
+--- Free Heap: 				143416
+--- Minimum Free Heap: 			141864
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	43
+--- Network Buffer Failures: 		0
+--- Network RX: frames 4294967295, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 4294967295, time-outs 0, failures 0, longest wait 12 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Time since startup [s]: 		77.4567

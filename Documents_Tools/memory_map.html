@@ -470,7 +470,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t" x="220.3" y="238" text-anchor="middle">Used under the highest load: 85 448 B (42 %) · calculated</text>
 </svg>
     </div>
-    <figcaption>Heap use with build bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated (2026-12-05, calculated change 2026-12-07). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 5 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 352 B (116.6 KB) free.</figcaption>
+    <figcaption>Heap use with build bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated; CLI stack values of task_stats_overflow (cli/task-stats-overflow) partly calculated (2026-12-05, calculated changes 2026-12-07 and 2026-12-08). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 5 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 352 B (116.6 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -524,11 +524,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="155">56 %</text>
 <text class="t" x="20" y="179">[A] USB CLI</text>
 <rect class="box b-free" x="190" y="167" width="320.0" height="16" />
-<rect class="box b-cm4" x="190" y="167" width="91.5" height="16" />
+<rect class="box b-cm4" x="190" y="167" width="116.5" height="16" />
 <line class="lim" x1="430.0" y1="165" x2="430.0" y2="185" />
 <text class="t-m" x="516.0" y="179">640</text>
-<text class="t-m" x="740" y="179">509 → 457</text>
-<text class="t-fr" x="900" y="179">71 %</text>
+<text class="t-m" x="740" y="179" font-style="italic">457 → 407 (c)</text>
+<text class="t-fr" x="900" y="179" font-style="italic">64 %</text>
 <text class="t" x="20" y="203">[A] Flash store</text>
 <rect class="box b-free" x="190" y="191" width="256.0" height="16" />
 <rect class="box b-cm4" x="190" y="191" width="15.5" height="16" />
@@ -545,18 +545,18 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="227">82 %</text>
 <text class="t" x="20" y="251">[A] TCP CLI</text>
 <rect class="box b-free" x="190" y="239" width="192.0" height="16" />
-<rect class="box b-cm4" x="190" y="239" width="82.0" height="16" />
+<rect class="box b-cm4" x="190" y="239" width="104.0" height="16" />
 <line class="lim" x1="334.0" y1="237" x2="334.0" y2="257" />
 <text class="t-m" x="388.0" y="251">384</text>
-<text class="t-m" x="740" y="251">291 → 220</text>
-<text class="t-fr" x="900" y="251">57 %</text>
+<text class="t-m" x="740" y="251" font-style="italic">291 → 176 (c)</text>
+<text class="t-fr" x="900" y="251" font-style="italic">46 %</text>
 <text class="t" x="20" y="275">[A] USB Info</text>
 <rect class="box b-free" x="190" y="263" width="192.0" height="16" />
-<rect class="box b-cm4" x="190" y="263" width="11.5" height="16" />
+<rect class="box b-cm4" x="190" y="263" width="14.5" height="16" />
 <line class="lim" x1="334.0" y1="261" x2="334.0" y2="281" />
 <text class="t-m" x="388.0" y="275">384</text>
-<text class="t-m" x="740" y="275">361 → 361</text>
-<text class="t-fr" x="900" y="275">94 %</text>
+<text class="t-m" x="740" y="275" font-style="italic">361 → 355 (c)</text>
+<text class="t-fr" x="900" y="275" font-style="italic">92 %</text>
 <text class="t" x="20" y="299">[A] Log Dump</text>
 <rect class="box b-free" x="190" y="287" width="128.0" height="16" />
 <rect class="box b-cm4" x="190" y="287" width="50.5" height="16" />

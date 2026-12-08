@@ -1,0 +1,92 @@
+# t1_t2_after: SCE-CC_Firmware_CM4.hex, 2026-12-08 11:59:38
+Download verified successfully
+## ping after the boot
+3 packets transmitted, 3 received, 0% packet loss, time 2069ms
+rtt min/avg/max/mdev = 0.480/0.546/0.675/0.090 ms
+## T1 call 1: sys-stats + task-stats
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				145144
+--- Minimum Free Heap: 			143592
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 6, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 6, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		51.9848
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	457	6	0.6             <1%
+IDLE           	R	0	51	12	53938.0         99%
+Tmr Svc        	B	10	92	13	63.2            <1%
+[A] ANA Board  	B	2	106	8	14.8            <1%
+EMAC-task      	B	12	187	14	4.8             <1%
+IP-task        	B	11	259	1	4.6             <1%
+[A] LED1       	B	12	41	3	0.1             <1%
+[A] LED2       	B	12	41	4	0.1             <1%
+[DS] UDP       	B	6	43	17	0.0             <1%
+TSO dummy      	B	0	105	2	0.0             <1%
+[A] ADC Cal    	B	3	161	9	0.1             <1%
+[A] USB Info   	S	1	361	5	0.0             <1%
+[A] Flash store	B	1	481	10	0.0             <1%
+[A] TCP DEBUG C	B	8	419	19	0.0             <1%
+[DS] TCP       	B	6	53	16	0.0             <1%
+[A] TCP CLI    	B	5	291	15	0.1             <1%
+[A] Log Dump   	B	2	155	18	0.0             <1%
+[A] SDCard Logg	S	12	536	11	100.6           <1%
+[A] Supervisor 	B	7	63	7	84.6            <1%
+(reply characters: 1478)
+## T1 call 2: sys-stats, 30 s later
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				145144
+--- Minimum Free Heap: 			143592
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 6, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 7, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		88.4054
+(reply characters: 460)
+## ping after T1
+3 packets transmitted, 3 received, 0% packet loss, time 2087ms
+rtt min/avg/max/mdev = 0.431/0.456/0.478/0.019 ms
+## T2: TCP CLI task-stats, sys-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	291	15	0.4             <1%
+IDLE           	R	0	51	12	93825.3         99%
+Tmr Svc        	B	10	92	13	109.4           <1%
+[A] ANA Board  	B	2	106	8	25.8            <1%
+EMAC-task      	B	12	187	14	7.3             <1%
+[A] LED1       	B	12	41	3	0.1             <1%
+[A] LED2       	B	12	41	4	0.2             <1%
+IP-task        	B	11	259	1	5.5             <1%
+[DS] UDP       	B	6	43	17	0.2             <1%
+TSO dummy      	B	0	105	2	0.0             <1%
+[A] ADC Cal    	B	3	161	9	0.1             <1%
+[A] USB Info   	S	1	361	5	0.0             <1%
+[A] Flash store	B	1	481	10	0.0             <1%
+[A] TCP DEBUG C	B	8	419	19	0.0             <1%
+[DS] TCP       	B	6	53	16	0.0             <1%
+[A] Log Dump   	B	2	155	18	0.0             <1%
+[A] SDCard Logg	S	12	536	11	100.6           <1%
+[A] USB CLI    	B	1	430	6	2.4             <1%
+[A] Supervisor 	B	7	63	7	147.1           <1%
+
+(TCP reply bytes for task-stats: 1028)
+--- Number of tasks: 			19
+--- Free Heap: 				132848
+--- Minimum Free Heap: 			131296
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 15, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 15, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		95.8027
+
+(TCP reply bytes for sys-stats: 463)

@@ -28,8 +28,16 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
+| [task_stats_overflow](task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 
 ## Finished specs
+
+### task_stats_overflow — Done 2026-12-08
+- **Brief:** `task-stats` and `sys-stats` check the buffer length and cut with a `...` line; the USB and TCP console buffers and the info page buffer are 2 KB. Merge before or with `fw/firmware-update`.
+- **Benefits:**
+  - With 19 tasks, one USB `task-stats` no longer stops all of CM4 (before: CM4 halted in `vAssertCalled()`, called from `xTaskGenericNotifyFromISR()` on the overwritten USB task handle; no USB, no ping, no TCP until a reset).
+  - The full table fits for about 40 tasks (before: 18); a larger table ends with `...`, with 0 bytes written past the buffer (host test: 10 of 20 cases → 0).
+  - Cost: +3 KB static RAM, heap the same; CLI stacks use up to 50 words more (all ≥ 42 % free).
 
 ### i2c_bus_recovery — Closed 2026-12-06
 - **Brief:** recover the ANA board I2C1 bus at boot and at run time, report the I2C state, and program the AD7606C again after a board power loss.

@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated"
-DATE = "2026-12-05, calculated change 2026-12-07"
+BUILD = "bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated; CLI stack values of task_stats_overflow (cli/task-stats-overflow) partly calculated"
+DATE = "2026-12-05, calculated changes 2026-12-07 and 2026-12-08"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -52,11 +52,11 @@ TASKS = [
     ("[DS] TCP",          "net",  128,  53,  41, "m"),
     ("[DS] UDP",          "net",  128,  43,  25, "m"),
     ("[A] SDCard Logger", "app",  960, 536, 536, "m"),
-    ("[A] USB CLI",       "app",  640, 509, 457, "m"),
+    ("[A] USB CLI",       "app",  640, 457, 407, "c"),  # task_stats_overflow: boot 457 measured 2026-12-08; N5 457 on master, -50 (measured difference, not measured under N5)
     ("[A] Flash store",   "app",  512, 481, 481, "m"),
     ("[A] TCP DEBUG CLI", "app",  512, 419, 419, "m"),
-    ("[A] TCP CLI",       "app",  384, 291, 220, "m"),
-    ("[A] USB Info",      "app",  384, 361, 361, "m"),
+    ("[A] TCP CLI",       "app",  384, 291, 176, "c"),  # task_stats_overflow: boot 291 measured 2026-12-08; N5 220 on master, -44 (measured difference, not measured under N5)
+    ("[A] USB Info",      "app",  384, 361, 355, "c"),  # task_stats_overflow: boot 361 measured 2026-12-08; N5 361 on master, -6 (measured difference with the info page on)
     ("[A] Log Dump",      "app",  256, 155, 155, "m"),
     ("[A] ADC Cal",       "app",  192, 161, 161, "m"),
     ("[A] ANA Board",     "app",  160,  84,  59, "c"),  # +32 words: at boot 84 calculated, and 84 measured 2026-12-07; N5: 29 on master, -2, +32 (not measured)

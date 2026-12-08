@@ -1,0 +1,25 @@
+# T4/T5: clean Release_Combined builds, master e0da178 vs fix, 2026-12-08
+## warnings (unique lines): master CM4 44, CM7 6; fix CM4 41, CM7 6
+## new warnings in the fix build (line numbers removed):
+(end of list)
+## warnings in taskstats.c, console.c, TCPConsole.c (fix build):
+(end of list)
+## size, master
+   text	   data	    bss	    dec	    hex	filename
+ 215044	    808	 250740	 466592	  71ea0	/tmp/claude-1000/s/746257182643/scratchpad/master_bin/SCE-CC_Firmware_CM4.elf
+.bss                 232016    805307776
+._user_heap_stack      1536    805539792
+## size, fix
+   text	   data	    bss	    dec	    hex	filename
+ 215052	    808	 253812	 469672	  72aa8	/tmp/claude-1000/s/746257182643/scratchpad/fix_bin/SCE-CC_Firmware_CM4.elf
+.bss                 235088    805307776
+._user_heap_stack      1536    805542864
+## output buffers, fix
+30036ba0 00000800 b cOutputString
+30037534 00000190 b cOutputString
+30038a44 00000800 b cOutputString
+300385b4 00000400 b szList1.1
+30037db4 00000800 b szList2.0
+## ucHeap
+30000c44 00032000 b ucHeap
+30000c44 00032000 b ucHeap

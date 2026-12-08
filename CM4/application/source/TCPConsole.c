@@ -101,7 +101,7 @@
 #define cmdMAX_INPUT_SIZE	60
 
 /* Dimensions the buffer into which string outputs can be placed. */
-#define cmdMAX_OUTPUT_SIZE	1024
+#define cmdMAX_OUTPUT_SIZE	2048
 
 /* Dimensions the buffer passed to the recv() call. */
 #define cmdSOCKET_INPUT_BUFFER_SIZE 60
