@@ -28,9 +28,19 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
+| [firmware_update](firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases open) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 
 ## Finished specs
+
+### firmware_update — Closed 2026-12-13
+- **Brief:** update the CM4+CM7 firmware over TCP port 2025 (`Documents_Tools/fw_update/fw_update.py`): the image (header with CRC-32) is staged in the QSPI, copied into the inactive flash bank, checked, and started with a `SWAP_BANK` swap (commands 20 apply, 21 rollback; OFF or INTERLOCK only). One binary; no loader; no linker change.
+- **Benefits:**
+  - Firmware update without a probe: about 25 s from the start of the download to the new image (before: probe only).
+  - A reset at each of the 6 steps and two real power cuts (during the erase, before the swap) leave a bootable image every time; the running bank is never written.
+  - Rollback is a swap back to the old image, with no copy; a failed copy or a bad image sets `FW_UPDATE_WARNING_BIT` and never swaps.
+  - Cost: CM4 code +7 KB, static RAM +6 KB, heap −2.4 KB (one task, one listen socket); the RW register numbers moved up by 7 (7 new RO `FW_*` registers).
+- **Open:** the STATE refusal and the apply and rollback in INTERLOCK: test when the machine task exists (machine_task fault A: commands 1, 2, 3, 5 halt CM4 on master today). The first update erases the Portenta bootloader in bank 1 (it does not run with this boot address).
 
 ### task_stats_overflow — Done 2026-12-08
 - **Brief:** `task-stats` and `sys-stats` check the buffer length and cut with a `...` line; the USB and TCP console buffers and the info page buffer are 2 KB. Merge before or with `fw/firmware-update`.

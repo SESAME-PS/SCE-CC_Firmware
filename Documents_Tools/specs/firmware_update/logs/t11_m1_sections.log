@@ -1,0 +1,113 @@
+# M1: section headers, master 4728fdd (e83912f firmware) vs fw/firmware-update final build, 2026-12-08 14:29:10
+## CM4 master
+.isr_vector            vma 0x08100000 size 0x00000298
+.text                  vma 0x081002a0 size 0x00028808
+.rodata                vma 0x08128aa8 size 0x00003548
+.ARM                   vma 0x0812bff0 size 0x00000008
+.init_array            vma 0x0812bff8 size 0x00000004
+.fini_array            vma 0x0812bffc size 0x00000004
+.data                  vma 0x30000000 size 0x00000328
+.ethernet_data         vma 0x30000340 size 0x00000240
+.shared_data           vma 0x2407b000 size 0x000001e0
+.bss                   vma 0x30000580 size 0x00039650
+._user_heap_stack      vma 0x30039bd0 size 0x00000600
+.sdram                 vma 0xc0000000 size 0x00000004
+.adc_store             vma 0x2407c000 size 0x00003f00
+.cm7_code              vma 0x081c0000 size 0x00008814
+.ARM.attributes        vma 0x00000000 size 0x00000030
+.debug_info            vma 0x00000000 size 0x000b9e77
+.debug_abbrev          vma 0x00000000 size 0x00017d90
+.debug_aranges         vma 0x00000000 size 0x00004e50
+.debug_rnglists        vma 0x00000000 size 0x0000472c
+.debug_macro           vma 0x00000000 size 0x00070d35
+.debug_line            vma 0x00000000 size 0x000b5d69
+.debug_str             vma 0x00000000 size 0x001e077a
+.comment               vma 0x00000000 size 0x00000043
+.debug_frame           vma 0x00000000 size 0x0000f28c
+.debug_loclists        vma 0x00000000 size 0x0003b58e
+.debug_line_str        vma 0x00000000 size 0x0000006d
+## CM4 branch
+.isr_vector            vma 0x08100000 size 0x00000298
+.text                  vma 0x081002a0 size 0x0002a240
+.rodata                vma 0x0812a4e0 size 0x00003780
+.ARM                   vma 0x0812dc60 size 0x00000008
+.init_array            vma 0x0812dc68 size 0x00000004
+.fini_array            vma 0x0812dc6c size 0x00000004
+.data                  vma 0x30000000 size 0x0000032c
+.ethernet_data         vma 0x30000340 size 0x00000240
+.shared_data           vma 0x2407b000 size 0x000001e0
+.bss                   vma 0x30000580 size 0x0003ae28
+._user_heap_stack      vma 0x3003b3a8 size 0x00000600
+.sdram                 vma 0xc0000000 size 0x00000004
+.adc_store             vma 0x2407c000 size 0x00003f00
+.cm7_code              vma 0x081c0000 size 0x00008814
+.ARM.attributes        vma 0x00000000 size 0x00000030
+.debug_info            vma 0x00000000 size 0x000bed4e
+.debug_abbrev          vma 0x00000000 size 0x00018697
+.debug_aranges         vma 0x00000000 size 0x00005058
+.debug_rnglists        vma 0x00000000 size 0x0000493e
+.debug_macro           vma 0x00000000 size 0x00071d35
+.debug_line            vma 0x00000000 size 0x000c5ffc
+.debug_str             vma 0x00000000 size 0x001e1f16
+.comment               vma 0x00000000 size 0x00000043
+.debug_frame           vma 0x00000000 size 0x0000f8c8
+.debug_loclists        vma 0x00000000 size 0x0003c2bf
+.debug_line_str        vma 0x00000000 size 0x000000bb
+## CM7 master
+.isr_vector            vma 0x081c0000 size 0x00000298
+.startup_code          vma 0x081c0298 size 0x000001c0
+ITCM                   vma 0x00000400 size 0x00007f1c
+.text                  vma 0x081c8374 size 0x00000000
+.dtcm_rodata           vma 0x20000000 size 0x000003d8
+.ARM.extab             vma 0x081c874c size 0x00000000
+.ARM                   vma 0x081c874c size 0x00000008
+.preinit_array         vma 0x081c8754 size 0x00000000
+.init_array            vma 0x081c8754 size 0x00000004
+.fini_array            vma 0x081c8758 size 0x00000004
+.data                  vma 0x200003d8 size 0x000000b8
+.ram_data              vma 0x24000000 size 0x00000040
+.shared_data           vma 0x2407b000 size 0x000001e0
+.bss                   vma 0x20000490 size 0x00000fe8
+._user_heap_stack      vma 0x20001478 size 0x00000600
+._dtcram               vma 0x20001a78 size 0x00000000
+.adc_store             vma 0x2407c000 size 0x00003f00
+.ARM.attributes        vma 0x00000000 size 0x0000002e
+.comment               vma 0x00000000 size 0x00000043
+.debug_frame           vma 0x00000000 size 0x00000444
+## CM7 branch
+.isr_vector            vma 0x081c0000 size 0x00000298
+.startup_code          vma 0x081c0298 size 0x000001c0
+ITCM                   vma 0x00000400 size 0x00007f1c
+.text                  vma 0x081c8374 size 0x00000000
+.dtcm_rodata           vma 0x20000000 size 0x000003d8
+.ARM.extab             vma 0x081c874c size 0x00000000
+.ARM                   vma 0x081c874c size 0x00000008
+.preinit_array         vma 0x081c8754 size 0x00000000
+.init_array            vma 0x081c8754 size 0x00000004
+.fini_array            vma 0x081c8758 size 0x00000004
+.data                  vma 0x200003d8 size 0x000000b8
+.ram_data              vma 0x24000000 size 0x00000040
+.shared_data           vma 0x2407b000 size 0x000001e0
+.bss                   vma 0x20000490 size 0x00000fe8
+._user_heap_stack      vma 0x20001478 size 0x00000600
+._dtcram               vma 0x20001a78 size 0x00000000
+.adc_store             vma 0x2407c000 size 0x00003f00
+.ARM.attributes        vma 0x00000000 size 0x0000002e
+.comment               vma 0x00000000 size 0x00000043
+.debug_frame           vma 0x00000000 size 0x00000444
+## start addresses (VMA) that differ:
+3,6c3,6
+< .rodata 0x08128aa8
+< .ARM 0x0812bff0
+< .init_array 0x0812bff8
+< .fini_array 0x0812bffc
+---
+> .rodata 0x0812a4e0
+> .ARM 0x0812dc60
+> .init_array 0x0812dc68
+> .fini_array 0x0812dc6c
+11c11
+< ._user_heap_stack 0x30039bd0
+---
+> ._user_heap_stack 0x3003b3a8
+CM7: identical sections

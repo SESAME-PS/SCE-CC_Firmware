@@ -119,6 +119,7 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (6, "Params defaults"),
     (7, "Params store fault"),
     (8, "ANA board I2C"),
+    (9, "Firmware install"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
     (0, "On"),
@@ -204,6 +205,44 @@ const PARAMS_STORE: &[(u32, &str, Role)] = &[
     (8, "FAILED", Role::Error),
     (9, "OFFLINE", Role::Error),
 ];
+/// FW_UPDATE_STATE and FW_LAST_RESULT (fw_state_t in fw_image.h).
+const FW_STATE: &[(u32, &str, Role)] = &[
+    (0, "IDLE", Role::Idle),
+    (1, "STAGED", Role::Info),
+    (2, "SWAPPING", Role::Info),
+    (3, "INSTALL READY", Role::Warn),
+    (4, "INSTALLED", Role::Ok),
+    (5, "FAILED", Role::Error),
+    (6, "DOWNLOADING", Role::Info),
+    (7, "INSTALLING", Role::Info),
+    (8, "ROLLED BACK", Role::Ok),
+];
+/// FW_UPDATE_ERROR (fw_error_t in fw_image.h).
+const FW_ERROR: &[(u32, &str, Role)] = &[
+    (0, "NONE", Role::Ok),
+    (1, "BAD MAGIC", Role::Warn),
+    (2, "BAD HEADER CRC", Role::Warn),
+    (3, "BAD HEADER VERSION", Role::Warn),
+    (4, "BAD BOARD", Role::Warn),
+    (5, "BAD ADDRESS", Role::Warn),
+    (6, "BAD LENGTH", Role::Warn),
+    (7, "BAD VECTORS", Role::Warn),
+    (8, "BAD CRC", Role::Warn),
+    (9, "TOO MUCH DATA", Role::Warn),
+    (10, "TIMEOUT", Role::Warn),
+    (11, "CONNECTION LOST", Role::Warn),
+    (12, "REPLACED", Role::Warn),
+    (13, "QSPI", Role::Error),
+    (14, "RECORD", Role::Error),
+    (15, "BUSY", Role::Warn),
+    (16, "NOT STAGED", Role::Warn),
+    (17, "FLASH", Role::Error),
+    (18, "VERIFY", Role::Error),
+    (19, "STATE", Role::Warn),
+    (20, "NO ROLLBACK", Role::Warn),
+];
+/// FW_ACTIVE_BANK: the physical flash bank that runs the firmware.
+const FW_BANKS: &[(u32, &str, Role)] = &[(1, "Bank 1", Role::Info), (2, "Bank 2", Role::Info)];
 /// Parameter sets 0..7, shown 1..8 (FLASH_STORE_SET_COUNT in application_config.h).
 const PARAM_SETS: &[(u32, &str)] = &[
     (0, "Set 1"),
@@ -414,6 +453,13 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("ANA_I2C_ERRORS", meta("", "ADC board I2C transfers that failed since boot."));
     put("ANA_I2C_RECOVERIES", meta("", "ADC board I2C bus recoveries since boot: SCL pulses sent to free a stuck SDA."));
     put("ANA_GPIO_APPLIED", bits_meta("ANA_GPIO_OUTPUTS value the TCA9555 has accepted. 0xFFFFFFFF while it does not answer.", ANA_GPIO_BITS));
+    put("FW_UPDATE_STATE", states_meta("Firmware update. STAGED: a checked image is in the QSPI and can be applied. DOWNLOADING: an image comes in on TCP port 2025. INSTALLING: the image is copied into the inactive flash bank. SWAPPING / INSTALL READY: the copy is checked; the bank swap is started or waits for OFF or INTERLOCK. INSTALLED: the new image runs. ROLLED BACK: the rollback swap was done. FAILED: the install failed and the old image runs.", FW_STATE));
+    put("FW_UPDATE_PROGRESS", meta("B", "Bytes of the image staged in the QSPI during a download, or copied into the inactive bank during an install."));
+    put("FW_UPDATE_ERROR", states_meta("Last firmware update error. BAD ...: the image or its header was refused; nothing was installed. TIMEOUT / CONNECTION LOST / REPLACED: the download stopped. QSPI / RECORD: a flash fault. BUSY: an install runs. NOT STAGED: apply without a checked image. FLASH / VERIFY: the copy into the inactive bank failed; the old image runs. STATE: apply or rollback outside OFF and INTERLOCK. NO ROLLBACK: the inactive bank has no known good image.", FW_ERROR));
+    put("FW_ACTIVE_BANK", states_meta("Physical flash bank that runs the firmware. The update writes the other bank, then swaps the banks.", FW_BANKS));
+    put("FW_STAGED_VERSION", meta("", "Version of the image staged in the QSPI; 0 = none."));
+    put("FW_OTHER_VERSION", meta("", "Version of the image in the inactive flash bank (the rollback image); 0 = unknown."));
+    put("FW_LAST_RESULT", states_meta("Result of the last install or rollback; IDLE = none since the record was made.", FW_STATE));
     let mut loop_on = ranged(meta("", "Voltage loop on CM7. Off turns the buck outputs off. Boots Off; REGULATOR_STATE shows what CM7 is doing."), Some(0.), Some(1.));
     loop_on.value_list = vl(&[(0, "Off"), (1, "On")]);
     put("REGULATOR_ENABLE", loop_on);
@@ -522,6 +568,8 @@ fn commands() -> Vec<SysCommand> {
         c(11, "ADC fine calibrate", "Measure every ADC channel on GND and the calibration reference with the chip trims as they are, and set the firmware ADC_OFFSET/ADC_GAIN parameters. Same conditions as ADC calibrate.", false),
         c(18, "ADC configure", "Program the AD7606C from the AD7606_* parameters. Only from OFF or INTERLOCK; the output drops for a few milliseconds while it runs.", false),
         c(19, "ADC defaults", "Set the AD7606_* parameters back to the firmware defaults. The chip is untouched until ADC configure.", false),
+        c(20, "Apply firmware", "Install the staged firmware image: copy it into the inactive flash bank, check it, swap the banks and reset. Only from OFF or INTERLOCK, with an image STAGED (download it with fw_update.py). Takes about 20 s; the board then boots the new image.", true),
+        c(21, "Firmware rollback", "Swap back to the firmware in the inactive flash bank and reset. Only from OFF or INTERLOCK, when that bank holds a known good image.", true),
     ]
 }
 
@@ -887,6 +935,13 @@ fn operator(p: &Profile) -> Vec<Widget> {
         t(Comparator::Eq, 6., Role::Warn, "Defaults"),
         t(Comparator::Eq, 7., Role::Warn, "Refused"),
         t(Comparator::Ge, 8., Role::Error, "Failed"),
+        t(Comparator::Ge, 0., Role::Ok, "OK"),
+    ]);
+    alarm(&mut alarms, "FW_UPDATE_STATE", "Firmware update", vec![
+        t(Comparator::Eq, 5., Role::Error, "Failed"),
+        t(Comparator::Eq, 3., Role::Warn, "Install ready"),
+        t(Comparator::Ge, 6., Role::Info, "Busy"),
+        t(Comparator::Eq, 1., Role::Info, "Staged"),
         t(Comparator::Ge, 0., Role::Ok, "OK"),
     ]);
     alarm(&mut alarms, "MODULATOR_UNDERRUNS", "Modulator", vec![
@@ -1366,9 +1421,47 @@ fn configuration(p: &Profile) -> Vec<Widget> {
             GAP,
         ),
     );
+    // Firmware update: the download fills the QSPI slot (fw_update.py); Apply
+    // installs it into the inactive bank and swaps; Rollback swaps back.
+    let fw_update = group(
+        "Firmware update",
+        column(
+            vec![
+                Block::fit(state(p, "FW_UPDATE_STATE", "Update", FW_STATE), inner(tw)),
+                Block::fit(state(p, "FW_UPDATE_ERROR", "Last error", FW_ERROR), inner(tw)),
+                row(
+                    vec![
+                        Block::fit(readout(p, "FW_UPDATE_PROGRESS", "Progress", 0), half),
+                        Block::fit(state(p, "FW_ACTIVE_BANK", "Running bank", FW_BANKS), half),
+                    ],
+                    GAP,
+                ),
+                buttons(
+                    vec![
+                        button(20, "Apply firmware", true, ButtonStyle::Danger),
+                        button(21, "Firmware rollback", true, ButtonStyle::Neutral),
+                    ],
+                    inner(tw),
+                    32.,
+                ),
+                table(
+                    p,
+                    Space::Register,
+                    "",
+                    &[
+                        ("FW_STAGED_VERSION", "Staged version"),
+                        ("FW_OTHER_VERSION", "Other bank version"),
+                        ("FW_LAST_RESULT", "Last result"),
+                    ],
+                    inner(tw),
+                ),
+            ],
+            GAP,
+        ),
+    );
     row(
         vec![
-            column(vec![output, interlocks, timing, flash], SECTION),
+            column(vec![output, interlocks, timing, flash, fw_update], SECTION),
             column(vec![regulation, channels], SECTION),
             column(vec![calibration, network], SECTION),
         ],
@@ -1650,6 +1743,8 @@ const HEX: &[&str] = &[
     "INTERLOCKS_MASK",
     "ANA_GPIO_OUTPUTS",
     "ANA_GPIO_APPLIED",
+    "FW_STAGED_VERSION",
+    "FW_OTHER_VERSION",
     "ADC_ID",
     "ADC_CONFIG_DETAIL",
     "ADC_CHIP_STATUS",

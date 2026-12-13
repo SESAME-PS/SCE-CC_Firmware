@@ -135,11 +135,6 @@
 /************************
  **** FLASH Settings ****
  ************************/
-#define FLASH_CHUNK_SIZE                256    // This is in bits, maximum allowed programming buffer for flash at a time
-#define FLASH_BYTES_PER_CHUNK           (FLASH_CHUNK_SIZE / 8)
-#define FLASH_CHUNKS_PER_BANK           (FLASH_BANK_SIZE / FLASH_BYTES_PER_CHUNK)   // This is in bytes
-#define FLASH_CHUNKS_PER_SECTOR         (FLASH_SECTOR_SIZE / FLASH_BYTES_PER_CHUNK)   // This is in bytes
-#define FLASH_PARS_PER_CHUNK            (FLASH_BYTES_PER_CHUNK / sizeof(uint32_t))
 // Layout of the stored parameters (flash_store.c). Bump whenever
 // ds_sce2_cc_parameters.h changes - fields added, removed, reordered or retyped:
 // a stored record whose layout does not match is ignored and the device boots
@@ -295,6 +290,25 @@
     // Port for UDP telnet interface
     #define UDP_CLI_PORT                2007
 #endif
+
+/**************** Firmware update ***********************/
+// Download into the QSPI, copy into the inactive flash bank, bank swap.
+// Image format: fw_image.h. Spec: Documents_Tools/specs/firmware_update/firmware_update.md
+// Task Priority: low, so a download never delays the control tasks
+#define FW_UPDATE_TASK_PRIORITY         (tskIDLE_PRIORITY + 1)
+// Task stack size (the 4 KB block buffer is static, not on the stack)
+#define FW_UPDATE_TASK_STACK_SIZE       ( 6 * configMINIMAL_STACK_SIZE )
+// Task name
+#define FW_UPDATE_TASK_NAME             "[A] FW Update"
+// Port for the TCP download
+#define FW_UPDATE_PORT                  2025
+// A download stops when no data comes for this time [ms]
+#define FW_UPDATE_TIMEOUT_MS            10000
+// Session buffers: the host sends a byte stream; two 4 KB blocks fit in the receive buffer
+#define FW_UPDATE_RX_BUFFER_SIZE        8192
+#define FW_UPDATE_RX_WINDOW_MSS         4
+#define FW_UPDATE_TX_BUFFER_SIZE        512
+#define FW_UPDATE_TX_WINDOW_MSS         1
 
 /**************** ADC Logger *******************/
     // Task Priority

@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated; CLI stack values of task_stats_overflow (e83912f) partly calculated"
-DATE = "2026-12-05, calculated changes 2026-12-07 and 2026-12-08"
+BUILD = "4728fdd + fw/firmware-update (final build of the spec)"
+DATE = "2026-12-08"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -35,36 +35,37 @@ RX_BUFFERS = 16          # ETH_RX_DESC_CNT: the driver keeps one buffer in each 
 RX_BUFFER = 1536 + HDR   # ETH_RX_BUF_SIZE (BufferAllocation_2 adds ipBUFFER_PADDING inside it)
 IP_EVENTS = 69           # ipconfigEVENT_QUEUE_LENGTH
 IP_EVENT = 8             # sizeof(IPStackEvent_t)
-LISTEN_SOCKETS = 5       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP
+LISTEN_SOCKETS = 6       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (145696, "c")       # Free Heap, 48 s after boot: 145824 measured, -128 B for the ANA Board stack (+32 words)
-MIN_FREE_UNDER_LOAD = (119352, "c")  # Minimum Free Heap after REGRESSION N5: 119480 measured, -128 B as above
+FREE_AT_BOOT = (143400, "m")       # Free Heap, 50 s after boot (USB console)
+MIN_FREE_UNDER_LOAD = (115352, "m")  # Minimum Free Heap after REGRESSION N5 (USB console)
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
 #  under the highest load, source of the two min free values)
 # group: "net" = FreeRTOS+TCP, driver, datastream; "app" = application; "rtos" = kernel
 TASKS = [
-    ("IP-task",           "net",  384, 259, 217, "m"),
-    ("EMAC-task",         "net",  256, 187, 185, "m"),
-    ("[DS] TCP",          "net",  128,  53,  41, "m"),
-    ("[DS] UDP",          "net",  128,  43,  25, "m"),
-    ("[A] SDCard Logger", "app",  960, 536, 536, "m"),
-    ("[A] USB CLI",       "app",  640, 457, 407, "c"),  # task_stats_overflow: boot 457 measured 2026-12-08; N5 457 on master, -50 (measured difference, not measured under N5)
-    ("[A] Flash store",   "app",  512, 481, 481, "m"),
-    ("[A] TCP DEBUG CLI", "app",  512, 419, 419, "m"),
-    ("[A] TCP CLI",       "app",  384, 291, 176, "c"),  # task_stats_overflow: boot 291 measured 2026-12-08; N5 220 on master, -44 (measured difference, not measured under N5)
-    ("[A] USB Info",      "app",  384, 361, 355, "c"),  # task_stats_overflow: boot 361 measured 2026-12-08; N5 361 on master, -6 (measured difference with the info page on)
-    ("[A] Log Dump",      "app",  256, 155, 155, "m"),
-    ("[A] ADC Cal",       "app",  192, 161, 161, "m"),
-    ("[A] ANA Board",     "app",  160,  84,  59, "c"),  # +32 words: at boot 84 calculated, and 84 measured 2026-12-07; N5: 29 on master, -2, +32 (not measured)
-    ("[A] Supervisor",    "app",  128,  63,  57, "m"),
-    ("[A] LED1",          "app",   64,  41,  41, "m"),
-    ("[A] LED2",          "app",   64,  41,  41, "m"),
-    ("Tmr Svc",           "rtos", 128,  92,  83, "m"),
-    ("IDLE",              "rtos",  64,  51,  51, "m"),
+    ("IP-task",           "net",   384, 259, 217, "m"),
+    ("EMAC-task",         "net",   256, 228, 185, "m"),
+    ("[DS] TCP",          "net",   128,  53,  41, "m"),
+    ("[DS] UDP",          "net",   128,  43,  25, "m"),
+    ("[A] SDCard Logger", "app",   960, 536, 536, "m"),
+    ("[A] USB CLI",       "app",   640, 442, 405, "m"),
+    ("[A] Flash store",   "app",   512, 479, 479, "m"),
+    ("[A] TCP DEBUG CLI", "app",   512, 419, 419, "m"),
+    ("[A] TCP CLI",       "app",   384, 291, 291, "m"),
+    ("[A] FW Update",     "app",   384, 307, 301, "m"),  # firmware_update (T6)
+    ("[A] USB Info",      "app",   384, 361, 361, "m"),
+    ("[A] Log Dump",      "app",   256, 155, 155, "m"),
+    ("[A] ADC Cal",       "app",   192, 161, 161, "m"),
+    ("[A] ANA Board",     "app",   160, 106,  97, "m"),
+    ("[A] Supervisor",    "app",   128,  63,  57, "m"),
+    ("[A] LED1",          "app",    64,  41,  41, "m"),
+    ("[A] LED2",          "app",    64,  41,  41, "m"),
+    ("Tmr Svc",           "rtos",  128,  92,  83, "m"),
+    ("IDLE",              "rtos",   64,  51,  51, "m"),
 ]
 STACK_LIMIT = 0.25       # REGRESSION B3: each stack has at least 25 % free
 

@@ -19,6 +19,7 @@
 
 #include "apptypes.h"
 #include "dsParameters.h"
+#include "fw_image.h"
 
 extern TaskHandle_t xCreatedFlashStoreTask;
 
@@ -51,5 +52,37 @@ bool flash_store_select(uint32_t set);
 
 /* Board name from the system record, or NULL if none is stored. */
 const char *flash_store_board_name(void);
+
+/* ------------------------------------------------------------------------ *
+ * Firmware update (fw_image.h): the QSPI slot NEW and the update record.
+ * Spec: Documents_Tools/specs/firmware_update/firmware_update.md (U7 = A)
+ *
+ * The store task does the QSPI work, so the update and the parameter sets
+ * never use the chip at the same time. Each call blocks the calling task
+ * until the work is done. Call from task context, never from the store task.
+ * Before the scheduler starts, the record read and write work directly.
+ * ------------------------------------------------------------------------ */
+typedef enum
+{
+    fw_store_OK = 0,
+    fw_store_EMPTY,             /* record read: no valid copy */
+    fw_store_FLASH_ERROR,       /* the QSPI driver failed */
+    fw_store_VERIFY_ERROR,      /* the read-back differs from the data */
+    fw_store_ARG,               /* offset or length outside the slot, or not aligned */
+    fw_store_OFFLINE            /* the QSPI flash is not available */
+} fw_store_result_t;
+
+/* Erase the 4 KB sector at `offset` in the slot NEW, program `len` bytes
+ * (1..4096) of `data`, and read them back. `offset` is 4 KB aligned. */
+fw_store_result_t flash_store_fw_stage(uint32_t offset, const void *data, uint32_t len);
+
+/* Read `len` bytes (1..4096) at `offset` in the slot NEW. */
+fw_store_result_t flash_store_fw_read(uint32_t offset, void *dst, uint32_t len);
+
+/* Write the update record as the new newest copy. */
+fw_store_result_t flash_store_fw_record_write(const fw_record_t *record);
+
+/* Read the newest valid update record. fw_store_EMPTY: none was written. */
+fw_store_result_t flash_store_fw_record_read(fw_record_t *record);
 
 #endif /* FLASH_STORE_H_ */

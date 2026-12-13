@@ -30,13 +30,13 @@ static void prvEndConnection(Socket_t xSocket)
     FreeRTOS_closesocket(xSocket);
 }
 
-/* Take a client from the listen queue. xWait: wait until one connects.
+/* Take a client from the listen queue. Wait at most xTimeout ticks
+ * (portMAX_DELAY: until one connects; 0: no wait).
  * Returns the socket, or FREERTOS_INVALID_SOCKET. */
-static Socket_t prvAccept(tcp_server_t *pxServer, BaseType_t xWait, uint32_t *pulIP)
+static Socket_t prvAcceptFor(tcp_server_t *pxServer, TickType_t xTimeout, uint32_t *pulIP)
 {
     struct freertos_sockaddr xAddress;
     socklen_t xSize = sizeof(xAddress);
-    TickType_t xTimeout = (xWait != pdFALSE) ? portMAX_DELAY : 0U;
     Socket_t xNew;
 
     /* The receive timeout of a listen socket is the accept() timeout. */
@@ -51,6 +51,12 @@ static Socket_t prvAccept(tcp_server_t *pxServer, BaseType_t xWait, uint32_t *pu
     }
     *pulIP = xAddress.sin_address.ulIP_IPv4;
     return xNew;
+}
+
+/* Take a client from the listen queue. xWait: wait until one connects. */
+static Socket_t prvAccept(tcp_server_t *pxServer, BaseType_t xWait, uint32_t *pulIP)
+{
+    return prvAcceptFor(pxServer, (xWait != pdFALSE) ? portMAX_DELAY : 0U, pulIP);
 }
 
 /* Make xSocket the served client. Its receive timeout makes the session loop
@@ -141,6 +147,30 @@ Socket_t tcp_server_accept(tcp_server_t *pxServer)
         } while (xSocket == FREERTOS_INVALID_SOCKET);
     }
 
+    prvServe(pxServer, xSocket, ulIP);
+    return xSocket;
+}
+
+Socket_t tcp_server_accept_wait(tcp_server_t *pxServer, TickType_t xWait)
+{
+    Socket_t xSocket;
+    uint32_t ulIP = 0U;
+
+    /* Serve the client that the last session left in xNext, or wait for one. */
+    if (pxServer->xNext != FREERTOS_INVALID_SOCKET)
+    {
+        xSocket = pxServer->xNext;
+        ulIP    = pxServer->ulNextIP;
+        pxServer->xNext = FREERTOS_INVALID_SOCKET;
+    }
+    else
+    {
+        xSocket = prvAcceptFor(pxServer, xWait, &ulIP);
+        if (xSocket == FREERTOS_INVALID_SOCKET)
+        {
+            return FREERTOS_INVALID_SOCKET;
+        }
+    }
     prvServe(pxServer, xSocket, ulIP);
     return xSocket;
 }

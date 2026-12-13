@@ -29,6 +29,7 @@
 
 #include "dsRegisters.h"
 #include "flash_store.h"
+#include "fw_update.h"
 #include "value_check.h"
 
 // Union used to read and write parameters as binary
@@ -270,7 +271,8 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // Starts with whatever the parameter boot load has to report (restored an
     // older record / running on defaults); Reset clears it like any warning.
     regList->byName.WARNINGS                           = NO_WARNINGS | flash_store_boot_warnings() |
-                                                         ana_board_boot_warnings();
+                                                         ana_board_boot_warnings() |
+                                                         fw_update_boot_warnings();
 
     // ADC board: expander outputs start at the state ana_board_init() drove at
     // boot, and the temperature reads NaN until the TMP117 first answers.
@@ -292,6 +294,14 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.PARAMS_SET_ACTIVE                  = flash_store_active_set();
     regList->byName.PARAMS_SETS_VALID                  = flash_store_sets_valid();
     regList->byName.PARAMS_SET                         = flash_store_active_set();
+    // Firmware update: what the update record said at boot (fw_update_boot()).
+    regList->byName.FW_UPDATE_STATE                    = fw_update_boot_state();
+    regList->byName.FW_UPDATE_PROGRESS                 = 0;
+    regList->byName.FW_UPDATE_ERROR                    = fw_update_last_error();
+    regList->byName.FW_ACTIVE_BANK                     = fw_update_active_bank();
+    regList->byName.FW_STAGED_VERSION                  = fw_update_staged_version();
+    regList->byName.FW_OTHER_VERSION                   = fw_update_other_version();
+    regList->byName.FW_LAST_RESULT                     = fw_update_last_result();
 
     vRegisterRegisters_CLICommands();
 }

@@ -1,0 +1,22 @@
+# t8_apply 2026-12-08 12:10:41 ip 10.1.22.208; A version 0x0010 bank CRC 0x20CC731F; B version 0x0011 bank CRC 0xEE7BFB92
+PASS  start: bank 2, SWAP_BANK 0         bank 2, CRC 0x6858CE06
+PASS  apply, nothing staged              reply -1; bank 2, state IDLE, error NOT_STAGED, last result IDLE
+PASS  rollback, no rollback image        reply -1; bank 2, state IDLE, error NO_ROLLBACK, last result IDLE
+PASS  download B                         done: NONE, value 929708310 (0x376A3916), 8.2 s
+PASS  apply, not in control              reply -6
+      MACHINE_STATE 0 (stays OFF on this firmware)
+PASS  reset at step 1                    reset after 4.6 s; A runs: True; bank 2, state STAGED, error NONE, last result IDLE
+PASS  reset at step 2                    reset after 10.3 s; A runs: True; bank 2, state STAGED, error NONE, last result IDLE
+PASS  reset at step 3                    reset after 12.8 s; A runs: True; bank 2, state STAGED, error NONE, last result IDLE
+PASS  reset at step 4                    reset after 14.4 s; A runs: True; bank 2, state STAGED, error NONE, last result IDLE
+PASS  reset at step 5                    reset after 14.8 s; A runs: True; bank 2, state INSTALL_READY, error NONE, last result IDLE
+PASS  reset at step 6                    reset after 4.6 s; A runs: True; bank 2, state INSTALL_READY, error NONE, last result IDLE
+PASS  SWAP_BANK after the resets         0 expected
+PASS  install B (from INSTALL_READY)     reset after 5.969122886657715 s; bank 1; bank 1, state INSTALLED, error NONE, last result INSTALLED
+PASS  SWAP_BANK = 1                      
+PASS  rollback to A                      reset after 4.812501668930054 s; bank 2; bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+PASS  SWAP_BANK = 0                      
+PASS  install B (from STAGED)            copy and swap took 14.3 s; bank 1, state INSTALLED, error NONE, last result INSTALLED
+PASS  rollback to A again                bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+PASS  end: SWAP_BANK = 0                 
+0 failure(s)

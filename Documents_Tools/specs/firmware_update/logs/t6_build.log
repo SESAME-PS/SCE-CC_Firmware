@@ -1,0 +1,10 @@
+# full builds (object files deleted first; make -j16 -O), 2026-12-08
+# master e0da178 (git archive) vs worktree with T4 + T5 + T6
+base: warnings 50, new against master 0
+    34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+   215044	    808	 250740	 466592	  71ea0	SCE-CC_Firmware_CM4.elf
+t6: warnings 50, new against master 0
+    34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+   217788	    812	 256804	 475404	  7410c	SCE-CC_Firmware_CM4.elf
+# DSHub profile: 107 registers (100 before), 125 parameters, 22 commands, 5 dashboards; kit check passed
+# profile diff without widget ids: committed = master regenerated (0 lines); T6 vs master: 1986 lines

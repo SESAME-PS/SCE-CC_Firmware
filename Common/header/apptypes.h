@@ -44,6 +44,8 @@ typedef enum
     command_OSCILLOSCOPE_DISABLE=   17  ,
     command_ADC_CONFIGURE       =   18  ,   // program the AD7606C from the AD7606_* parameters
     command_ADC_RESTORE_DEFAULTS=   19  ,   // AD7606_* parameters back to the compiled defaults
+    command_FIRMWARE_APPLY      =   20  ,   // install the staged firmware image: copy into the inactive bank, swap, reset (OFF or INTERLOCK)
+    command_FIRMWARE_ROLLBACK   =   21  ,   // swap back to the image in the inactive bank, reset (OFF or INTERLOCK)
     command_RESET_FIRMWARE      =   255
 }sys_command_t;
 
@@ -172,6 +174,7 @@ typedef enum
 #define PARAMS_DEFAULTS_WARNING_BIT     (uint32_t)(1 << 6)  // no usable stored parameters; running on defaults
 #define PARAMS_STORE_FAULT_WARNING_BIT  (uint32_t)(1 << 7)  // the QSPI flash failed (absent, wrong ID, write or verify error)
 #define ANA_I2C_WARNING_BIT             (uint32_t)(1 << 8)  // ANA board I2C was not OK (ANA_I2C_STATUS not 0); latched: only Reset clears it
+#define FW_UPDATE_WARNING_BIT           (uint32_t)(1 << 9)  // a firmware install failed (FW_UPDATE_ERROR); latched: only Reset clears it
 
 // Power supply status bits
 #define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)
@@ -252,12 +255,23 @@ typedef enum
 // message size
 #define xadc_cal_message_SIZE   ( sizeof(adc_cal_message_t) )
 
+/****************** FIRMWARE UPDATE *******************/
+// Messages that can be sent to the task using the notifications
+typedef enum
+{
+    fw_update_message_APPLY     ,   // install the staged image (command 20); checks done by fw_update_request_apply()
+    fw_update_message_ROLLBACK      // swap back to the inactive bank (command 21); checks done by fw_update_request_rollback()
+} fw_update_message_t;
+// message size
+#define xfw_update_message_SIZE     ( sizeof(fw_update_message_t) )
+
 /****************** PARAMETER STORE *******************/
 // Messages that can be sent to the task using the notifications
 typedef enum
 {
     flash_store_message_SAVE    ,   // write the snapshot taken by flash_store_request_save() to the selected set
-    flash_store_message_LOAD        // load the selected set and make it the active set
+    flash_store_message_LOAD    ,   // load the selected set and make it the active set
+    flash_store_message_FW          // firmware update request (flash_store_fw_*): stage, read or record
 } flash_store_message_t;
 // message size
 #define xflash_store_message_SIZE   ( sizeof(flash_store_message_t) )

@@ -1,0 +1,37 @@
+## help 1608 characters; not recognised: False
+-stats:
+ Print FreeRTOS statistics
+
+ADC:STORE [FREEZE|REARM] :
+ ADC sample store status and ring check; optionally freeze or resume copying.
+
+SDRAM:TEST :
+ Pattern-test the 6 MB ADC ring area of the SDRAM (destroys the stored history).
+
+FW:STATUS :
+ Firmware update state, progress, error, active bank and versions.
+
+ip-config:
+ Displays IP address configuration
+
+net-stats:
+ Calls FreeRTOS_netstat()
+## sys-stats 457 characters; not recognised: False
+Minimum Free Heap: 			125352
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	44
+--- Network Buffer Failures: 		0
+--- Network RX: frames 6406, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 7353, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		253.8001
+## task-stats 1005 characters; not recognised: False
+B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	479	9	0.0             <1%
+[A] SDCard Logg	S	12	536	11	100.9           <1%
+[A] USB CLI    	B	1	440	5	3.6             <1%
+[A] Log Dump   	B	2	155	18	7.9             <1%
+[A] TCP DEBUG C	B	8	419	19	4.2             <1%
+[DS] TCP       	B	6	41	16	55.3            <1%
+[A] Supervisor 	B	7	57	6	408.2           <1%

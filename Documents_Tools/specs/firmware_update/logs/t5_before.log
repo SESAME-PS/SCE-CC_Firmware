@@ -1,0 +1,4 @@
+# t5_stage 2026-12-07 15:49:18 ip 10.1.22.208 len 917504 seed 0x5CE2
+PASS  FWT:SCAN: reply: "Command not recognised.  Enter 'help' to view a list of available commands."
+PASS  FWT:STAGE 917504 23778: reply: "Command not recognised.  Enter 'help' to view a list of available commands."
+PASS  FWT:REC: reply: "Command not recognised.  Enter 'help' to view a list of available commands."

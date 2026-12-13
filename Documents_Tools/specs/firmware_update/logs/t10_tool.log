@@ -1,0 +1,40 @@
+# t10_tool 2026-12-08 13:00:00 ip 10.1.22.208; R1 0x0010, R2 0x0011
+PASS  start: bank 2, SWAP_BANK 0     bank 2, state STAGED, error NONE, last result FAILED
+      | Image: version 0x0011, 821268 bytes, CRC 0x1FD376EE, git -
+      |   staged    4096 of 821268 bytes (  0 %)
+      |   staged   86016 of 821268 bytes ( 10 %)
+      |   staged  167936 of 821268 bytes ( 20 %)
+      |   staged  249856 of 821268 bytes ( 30 %)
+      |   staged  331776 of 821268 bytes ( 40 %)
+      |   staged  413696 of 821268 bytes ( 50 %)
+      |   staged  495616 of 821268 bytes ( 60 %)
+      |   staged  577536 of 821268 bytes ( 70 %)
+      |   staged  659456 of 821268 bytes ( 80 %)
+      |   staged  741376 of 821268 bytes ( 90 %)
+      | STAGED in 7.2 s.
+      | Sending apply (command 20); the board resets if it succeeds.
+      |   before: bank 2, state STAGED, error NONE, last result FAILED
+      |   after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+      | APPLY DONE
+PASS  R1 -> R2                       exit 0, 24 s from the start of the download to the new image; bank 1, state INSTALLED, error NONE, last result INSTALLED
+      | Image: version 0x0010, 821268 bytes, CRC 0x699569B8, git 4728fdd5
+      |   staged    4096 of 821268 bytes (  0 %)
+      |   staged   86016 of 821268 bytes ( 10 %)
+      |   staged  167936 of 821268 bytes ( 20 %)
+      |   staged  249856 of 821268 bytes ( 30 %)
+      |   staged  331776 of 821268 bytes ( 40 %)
+      |   staged  413696 of 821268 bytes ( 50 %)
+      |   staged  495616 of 821268 bytes ( 60 %)
+      |   staged  577536 of 821268 bytes ( 70 %)
+      |   staged  659456 of 821268 bytes ( 80 %)
+      |   staged  741376 of 821268 bytes ( 90 %)
+      | STAGED in 7.2 s.
+      | Sending apply (command 20); the board resets if it succeeds.
+      |   before: bank 1, state STAGED, error NONE, last result INSTALLED
+      |   after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+      | APPLY DONE
+PASS  R2 -> R1                       exit 0, 25 s from the start of the download to the new image; bank 2, state INSTALLED, error NONE, last result INSTALLED
+PASS  end: SWAP_BANK 0               
+FAIL  USB console call 1             1018 characters
+PASS  USB console call 2             1482 characters
+1 failure(s)

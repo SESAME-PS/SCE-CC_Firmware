@@ -1,0 +1,4 @@
+# release R1 (bank 2), USB console, three calls of sys-stats + task-stats, 2026-12-08 13:01:25
+## call 1: 1481 characters, Free Heap: 2, FW Update line: 1, tasks lines: 19
+## call 2: 1481 characters, Free Heap: 2, FW Update line: 1, tasks lines: 19
+## call 3: 1481 characters, Free Heap: 2, FW Update line: 1, tasks lines: 19

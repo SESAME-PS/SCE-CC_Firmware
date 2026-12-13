@@ -1,0 +1,2 @@
+# t6_download 2026-12-08 10:22:41 ip 10.1.22.208 image t6.fwu (821268 bytes, CRC 0xB2AFEEEA, version 0x0010)
+PASS  port 2025 serves no download connect: [Errno 111] Connection refused

@@ -182,7 +182,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <!-- D1 slaves: Flash -->
       <rect class="box b-free" x="330" y="48" width="300" height="40"/>
       <text class="t" x="342" y="66"><tspan font-weight="600">Flash bank 1</tspan> · 1 MB</text>
-      <text class="t-m" x="342" y="81">0x0800_0000 · kept for FW update · </text><text class="t-fr" x="576" y="81">1 MB free</text>
+      <text class="t-m" x="342" y="81">0x0800_0000 · second image slot (FW update) · </text><text class="t-fr" x="576" y="81">1 MB</text>
       <rect class="box b-cm4" x="650" y="48" width="200" height="40"/>
       <text class="t" x="662" y="66"><tspan font-weight="600">Bank 2</tspan> · CM4 · 768 KB</text>
       <text class="t-m" x="662" y="81">0x0810_0000 · </text><text class="t-fr" x="758" y="81">534 KB free</text>
@@ -395,7 +395,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td>ITCM</td><td class="addr">0x0000_0000</td><td class="size">64 KB</td><td class="free">31 KB</td><td><span class="tag cm7">CM7</span></td><td>vector table (1 KB) and all CM7 code (≈ 32 KB), copied from flash at boot</td><td>CM7 only</td></tr>
       <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td class="free">120 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, stack: filter state, regulator, ADC gain/offset copy, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
       <tr class="group"><td colspan="7">Internal flash</td></tr>
-      <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>not used by the images; sector 7 (0x080E_0000) was the old parameter store</td><td>—</td></tr>
+      <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td class="free">—</td><td><span class="tag cm4">CM4</span></td><td>second image slot of the firmware update (spec firmware_update): the inactive bank, sectors 0–6. An update copies the staged image here, then <code>SWAP_BANK</code> swaps the banks, so the same image runs at 0x0810_0000 from either bank; the old image stays as the rollback image. The first update erases the Portenta bootloader that was at 0x0800_0000 (it does not run with this boot address). Sector 7 (0x080E_0000) is not written.</td><td>CM4 <code>fw_update</code> task, only in OFF or INTERLOCK</td></tr>
       <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td class="free">534 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
       <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td class="free">94 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
       <tr class="group"><td colspan="7">AXI SRAM (D1, 512 KB)</td></tr>
@@ -411,7 +411,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td>CM7 SDRAM</td><td class="addr">0xC010_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag cm7">CM7</span></td><td><code>.sdram</code>: empty</td><td>CM7</td></tr>
       <tr><td>ADC ring</td><td class="addr">0xC020_0000</td><td class="size">6 MB</td><td class="free">0 (ring)</td><td><span class="tag shared">shared</span></td><td>768 slots × 8 KB: 64 B header + 250 readings + padding; 4.0 s at 48 kHz</td><td>MDMA writes, CM7 writes headers, CM4 reads</td></tr>
       <tr class="group"><td colspan="7">External QSPI NOR (MX25L12833F, 16 MB, chip offsets, indirect access)</td></tr>
-      <tr><td>Free</td><td class="addr">0x00_0000</td><td class="size">14 MB</td><td class="free">14 MB</td><td><span class="tag free">free</span></td><td>old Arduino partitions, unused by this firmware</td><td>—</td></tr>
+      <tr><td>Free</td><td class="addr">0x00_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>old Arduino MBR and partitions, unused by this firmware</td><td>—</td></tr>
+      <tr><td>Firmware update slot</td><td class="addr">0x10_0000</td><td class="size">1 MB</td><td class="free">128 KB</td><td><span class="tag cm4">CM4</span></td><td>the staged update image (payload, at most 896 KB, <code>fw_image.h</code>); written by a download</td><td>CM4 flash-store task only</td></tr>
+      <tr><td>Free</td><td class="addr">0x20_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>—</td><td>—</td></tr>
+      <tr><td>Firmware update record</td><td class="addr">0x30_0000</td><td class="size">8 KB</td><td class="free">≈ 8 KB</td><td><span class="tag cm4">CM4</span></td><td>update record, an A/B pair of 4 KB sectors (<code>fw_record_t</code>)</td><td>CM4 flash-store task only</td></tr>
+      <tr><td>Free</td><td class="addr">0x30_2000</td><td class="size">≈ 11 MB</td><td class="free">≈ 11 MB</td><td><span class="tag free">free</span></td><td>old Arduino partitions, unused by this firmware</td><td>—</td></tr>
       <tr><td>Parameter store</td><td class="addr">0xE0_0000</td><td class="size">1 MB</td><td class="free">≈ 950 KB</td><td><span class="tag cm4">CM4</span></td><td>system record pair (active set, board name) + 8 parameter-set pairs, each an A/B pair of 4 KB sectors (72 KB used)</td><td>CM4 flash-store task only</td></tr>
       <tr><td>Free</td><td class="addr">0xF0_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>includes the self-test sectors at the end of the store region</td><td>—</td></tr>
     </tbody>
@@ -436,41 +440,41 @@ code { font-family: var(--font-mono); font-size: .9em; }
   <p>CM4 uses <code>heap_4</code> with one array, <code>ucHeap</code> (200 KB, <code>configTOTAL_HEAP_SIZE</code>), in the CM4 <code>.bss</code> at 0x3000_0C44 (D2 SRAM). All task stacks, task control blocks, queues, semaphores, timers and sockets come from this heap. FreeRTOS+TCP uses <code>BufferAllocation_2</code>, so each network buffer also comes from this heap, at the time when the stack needs it. CM7 has no RTOS and no heap. Keep this section current: <code>Documents_Tools/heap_diagram/heap_section.py</code> generates it (rule "CM4 heap diagram" in <code>CLAUDE.md</code>).</p>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 18.0 KB, network 31.3 KB at boot, RTOS services 8.4 KB, up to 25.7 KB more for network traffic, and at least 116.6 KB always free.">
+<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 19.6 KB, network 31.8 KB at boot, RTOS services 8.5 KB, up to 27.4 KB more for network traffic, and at least 112.6 KB always free.">
 <text class="band-label" x="980" y="22" text-anchor="end">ucHeap · heap_4 · 0x3000_0C44 · 204 800 B</text>
-<rect class="box b-cm4" x="20.0" y="76" width="86.5" height="56" />
-<rect class="box b-dma" x="106.5" y="76" width="19.1" height="56" />
-<rect class="box b-dma" x="125.6" y="76" width="115.8" height="56" />
-<rect class="box b-dma" x="241.4" y="76" width="15.4" height="56" />
-<rect class="box b-shared" x="256.8" y="76" width="4.7" height="56" />
-<rect class="box b-shared" x="261.5" y="76" width="35.5" height="56" />
-<rect class="box b-peak" x="297.1" y="76" width="123.5" height="56" />
-<rect class="box b-free" x="420.5" y="76" width="559.5" height="56" />
-<text class="t-b" x="63.3" y="101" text-anchor="middle">App tasks</text>
-<text class="t-m" x="63.3" y="119" text-anchor="middle">18.0 KB</text>
-<text class="t-b" x="183.5" y="101" text-anchor="middle">RX buffers</text>
-<text class="t-m" x="183.5" y="119" text-anchor="middle">24.1 KB</text>
-<text class="t-b" x="358.8" y="101" text-anchor="middle">Traffic peak</text>
-<text class="t-m" x="358.8" y="119" text-anchor="middle">25.7 KB</text>
-<text class="t-b" x="700.3" y="101" text-anchor="middle">Free at worst</text>
-<text class="t-m" x="700.3" y="119" text-anchor="middle">116.6 KB</text>
-<path class="a" d="M116.1 76 V24 H372" />
+<rect class="box b-cm4" x="20.0" y="76" width="94.3" height="56" />
+<rect class="box b-dma" x="114.3" y="76" width="19.1" height="56" />
+<rect class="box b-dma" x="133.4" y="76" width="115.8" height="56" />
+<rect class="box b-dma" x="249.2" y="76" width="17.9" height="56" />
+<rect class="box b-shared" x="267.0" y="76" width="4.7" height="56" />
+<rect class="box b-shared" x="271.8" y="76" width="36.1" height="56" />
+<rect class="box b-peak" x="307.8" y="76" width="131.5" height="56" />
+<rect class="box b-free" x="439.3" y="76" width="540.7" height="56" />
+<text class="t-b" x="67.2" y="101" text-anchor="middle">App tasks</text>
+<text class="t-m" x="67.2" y="119" text-anchor="middle">19.6 KB</text>
+<text class="t-b" x="191.3" y="101" text-anchor="middle">RX buffers</text>
+<text class="t-m" x="191.3" y="119" text-anchor="middle">24.1 KB</text>
+<text class="t-b" x="373.6" y="101" text-anchor="middle">Traffic peak</text>
+<text class="t-m" x="373.6" y="119" text-anchor="middle">27.4 KB</text>
+<text class="t-b" x="709.6" y="101" text-anchor="middle">Free at worst</text>
+<text class="t-m" x="709.6" y="119" text-anchor="middle">112.6 KB</text>
+<path class="a" d="M123.8 76 V24 H372" />
 <text class="t-s" x="376" y="28">Network tasks 4.0 KB</text>
-<path class="a" d="M249.1 76 V36 H372" />
-<text class="t-s" x="376" y="40">IP event queue + sockets 3.2 KB</text>
-<path class="a" d="M259.2 76 V48 H372" />
+<path class="a" d="M258.1 76 V36 H372" />
+<text class="t-s" x="376" y="40">IP event queue + sockets 3.7 KB</text>
+<path class="a" d="M269.4 76 V48 H372" />
 <text class="t-s" x="376" y="52">Kernel tasks 1.0 KB</text>
-<path class="a" d="M279.3 76 V60 H372" />
-<text class="t-s" x="376" y="64">Other kernel objects 7.4 KB (RTOS total 8.4 KB)</text>
-<path class="a" d="M106.5 140 V146 H256.8 V140" />
-<text class="t" x="181.7" y="162" text-anchor="middle">Network at boot: 31.3 KB</text>
-<path class="a" d="M20.0 178 V184 H297.1 V178" />
-<text class="t" x="158.5" y="200" text-anchor="middle">Used at boot: 59 104 B (29 %) · calculated</text>
-<path class="a" d="M20.0 216 V222 H420.5 V216" />
-<text class="t" x="220.3" y="238" text-anchor="middle">Used under the highest load: 85 448 B (42 %) · calculated</text>
+<path class="a" d="M289.8 76 V60 H372" />
+<text class="t-s" x="376" y="64">Other kernel objects 7.5 KB (RTOS total 8.5 KB)</text>
+<path class="a" d="M114.3 140 V146 H267.0 V140" />
+<text class="t" x="190.7" y="162" text-anchor="middle">Network at boot: 31.8 KB</text>
+<path class="a" d="M20.0 178 V184 H307.8 V178" />
+<text class="t" x="163.9" y="200" text-anchor="middle">Used at boot: 61 400 B (30 %) · measured</text>
+<path class="a" d="M20.0 216 V222 H439.3 V216" />
+<text class="t" x="229.6" y="238" text-anchor="middle">Used under the highest load: 89 448 B (44 %) · measured</text>
 </svg>
     </div>
-    <figcaption>Heap use with build bf13bbe + datastream 0.3.6.0; the ANA Board stack +32 words at 61906f9 is calculated; CLI stack values of task_stats_overflow (e83912f) partly calculated (2026-12-05, calculated changes 2026-12-07 and 2026-12-08). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 5 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 352 B (116.6 KB) free.</figcaption>
+    <figcaption>Heap use with build 4728fdd + fw/firmware-update (final build of the spec) (2026-12-08). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 6 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 115 352 B (112.6 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -481,7 +485,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
   </div>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 496" role="img" aria-label="Stack of each CM4 task: the full bar is the stack size from the heap, the dark part is the highest use, the light part is the minimum free stack under the highest load. Below the 25 % limit: [DS] UDP.">
+<svg viewBox="0 0 1000 520" role="img" aria-label="Stack of each CM4 task: the full bar is the stack size from the heap, the dark part is the highest use, the light part is the minimum free stack under the highest load. Below the 25 % limit: [DS] UDP.">
 <text class="band-label" x="20" y="18">TASK</text>
 <text class="band-label" x="190" y="18">STACK FROM THE HEAP (WORDS) · USED · FREE</text>
 <text class="band-label" x="740" y="18">MIN FREE (WORDS)</text>
@@ -499,7 +503,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <rect class="box b-dma" x="190" y="71" width="35.5" height="16" />
 <line class="lim" x1="286.0" y1="69" x2="286.0" y2="89" />
 <text class="t-m" x="324.0" y="83">256</text>
-<text class="t-m" x="740" y="83">187 → 185</text>
+<text class="t-m" x="740" y="83">228 → 185</text>
 <text class="t-fr" x="900" y="83">72 %</text>
 <text class="t" x="20" y="107">[DS] TCP</text>
 <rect class="box b-free" x="190" y="95" width="64.0" height="16" />
@@ -524,17 +528,17 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="155">56 %</text>
 <text class="t" x="20" y="179">[A] USB CLI</text>
 <rect class="box b-free" x="190" y="167" width="320.0" height="16" />
-<rect class="box b-cm4" x="190" y="167" width="116.5" height="16" />
+<rect class="box b-cm4" x="190" y="167" width="117.5" height="16" />
 <line class="lim" x1="430.0" y1="165" x2="430.0" y2="185" />
 <text class="t-m" x="516.0" y="179">640</text>
-<text class="t-m" x="740" y="179" font-style="italic">457 → 407 (c)</text>
-<text class="t-fr" x="900" y="179" font-style="italic">64 %</text>
+<text class="t-m" x="740" y="179">442 → 405</text>
+<text class="t-fr" x="900" y="179">63 %</text>
 <text class="t" x="20" y="203">[A] Flash store</text>
 <rect class="box b-free" x="190" y="191" width="256.0" height="16" />
-<rect class="box b-cm4" x="190" y="191" width="15.5" height="16" />
+<rect class="box b-cm4" x="190" y="191" width="16.5" height="16" />
 <line class="lim" x1="382.0" y1="189" x2="382.0" y2="209" />
 <text class="t-m" x="452.0" y="203">512</text>
-<text class="t-m" x="740" y="203">481 → 481</text>
+<text class="t-m" x="740" y="203">479 → 479</text>
 <text class="t-fr" x="900" y="203">94 %</text>
 <text class="t" x="20" y="227">[A] TCP DEBUG CLI</text>
 <rect class="box b-free" x="190" y="215" width="256.0" height="16" />
@@ -545,77 +549,84 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="227">82 %</text>
 <text class="t" x="20" y="251">[A] TCP CLI</text>
 <rect class="box b-free" x="190" y="239" width="192.0" height="16" />
-<rect class="box b-cm4" x="190" y="239" width="104.0" height="16" />
+<rect class="box b-cm4" x="190" y="239" width="46.5" height="16" />
 <line class="lim" x1="334.0" y1="237" x2="334.0" y2="257" />
 <text class="t-m" x="388.0" y="251">384</text>
-<text class="t-m" x="740" y="251" font-style="italic">291 → 176 (c)</text>
-<text class="t-fr" x="900" y="251" font-style="italic">46 %</text>
-<text class="t" x="20" y="275">[A] USB Info</text>
+<text class="t-m" x="740" y="251">291 → 291</text>
+<text class="t-fr" x="900" y="251">76 %</text>
+<text class="t" x="20" y="275">[A] FW Update</text>
 <rect class="box b-free" x="190" y="263" width="192.0" height="16" />
-<rect class="box b-cm4" x="190" y="263" width="14.5" height="16" />
+<rect class="box b-cm4" x="190" y="263" width="41.5" height="16" />
 <line class="lim" x1="334.0" y1="261" x2="334.0" y2="281" />
 <text class="t-m" x="388.0" y="275">384</text>
-<text class="t-m" x="740" y="275" font-style="italic">361 → 355 (c)</text>
-<text class="t-fr" x="900" y="275" font-style="italic">92 %</text>
-<text class="t" x="20" y="299">[A] Log Dump</text>
-<rect class="box b-free" x="190" y="287" width="128.0" height="16" />
-<rect class="box b-cm4" x="190" y="287" width="50.5" height="16" />
-<line class="lim" x1="286.0" y1="285" x2="286.0" y2="305" />
-<text class="t-m" x="324.0" y="299">256</text>
-<text class="t-m" x="740" y="299">155 → 155</text>
-<text class="t-fr" x="900" y="299">61 %</text>
-<text class="t" x="20" y="323">[A] ADC Cal</text>
-<rect class="box b-free" x="190" y="311" width="96.0" height="16" />
-<rect class="box b-cm4" x="190" y="311" width="15.5" height="16" />
-<line class="lim" x1="262.0" y1="309" x2="262.0" y2="329" />
-<text class="t-m" x="292.0" y="323">192</text>
-<text class="t-m" x="740" y="323">161 → 161</text>
-<text class="t-fr" x="900" y="323">84 %</text>
-<text class="t" x="20" y="347">[A] ANA Board</text>
-<rect class="box b-free" x="190" y="335" width="80.0" height="16" />
-<rect class="box b-cm4" x="190" y="335" width="50.5" height="16" />
-<line class="lim" x1="250.0" y1="333" x2="250.0" y2="353" />
-<text class="t-m" x="276.0" y="347">160</text>
-<text class="t-m" x="740" y="347" font-style="italic">84 → 59 (c)</text>
-<text class="t-fr" x="900" y="347" font-style="italic">37 %</text>
-<text class="t" x="20" y="371">[A] Supervisor</text>
-<rect class="box b-free" x="190" y="359" width="64.0" height="16" />
-<rect class="box b-cm4" x="190" y="359" width="35.5" height="16" />
-<line class="lim" x1="238.0" y1="357" x2="238.0" y2="377" />
-<text class="t-m" x="260.0" y="371">128</text>
-<text class="t-m" x="740" y="371">63 → 57</text>
-<text class="t-fr" x="900" y="371">45 %</text>
-<text class="t" x="20" y="395">[A] LED1</text>
-<rect class="box b-free" x="190" y="383" width="32.0" height="16" />
-<rect class="box b-cm4" x="190" y="383" width="11.5" height="16" />
-<line class="lim" x1="214.0" y1="381" x2="214.0" y2="401" />
-<text class="t-m" x="228.0" y="395">64</text>
-<text class="t-m" x="740" y="395">41 → 41</text>
-<text class="t-fr" x="900" y="395">64 %</text>
-<text class="t" x="20" y="419">[A] LED2</text>
+<text class="t-m" x="740" y="275">307 → 301</text>
+<text class="t-fr" x="900" y="275">78 %</text>
+<text class="t" x="20" y="299">[A] USB Info</text>
+<rect class="box b-free" x="190" y="287" width="192.0" height="16" />
+<rect class="box b-cm4" x="190" y="287" width="11.5" height="16" />
+<line class="lim" x1="334.0" y1="285" x2="334.0" y2="305" />
+<text class="t-m" x="388.0" y="299">384</text>
+<text class="t-m" x="740" y="299">361 → 361</text>
+<text class="t-fr" x="900" y="299">94 %</text>
+<text class="t" x="20" y="323">[A] Log Dump</text>
+<rect class="box b-free" x="190" y="311" width="128.0" height="16" />
+<rect class="box b-cm4" x="190" y="311" width="50.5" height="16" />
+<line class="lim" x1="286.0" y1="309" x2="286.0" y2="329" />
+<text class="t-m" x="324.0" y="323">256</text>
+<text class="t-m" x="740" y="323">155 → 155</text>
+<text class="t-fr" x="900" y="323">61 %</text>
+<text class="t" x="20" y="347">[A] ADC Cal</text>
+<rect class="box b-free" x="190" y="335" width="96.0" height="16" />
+<rect class="box b-cm4" x="190" y="335" width="15.5" height="16" />
+<line class="lim" x1="262.0" y1="333" x2="262.0" y2="353" />
+<text class="t-m" x="292.0" y="347">192</text>
+<text class="t-m" x="740" y="347">161 → 161</text>
+<text class="t-fr" x="900" y="347">84 %</text>
+<text class="t" x="20" y="371">[A] ANA Board</text>
+<rect class="box b-free" x="190" y="359" width="80.0" height="16" />
+<rect class="box b-cm4" x="190" y="359" width="31.5" height="16" />
+<line class="lim" x1="250.0" y1="357" x2="250.0" y2="377" />
+<text class="t-m" x="276.0" y="371">160</text>
+<text class="t-m" x="740" y="371">106 → 97</text>
+<text class="t-fr" x="900" y="371">61 %</text>
+<text class="t" x="20" y="395">[A] Supervisor</text>
+<rect class="box b-free" x="190" y="383" width="64.0" height="16" />
+<rect class="box b-cm4" x="190" y="383" width="35.5" height="16" />
+<line class="lim" x1="238.0" y1="381" x2="238.0" y2="401" />
+<text class="t-m" x="260.0" y="395">128</text>
+<text class="t-m" x="740" y="395">63 → 57</text>
+<text class="t-fr" x="900" y="395">45 %</text>
+<text class="t" x="20" y="419">[A] LED1</text>
 <rect class="box b-free" x="190" y="407" width="32.0" height="16" />
 <rect class="box b-cm4" x="190" y="407" width="11.5" height="16" />
 <line class="lim" x1="214.0" y1="405" x2="214.0" y2="425" />
 <text class="t-m" x="228.0" y="419">64</text>
 <text class="t-m" x="740" y="419">41 → 41</text>
 <text class="t-fr" x="900" y="419">64 %</text>
-<text class="t" x="20" y="443">Tmr Svc</text>
-<rect class="box b-free" x="190" y="431" width="64.0" height="16" />
-<rect class="box b-shared" x="190" y="431" width="22.5" height="16" />
-<line class="lim" x1="238.0" y1="429" x2="238.0" y2="449" />
-<text class="t-m" x="260.0" y="443">128</text>
-<text class="t-m" x="740" y="443">92 → 83</text>
-<text class="t-fr" x="900" y="443">65 %</text>
-<text class="t" x="20" y="467">IDLE</text>
-<rect class="box b-free" x="190" y="455" width="32.0" height="16" />
-<rect class="box b-shared" x="190" y="455" width="6.5" height="16" />
-<line class="lim" x1="214.0" y1="453" x2="214.0" y2="473" />
-<text class="t-m" x="228.0" y="467">64</text>
-<text class="t-m" x="740" y="467">51 → 51</text>
-<text class="t-fr" x="900" y="467">80 %</text>
+<text class="t" x="20" y="443">[A] LED2</text>
+<rect class="box b-free" x="190" y="431" width="32.0" height="16" />
+<rect class="box b-cm4" x="190" y="431" width="11.5" height="16" />
+<line class="lim" x1="214.0" y1="429" x2="214.0" y2="449" />
+<text class="t-m" x="228.0" y="443">64</text>
+<text class="t-m" x="740" y="443">41 → 41</text>
+<text class="t-fr" x="900" y="443">64 %</text>
+<text class="t" x="20" y="467">Tmr Svc</text>
+<rect class="box b-free" x="190" y="455" width="64.0" height="16" />
+<rect class="box b-shared" x="190" y="455" width="22.5" height="16" />
+<line class="lim" x1="238.0" y1="453" x2="238.0" y2="473" />
+<text class="t-m" x="260.0" y="467">128</text>
+<text class="t-m" x="740" y="467">92 → 83</text>
+<text class="t-fr" x="900" y="467">65 %</text>
+<text class="t" x="20" y="491">IDLE</text>
+<rect class="box b-free" x="190" y="479" width="32.0" height="16" />
+<rect class="box b-shared" x="190" y="479" width="6.5" height="16" />
+<line class="lim" x1="214.0" y1="477" x2="214.0" y2="497" />
+<text class="t-m" x="228.0" y="491">64</text>
+<text class="t-m" x="740" y="491">51 → 51</text>
+<text class="t-fr" x="900" y="491">80 %</text>
 </svg>
     </div>
-    <figcaption>Stack of each task (18 tasks, 5 344 words = 20.9 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: <code>[DS] UDP</code> (20 %).</figcaption>
+    <figcaption>Stack of each task (19 tasks, 5 728 words = 22.4 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: <code>[DS] UDP</code> (20 %).</figcaption>
   </figure>
 </section>
 </div>

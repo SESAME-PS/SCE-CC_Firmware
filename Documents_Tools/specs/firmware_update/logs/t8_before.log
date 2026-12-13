@@ -1,0 +1,3 @@
+# t8_apply 2026-12-08 12:06:49 ip 10.1.22.208; A version 0x0010 bank CRC 0x20CC731F; B version 0x0011 bank CRC 0xEE7BFB92
+PASS  command 20 refused                 datastream system command 20
+PASS  FW:APPLY unknown                   Command not recognised.  Enter 'help' to view a list of available commands.

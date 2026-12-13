@@ -41,6 +41,7 @@
 #include "adc_store_cli.h"
 #include "ad7606c_params.h"
 #include "adc_cal.h"
+#include "fw_update.h"
 
 #include "stdbool.h"
 
@@ -66,6 +67,12 @@ static BaseType_t prvADCReadCommand( char *pcWriteBuffer, size_t xWriteBufferLen
  * Implements the firmware reset command.
  */
 static BaseType_t prvFirmwareResetCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+
+/*
+ * Implement the firmware apply and rollback commands (system commands 20, 21).
+ */
+static BaseType_t prvFirmwareApplyCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+static BaseType_t prvFirmwareRollbackCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
 
 /*
  * Implements the general status read command.
@@ -108,14 +115,32 @@ static const CLI_Command_Definition_t ADCRead =
     1 /* One parameters is expected, which can take any value. */
 };
 
-/* Structure that defines the "DACWrite" command line command.  This
-sends a new value to the DAC stream using appropriate function. [0 - 4048] */
+/* "FW:RESET": reset the firmware (the parameters load again from flash).
+All firmware commands start with "FW:" (FW:RESET, FW:STATUS, FW:APPLY,
+FW:ROLLBACK). */
 static const CLI_Command_Definition_t FirmwareReset =
 {
-    "FIRMWARE:RESET",
-    "\r\nFIRMWARE:RESET :\r\n Reset firmware and reload new parameters from flash\r\n",
+    "FW:RESET",
+    "\r\nFW:RESET :\r\n Reset firmware and reload new parameters from flash\r\n",
     prvFirmwareResetCommand, /* The function to run. */
     0 /* No parameters are expected. */
+};
+
+/* "FW:APPLY" and "FW:ROLLBACK": the same as system commands 20 and 21. */
+static const CLI_Command_Definition_t FirmwareApply =
+{
+    "FW:APPLY",
+    "\r\nFW:APPLY :\r\n Install the staged firmware image: copy it into the inactive bank, swap the banks, reset. OFF or INTERLOCK only.\r\n",
+    prvFirmwareApplyCommand,
+    0
+};
+
+static const CLI_Command_Definition_t FirmwareRollback =
+{
+    "FW:ROLLBACK",
+    "\r\nFW:ROLLBACK :\r\n Swap back to the firmware in the inactive bank, reset. OFF or INTERLOCK only.\r\n",
+    prvFirmwareRollbackCommand,
+    0
 };
 
 /* Structure that defines the "STATE:GENERAL" command line command.  This
@@ -145,6 +170,8 @@ void vRegisterApplicationCLICommands( void )
     FreeRTOS_CLIRegisterCommand( &ControlCommand );
     FreeRTOS_CLIRegisterCommand( &ADCRead );
     FreeRTOS_CLIRegisterCommand( &FirmwareReset );
+    FreeRTOS_CLIRegisterCommand( &FirmwareApply );
+    FreeRTOS_CLIRegisterCommand( &FirmwareRollback );
     FreeRTOS_CLIRegisterCommand( &GeneralStateRead );
     FreeRTOS_CLIRegisterCommand( &GeneralStateReadString );
     vRegisterTaskStats_CLICommands();
@@ -265,81 +292,52 @@ static BaseType_t prvADCReadCommand( char *pcWriteBuffer, size_t xWriteBufferLen
 // Implement Firmware reset command
 static BaseType_t prvFirmwareResetCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
-    /* Remove compile time warnings about unused parameters, and check the
-    write buffer is not NULL.  NOTE - for simplicity, this example assumes the
-    write buffer length is adequate, so does not check for buffer overflows. */
     ( void ) pcCommandString;
     ( void ) xWriteBufferLen;
     configASSERT( pcWriteBuffer );
-    
-    FLASH_OBProgramInitTypeDef OBInit;
-    
+
+    // A plain reset. The bank swap of the firmware update is in fw_update.c,
+    // after the image checks (spec firmware_update).
     if (dsCheckTaskWritePermission())
     {
-        HAL_FLASH_OB_Unlock();
-
-        /* Get the Dual boot configuration status */
-        HAL_FLASHEx_OBGetConfig(&OBInit);
-
-        /* Get FLASH_WRP_SECTORS write protection status */
-        OBInit.Banks     = FLASH_BANK_1;
-        HAL_FLASHEx_OBGetConfig(&OBInit);
-
-        /* Check Swap FLASH banks  status */
-        if ((OBInit.USERConfig & OB_SWAP_BANK_ENABLE) == OB_SWAP_BANK_DISABLE)
-        {
-            /*Swap to bank2 */
-            /*Set OB SWAP_BANK_OPT to swap Bank2*/
-            OBInit.OptionType = OPTIONBYTE_USER;
-            OBInit.USERType   = OB_USER_SWAP_BANK;
-            OBInit.USERConfig = OB_SWAP_BANK_ENABLE;
-            // HAL_FLASHEx_OBProgram(&OBInit);
-
-            /* Launch Option bytes loading */
-            // HAL_FLASH_OB_Launch();
-
-            /*
-            as the  CPU is executing from the FLASH Bank1, and the I-Cache is enabled :
-            Instruction cache must be invalidated after bank switching to ensure that
-            CPU will fetch correct instructions from the FLASH. This is only needed for
-            cm7, cm4 has no cache.
-            */
-            // SCB_InvalidateICache();
-        }
-        else
-        {
-            /* Swap to bank1 */
-            /*Set OB SWAP_BANK_OPT to swap Bank1*/
-            OBInit.OptionType = OPTIONBYTE_USER;
-            OBInit.USERType = OB_USER_SWAP_BANK;
-            OBInit.USERConfig = OB_SWAP_BANK_DISABLE;
-            // HAL_FLASHEx_OBProgram(&OBInit);
-
-            /* Launch Option bytes loading */
-            // HAL_FLASH_OB_Launch();
-
-            /*
-            as the  CPU is executing from the FLASH Bank1, and the I-Cache is enabled :
-            Instruction cache must be invalidated after bank switching to ensure that
-            CPU will fetch correct instructions from the FLASH. This is only needed for
-            cm7, cm4 has no cache.
-            */
-            // SCB_InvalidateICache();
-        }
-
         HAL_NVIC_SystemReset();
+    }
+    strcpy(pcWriteBuffer, CONTROL_INTERFACE_ERROR.string);
+    return pdFALSE;
+}
 
-        // anything from here after makes no sense, but I like keeping code consistent :P
+/* FW:APPLY / FW:ROLLBACK: the interface in control only. The reply means
+ * "accepted"; FW_UPDATE_STATE and FW_UPDATE_ERROR give the outcome. */
+static BaseType_t prvFirmwareRequest( char *pcWriteBuffer, size_t xWriteBufferLen, bool (*request)(void) )
+{
+    configASSERT( pcWriteBuffer );
+
+    if (!dsCheckTaskWritePermission())
+    {
+        strcpy(pcWriteBuffer, CONTROL_INTERFACE_ERROR.string);
+    }
+    else if (request())
+    {
         strcpy(pcWriteBuffer, SYS_COMMAND_OK.string);
     }
     else
     {
-        strcpy(pcWriteBuffer, CONTROL_INTERFACE_ERROR.string);
+        snprintf(pcWriteBuffer, xWriteBufferLen, "%s (error %lu)\r\n", SYS_COMMAND_ERROR.string,
+                 (unsigned long)REGS.byName.FW_UPDATE_ERROR);
     }
-
-    /* There is no more data to return after this single string, so return
-    pdFALSE. */
     return pdFALSE;
+}
+
+static BaseType_t prvFirmwareApplyCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    ( void ) pcCommandString;
+    return prvFirmwareRequest(pcWriteBuffer, xWriteBufferLen, fw_update_request_apply);
+}
+
+static BaseType_t prvFirmwareRollbackCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    ( void ) pcCommandString;
+    return prvFirmwareRequest(pcWriteBuffer, xWriteBufferLen, fw_update_request_rollback);
 }
 
 // implement general state read command
@@ -582,6 +580,27 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
                 ad7606c_params_set_defaults(&PARS);
                 *reply = SYS_COMMAND_OK;
                 return true;
+                break;
+            case command_FIRMWARE_APPLY:
+                // Install the staged image (OFF or INTERLOCK). The reply means
+                // "accepted"; FW_UPDATE_STATE / FW_UPDATE_ERROR give the outcome.
+                if (fw_update_request_apply())
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
+                break;
+            case command_FIRMWARE_ROLLBACK:
+                // Swap back to the image in the inactive bank (OFF or INTERLOCK).
+                if (fw_update_request_rollback())
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
             case command_RESET_FIRMWARE:
                 // reset the firmware

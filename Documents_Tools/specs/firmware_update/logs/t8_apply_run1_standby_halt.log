@@ -1,0 +1,22 @@
+Download verified successfully
+# t8_apply 2026-12-08 12:08:39 ip 10.1.22.208; A version 0x0010 bank CRC 0x20CC731F; B version 0x0011 bank CRC 0xEE7BFB92
+FAIL  start: A runs in bank 2            bank 2, CRC 0x6858CE06
+PASS  apply, nothing staged              reply -1; bank 2, state IDLE, error NOT_STAGED, last result IDLE
+PASS  rollback, no rollback image        reply -1; bank 2, state IDLE, error NO_ROLLBACK, last result IDLE
+PASS  download B                         done: NONE, value 929708310 (0x376A3916), 8.2 s
+PASS  apply, not in control              reply -6
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t8_apply.py", line 240, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t8_apply.py", line 173, in main
+    st = ds_command(ip, 2)                                            # STANDBY
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t8_apply.py", line 69, in ds_command
+    return ds.tx(0, command, 0)[0]
+           ~~~~~^^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/fw_update/fw_update.py", line 158, in tx
+    part = self.s.recv(8 - len(d))
+TimeoutError: timed out
+
+[exited with code 0]
+CM4 halted in vAssertCalled from xTaskGenericNotify (configASSERT(xTaskToNotify)): STANDBY (command 2) notifies xCreatedMachineTask, which is never created (machine_task fault A). PC 0x08101C5A, LR 0x0810CE01 (read over SWD, 2026-12-08).

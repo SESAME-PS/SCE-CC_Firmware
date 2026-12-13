@@ -1,0 +1,8 @@
+# B4 test switches, 2026-12-08 14:27:17, worktree on 4728fdd
+48:#define ENABLE_ISR_PROFILING        0
+283:#define CREATE_UDP_CLI_TASK          0
+no FW_*/selftest test switch defined in a source file
+0
+/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/CM4/application/header/ni_test.h:4: * Test build of the STM32Hxx network driver (switch NI_TEST in
+/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/CM4/application/header/ni_test.h:11:#ifndef NI_TEST_H
+/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/CM4/application/header/ni_test.h:12:#define NI_TEST_H

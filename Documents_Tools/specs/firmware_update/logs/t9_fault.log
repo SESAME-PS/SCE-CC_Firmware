@@ -1,0 +1,15 @@
+# t9_fault 2026-12-08 12:57:57 ip 10.1.22.208
+PASS  start: bank 2, SWAP_BANK 0         bank 2, CRC 0xA3BA8320
+PASS  fault 1: refused copy              bank 2, state STAGED, error VERIFY, last result FAILED; WARNINGS 0x300; no reset, ended after 10.1 s
+PASS  fault 1: SWAP_BANK still 0         
+PASS  fault 1: no rollback image         bank 2, state STAGED, error NO_ROLLBACK, last result FAILED
+PASS  fault 1: warning still latched     WARNINGS 0x300, 5 s and one refused command later
+PASS  fault 1: apply again works         reset after 14.9 s; bank 1, state INSTALLED, error NONE, last result INSTALLED
+      after the reboot of the good apply: WARNINGS 0x100 (a reboot starts the warnings again)
+PASS  back to A                          bank 2
+      after the reboot of the rollback: WARNINGS 0x100
+PASS  fault 2: bad staged image          bank 2, state FAILED, error BAD_CRC, last result FAILED; WARNINGS 0x300
+PASS  fault 2: apply refused             bank 2, state FAILED, error NOT_STAGED, last result FAILED
+PASS  fault 2: new download              bank 2, state STAGED, error NONE, last result FAILED
+PASS  end: bank 2, SWAP_BANK 0           
+0 failure(s)

@@ -1,0 +1,15 @@
+# t11_params 2026-12-08 14:33:49 ip 10.1.22.208; PARAMS_SET 106, PARAMS_STORE_STATUS 62, V_PS_INTERLOCK_VAL 90
+      active set 0, sets valid 0xA5, parameter 17 = 0
+      saved 1 into set 7: status 2
+PASS  P1 save, reboot, load              after the reboot: active 0, parameter 17 = 0; load of set 7: status 4, parameter 17 = 1
+PASS  P1 back to the active set          status 4; active 0, parameter 17 = 0
+PASS  P2 par 12 = NaN refused            reply -10; value 8.5 (was 8.5)
+PASS  P2 reg 90 = inf refused            reply -10; value 6.0 (was 6.0)
+PASS  P2 write RO FIRMWARE_VERSION       reply -5; 1036831949 -> 1036831949
+PASS  P2 write RO ANA_I2C_STATUS         reply -5; 1 -> 1
+PASS  P2 write RO ANA_GPIO_APPLIED       reply -5; 4294967295 -> 4294967295
+PASS  P2 write RO FW_UPDATE_STATE        reply -5; 8 -> 8
+PASS  P2 write RO FW_LAST_RESULT         reply -5; 8 -> 8
+PASS  P2 a good value is accepted        reply 2; value 5.5
+PASS  P3 select, save, load (CLI)        save 2; load 4 active 7; back: load 4 active 0 selected 0
+0 failure(s)

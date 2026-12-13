@@ -1,0 +1,11 @@
+# full builds (object files deleted first; make -j16 -O), 2026-12-07
+# master e0da178 (git archive) vs worktree with T4 + T5, vs T5 test build (FW_STAGE_TEST)
+base: warnings 50, new against master 0
+    34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+   215044	    808	 250740	 466592	  71ea0	SCE-CC_Firmware_CM4.elf
+t5: warnings 50, new against master 0
+    34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+   215596	    812	 251028	 467436	  721ec	SCE-CC_Firmware_CM4.elf
+t5test: warnings 50, new against master 0
+    34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+   217444	    812	 255436	 473692	  73a5c	SCE-CC_Firmware_CM4.elf

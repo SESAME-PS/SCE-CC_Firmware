@@ -1,0 +1,24 @@
+# T6 build (19 tasks), USB console: sys-stats, then task-stats, then sys-stats, 2026-12-08 11:05:44
+## sys-stats
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				143416
+--- Minimum Free Heap: 			141864
+(reply lines: 54)
+## task-stats
+--- Time since startup [s]: 		55.6533
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+(reply lines: 2)
+## sys-stats
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				143416
+--- Minimum Free Heap: 			141864
+(reply lines: 54)
+# T6 build after a reset: call 1 = sys-stats + task-stats (as at 10:30), call 2 = sys-stats 30 s later, 2026-12-08 11:07:02
+## call 1
+1480
+## call 2
+

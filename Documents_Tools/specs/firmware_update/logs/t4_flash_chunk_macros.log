@@ -1,0 +1,16 @@
+# T4 before 2026-12-07, base e0da178
+Common/header/application_config.h:138:#define FLASH_CHUNK_SIZE                256    // This is in bits, maximum allowed programming buffer for flash at a time
+Common/header/application_config.h:139:#define FLASH_BYTES_PER_CHUNK           (FLASH_CHUNK_SIZE / 8)
+Common/header/application_config.h:140:#define FLASH_CHUNKS_PER_BANK           (FLASH_BANK_SIZE / FLASH_BYTES_PER_CHUNK)   // This is in bytes
+Common/header/application_config.h:141:#define FLASH_CHUNKS_PER_SECTOR         (FLASH_SECTOR_SIZE / FLASH_BYTES_PER_CHUNK)   // This is in bytes
+Common/header/application_config.h:142:#define FLASH_PARS_PER_CHUNK            (FLASH_BYTES_PER_CHUNK / sizeof(uint32_t))
+
+# T4 after 2026-12-07
+no macro found
+# clean Release_Combined builds, GNU Tools for STM32 14.3.rel1
+cm7: warnings master 6, with T4 6, new 0
+ master:   34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+ T4:       34652	    184	  22280	  57116	   df1c	SCE-CC_Firmware_CM7.elf
+cm4: warnings master 43, with T4 43, new 0
+ master:  215044	    808	 250740	 466592	  71ea0	SCE-CC_Firmware_CM4.elf
+ T4:      215044	    808	 250740	 466592	  71ea0	SCE-CC_Firmware_CM4.elf

@@ -1,0 +1,36 @@
+Exception in thread Thread-1 (parameter_save):
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t5_stage.py", line 151, in parameter_save
+    ds.tx(5, 0, 0)                                  # take control
+    ~~~~~^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t5_stage.py", line 91, in tx
+    return struct.unpack("<hHI", self.s.recv(8))
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: unpack requires a buffer of 8 bytes
+# t5_stage 2026-12-07 15:55:30 ip 10.1.22.208 len 917504 seed 0x5CE2
+scan result 0, end 0x00302000, not-FF bytes 0, CRC 0x2FFBE658
+PASS  scan: scan result 0, end 0x00302000, not-FF bytes 0, CRC 0x2FFBE658
+      record before: record write 0, read 1: state 0, version 0x0000, length 0, CRC 0x00000000
+      PARAMS_SETS_VALID 0x3, PARAMS_SET 1065353216
+PASS  old set selected again: PARAMS_SET 1065353216
+PASS  stage: stage result 0 at offset 0x000E0000, 917504 bytes, CRC 0x37299CBD, 7829 ms (host CRC 0x37299CBD)
+FAIL  parameter save during the staging: reply None, status None 0.00 s after its start (3 s after the staging start); staging took 8.3 s
+PASS  check: check result 0, 917504 bytes, bad pages 0, CRC 0x37299CBD, 818 ms
+PASS  record write and read: record write 0, read 0: state 1, version 0x0010, length 917504, CRC 0x12345678
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t5_stage.py", line 223, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t5_stage.py", line 193, in main
+    Ds(a.ip).tx(5, 0, 0)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/fw-firmware-update-25ed6b/Documents_Tools/specs/firmware_update/t5_stage.py", line 91, in tx
+    return struct.unpack("<hHI", self.s.recv(8))
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: unpack requires a buffer of 8 bytes

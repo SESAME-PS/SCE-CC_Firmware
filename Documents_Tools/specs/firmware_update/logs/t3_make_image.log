@@ -1,0 +1,20 @@
+# T3 2026-12-07 build e0da178 + uncommitted; BIN=CM4/Release_Combined/SCE-CC_Firmware_CM4.bin (821268 bytes)
+PASS  good image             accepted
+PASS  wrong magic            refused: wrong magic 0x12345678
+PASS  wrong header CRC       refused: wrong header CRC
+PASS  wrong header version   refused: wrong header version 2 or size 64
+PASS  wrong board ID         refused: wrong board ID 0x5CE2CC02
+PASS  wrong load address     refused: wrong load address 0x08000000
+PASS  length too large       refused: length 917505 is not in 1..917504
+PASS  short file             refused: payload has 821267 bytes, the header says 821268
+PASS  long file              refused: payload has 821269 bytes, the header says 821268
+PASS  wrong payload CRC      refused: wrong payload CRC
+PASS  header only            refused: payload has 0 bytes, the header says 821268
+PASS  binary too large       refused: binary length 1738772 is not in 1..917504
+PASS  binary without vectors refused: initial stack pointer 0x00000000 is not in the CM4 RAM
+0 failure(s)
+--- make + check
+/tmp/claude-1000/s/990531118503/scratchpad/t3.fwu: 821268 bytes of payload
+OK: version 0x0010, 821268 bytes, CRC 0xFA15D376, git e0da1781
+exit 0
+fw_image.h compiles, static assert OK

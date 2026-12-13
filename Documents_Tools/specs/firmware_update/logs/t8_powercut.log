@@ -1,0 +1,47 @@
+# t8_powercut 2026-12-08 14:18:38 ip 10.1.22.208
+PASS  start: bank 2, SWAP_BANK 0         bank 2, CRC 0x62064BB9
+PASS  cut 1: download B                  done: NONE, value 3963353385 (0xEC3BF929), 7.2 s
+
+>>> CUT 1. When you press ENTER, the board starts the apply. Keep your hand on the power. Cut the power when the terminal shows CUT THE POWER NOW.
+>>> ENTER
+# (the run of 14:18:38 above stopped before cut 1: the power was off before the apply was sent, so the apply never reached the board; nothing was written after the download)
+# t8_powercut 2026-12-08 14:20:59 ip 10.1.22.208
+PASS  start: bank 2, SWAP_BANK 0         bank 2, CRC 0x62064BB9
+PASS  cut 1: download B                  done: NONE, value 3963353385 (0xEC3BF929), 7.3 s
+
+>>> CUT 1. When you press ENTER, the board starts the apply. Keep your hand on the power. Cut the power when the terminal shows CUT THE POWER NOW.
+>>> ENTER
+
+==================================================
+   CUT THE POWER NOW
+==================================================
+      the board does not answer (power off?)
+      last state before the cut: ('INSTALLING', 0), 9.8 s after the apply
+      USB console device present now: False
+
+>>> Power the board on again.
+>>> ENTER
+PASS  cut 1: the MCU lost power          USB console gone during the cut: True; uptime after it 8.4474 s
+PASS  cut 1: A boots in bank 2           bank 2, state STAGED, error NONE, last result INSTALLED; A runs: True
+PASS  cut 1: apply after the cut         bank 1, state INSTALLED, error NONE, last result INSTALLED
+PASS  cut 1: rollback to A               bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+PASS  cut 2: download B                  done: NONE, value 3963353385 (0xEC3BF929), 7.2 s
+
+>>> CUT 2. When you press ENTER, the board starts the apply. After the copy (about 11 s) it holds 30 s. Cut the power when the terminal shows CUT THE POWER NOW.
+>>> ENTER
+
+==================================================
+   CUT THE POWER NOW
+==================================================
+      the board does not answer (power off?)
+      last state before the cut: ('SWAPPING', 821268), 18.5 s after the apply
+      USB console device present now: False
+
+>>> Power the board on again.
+>>> ENTER
+PASS  cut 2: the MCU lost power          USB console gone during the cut: True; uptime after it 9.0314 s
+PASS  cut 2: A boots in bank 2           bank 2, state INSTALL_READY, error NONE, last result ROLLED_BACK; A runs: True
+PASS  cut 2: apply after the cut         bank 1, state INSTALLED, error NONE, last result INSTALLED
+PASS  cut 2: rollback to A               bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+PASS  end: bank 2, SWAP_BANK 0           
+0 failure(s)

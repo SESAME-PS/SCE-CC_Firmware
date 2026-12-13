@@ -1,0 +1,4 @@
+# t7_bank 2026-12-08 12:06:43 ip 10.1.22.208 image t6.fwu (821268 bytes, CRC 0xB2AFEEEA)
+PASS  FWT:CRC                        reply: "Command not recognised.  Enter 'help' to view a list of available commands."
+PASS  FWT:COPY                       reply: "Command not recognised.  Enter 'help' to view a list of available commands."
+PASS  bank 1 = T2 copy               1048576 bytes, CRC 0x49EBA34F

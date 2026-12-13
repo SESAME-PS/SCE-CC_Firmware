@@ -113,6 +113,23 @@ typedef struct PACKED
     /** ANA_GPIO_OUTPUTS value that the expander has accepted.
      *  0xFFFFFFFF while the expander does not answer. */
     uint32_t        ANA_GPIO_APPLIED;
+    /** Firmware update state (fw_state_t in fw_image.h): 0 idle, 1 staged,
+     *  2 swapping, 3 install ready, 4 installed, 5 failed, 6 downloading,
+     *  7 installing, 8 rolled back. */
+    uint32_t        FW_UPDATE_STATE;
+    /** Bytes of the image staged in the QSPI during a download (or copied
+     *  into the inactive bank during an install). */
+    uint32_t        FW_UPDATE_PROGRESS;
+    /** Last firmware update error (fw_error_t in fw_image.h), 0 = none. */
+    uint32_t        FW_UPDATE_ERROR;
+    /** Physical flash bank that runs the firmware: 1 or 2 (SWAP_BANK). */
+    uint32_t        FW_ACTIVE_BANK;
+    /** Version (DS_FIRMWARE_VERSION) of the staged image, 0 = none. */
+    uint32_t        FW_STAGED_VERSION;
+    /** Version of the image in the inactive bank, 0 = unknown. */
+    uint32_t        FW_OTHER_VERSION;
+    /** Result of the last install or rollback (fw_state_t), 0 = none. */
+    uint32_t        FW_LAST_RESULT;
 
     /***** read/write registers *****/
     float           I_PS_SETPOINT;    /* A */
@@ -162,6 +179,6 @@ typedef struct PACKED
     uint32_t        PARAMS_SET;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    69
+#define DS_REGISTERS_READ_ONLY_COUNT    76
 
 #endif /* DS_REGISTER_NAMES_H_ */

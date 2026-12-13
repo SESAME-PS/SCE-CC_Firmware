@@ -1,0 +1,11 @@
+# N4 (tcptest.py), 2026-12-08 14:31:22
+## reconnect 200
+{'ok': 200}
+## pipe 96 5
+96 requests: 0.9 ms, 107575 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.2 ms, 77359 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.2 ms, 77898 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.2 ms, 80434 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.2 ms, 77747 reads/s; gaps > 5 ms (reply index, ms): []
+## single 2000
+2000 single requests: 1748 reads/s

@@ -40,6 +40,7 @@
 #include "ana_board.h"
 #include "adc_cal.h"
 #include "flash_store.h"
+#include "fw_update.h"
 #include "ad7606c_params.h"
 #include "regulator.h"
 #include "ps.h"
@@ -479,6 +480,9 @@ int main(void)
   // an example of writing to sd card
   // sdWriteTest();
 
+  // Firmware update record (QSPI). Before dsInitialize(): the registers show it.
+  fw_update_boot();
+
   /* initialize datastream interface */    
   dsInitialize();
 
@@ -539,6 +543,9 @@ int main(void)
 
   // Parameter store: writes saves to flash in the background.
   task_app_flash_store_create();
+
+  // Firmware update: download over TCP into the QSPI (the store task does the QSPI work)
+  task_app_fw_update_create();
 
   // Start sdcard logging task
   task_app_sdcard_logger_create();

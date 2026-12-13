@@ -1,0 +1,24 @@
+# t6_download 2026-12-08 10:23:10 ip 10.1.22.208 image t6.fwu (821268 bytes, CRC 0xB2AFEEEA, version 0x0010)
+      before: {'FW_UPDATE_STATE': 0, 'FW_UPDATE_PROGRESS': 0, 'FW_UPDATE_ERROR': 0, 'FW_ACTIVE_BANK': 2, 'FW_STAGED_VERSION': 0}
+PASS  good download                done: NONE, value 2997874410 (0xB2AFEEEA), 7.6 s; 200 progress replies, 106 KB/s
+PASS  registers after it           {'FW_UPDATE_STATE': 1, 'FW_UPDATE_PROGRESS': 821268, 'FW_UPDATE_ERROR': 0, 'FW_ACTIVE_BANK': 2, 'FW_STAGED_VERSION': 16}
+PASS  state DOWNLOADING seen       states seen [0, 6]
+PASS  CM7 not disturbed            MODULATOR_UNDERRUNS 0 -> 0
+PASS  datastream answers           75 reads during it, longest 4 ms
+PASS  wrong magic                  header: BAD_MAGIC, value 0 (0x00000000), 0.0 s
+PASS  wrong header CRC             header: BAD_HEADER_CRC, value 0 (0x00000000), 1.0 s
+PASS  wrong header version         header: BAD_HEADER_VERSION, value 0 (0x00000000), 1.0 s
+PASS  wrong board                  header: BAD_BOARD, value 0 (0x00000000), 1.0 s
+PASS  wrong load address           header: BAD_ADDRESS, value 0 (0x00000000), 1.0 s
+PASS  length too large             header: BAD_LENGTH, value 0 (0x00000000), 1.0 s
+PASS  staged image kept            after header errors: {'FW_UPDATE_STATE': 1, 'FW_UPDATE_PROGRESS': 821268, 'FW_UPDATE_ERROR': 6, 'FW_ACTIVE_BANK': 2, 'FW_STAGED_VERSION': 16}
+PASS  no vector table              done: BAD_VECTORS, value 0 (0x00000000), 1.0 s
+PASS  wrong payload CRC            done: BAD_CRC, value 821268 (0x000C8814), 8.1 s
+PASS  state IDLE after it          {'FW_UPDATE_STATE': 0, 'FW_UPDATE_PROGRESS': 821268, 'FW_UPDATE_ERROR': 8, 'FW_ACTIVE_BANK': 2, 'FW_STAGED_VERSION': 0}
+PASS  too much data                done: TOO_MUCH_DATA, value 819200 (0x000C8000), 7.1 s
+PASS  lost client                  {'FW_UPDATE_STATE': 0, 'FW_UPDATE_PROGRESS': 155648, 'FW_UPDATE_ERROR': 11, 'FW_ACTIVE_BANK': 2, 'FW_STAGED_VERSION': 0}
+PASS  timeout (10 s)               done: TIMEOUT, value 98304 (0x00018000), 10.8 s
+PASS  takeover: new session        done: NONE, value 2997874410 (0xB2AFEEEA), 7.2 s
+PASS  takeover: old session ends   progress: NONE, value 237568 (0x0003A000), 2.1 s
+PASS  registers at the end         {'FW_UPDATE_STATE': 1, 'FW_UPDATE_PROGRESS': 821268, 'FW_UPDATE_ERROR': 0, 'FW_ACTIVE_BANK': 2, 'FW_STAGED_VERSION': 16}
+0 failure(s)

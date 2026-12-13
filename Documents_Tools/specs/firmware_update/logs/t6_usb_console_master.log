@@ -1,0 +1,11 @@
+# master e0da178, USB console: two calls of sys-stats + task-stats, 30 s apart, 2026-12-08 11:02:57
+## call 1
+sys-stats
+--- Number of tasks: 			18
+--- Free Heap: 				145808
+--- Minimum Free Heap: 			144256
+## call 2
+sys-stats
+--- Number of tasks: 			18
+--- Free Heap: 				145808
+--- Minimum Free Heap: 			144256

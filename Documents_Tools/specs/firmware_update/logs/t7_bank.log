@@ -1,0 +1,14 @@
+# t7_bank 2026-12-08 12:07:15 ip 10.1.22.208 image t6.fwu (821268 bytes, CRC 0xB2AFEEEA)
+PASS  download                       done: NONE, value 2997874410 (0xB2AFEEEA), 7.2 s
+      before: active bank 2: CRC 0xFFA2F4CF; inactive: CRC 0x433032DA (0x000E0000 bytes each); staged 821268 bytes, inactive CRC over them 0x412950A6
+      profile before: {'modulator': (11111825, 69, 69), 'mod_latency': (11126950, 62, 0), 'dma1_s0': (0, 0, 0), 'sample_publish': (0, 0, 0), 'adc_filter': (0, 0, 0), 'regulator': (0, 0, 0), 'exti1': (0, 0, 0), 'dma1_s1': (0, 0, 0)}
+PASS  copy                           copy result 0, 821268 bytes, 11080 ms
+PASS  datastream answers             113 reads during the copy, longest 7 ms
+      after:  active bank 2: CRC 0xFFA2F4CF; inactive: CRC 0x6C741CD5 (0x000E0000 bytes each); staged 821268 bytes, inactive CRC over them 0xB2AFEEEA
+PASS  active bank unchanged          0xFFA2F4CF -> 0xFFA2F4CF
+PASS  inactive bank = image          0xB2AFEEEA, image 0xB2AFEEEA
+      profile after:  {'modulator': (14466255, 69, 69), 'mod_latency': (14490211, 62, 0), 'dma1_s0': (0, 0, 0), 'sample_publish': (0, 0, 0), 'adc_filter': (0, 0, 0), 'regulator': (0, 0, 0), 'exti1': (0, 0, 0), 'dma1_s1': (0, 0, 0)}
+PASS  CM7 ISR maxima                 sites that run: ['modulator', 'mod_latency']; maxima up by more than 2 %: []
+PASS  CM7 underruns                  MODULATOR_UNDERRUNS 0 -> 0
+PASS  ST-LINK read-back              821268 bytes, CRC 0xB2AFEEEA, first difference None
+0 failure(s)

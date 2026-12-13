@@ -1,0 +1,37 @@
+# t11_n6_cable 2026-12-08 15:07:23
+      before: link down 0, free network buffers 48
+
+==================================================
+   PULL THE ETHERNET CABLE NOW (keep it out until told)
+==================================================
+
+==================================================
+   PLUG THE CABLE IN AGAIN
+==================================================
+      |     69s heap 130968 min 115352 netbuf 48 min 37 fail 0 | {'tcp': 96864, 'udp_tx': 1743, 'udp_rx': 1536, 'bursts': 18, 'full': 16, 'udp_min': 0, 'conn': 5, 'err': 35}
+      |     92s heap 130968 min 115352 netbuf 48 min 37 fail 0 | {'tcp': 138048, 'udp_tx': 1743, 'udp_rx': 1536, 'bursts': 18, 'full': 16, 'udp_min': 0, 'conn': 8, 'err': 35}
+      |    115s heap 130968 min 115352 netbuf 48 min 37 fail 0 | {'tcp': 179328, 'udp_tx': 1743, 'udp_rx': 1536, 'bursts': 18, 'full': 16, 'udp_min': 0, 'conn': 10, 'err': 35}
+      |    138s heap 130968 min 115352 netbuf 48 min 37 fail 0 | {'tcp': 221664, 'udp_tx': 1743, 'udp_rx': 1536, 'bursts': 18, 'full': 16, 'udp_min': 0, 'conn': 12, 'err': 35}
+      |    161s heap 135072 min 115352 netbuf 48 min 37 fail 0 | {'tcp': 242592, 'udp_tx': 1743, 'udp_rx': 1536, 'bursts': 18, 'full': 16, 'udp_min': 0, 'conn': 13, 'err': 35}
+      | DONE {'tcp': 242592, 'udp_tx': 1743, 'udp_rx': 1536, 'bursts': 18, 'full': 16, 'udp_min': 0, 'conn': 13, 'err': 35}
+      after: link down 1, free network buffers 48, buffer failures 0; ping 0 % loss: True
+PASS  N6 cable pull during netstress
+# (the run above is not counted: the user reports that the cable pull could not be done as asked; the test is repeated)
+# t11_n6_cable 2026-12-13 08:46:06
+      before: link down 0, free network buffers 48
+
+==================================================
+   PULL THE ETHERNET CABLE NOW (keep it out until told)
+==================================================
+
+==================================================
+   PLUG THE CABLE IN AGAIN
+==================================================
+      |     69s heap 130968 min 123168 netbuf 48 min 42 fail 0 | {'tcp': 83040, 'udp_tx': 1647, 'udp_rx': 1533, 'bursts': 17, 'full': 13, 'udp_min': 0, 'conn': 5, 'err': 45}
+      |     92s heap 130968 min 123168 netbuf 48 min 42 fail 0 | {'tcp': 121248, 'udp_tx': 1647, 'udp_rx': 1533, 'bursts': 17, 'full': 13, 'udp_min': 0, 'conn': 7, 'err': 45}
+      |    115s heap 130968 min 123168 netbuf 48 min 42 fail 0 | {'tcp': 159840, 'udp_tx': 1647, 'udp_rx': 1533, 'bursts': 17, 'full': 13, 'udp_min': 0, 'conn': 9, 'err': 45}
+      |    138s heap 130968 min 123168 netbuf 48 min 42 fail 0 | {'tcp': 198720, 'udp_tx': 1647, 'udp_rx': 1533, 'bursts': 17, 'full': 13, 'udp_min': 0, 'conn': 12, 'err': 45}
+      |    161s heap 135072 min 123168 netbuf 48 min 42 fail 0 | {'tcp': 219168, 'udp_tx': 1647, 'udp_rx': 1533, 'bursts': 17, 'full': 13, 'udp_min': 0, 'conn': 13, 'err': 45}
+      | DONE {'tcp': 219168, 'udp_tx': 1647, 'udp_rx': 1533, 'bursts': 17, 'full': 13, 'udp_min': 0, 'conn': 13, 'err': 45}
+      after: link down 1, free network buffers 48, buffer failures 0; ping 0 % loss: True
+PASS  N6 cable pull during netstress

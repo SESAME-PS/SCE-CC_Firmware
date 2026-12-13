@@ -1,0 +1,30 @@
+# t5_stage 2026-12-07 15:56:41 ip 10.1.22.208 len 917504 seed 0x5CE2
+0x00100000 not-FF 65302 first 0x00100000
+0x00110000 not-FF 65302 first 0x00110000
+0x00120000 not-FF 65289 first 0x00120000
+0x00130000 not-FF 65295 first 0x00130000
+0x00140000 not-FF 65270 first 0x00140000
+0x00150000 not-FF 65271 first 0x00150000
+0x00160000 not-FF 65293 first 0x00160000
+0x00170000 not-FF 65262 first 0x00170000
+0x00180000 not-FF 65293 first 0x00180000
+0x00190000 not-FF 65278 first 0x00190000
+0x001A0000 not-FF 65297 first 0x001A0000
+0x001B0000 not-FF 65279 first 0x001B0000
+0x001C0000 not-FF 65267 first 0x001C0000
+0x001D0000 not-FF 65279 first 0x001D0000
+0x00300000 not-FF 95 first 0x00300000
+scan result 0, end 0x00302000, not-FF bytes 914072, CRC 0xDF399E6B
+PASS  scan: scan result 0, end 0x00302000, not-FF bytes 914072, CRC 0xDF399E6B
+      record before: record write 0, read 0: state 1, version 0x0010, length 917504, CRC 0x12345678
+      PARAMS_SETS_VALID 0x25, PARAMS_SET 0
+PASS  old set selected again: PARAMS_SET 0
+PASS  stage: stage result 0 at offset 0x000E0000, 917504 bytes, CRC 0x37299CBD, 7587 ms (host CRC 0x37299CBD)
+PASS  parameter save during the staging: reply (0, 9, 0), status 2 0.05 s after its start (3 s after the staging start); staging took 8.1 s
+PASS  check: check result 0, 917504 bytes, bad pages 0, CRC 0x37299CBD, 818 ms
+PASS  record write and read: record write 0, read 0: state 1, version 0x0010, length 917504, CRC 0x12345678
+PASS  check after reboot: check result 0, 917504 bytes, bad pages 0, CRC 0x37299CBD, 817 ms
+PASS  record after reboot: record write 0, read 0: state 1, version 0x0010, length 917504, CRC 0x12345678
+PASS  parameter store after reboot: PARAMS_STORE_STATUS 4, PARAMS_SETS_VALID 0xA5 (set 7 now valid), WARNINGS 0x100
+      record at the end: record write 0, read 0: state 0, version 0x0010, length 917504, CRC 0x12345678
+0 failure(s)
