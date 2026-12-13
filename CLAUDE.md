@@ -29,6 +29,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 
 ### Rules for a spec session
 1. Work on one spec only, on your own branch `<area>/<task>` in your own worktree, from the latest master.
+   **Plan first:** before you change a file, present a plan to the user and get the user's approval. Do this for each spec and for each later change of the plan (user rule, 2026-12-07).
 2. Change only the files that your brief permits. Do not touch the files of another active session.
 3. Confirm each finding with a test before the fix. Run the same test after the fix. Record both results in the spec.
 4. Keep the scripts and `logs/` in the spec folder. Update the spec tracker.
