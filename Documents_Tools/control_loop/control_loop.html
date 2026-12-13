@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SCE-CC Voltage Control Loop</title>
+<style>
+  :root { --fg:#1d2330; --bg:#ffffff; --muted:#5b6476; --box:#f4f6fa; --line:#3a4256;
+          --par:#1f5fbf; --reg:#1f8a4c; --sta:#7a5a00; --cm7:#c2410c; --cm4:#6d28d9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6e9ef; --bg:#14171d; --muted:#9aa3b5; --box:#1d222b; --line:#aab3c5;
+            --par:#7fb0ff; --reg:#5fd394; --sta:#e8c15a; --cm7:#fb923c; --cm4:#b794f6; }
+  }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg);
+         margin: 24px auto; max-width: 1500px; padding: 0 16px; line-height: 1.45; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .sub { color: var(--muted); margin-top: 0; }
+  figure { margin: 16px 0 24px; }
+  svg { width: 100%; height: auto; color: var(--fg); }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+  .blk { fill: var(--box); stroke: var(--line); stroke-width: 1.2; }
+  .cm7 { stroke: var(--cm7); }
+  .cm4 { stroke: var(--cm4); }
+  .zone7 { fill: none; stroke: var(--cm7); stroke-dasharray: 6 4; stroke-width: 1.2; }
+  .zone4 { fill: none; stroke: var(--cm4); stroke-dasharray: 6 4; stroke-width: 1.2; }
+  .ttl { font: 600 13px system-ui, sans-serif; fill: currentColor; }
+  .txt { font: 11.5px system-ui, sans-serif; fill: currentColor; }
+  .mut { font: 11px system-ui, sans-serif; fill: var(--muted); }
+  .p { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: var(--par); }
+  .r { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: var(--reg); }
+  .s { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: var(--sta); }
+  .zl7 { font: 600 12px system-ui, sans-serif; fill: var(--cm7); }
+  .zl4 { font: 600 12px system-ui, sans-serif; fill: var(--cm4); }
+  .wire { stroke: currentColor; stroke-width: 1.4; fill: none; }
+  .dash { stroke: currentColor; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .lbl { font: italic 11px system-ui, sans-serif; fill: currentColor; }
+  .legend span { display: inline-block; margin-right: 18px; font-size: .9rem; }
+  .legend code { font-weight: 600; }
+  .cp { color: var(--par); } .cr { color: var(--reg); } .cs { color: var(--sta); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 8px; }
+  th, td { border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--box); }
+  td code { font-size: .85rem; }
+  .note { color: var(--muted); font-size: .9rem; }
+  /* Standard block diagram (section 1) */
+  #std .sh { fill: var(--box); stroke: currentColor; stroke-width: 1.5; }
+  #std .ic { fill: none; stroke: currentColor; stroke-width: 1.4; }
+  #std .w { stroke: currentColor; stroke-width: 1.4; fill: none; }
+  #std .d { stroke: currentColor; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  #std .dot { fill: currentColor; }
+  #std .eq { font: italic 13px "Times New Roman", Georgia, serif; fill: currentColor; }
+  #std .eqs { font: italic 11px "Times New Roman", Georgia, serif; fill: currentColor; }
+  #std .sg { font: 600 12px system-ui, sans-serif; fill: currentColor; }
+  #std .t { font: 11px system-ui, sans-serif; fill: currentColor; }
+  #std .tb { font: 600 11.5px system-ui, sans-serif; fill: currentColor; }
+  #std .m { font: 10.5px system-ui, sans-serif; fill: var(--muted); }
+  #std .p { font: 10.5px ui-monospace, Menlo, Consolas, monospace; fill: var(--par); }
+  #std .r { font: 10.5px ui-monospace, Menlo, Consolas, monospace; fill: var(--reg); }
+  #std .s { font: 10.5px ui-monospace, Menlo, Consolas, monospace; fill: var(--sta); }
+  #std .sig { font: italic 12px "Times New Roman", Georgia, serif; fill: currentColor; }
+  #std .z7 { fill: none; stroke: var(--cm7); stroke-dasharray: 6 4; stroke-width: 1.2; }
+  #std .z4 { fill: none; stroke: var(--cm4); stroke-dasharray: 6 4; stroke-width: 1.2; }
+  #std .zl7 { font: 600 12px system-ui, sans-serif; fill: var(--cm7); }
+  #std .zl4 { font: 600 12px system-ui, sans-serif; fill: var(--cm4); }
+</style>
+</head>
+<body>
+<h1>SCE-CC Voltage Control Loop</h1>
+<p class="sub">Firmware master <code>93d2183</code> · 2026-12-13 · Output-voltage regulation of the buck power stage</p>
+
+<p class="legend">
+  <span><code class="cp">NAME</code> parameter (stored in the QSPI parameter sets)</span>
+  <span><code class="cr">NAME</code> read/write register (live, not stored)</span>
+  <span><code class="cs">NAME</code> read-only status register</span>
+</p>
+
+<h2>1. Standard block diagram</h2>
+<div id="std">
+<figure>
+<svg viewBox="0 0 1640 900" role="img" aria-label="Standard block diagram of the voltage loop: reference sources and a selector, a saturation on the waveform, an error summing junction, a proportional gain and a Tustin integrator in parallel, a feedforward divider and gain, a sum, a duty saturation with anti-windup, an enable switch, an error-feedback quantizer, the PWM, a multiplier by V_in and the LC plant transfer function. The feedback has a sampler, the ADC quantizer, offset and gain correction, a biquad transfer function and a down-sampler by M. CM4 compares the measurements with the limits, masks them and latches the interlock bits.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <rect class="z7" x="8" y="20" width="1624" height="600" rx="10"/>
+  <text class="zl7" x="20" y="40">CM7 · discrete-time loop, sample time Ts = M / F_ADC (83.3 µs at the defaults)</text>
+  <rect class="z4" x="8" y="640" width="1624" height="250" rx="10"/>
+  <text class="zl4" x="20" y="660">CM4 · supervisor, every 10 ms · interlock logic</text>
+
+  <!-- ================= Reference ================= -->
+  <!-- step source -->
+  <circle class="sh" cx="50" cy="170" r="20"/>
+  <polyline class="ic" points="38,178 48,178 48,162 62,162"/>
+  <text class="tb" x="20" y="208">Static setpoint</text>
+  <text class="r" x="20" y="222">V_PS_SETPOINT</text>
+
+  <!-- sine source -->
+  <circle class="sh" cx="50" cy="330" r="20"/>
+  <path class="ic" d="M36,330 C42,316 46,316 50,330 C54,344 58,344 64,330"/>
+  <text class="tb" x="14" y="368">Waveform generator</text>
+  <text class="r" x="14" y="382">WAVEFORM_AMPLITUDE</text>
+  <text class="r" x="14" y="396">WAVEFORM_OFFSET</text>
+  <text class="r" x="14" y="410">WAVEFORM_FREQUENCY</text>
+  <text class="r" x="14" y="424">WAVEFORM_PHASE</text>
+  <text class="m" x="14" y="438">f ≤ loop rate / 4</text>
+
+  <!-- saturation on waveform -->
+  <rect class="sh" x="105" y="305" width="50" height="50"/>
+  <polyline class="ic" points="111,343 122,343 138,317 149,317"/>
+  <line class="d" x1="106" y1="330" x2="154" y2="330"/>
+  <text class="tb" x="98" y="280">Saturation</text>
+  <text class="t" x="62" y="296">0 … </text>
+  <text class="p" x="84" y="296">V_PS_INTERLOCK_VAL</text>
+
+  <!-- multiport switch -->
+  <path class="sh" d="M205,140 L235,160 L235,350 L205,370 Z"/>
+  <text class="sg" x="211" y="259">SW</text>
+  <text class="tb" x="112" y="100">Selector</text>
+  <text class="r" x="112" y="114">WAVEFORM_MODE</text>
+  <text class="m" x="112" y="128">0 = static</text>
+  <line class="w" x1="220" y1="100" x2="220" y2="147" marker-end="url(#a)"/>
+
+  <line class="w" x1="70" y1="170" x2="203" y2="170" marker-end="url(#a)"/>
+  <line class="w" x1="70" y1="330" x2="103" y2="330" marker-end="url(#a)"/>
+  <line class="w" x1="155" y1="330" x2="203" y2="330" marker-end="url(#a)"/>
+
+  <!-- r -->
+  <line class="w" x1="235" y1="255" x2="342" y2="255" marker-end="url(#a)"/>
+  <text class="sig" x="262" y="248">r</text>
+  <text class="s" x="244" y="275">ACTIVE_SETPOINT</text>
+  <circle class="dot" cx="290" cy="255" r="3"/>
+
+  <!-- ================= Error junction ================= -->
+  <circle class="sh" cx="360" cy="255" r="16"/>
+  <text class="sg" x="340" y="250">+</text>
+  <text class="sg" x="364" y="285">−</text>
+  <line class="w" x1="376" y1="255" x2="420" y2="255"/>
+  <text class="sig" x="388" y="248">e</text>
+  <text class="s" x="380" y="275">ERROR</text>
+  <circle class="dot" cx="420" cy="255" r="3"/>
+
+  <!-- ================= PI ================= -->
+  <!-- Kp -->
+  <line class="w" x1="420" y1="255" x2="420" y2="190" />
+  <line class="w" x1="420" y1="190" x2="468" y2="190" marker-end="url(#a)"/>
+  <path class="sh" d="M470,168 L470,212 L520,190 Z"/>
+  <text class="eq" x="474" y="195">K<tspan class="eqs" dy="3">p</tspan></text>
+  <text class="p" x="470" y="160">KP</text>
+  <line class="w" x1="520" y1="190" x2="572" y2="190"/>
+  <line class="w" x1="572" y1="190" x2="572" y2="256"/>
+  <line class="w" x1="572" y1="256" x2="588" y2="256" marker-end="url(#a)"/>
+  <text class="s" x="466" y="228">PI_PROPORTIONAL</text>
+
+  <!-- Integrator (Tustin) -->
+  <line class="w" x1="420" y1="255" x2="420" y2="325"/>
+  <line class="w" x1="420" y1="325" x2="453" y2="325" marker-end="url(#a)"/>
+  <rect class="sh" x="455" y="300" width="96" height="50"/>
+  <text class="eq" x="503" y="320" text-anchor="middle">K<tspan class="eqs" dy="3">i</tspan><tspan dy="-3"> T</tspan><tspan class="eqs" dy="3">s</tspan><tspan dy="-3"> (z + 1)</tspan></text>
+  <line class="ic" x1="462" y1="326" x2="544" y2="326"/>
+  <text class="eq" x="503" y="342" text-anchor="middle">2 (z − 1)</text>
+  <text class="tb" x="455" y="276">Tustin integrator</text>
+  <text class="p" x="455" y="291">KI</text>
+  <text class="t" x="471" y="291">, Ts = M / F_ADC</text>
+  <line class="w" x1="551" y1="325" x2="606" y2="325"/>
+  <line class="w" x1="606" y1="325" x2="606" y2="274" marker-end="url(#a)"/>
+  <text class="s" x="556" y="344">PI_INTEGRAL</text>
+
+  <!-- ================= Feedforward ================= -->
+  <line class="w" x1="290" y1="255" x2="290" y2="95"/>
+  <line class="w" x1="290" y1="95" x2="414" y2="95" marker-end="url(#a)"/>
+  <text class="sig" x="300" y="88">r</text>
+  <circle class="sh" cx="430" cy="95" r="16"/>
+  <text class="sg" x="424" y="100">÷</text>
+  <text class="sig" x="398" y="128">r / V<tspan class="eqs" dy="3">in</tspan></text>
+  <line class="w" x1="446" y1="95" x2="473" y2="95" marker-end="url(#a)"/>
+  <path class="sh" d="M475,73 L475,117 L525,95 Z"/>
+  <text class="eq" x="478" y="100">K<tspan class="eqs" dy="3">ff</tspan></text>
+  <text class="p" x="470" y="63">FEEDFORWARD_GAIN</text>
+  <text class="m" x="470" y="133">gain clamped 0 … 2</text>
+  <line class="w" x1="525" y1="95" x2="606" y2="95"/>
+  <line class="w" x1="606" y1="95" x2="606" y2="238" marker-end="url(#a)"/>
+  <text class="s" x="530" y="88">PI_FEEDFORWARD</text>
+  <!-- feedforward joins the Kp branch line? keep separate: route to sum top-left -->
+  
+  <!-- ================= Sum 2 ================= -->
+  <circle class="sh" cx="606" cy="256" r="16"/>
+  <text class="sg" x="578" y="250">+</text>
+  <text class="sg" x="612" y="290">+</text>
+  <text class="sg" x="612" y="236">+</text>
+  <line class="w" x1="622" y1="256" x2="663" y2="256" marker-end="url(#a)"/>
+  <text class="sig" x="636" y="249">u</text>
+
+  <!-- ================= Duty saturation ================= -->
+  <rect class="sh" x="665" y="231" width="50" height="50"/>
+  <polyline class="ic" points="671,269 682,269 698,243 709,243"/>
+  <line class="d" x1="666" y1="256" x2="714" y2="256"/>
+  <text class="tb" x="660" y="222">Saturation</text>
+  <text class="t" x="700" y="297">0.05 … 0.95</text>
+  <text class="m" x="700" y="310">(fixed in firmware)</text>
+  <!-- anti-windup -->
+  <path class="d" d="M690,281 L690,410 L503,410 L503,352" marker-end="url(#a)"/>
+  <text class="m" x="520" y="424">anti-windup: integral clamped to the headroom</text>
+
+  <line class="w" x1="715" y1="256" x2="760" y2="256"/>
+  <text class="sig" x="728" y="249">d</text>
+  <text class="s" x="722" y="275">PWM_DUTY</text>
+
+  <!-- ================= Enable switch ================= -->
+  <circle class="dot" cx="760" cy="256" r="3"/>
+  <line class="w" x1="760" y1="256" x2="790" y2="240"/>
+  <circle class="ic" cx="795" cy="256" r="3"/>
+  <text class="tb" x="748" y="212">Enable</text>
+  <text class="r" x="748" y="226">REGULATOR_ENABLE</text>
+  <line class="w" x1="798" y1="256" x2="866" y2="256" marker-end="url(#a)"/>
+
+  <!-- ================= Duty modulator (error feedback quantizer) ================= -->
+  <rect class="d" x="862" y="200" width="200" height="150" rx="6"/>
+  <circle class="sh" cx="886" cy="256" r="13"/>
+  <text class="sg" x="870" y="250">+</text>
+  <text class="sg" x="886" y="282">+</text>
+  <line class="w" x1="899" y1="256" x2="933" y2="256" marker-end="url(#a)"/>
+  <rect class="sh" x="935" y="232" width="48" height="48"/>
+  <polyline class="ic" points="941,274 949,274 949,266 957,266 957,258 965,258 965,250 973,250 973,242 979,242"/>
+  <line class="w" x1="983" y1="256" x2="1080" y2="256" marker-end="url(#a)"/>
+  <circle class="dot" cx="1005" cy="256" r="3"/>
+  <!-- error = q - in, feedback through z^-1 -->
+  <line class="w" x1="1005" y1="256" x2="1005" y2="318"/>
+  <line class="w" x1="1005" y1="318" x2="962" y2="318" marker-end="url(#a)"/>
+  <rect class="sh" x="920" y="303" width="40" height="30"/>
+  <text class="eq" x="927" y="323">z<tspan class="eqs" dy="-6">−1</tspan></text>
+  <line class="w" x1="920" y1="318" x2="886" y2="318"/>
+  <line class="w" x1="886" y1="318" x2="886" y2="271" marker-end="url(#a)"/>
+  <text class="m" x="1012" y="296">rounding</text>
+  <text class="m" x="1012" y="310">error</text>
+  <text class="tb" x="866" y="192">Duty modulator</text>
+  <text class="m" x="866" y="366">quantum = 1 / PWM_PERIOD_COUNTS</text>
+  <text class="s" x="866" y="380">MODULATOR_UNDERRUNS</text>
+
+  <!-- ================= PWM ================= -->
+  <rect class="sh" x="1082" y="226" width="70" height="60"/>
+  <polyline class="ic" points="1088,274 1096,274 1096,240 1108,240 1108,274 1120,274 1120,240 1132,240 1132,274 1146,274"/>
+  <text class="tb" x="1076" y="218">HRTIM Timer A · PWM</text>
+  <text class="p" x="1076" y="304">PWM_CLOCK_DIVIDER_POWER</text>
+  <text class="p" x="1076" y="318">PWM_PERIOD_COUNTS</text>
+  <text class="s" x="1076" y="332">PWM_FREQUENCY</text>
+  <line class="w" x1="1152" y1="256" x2="1198" y2="256" marker-end="url(#a)"/>
+
+  <!-- ================= Multiplier by Vin ================= -->
+  <circle class="sh" cx="1214" cy="256" r="16"/>
+  <text class="sg" x="1208" y="261">×</text>
+  <line class="w" x1="1214" y1="160" x2="1214" y2="238" marker-end="url(#a)"/>
+  <circle class="sh" cx="1214" cy="140" r="18"/>
+  <text class="sg" x="1203" y="145">V<tspan class="eqs" dy="3">in</tspan></text>
+  <text class="tb" x="1238" y="135">DC link</text>
+
+  <!-- ================= Plant ================= -->
+  <line class="w" x1="1230" y1="256" x2="1278" y2="256" marker-end="url(#a)"/>
+  <rect class="sh" x="1280" y="221" width="180" height="70"/>
+  <text class="eq" x="1358" y="248">1</text>
+  <line class="ic" x1="1290" y1="256" x2="1450" y2="256"/>
+  <text class="eq" x="1294" y="278">L C s² + (L / R) s + 1</text>
+  <text class="tb" x="1280" y="210">Buck output LC filter and load</text>
+  <text class="m" x="1280" y="308">L = 4.7 µH, C = 33.5 µF, f₀ ≈ 12.7 kHz</text>
+  <line class="w" x1="1460" y1="256" x2="1610" y2="256" marker-end="url(#a)"/>
+  <text class="sig" x="1590" y="248">y</text>
+  <text class="t" x="1540" y="276">V_out</text>
+  <circle class="dot" cx="1520" cy="256" r="3"/>
+
+  <!-- ================= Feedback ================= -->
+  <line class="w" x1="1520" y1="256" x2="1520" y2="505"/>
+  <!-- sampler -->
+  <line class="w" x1="1520" y1="505" x2="1505" y2="505"/>
+  <line class="w" x1="1505" y1="505" x2="1478" y2="490"/>
+  <circle class="ic" cx="1472" cy="505" r="3"/>
+  <text class="tb" x="1450" y="470">Sampler</text>
+  <text class="t" x="1500" y="540">T = 1 / F_ADC</text>
+  <text class="t" x="1500" y="554">CONVST: HRTIM Timer B</text>
+  <text class="p" x="1500" y="568">ADC_FREQ_DIVIDER</text>
+  <text class="s" x="1500" y="582">ADC_FREQUENCY</text>
+  <line class="w" x1="1469" y1="505" x2="1432" y2="505" marker-end="url(#a)"/>
+
+  <!-- ADC quantizer -->
+  <rect class="sh" x="1382" y="481" width="48" height="48"/>
+  <polyline class="ic" points="1388,523 1396,523 1396,515 1404,515 1404,507 1412,507 1412,499 1420,499 1420,491 1426,491"/>
+  <text class="tb" x="1300" y="470">AD7606C, 18 bit</text>
+  <text class="p" x="1300" y="584">AD7606_RANGE, AD7606_OSR,</text>
+  <text class="p" x="1300" y="598">AD7606_BANDWIDTH, AD7606_*_TRIM</text>
+  <line class="w" x1="1382" y1="505" x2="1300" y2="505" marker-end="url(#a)"/>
+
+  <!-- offset junction -->
+  <circle class="sh" cx="1284" cy="505" r="16"/>
+  <text class="sg" x="1298" y="497">+</text>
+  <text class="sg" x="1288" y="534">−</text>
+  <line class="w" x1="1284" y1="580" x2="1284" y2="523" marker-end="url(#a)"/>
+  <text class="p" x="1210" y="595">ADC_OFFSET</text>
+  <line class="w" x1="1268" y1="505" x2="1236" y2="505" marker-end="url(#a)"/>
+
+  <!-- gain triangle pointing left -->
+  <path class="sh" d="M1234,483 L1234,527 L1184,505 Z"/>
+  <text class="eq" x="1204" y="510">g</text>
+  <text class="p" x="1186" y="475">ADC_GAIN</text>
+  <text class="m" x="1110" y="552">calibration: commands 10, 11</text>
+  <text class="p" x="1110" y="566">ADC_CAL_REFERENCE</text>
+  <line class="w" x1="1184" y1="505" x2="1142" y2="505" marker-end="url(#a)"/>
+
+  <!-- biquad H(z) -->
+  <rect class="sh" x="960" y="470" width="180" height="70"/>
+  <text class="eq" x="968" y="497">b₀ + b₁z⁻¹ + b₂z⁻²</text>
+  <line class="ic" x1="966" y1="505" x2="1134" y2="505"/>
+  <text class="eq" x="972" y="527">1 + a₁z⁻¹ + a₂z⁻²</text>
+  <text class="tb" x="960" y="460">Anti-alias filter H(z), at F_ADC</text>
+  <text class="p" x="960" y="558">FEEDBACK_FILTER_DIVIDER</text>
+  <text class="m" x="960" y="572">0 = auto corner F_ADC / (8 M)</text>
+  <text class="s" x="960" y="586">FEEDBACK_FILTER_FREQUENCY</text>
+  <line class="w" x1="960" y1="505" x2="902" y2="505" marker-end="url(#a)"/>
+
+  <!-- downsampler -->
+  <rect class="sh" x="850" y="481" width="50" height="48"/>
+  <text class="sg" x="858" y="511">↓ M</text>
+  <text class="tb" x="780" y="470">Down-sampler</text>
+  <text class="p" x="780" y="545">REGULATION_FREQ_DIVIDER</text>
+  <text class="s" x="780" y="559">REGULATION_FREQUENCY</text>
+  <line class="w" x1="850" y1="505" x2="360" y2="505"/>
+  <line class="w" x1="360" y1="505" x2="360" y2="273" marker-end="url(#a)"/>
+  <text class="sig" x="700" y="498">y[k]</text>
+  <text class="s" x="560" y="498">V_PS_MEAS</text>
+
+  <!-- V_in measurement to the divider -->
+  <path class="d" d="M1214,122 L1214,50 L430,50 L430,77" marker-end="url(#a)"/>
+  <text class="t" x="640" y="62">V_in measured: ADC channel 0, the same sampler, calibration, H(z) and ↓M chain</text>
+  <text class="s" x="1100" y="62">V_DC_LINK</text>
+
+  <!-- ================= CM4 interlock logic ================= -->
+  <!-- comparators -->
+  <rect class="sh" x="40" y="690" width="44" height="34"/>
+  <text class="sg" x="55" y="712">&gt;</text>
+  <text class="s" x="92" y="688">V_PS_MEAS</text>
+  <text class="p" x="92" y="701">V_PS_INTERLOCK_VAL</text>
+
+  <rect class="sh" x="40" y="745" width="44" height="34"/>
+  <text class="sg" x="55" y="767">&gt;</text>
+  <text class="s" x="92" y="743">I_PS_MEAS</text>
+  <text class="p" x="92" y="756">I_PS_INTERLOCK_VAL</text>
+
+  <rect class="sh" x="40" y="800" width="44" height="34"/>
+  <text class="sg" x="48" y="822">∉[ ]</text>
+  <text class="s" x="92" y="798">RESISTANCE</text>
+  <text class="p" x="92" y="811">RESISTANCE_LOW/HIGH_INTERLOCK_VAL</text>
+  <text class="m" x="92" y="848">and the other interlock inputs</text>
+
+  <!-- OR gate -->
+  <path class="sh" d="M380,720 Q400,762 380,804 Q440,804 470,762 Q440,720 380,720 Z"/>
+  <text class="t" x="408" y="766">≥1</text>
+  <line class="w" x1="84" y1="707" x2="340" y2="707"/><line class="w" x1="340" y1="707" x2="340" y2="740"/><line class="w" x1="340" y1="740" x2="388" y2="740" marker-end="url(#a)"/>
+  <line class="w" x1="84" y1="762" x2="392" y2="762" marker-end="url(#a)"/>
+  <line class="w" x1="84" y1="817" x2="340" y2="817"/><line class="w" x1="340" y1="817" x2="340" y2="784"/><line class="w" x1="340" y1="784" x2="388" y2="784" marker-end="url(#a)"/>
+  <text class="m" x="370" y="712">bit vector</text>
+
+  <!-- AND gate (mask) -->
+  <path class="sh" d="M540,747 L570,747 A32,32 0 0 1 570,811 L540,811 Z"/>
+  <text class="t" x="552" y="783">&amp;</text>
+  <line class="w" x1="470" y1="762" x2="538" y2="762" marker-end="url(#a)"/>
+  <line class="w" x1="500" y1="840" x2="500" y2="796"/><line class="w" x1="500" y1="796" x2="538" y2="796" marker-end="url(#a)"/>
+  <text class="p" x="450" y="856">INTERLOCKS_MASK</text>
+
+  <!-- SR latch -->
+  <rect class="sh" x="680" y="720" width="80" height="84"/>
+  <text class="sg" x="688" y="746">S</text>
+  <text class="sg" x="688" y="792">R</text>
+  <text class="sg" x="740" y="768">Q</text>
+  <text class="tb" x="680" y="712">Latch (one bit each)</text>
+  <line class="w" x1="602" y1="779" x2="640" y2="779"/><line class="w" x1="640" y1="779" x2="640" y2="741"/><line class="w" x1="640" y1="741" x2="678" y2="741" marker-end="url(#a)"/>
+  <line class="w" x1="652" y1="787" x2="678" y2="787" marker-end="url(#a)"/>
+  <text class="t" x="560" y="830">R: operator Reset only</text>
+  <text class="m" x="560" y="844">(command 5; firmware never clears a bit)</text>
+  <line class="w" x1="760" y1="762" x2="830" y2="762" marker-end="url(#a)"/>
+  <text class="s" x="836" y="758">INTERLOCKS</text>
+  <text class="s" x="836" y="772">FIRST_INTERLOCK, SECOND_INTERLOCK</text>
+  <text class="m" x="836" y="792">The stop of the supply on a trip waits for</text>
+  <text class="m" x="836" y="805">the machine task (spec machine_task).</text>
+
+  <!-- CM4 to CM7 note -->
+  <text class="tb" x="1150" y="690">CM4 → CM7 shared data, every 10 ms</text>
+  <text class="t" x="1150" y="708">Live:</text><text class="r" x="1186" y="708">REGULATOR_ENABLE, V_PS_SETPOINT, WAVEFORM_*</text>
+  <text class="t" x="1150" y="724">Parameters:</text><text class="p" x="1222" y="724">KP, KI, FEEDFORWARD_GAIN,</text>
+  <text class="p" x="1222" y="738">V_PS_INTERLOCK_VAL, FEEDBACK_FILTER_DIVIDER,</text>
+  <text class="p" x="1222" y="752">ADC_OFFSET, ADC_GAIN</text>
+  <text class="t" x="1150" y="770">At boot:</text><text class="p" x="1206" y="770">PWM_*, ADC_FREQ_DIVIDER,</text>
+  <text class="p" x="1206" y="784">REGULATION_FREQ_DIVIDER, AD7606_*</text>
+  <text class="tb" x="1150" y="810">CM7 → CM4, every 10 ms</text>
+  <text class="s" x="1150" y="826">V_PS_MEAS, V_DC_LINK, PWM_DUTY, ERROR, ACTIVE_SETPOINT,</text>
+  <text class="s" x="1150" y="840">PI_*, MODULATOR_UNDERRUNS, *_FREQUENCY</text>
+</svg>
+<figcaption>Signals: r reference, e error, u controller output, d duty, y output voltage, y[k] the sampled and filtered output at the loop rate. Control law: u = K<sub>ff</sub>·r/V<sub>in</sub> + K<sub>p</sub>·e + K<sub>i</sub>·T<sub>s</sub>/2·(z+1)/(z−1)·e. Default rates: F_PWM 240 kHz, F_ADC 48 kHz, loop 12 kHz.</figcaption>
+</figure>
+
+</div>
+
+<h2>2. Block diagram with descriptions</h2>
+<figure>
+<svg viewBox="0 0 1664 790" role="img" aria-label="Control loop: a setpoint or waveform reference, clamped, minus the filtered output voltage, goes through a PI controller with feedforward, duty limits and anti-windup, the duty modulator and the HRTIM PWM into the buck stage. The AD7606C samples the output on the HRTIM CONVST pulse; calibration, a biquad anti-alias filter and decimation feed the measurement back. CM4 supplies the parameters and checks the interlocks at 100 Hz.">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- Zones -->
+  <rect class="zone7" x="9" y="40" width="1646" height="540" rx="10"/>
+  <text class="zl7" x="23" y="60">CM7 · real time · the loop runs in the ADC interrupt, every M-th sample</text>
+  <rect class="zone4" x="9" y="600" width="1646" height="180" rx="10"/>
+  <text class="zl4" x="23" y="620">CM4 · supervisor task · 100 Hz · writes the shared data for CM7 and reads the results back</text>
+
+  <!-- ============ Row 1: forward path ============ -->
+  <!-- 1 Setpoint source -->
+  <rect class="blk cm7" x="23" y="190" width="178" height="160" rx="6"/>
+  <text class="ttl" x="34" y="210">1 Reference source</text>
+  <text class="txt" x="34" y="230">Static setpoint:</text>
+  <text class="r" x="34" y="245">V_PS_SETPOINT</text>
+  <text class="txt" x="34" y="265">or waveform generator:</text>
+  <text class="r" x="34" y="280">WAVEFORM_MODE</text>
+  <text class="r" x="34" y="294">WAVEFORM_AMPLITUDE</text>
+  <text class="r" x="34" y="308">WAVEFORM_OFFSET</text>
+  <text class="r" x="34" y="322">WAVEFORM_FREQUENCY</text>
+  <text class="r" x="34" y="336">WAVEFORM_PHASE</text>
+
+  <!-- 2 Clamp -->
+  <rect class="blk cm7" x="228" y="210" width="178" height="110" rx="6"/>
+  <text class="ttl" x="239" y="230">2 Reference clamp</text>
+  <text class="txt" x="239" y="250">0 … over-voltage limit</text>
+  <text class="p" x="239" y="265">V_PS_INTERLOCK_VAL</text>
+  <text class="mut" x="239" y="282">(on the waveform output)</text>
+  <text class="txt" x="239" y="302">Out:</text>
+  <text class="s" x="271" y="302">ACTIVE_SETPOINT</text>
+
+  <!-- 3 Error junction -->
+  <circle cx="522" cy="265" r="22" class="blk cm7"/>
+  <text class="ttl" x="515" y="270">Σ</text>
+  <text class="mut" x="492" y="252">+</text>
+  <text class="mut" x="527" y="300">−</text>
+  <text class="ttl" x="456" y="215">3 Error</text>
+  <text class="s" x="456" y="233">ERROR</text>
+
+  <!-- 4 PI -->
+  <rect class="blk cm7" x="638" y="200" width="178" height="130" rx="6"/>
+  <text class="ttl" x="650" y="220">4 PI controller</text>
+  <text class="txt" x="650" y="238">Gains:</text>
+  <text class="p" x="695" y="238">KP, KI</text>
+  <text class="txt" x="650" y="256">Tustin integral</text>
+  <text class="txt" x="650" y="276">Terms:</text>
+  <text class="s" x="650" y="291">PI_PROPORTIONAL</text>
+  <text class="s" x="650" y="305">PI_INTEGRAL</text>
+  <text class="mut" x="650" y="321">Ts = M / F_ADC</text>
+
+  <!-- Feedforward -->
+  <rect class="blk cm7" x="844" y="70" width="178" height="90" rx="6"/>
+  <text class="ttl" x="855" y="90">5a Feedforward</text>
+  <text class="txt" x="855" y="108">gain × V_ref / V_in</text>
+  <text class="p" x="855" y="123">FEEDFORWARD_GAIN</text>
+  <text class="mut" x="855" y="137">clamped 0 … 2</text>
+  <text class="s" x="855" y="152">PI_FEEDFORWARD</text>
+
+  <!-- 5 Sum + limits -->
+  <rect class="blk cm7" x="844" y="200" width="178" height="130" rx="6"/>
+  <text class="ttl" x="855" y="220">5 Sum and limits</text>
+  <text class="txt" x="855" y="238">FF + P + I</text>
+  <text class="txt" x="855" y="256">Anti-windup: integral</text>
+  <text class="txt" x="855" y="270">clamped to the headroom</text>
+  <text class="txt" x="855" y="288">Duty limits 0.05 … 0.95</text>
+  <text class="mut" x="855" y="302">(fixed in firmware)</text>
+  <text class="txt" x="855" y="320">Out:</text><text class="s" x="887" y="320">PWM_DUTY</text>
+
+  <!-- 6 Duty modulator -->
+  <rect class="blk cm7" x="1049" y="200" width="178" height="130" rx="6"/>
+  <text class="ttl" x="1060" y="220">6 Duty modulator</text>
+  <text class="txt" x="1060" y="238">Carries the rounding</text>
+  <text class="txt" x="1060" y="252">error to the next period:</text>
+  <text class="txt" x="1060" y="266">resolution finer than</text>
+  <text class="txt" x="1060" y="280">one timer tick</text>
+  <text class="txt" x="1060" y="300">Missed periods:</text>
+  <text class="s" x="1060" y="315">MODULATOR_UNDERRUNS</text>
+
+  <!-- Enable -->
+  <rect class="blk cm7" x="1254" y="70" width="178" height="90" rx="6"/>
+  <text class="ttl" x="1265" y="90">Loop enable</text>
+  <text class="r" x="1265" y="107">REGULATOR_ENABLE</text>
+  <text class="txt" x="1265" y="124">Off during an ADC</text>
+  <text class="txt" x="1265" y="138">calibration</text>
+  <text class="mut" x="1265" y="153">loop and PWM outputs</text>
+
+  <!-- 7 HRTIM -->
+  <rect class="blk cm7" x="1254" y="200" width="178" height="130" rx="6"/>
+  <text class="ttl" x="1265" y="220">7 HRTIM</text>
+  <text class="txt" x="1265" y="236">Timer A: PWM</text>
+  <text class="p" x="1265" y="251">PWM_CLOCK_DIVIDER_POWER</text>
+  <text class="p" x="1265" y="265">PWM_PERIOD_COUNTS</text>
+  <text class="s" x="1265" y="279">PWM_FREQUENCY</text>
+  <text class="txt" x="1265" y="297">Timer B: ADC CONVST</text>
+  <text class="p" x="1265" y="311">ADC_FREQ_DIVIDER</text>
+  <text class="s" x="1265" y="325">ADC_FREQUENCY</text>
+
+  <!-- 8 Plant -->
+  <rect class="blk" x="1459" y="200" width="178" height="130" rx="6"/>
+  <text class="ttl" x="1471" y="220">8 Buck power stage</text>
+  <text class="txt" x="1471" y="238">Output LC filter</text>
+  <text class="txt" x="1471" y="252">4.7 µH / 33.5 µF</text>
+  <text class="txt" x="1471" y="266">(resonance ≈ 12.7 kHz)</text>
+  <text class="txt" x="1471" y="286">Out: V_out to the load</text>
+  <text class="txt" x="1471" y="302">DC link: V_in</text>
+
+  <!-- ============ Row 2: feedback path ============ -->
+  <!-- 9 ADC -->
+  <rect class="blk cm7" x="1459" y="420" width="178" height="150" rx="6"/>
+  <text class="ttl" x="1471" y="440">9 AD7606C ADC</text>
+  <text class="txt" x="1471" y="456">18 bit, on CONVST</text>
+  <text class="txt" x="1471" y="470">ch 0 = V_in, ch 1 = V_out</text>
+  <text class="p" x="1471" y="486">AD7606_RANGE</text>
+  <text class="p" x="1471" y="500">AD7606_OSR</text>
+  <text class="p" x="1471" y="514">AD7606_BANDWIDTH</text>
+  <text class="p" x="1471" y="528">AD7606_GAIN_TRIM</text>
+  <text class="p" x="1471" y="542">AD7606_OFFSET_TRIM</text>
+  <text class="p" x="1471" y="556">AD7606_PHASE_TRIM</text>
+
+  <!-- 10 Calibration -->
+  <rect class="blk cm7" x="1254" y="420" width="178" height="150" rx="6"/>
+  <text class="ttl" x="1265" y="440">10 Calibration</text>
+  <text class="txt" x="1265" y="458">(V − offset) × gain</text>
+  <text class="p" x="1265" y="474">ADC_OFFSET</text>
+  <text class="p" x="1265" y="488">ADC_GAIN</text>
+  <text class="txt" x="1265" y="508">Set by command 11</text>
+  <text class="txt" x="1265" y="522">against</text>
+  <text class="p" x="1265" y="536">ADC_CAL_REFERENCE</text>
+
+  <!-- 11 Biquad -->
+  <rect class="blk cm7" x="1049" y="420" width="178" height="150" rx="6"/>
+  <text class="ttl" x="1060" y="440">11 Anti-alias filter</text>
+  <text class="txt" x="1060" y="456">2nd-order Butterworth,</text>
+  <text class="txt" x="1060" y="470">at the ADC rate</text>
+  <text class="p" x="1060" y="486">FEEDBACK_FILTER_DIVIDER</text>
+  <text class="txt" x="1060" y="502">0 = auto: F_ADC / (8 M)</text>
+  <text class="txt" x="1060" y="520">Applied corner:</text>
+  <text class="s" x="1060" y="535">FEEDBACK_FILTER_FREQUENCY</text>
+
+  <!-- 12 Decimation -->
+  <rect class="blk cm7" x="844" y="420" width="178" height="150" rx="6"/>
+  <text class="ttl" x="855" y="440">12 Loop rate ÷ M</text>
+  <text class="txt" x="855" y="456">Loop runs every M-th</text>
+  <text class="txt" x="855" y="470">ADC sample</text>
+  <text class="p" x="855" y="486">REGULATION_FREQ_DIVIDER</text>
+  <text class="s" x="855" y="500">REGULATION_FREQUENCY</text>
+  <text class="txt" x="855" y="520">Measured values:</text>
+  <text class="s" x="855" y="535">V_PS_MEAS</text>
+  <text class="s" x="855" y="549">V_DC_LINK</text>
+
+  <!-- ============ Wires ============ -->
+  <path class="wire" d="M201,265 L226,265" marker-end="url(#arw)"/>
+  <path class="wire" d="M406,265 L495,265" marker-end="url(#arw)"/>
+  <path class="wire" d="M547,265 L636,265" marker-end="url(#arw)"/>
+  <text class="lbl" x="554" y="258">error</text>
+  <path class="wire" d="M816,265 L841,265" marker-end="url(#arw)"/>
+  <path class="wire" d="M933,160 L933,198" marker-end="url(#arw)"/>
+  <path class="wire" d="M1021,265 L1047,265" marker-end="url(#arw)"/>
+  <text class="lbl" x="1025" y="258">duty</text>
+  <path class="wire" d="M1227,265 L1252,265" marker-end="url(#arw)"/>
+  <path class="wire" d="M1432,265 L1457,265" marker-end="url(#arw)"/>
+  <text class="lbl" x="1434" y="258">PWM</text>
+  <!-- enable to HRTIM -->
+  <path class="dash" d="M1343,160 L1343,198" marker-end="url(#arw)"/>
+  <!-- V_ref to feedforward -->
+  <path class="dash" d="M422,265 L422,115 L841,115" marker-end="url(#arw)"/>
+  <text class="lbl" x="431" y="108">V_ref</text>
+  <!-- plant to ADC -->
+  <path class="wire" d="M1548,330 L1548,418" marker-end="url(#arw)"/>
+  <text class="lbl" x="1555" y="380">V_out, V_in</text>
+  <!-- CONVST -->
+  <path class="dash" d="M1414,330 L1414,395 L1446,395 L1446,445 L1457,445" marker-end="url(#arw)"/>
+  <text class="lbl" x="1334" y="392">CONVST</text>
+  <!-- feedback chain right to left -->
+  <path class="wire" d="M1459,495 L1434,495" marker-end="url(#arw)"/>
+  <text class="lbl" x="1435" y="488">SPI</text>
+  <path class="wire" d="M1254,495 L1229,495" marker-end="url(#arw)"/>
+  <path class="wire" d="M1049,495 L1024,495" marker-end="url(#arw)"/>
+  <!-- V_out back to the junction -->
+  <path class="wire" d="M866,420 L866,385 L522,385 L522,289" marker-end="url(#arw)"/>
+  <text class="lbl" x="638" y="379">V_out (filtered)</text>
+  <!-- V_in to feedforward -->
+  <path class="wire" d="M1003,420 L1003,375 L1035,375 L1035,130 L1024,130" marker-end="url(#arw)"/>
+  <text class="lbl" x="1040" y="372">V_in</text>
+
+  <!-- ============ CM4 supervisor ============ -->
+  <rect class="blk cm4" x="23" y="635" width="490" height="135" rx="6"/>
+  <text class="ttl" x="34" y="655">Shared data to CM7 (every 10 ms)</text>
+  <text class="txt" x="34" y="673">Live registers:</text>
+  <text class="r" x="148" y="673">REGULATOR_ENABLE, V_PS_SETPOINT, WAVEFORM_*</text>
+  <text class="txt" x="34" y="691">Parameters:</text>
+  <text class="p" x="148" y="691">KP, KI, FEEDFORWARD_GAIN, V_PS_INTERLOCK_VAL,</text>
+  <text class="p" x="148" y="705">FEEDBACK_FILTER_DIVIDER, ADC_OFFSET, ADC_GAIN</text>
+  <text class="txt" x="34" y="725">At boot only:</text>
+  <text class="p" x="148" y="725">PWM_CLOCK_DIVIDER_POWER, PWM_PERIOD_COUNTS,</text>
+  <text class="p" x="148" y="739">ADC_FREQ_DIVIDER, REGULATION_FREQ_DIVIDER, AD7606_*</text>
+  <text class="mut" x="34" y="760">A parameter write or a Load is in force in less than 0.5 s; timer settings at the next boot.</text>
+
+  <rect class="blk cm4" x="536" y="635" width="559" height="135" rx="6"/>
+  <text class="ttl" x="547" y="655">Interlock check (supervisor)</text>
+  <text class="txt" x="547" y="673">Compares</text>
+  <text class="s" x="621" y="673">V_PS_MEAS, I_PS_MEAS, RESISTANCE</text>
+  <text class="txt" x="547" y="689">with</text>
+  <text class="p" x="584" y="689">V_PS_INTERLOCK_VAL, I_PS_INTERLOCK_VAL,</text>
+  <text class="p" x="584" y="703">RESISTANCE_HIGH_INTERLOCK_VAL, RESISTANCE_LOW_INTERLOCK_VAL</text>
+  <text class="txt" x="547" y="719">Enable mask:</text>
+  <text class="p" x="644" y="719">INTERLOCKS_MASK</text>
+  <text class="txt" x="547" y="737">Sets (latched until the operator Reset):</text>
+  <text class="s" x="832" y="737">INTERLOCKS, FIRST_INTERLOCK</text>
+  <text class="mut" x="547" y="757">The stop of the supply on a trip waits for the machine task (spec machine_task).</text>
+
+  <rect class="blk cm4" x="1117" y="635" width="520" height="135" rx="6"/>
+  <text class="ttl" x="1129" y="655">Results back from CM7 (every 10 ms)</text>
+  <text class="s" x="1129" y="673">V_PS_MEAS, V_DC_LINK, PWM_DUTY, ERROR, ACTIVE_SETPOINT,</text>
+  <text class="s" x="1129" y="687">PI_FEEDFORWARD, PI_PROPORTIONAL, PI_INTEGRAL,</text>
+  <text class="s" x="1129" y="701">MODULATOR_UNDERRUNS, FEEDBACK_FILTER_FREQUENCY,</text>
+  <text class="s" x="1129" y="715">PWM_FREQUENCY, ADC_FREQUENCY, REGULATION_FREQUENCY</text>
+  <text class="mut" x="1129" y="737">These are status registers. The datastream, the consoles</text>
+  <text class="mut" x="1129" y="751">and DSHub read them.</text>
+</svg>
+<figcaption>The loop runs on CM7 in the ADC interrupt, once every M ADC samples. Default rates: F_PWM = 480 MHz / 2000 = 240 kHz, F_ADC = F_PWM / 5 = 48 kHz, loop F_REG = F_ADC / 4 = 12 kHz (Ts = 83.3 µs). CM4 does not take part in each loop step: it hands the settings to CM7 and reads the results through the shared data, every 10 ms.</figcaption>
+</figure>
+
+<h3>Elements and their controls</h3>
+<table>
+  <tr><th>#</th><th>Element</th><th>What it does</th><th>Controlled by</th><th>Shows</th></tr>
+  <tr><td>1</td><td>Reference source</td><td>The static setpoint, or a waveform from the generator when <code>WAVEFORM_MODE</code> is not 0. The waveform frequency is limited to a quarter of the loop rate.</td><td class="cr"><code>V_PS_SETPOINT</code> (starts from the parameter <code class="cp">V_PS_SETPOINT</code> at boot and at each Load), <code>WAVEFORM_MODE</code>, <code>WAVEFORM_AMPLITUDE</code>, <code>WAVEFORM_OFFSET</code>, <code>WAVEFORM_FREQUENCY</code>, <code>WAVEFORM_PHASE</code></td><td class="cs"><code>ACTIVE_SETPOINT</code></td></tr>
+  <tr><td>2</td><td>Reference clamp</td><td>Keeps the waveform output between 0 and the over-voltage limit.</td><td class="cp"><code>V_PS_INTERLOCK_VAL</code></td><td class="cs"><code>ACTIVE_SETPOINT</code></td></tr>
+  <tr><td>3</td><td>Error</td><td>V_ref − V_out (filtered).</td><td>—</td><td class="cs"><code>ERROR</code></td></tr>
+  <tr><td>4</td><td>PI controller</td><td>Proportional term and Tustin integral. Ts = M / F_ADC follows the loop rate.</td><td class="cp"><code>KP</code>, <code>KI</code>, <code>REGULATION_FREQ_DIVIDER</code></td><td class="cs"><code>PI_PROPORTIONAL</code>, <code>PI_INTEGRAL</code></td></tr>
+  <tr><td>5a</td><td>Feedforward</td><td>The ideal buck duty V_ref / V_in, times the gain (0 = pure PI; clamped to 0 … 2).</td><td class="cp"><code>FEEDFORWARD_GAIN</code></td><td class="cs"><code>PI_FEEDFORWARD</code></td></tr>
+  <tr><td>5</td><td>Sum and limits</td><td>FF + P + I. The integral is clamped to the headroom (anti-windup). Duty limits 0.05 … 0.95, fixed in the firmware.</td><td>—</td><td class="cs"><code>PWM_DUTY</code></td></tr>
+  <tr><td>6</td><td>Duty modulator</td><td>Carries the rounding error of each PWM period into the next, for a resolution finer than one timer tick. A clamp margin keeps each pulse inside the limits.</td><td>—</td><td class="cs"><code>MODULATOR_UNDERRUNS</code></td></tr>
+  <tr><td>—</td><td>Loop enable</td><td>Starts the loop and the PWM outputs, or stops both. Kept off during an ADC calibration.</td><td class="cr"><code>REGULATOR_ENABLE</code></td><td>—</td></tr>
+  <tr><td>7</td><td>HRTIM</td><td>Timer A makes the PWM. Timer B makes the ADC CONVST pulse, locked to the PWM period.</td><td class="cp"><code>PWM_CLOCK_DIVIDER_POWER</code>, <code>PWM_PERIOD_COUNTS</code>, <code>ADC_FREQ_DIVIDER</code> (at boot)</td><td class="cs"><code>PWM_FREQUENCY</code>, <code>ADC_FREQUENCY</code></td></tr>
+  <tr><td>8</td><td>Buck power stage</td><td>The plant: switches, 4.7 µH / 33.5 µF output filter, load.</td><td>—</td><td>—</td></tr>
+  <tr><td>9</td><td>AD7606C ADC</td><td>8 channels, 18 bit. The loop uses channel 0 (V_in) and channel 1 (V_out).</td><td class="cp"><code>AD7606_RANGE</code>, <code>AD7606_OSR</code>, <code>AD7606_BANDWIDTH</code>, <code>AD7606_GAIN_TRIM</code>, <code>AD7606_OFFSET_TRIM</code>, <code>AD7606_PHASE_TRIM</code>, other <code>AD7606_*</code> (commands 18, 19)</td><td class="cs"><code>ADC_CONFIG_STATUS</code>, <code>ADC_RANGE_APPLIED</code></td></tr>
+  <tr><td>10</td><td>Calibration</td><td>(V − offset) × gain for each channel.</td><td class="cp"><code>ADC_OFFSET</code>, <code>ADC_GAIN</code>, <code>ADC_CAL_REFERENCE</code> (commands 10, 11)</td><td class="cs"><code>ADC_CAL_STATUS</code></td></tr>
+  <tr><td>11</td><td>Anti-alias filter</td><td>2nd-order Butterworth, one step for each ADC sample. 0 = automatic corner F_ADC / (8 M); another value moves the corner to the nearest table entry.</td><td class="cp"><code>FEEDBACK_FILTER_DIVIDER</code></td><td class="cs"><code>FEEDBACK_FILTER_FREQUENCY</code></td></tr>
+  <tr><td>12</td><td>Loop rate ÷ M</td><td>The loop runs every M-th ADC sample.</td><td class="cp"><code>REGULATION_FREQ_DIVIDER</code> (at boot)</td><td class="cs"><code>REGULATION_FREQUENCY</code>, <code>V_PS_MEAS</code>, <code>V_DC_LINK</code></td></tr>
+  <tr><td>—</td><td>Interlock check</td><td>CM4 compares the measurements with the limits every 10 ms and latches the interlock bits.</td><td class="cp"><code>V_PS_INTERLOCK_VAL</code>, <code>I_PS_INTERLOCK_VAL</code>, <code>RESISTANCE_HIGH_INTERLOCK_VAL</code>, <code>RESISTANCE_LOW_INTERLOCK_VAL</code>, <code>INTERLOCKS_MASK</code></td><td class="cs"><code>INTERLOCKS</code>, <code>FIRST_INTERLOCK</code>, <code>SECOND_INTERLOCK</code></td></tr>
+</table>
+
+<p class="note"><b>Notes.</b> The CM7 loop uses fixed ADC channels 0 and 1. The parameters <code>V_PS_ADC_CH</code> and <code>I_PS_ADC_CH</code> select the channels only for the CM4 readings. The timer and loop-rate parameters are applied at boot. A trip sets the interlock bits, but the stop of the supply waits for the machine task (spec machine_task).</p>
+</body>
+</html>
