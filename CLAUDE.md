@@ -11,6 +11,15 @@
 5. Keep the tracker short. Do not copy the details of the spec. A human reader must see the state of all specs in less than a minute.
 6. Update the tracker in the same commit as the spec change.
 
+## Feature list
+
+`Documents_Tools/features/FEATURES.md` is the official feature list of the firmware. It reads like a product feature list from a company. Later it becomes a PDF.
+
+1. When a spec adds, changes or removes a feature that a user can see, update the feature list in the same commit.
+2. List only features that work on master. Put planned features under "In development", and move them up when they are finished.
+3. Use measured numbers from the specs. Do not claim more than the tests show.
+4. Change the release and the date at the top at each update.
+
 ## CM4 heap diagram
 
 Section 5 of `Documents_Tools/memory_map.html` shows how the CM4 FreeRTOS heap is used, and the stack of each task. Keep it current at all times.

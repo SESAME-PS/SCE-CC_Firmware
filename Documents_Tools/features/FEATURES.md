@@ -1,0 +1,185 @@
+# SCE-CC Controller Firmware
+
+## Features and Capabilities
+
+**Firmware release:** master `ee461b6` · **Date:** 2026-12-13
+
+The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
+
+---
+
+## Highlights
+
+- **Dual-core design.** The Cortex-M7 core runs the power control in real time. The Cortex-M4 core runs the network, the parameters and the operator interfaces. Network load never disturbs the regulation.
+- **Fine PWM resolution.** A high-resolution timer and a duty modulator give a duty resolution finer than one timer tick.
+- **8-channel, 48 kHz measurement.** Every ADC reading of the last 4 seconds is kept in memory.
+- **Configuration that stays.** 8 parameter sets in external flash, each with two copies. A power loss during a save loses no set.
+- **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
+- **Strong, tested networking.** Six TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
+
+---
+
+## 1. Power Control
+
+### High-resolution PWM
+- The PWM comes from the STM32H7 high-resolution timer (HRTIM), with a 480 MHz timer clock.
+- The operator sets the switching frequency with two parameters: the clock divider (`PWM_CLOCK_DIVIDER_POWER`) and the period (`PWM_PERIOD_COUNTS`).
+- The **duty modulator** carries the rounding error from each PWM period into the next period. The average duty is the duty that the voltage loop commands, with a resolution finer than one timer tick.
+- A **clamp margin** keeps every single pulse inside the duty limits, not only the average.
+- The firmware counts each **modulator underrun**, so no missed period is invisible.
+
+### Synchronized measurement
+- The ADC convert pulse (CONVST) comes from the same timer as the PWM. Each sample occurs at the same point of the switching period, in the quiet zone between the switching edges.
+- The ADC rate and the regulation rate are integer divisions of the PWM frequency (`ADC_FREQ_DIVIDER`, `REGULATION_FREQ_DIVIDER`).
+
+### Regulation
+- A PID voltage loop (`KP`, `KI`, `KD`) with feed-forward (`FEEDFORWARD_GAIN`).
+- A configurable feedback filter (`FILTER_COEFFS`, `FEEDBACK_FILTER_DIVIDER`).
+- Current and voltage setpoints with minimum and maximum limits.
+- A current rate limit (`DI_DT_MAX`), with a warning when the limit is active.
+- The regulator runs in the ADC interrupt on the Cortex-M7, with low and measured latency.
+
+### Analog outputs
+- Four DAC outputs, with read-back of each DAC through the ADC.
+- The current and voltage setpoint outputs are mapped to DAC channels by parameters.
+
+---
+
+## 2. Measurement and Data Acquisition
+
+### AD7606C-18 ADC
+- 8 channels, 18-bit, simultaneous sampling at 48 kHz.
+- All chip settings are parameters, and the firmware programs them into the chip:
+  - the input range of each channel;
+  - the bandwidth, the oversampling ratio and the padding;
+  - the gain, offset and phase trims of each channel;
+  - the diagnostics, the open-circuit detection and the over/under-voltage monitors.
+- One command programs the chip from the parameters. Another command restores the factory defaults.
+- After a power loss of the analog board, the firmware programs the ADC again automatically.
+
+### Calibration
+- Automatic ADC calibration against a reference voltage (`ADC_CAL_REFERENCE`), in the chip and in the firmware.
+- A gain and an offset for each channel (`ADC_GAIN`, `ADC_OFFSET`).
+- Configurable averaging of the live readings (`ADC_AVERAGE_SAMPLES`).
+
+### ADC store in SDRAM
+- Every reading of all 8 channels goes into a 6 MB ring in the external SDRAM: the **last 4.0 seconds at 48 kHz**.
+- A DMA engine copies the readings in blocks of 250 samples. The block copy takes 62 µs of each 5.2 ms period, and the processor does not wait.
+- Each block has a header with a sequence number, the absolute sample number and a timestamp.
+- Tested: 0 blocks lost in 68 minutes of continuous operation.
+- The console command `ADC:STORE` shows the state of the store and checks its blocks.
+
+---
+
+## 3. Protection and Diagnostics
+
+### Interlocks
+The firmware stops the supply when an interlock trips. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`):
+- external interlock input;
+- power supply current and voltage limits;
+- gun current and gun spark detection;
+- standby and trigger emission interlocks;
+- load resistance too high or too low;
+- power stage timeout and power stage fault;
+- mains (VAC) interlock;
+- software interlock (on command).
+
+### Warnings
+The firmware reports conditions that need the attention of the operator:
+- DAC timeout, gun sparks, trigger problems and rate limit active;
+- parameter store events (a set was restored from its second copy, the defaults are in use, or a flash fault);
+- analog board I2C fault;
+- firmware update fault.
+
+**Latched by design.** The firmware only sets a warning or an interlock bit. Only the operator Reset clears it, so no fault can go unseen.
+
+### Analog board supervision
+- The I2C bus to the analog board recovers automatically from a stuck bus, at boot and during operation.
+- Status registers show the bus state, the error count and the recovery count.
+- The board temperature (TMP117) is monitored.
+
+### Built-in diagnostics
+- `sys-stats`: heap use, network buffers, network receive and transmit counters, and network error counters.
+- `task-stats`: the state, priority, free stack and CPU time of each task. The output is always safe: it never writes past its buffer.
+- Interrupt timing measurement for the Cortex-M7 (a build option).
+
+---
+
+## 4. Configuration and Parameters
+
+- **8 parameter sets** in the external QSPI flash. The operator selects, saves and loads a set with one command.
+- **Power-loss safe.** Each set has two copies (A/B). A power loss during a save never destroys a set.
+- If a stored set is damaged, the firmware uses the good copy and sets a warning.
+- No writes to the internal code flash, so a save never stops the code.
+- The network settings are parameters: DHCP or a fixed IP address, the gateway, the DNS server, the net mask and the MAC address.
+- Every parameter value is checked before the firmware accepts it.
+
+---
+
+## 5. Connectivity
+
+### Network services
+| Service | Port | Use |
+|---|---|---|
+| Datastream over TCP | 2009 | Register read and write, high throughput |
+| Datastream over UDP | 2011 | Register read and write, low latency |
+| Command console over TCP | 2008 | Text commands and diagnostics |
+| Debug log over TCP | 2020 | Debug messages |
+| Firmware update | 2025 | Firmware download |
+
+### Datastream register interface
+- A flat register table: read-only status registers and read/write control registers, read and written by index.
+- **Up to 134 000 reads per second** with pipelined TCP requests: up to 96 requests in one write, and all replies in one TCP segment.
+- About 1 700 single reads per second, request by request.
+- Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream or USB). Write commands from the other interfaces are refused.
+- A second client is refused clearly within 50 ms, and a reconnect works on the first attempt.
+
+### USB console
+- A USB virtual serial port gives the same text commands as the TCP console, and a live information page.
+
+### DSHub operator interface
+- A ready-made DSHub profile gives a graphical operator panel with all registers, parameters and commands.
+- The profile is generated from one source file, so it always matches the firmware.
+
+### Robust network stack
+- FreeRTOS+TCP V4.4.2 with a reviewed and tested STM32H7 Ethernet driver.
+- Recovers by itself from a cable pull, a DMA or MAC error, or a failed start, with no reset.
+- Hardware address filters (no promiscuous mode) and strict IP checks.
+- Tested: 30-minute stress test with 0 errors, 0 lost frames and 0 % ping loss.
+
+---
+
+## 6. Firmware Update
+
+- **Update over Ethernet, with no programmer.** The host tool `fw_update.py` sends the image and starts the install: about **25 seconds** from the start of the download to the new firmware.
+- **Two flash banks.** The new image goes into the bank that does not run. The running image is never written.
+- **Checked before use.** The image has a header with a CRC-32. The firmware checks the download, the copy in flash and the vector table before it starts the new image.
+- **Power-cut safe.** Tested with a reset at each of the 6 install steps, and with two real power cuts. The device always starts a good image.
+- **One-command rollback.** The previous firmware stays in the other bank. A rollback is a bank swap, with no copy.
+- **Safe operation.** The install and the rollback are accepted only from the interface in control, and only when the supply is off or in interlock.
+- Status registers show the update state, the progress, the image version and the last result.
+
+---
+
+## 7. Quality and Reliability
+
+- Every change follows a written specification with tests before and after the change.
+- Regression test lists for the base system, the network, the parameters, the console and the memory layout.
+- A maintained memory map and heap budget: each task stack keeps at least 25 % free under the highest load (one known exception is under work).
+- A 30-minute network stress test is part of each release check.
+
+---
+
+## In Development
+
+These features are in the specifications, and they are not yet available in this release:
+- **Machine state control.** A dedicated machine task for the OFF, STANDBY, TRIGGER ON and RESET commands, and the operator Reset of latched warnings.
+- **Oscilloscope and post-mortem capture** from the 4-second ADC store, with trigger, pre-trigger and post-trigger data.
+- **Continuous data streaming over UDP.**
+- **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
+- **Faster cable-loss detection** (today about 15 s).
+- **One parameter source:** removal of registers that copy a parameter value.
+
+---
+
+*This document lists the features of the firmware release above. It is updated with each new feature.*
