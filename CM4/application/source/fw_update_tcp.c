@@ -4,7 +4,7 @@
  * TCP transport of the firmware update: one client on FW_UPDATE_PORT
  * (tcp_server.c). It gives the received bytes to the protocol core
  * (fw_update.c) and sends the core's 8-byte replies.
- * Spec: Documents_Tools/specs/firmware_update/firmware_update.md (U1 = A)
+ * Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (U1 = A)
  */
 
 #include "fw_update.h"

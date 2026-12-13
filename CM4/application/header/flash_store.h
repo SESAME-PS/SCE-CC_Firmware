@@ -55,7 +55,7 @@ const char *flash_store_board_name(void);
 
 /* ------------------------------------------------------------------------ *
  * Firmware update (fw_image.h): the QSPI slot NEW and the update record.
- * Spec: Documents_Tools/specs/firmware_update/firmware_update.md (U7 = A)
+ * Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (U7 = A)
  *
  * The store task does the QSPI work, so the update and the parameter sets
  * never use the chip at the same time. Each call blocks the calling task

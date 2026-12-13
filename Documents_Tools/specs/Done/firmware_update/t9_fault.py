@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "fw_update"))
+sys.path.insert(0, str(HERE.parents[2] / "fw_update"))
 sys.path.insert(0, str(HERE))
 import fw_update as fu  # noqa: E402
 from t8_apply import cli, ds_command, reg, wait_reset, swap_bank_ob, active_crc, OK_REPLY, ERROR_REPLY, ST, E  # noqa: E402

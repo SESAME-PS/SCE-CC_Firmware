@@ -293,7 +293,7 @@
 
 /**************** Firmware update ***********************/
 // Download into the QSPI, copy into the inactive flash bank, bank swap.
-// Image format: fw_image.h. Spec: Documents_Tools/specs/firmware_update/firmware_update.md
+// Image format: fw_image.h. Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md
 // Task Priority: low, so a download never delays the control tasks
 #define FW_UPDATE_TASK_PRIORITY         (tskIDLE_PRIORITY + 1)
 // Task stack size (the 4 KB block buffer is static, not on the stack)

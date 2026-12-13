@@ -3,7 +3,7 @@
  *
  * Firmware update: download into the QSPI slot NEW, then (target T8) a copy
  * into the inactive flash bank and a bank swap. Image format: fw_image.h.
- * Spec: Documents_Tools/specs/firmware_update/firmware_update.md
+ * Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md
  *
  * The protocol core (this module) does not know the transport. A transport
  * (fw_update_tcp.c) gives it the received bytes and sends its replies.

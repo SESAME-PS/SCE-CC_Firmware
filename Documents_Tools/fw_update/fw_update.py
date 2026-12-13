@@ -16,7 +16,7 @@ it, swaps the banks and resets (only in OFF or INTERLOCK). The tool then waits
 for the board and shows the result. --rollback sends command 21.
 
 Protocol: Common/header/fw_image.h (fw_reply_t).
-Spec: Documents_Tools/specs/firmware_update/firmware_update.md (section 6.3)
+Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (section 6.3)
 """
 
 import argparse

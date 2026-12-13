@@ -14,7 +14,7 @@
  *
  * The store task also does the QSPI work of the firmware update (slot NEW and
  * the update record, fw_image.h), so that only this task drives the chip.
- * Spec: Documents_Tools/specs/firmware_update/firmware_update.md
+ * Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md
  */
 
 #include "flash_store.h"
@@ -723,7 +723,7 @@ static const CLI_Command_Definition_t CutCommand =
  *   FWT:CHECK len seed  read back, compare with the pattern, CRC-32
  *   FWT:REC [state]     write a record with `state`, then read it back
  * The pattern is xorshift32 from `seed`, one 32-bit word at a time,
- * little endian; Documents_Tools/specs/firmware_update/t5_stage.py makes the
+ * little endian; Documents_Tools/specs/Done/firmware_update/t5_stage.py makes the
  * same pattern and CRC on the host. */
 static uint8_t  m_t5_block[MX25L_SECTOR_SIZE] __attribute__((aligned(4)));
 static uint32_t m_t5_state;

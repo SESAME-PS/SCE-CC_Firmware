@@ -29,7 +29,7 @@ import zlib
 from pathlib import Path
 
 CLI_PORT, DS_PORT = 2008, 2009
-REGS_H = Path(__file__).resolve().parents[3] / "CM4/application/header/ds_sce2_cc_registers.h"
+REGS_H = Path(__file__).resolve().parents[4] / "CM4/application/header/ds_sce2_cc_registers.h"
 
 
 def reg_index(name):

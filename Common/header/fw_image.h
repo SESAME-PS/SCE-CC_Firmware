@@ -8,7 +8,7 @@
  * Documents_Tools/fw_update/make_image.py reads the FW_IMAGE_* values from
  * this file. Change them here only.
  *
- * Spec: Documents_Tools/specs/firmware_update/firmware_update.md (section 6.2)
+ * Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (section 6.2)
  */
 
 #ifndef FW_IMAGE_H_

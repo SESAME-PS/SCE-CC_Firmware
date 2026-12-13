@@ -22,8 +22,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NETSTRESS = HERE.parent / "Done" / "network_interface" / "netstress.py"
-CON = HERE.parent / "Done" / "network_interface" / "con.py"
+NETSTRESS = HERE.parent / "network_interface" / "netstress.py"
+CON = HERE.parent / "network_interface" / "con.py"
 ENV = dict(os.environ, TMPDIR=os.environ.get("TMPDIR", tempfile.mkdtemp()))
 LOG = open(sys.argv[1] if len(sys.argv) > 1 else HERE / "logs" / "t11_n6_cable.log", "a")
 

@@ -22,7 +22,7 @@ import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "fw_update"))
+sys.path.insert(0, str(HERE.parents[2] / "fw_update"))
 import fw_update as fu  # noqa: E402
 import make_image as mi  # noqa: E402
 

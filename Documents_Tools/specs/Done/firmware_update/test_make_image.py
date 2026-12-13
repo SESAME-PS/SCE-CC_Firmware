@@ -12,7 +12,7 @@ import struct
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "fw_update"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "fw_update"))
 import make_image as mi  # noqa: E402
 
 

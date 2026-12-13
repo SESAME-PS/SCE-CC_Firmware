@@ -4,7 +4,7 @@
 
 **User rule for this spec:** the spec session presents a written plan, and gets the approval of the user, **before** it changes any code. A brief from the orchestrator does not replace this approval.
 
-Input: the draft of 2026-12-07 (R1–R12, U1–U6) and [firmware_download.md](../Done/firmware_download/firmware_download.md) (defects F1–F6 of the old server).
+Input: the draft of 2026-12-07 (R1–R12, U1–U6) and [firmware_download.md](../firmware_download/firmware_download.md) (defects F1–F6 of the old server).
 
 ## 1. Facts (master `e0da178`, 2026-12-07)
 
@@ -209,7 +209,7 @@ Legend: **S** = shared file, ask the orchestrator first.
 | `CM4/Core/Src/main.c` | Change | Include `fw_update.h`; create the task; boot check of the record. |
 | `CM4/.cproject` | Change | Post-build step: run `make_image.py`. |
 | `Documents_Tools/fw_update/make_image.py`, `Documents_Tools/fw_update/fw_update.py` | New | Image tool and host tool. They stay outside the spec folder because the build and the operators use them after the spec is finished. |
-| `Documents_Tools/specs/firmware_update/` (this spec, test scripts, `logs/`) | New | Tests and logs. |
+| `Documents_Tools/specs/Done/firmware_update/` (this spec, test scripts, `logs/`) | New | Tests and logs. |
 | `Documents_Tools/heap_diagram/heap_section.py`, `Documents_Tools/memory_map.html` | Change | New task and socket; flash map (two image slots, bank swap); QSPI map (slot, record). |
 | `Documents_Tools/specs/REGRESSION.md` | Change | New list for the firmware update. |
 | `Documents_Tools/specs/SPECS_TRACKER.md` | Change | Row and brief. |

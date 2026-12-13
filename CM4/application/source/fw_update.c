@@ -2,7 +2,7 @@
  * fw_update.c
  *
  * Firmware update, protocol core and task. Spec:
- * Documents_Tools/specs/firmware_update/firmware_update.md (section 6.3)
+ * Documents_Tools/specs/Done/firmware_update/firmware_update.md (section 6.3)
  *
  * Download: the client sends the 64-byte header (fw_image.h), then the
  * payload. The core checks the header, collects 4 KB blocks, and gives each

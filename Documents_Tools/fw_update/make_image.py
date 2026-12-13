@@ -11,7 +11,7 @@ Make an image (the CM4 post-build step runs this):
 Check an image:
     make_image.py --check FWU
 
-Spec: Documents_Tools/specs/firmware_update/firmware_update.md (section 6.2)
+Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (section 6.2)
 """
 
 import argparse
