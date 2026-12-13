@@ -398,21 +398,9 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("ACTIVE_SETPOINT", meta("V", "Reference the regulator is tracking: the waveform generator output while WAVEFORM_MODE is set, otherwise V_PS_SETPOINT."));
     put("MODULATOR_UNDERRUNS", meta("", "PWM periods in which the duty modulator did not run, since the regulator was enabled. Expected to stay zero."));
     put("FEEDBACK_FILTER_FREQUENCY", meta("Hz", "Corner the feedback anti-alias filter is actually running at."));
-    put("I_PS_SETPOINT", ranged(meta("A", "Target power-supply output current."), Some(0.), None));
-    put("V_PS_SETPOINT", ranged(meta("V", "Target power-supply output voltage."), Some(0.), None));
-    put("FEEDFORWARD_GAIN", ranged(meta("", "Scales the feed-forward duty term. 1 = full ideal buck duty, 0 = pure PI. Clamped to 0–2."), Some(0.), Some(2.)));
-    put("KP", meta("", "Proportional gain of the regulator."));
-    put("KI", meta("", "Integral gain of the regulator."));
-    put("KD", meta("", "Derivative gain of the regulator."));
-    put("TRIG_PERIOD", meta("s", "Time between trigger events."));
-    put("DI_DT_MAX", meta("A/s", "Maximum current slew rate during ramps."));
+    put("V_PS_SETPOINT", ranged(meta("V", "Live target power-supply output voltage. Starts at the V_PS_SETPOINT parameter at boot and at each Load Parameters; Save Parameters does not store it."), Some(0.), None));
     put("DIG_OUTPUTS", bits_meta("Digital output pins.", DIG_OUT_BITS));
     put("DAC_SETPOINT", meta("V", "Commanded output voltage for DAC channel 0–3."));
-    put("I_PS_INTERLOCK_VAL", meta("A", "Over-current interlock threshold."));
-    put("V_PS_INTERLOCK_VAL", meta("V", "Over-voltage interlock threshold."));
-    put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Upper load-resistance interlock threshold (open circuit)."));
-    put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Lower load-resistance interlock threshold (short circuit)."));
-    put("INTERLOCKS_MASK", bits_meta("Enabled interlocks; a cleared bit ignores that interlock.", INTERLOCK_BITS));
     let mut wf = ranged(meta("", "Setpoint waveform generator shape. While not Off it replaces V_PS_SETPOINT as the reference."), Some(0.), Some(6.));
     wf.value_list = vl(WAVEFORMS);
     put("WAVEFORM_MODE", wf);
@@ -427,7 +415,6 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("OSCILLOSCOPE_TRIG_DIR", dir);
     put("OSCILLOSCOPE_TRIG_POS", ranged(meta("%", "Pre-trigger position within the capture buffer."), Some(0.), Some(100.)));
     put("ANA_GPIO_OUTPUTS", bits_meta("ADC (ANA18b) board TCA9555 outputs. Bit 10 engages ADC calibration; bit 9 picks its input, clear for 2.5 V, set for GND. Applied within 100 ms; boots at 0x05FE.", ANA_GPIO_BITS));
-    put("FEEDBACK_FILTER_DIVIDER", meta("", "Feedback anti-alias corner as a divisor of ADC_FREQUENCY (4–512); 0 = automatic. Read the applied corner in FEEDBACK_FILTER_FREQUENCY."));
     put("ADC_CONFIG_STATUS", states_meta("Result of the last AD7606C configuration pass; BUSY while a requested reconfigure is in progress. DEFAULTS APPLIED means a parameter was out of range at boot.", ADC_CONFIG));
     put("ADC_CONFIG_DETAIL", meta("", "Chip register address a VERIFY FAILED or DEFAULTS APPLIED result refers to; 0 otherwise."));
     put("ADC_ID", meta("", "AD7606C ID register: device ID in bits 7–4 (3 = AD7606C-18), silicon revision in bits 3–0."));
@@ -475,18 +462,18 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("I_PS_MIN", meta("A", "Minimum output current."));
     put("V_PS_MAX", meta("V", "Maximum output voltage."));
     put("V_PS_MIN", meta("V", "Minimum output voltage."));
-    put("I_PS_SETPOINT", meta("A", "Current setpoint loaded at start-up."));
-    put("V_PS_SETPOINT", meta("V", "Voltage setpoint loaded at start-up."));
-    put("TRIG_PERIOD", meta("s", "Trigger period loaded at start-up."));
-    put("DI_DT_MAX", meta("A/s", "Maximum current slew rate."));
-    put("FEEDFORWARD_GAIN", ranged(meta("", "Feed-forward gain loaded at start-up (0–2)."), Some(0.), Some(2.)));
-    put("KP", meta("", "Proportional gain loaded at start-up."));
-    put("KI", meta("", "Integral gain loaded at start-up."));
-    put("KD", meta("", "Derivative gain loaded at start-up."));
-    put("I_PS_INTERLOCK_VAL", meta("A", "Over-current interlock threshold."));
-    put("V_PS_INTERLOCK_VAL", meta("V", "Over-voltage interlock threshold."));
-    put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Upper load-resistance interlock threshold."));
-    put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Lower load-resistance interlock threshold."));
+    put("I_PS_SETPOINT", meta("A", "Current setpoint. Not used by the firmware."));
+    put("V_PS_SETPOINT", meta("V", "Start value of the V_PS_SETPOINT register, at boot and at each Load Parameters."));
+    put("TRIG_PERIOD", meta("s", "Trigger period. Not used by the firmware."));
+    put("DI_DT_MAX", meta("A/s", "Maximum current slew rate. Not used by the firmware."));
+    put("FEEDFORWARD_GAIN", ranged(meta("", "Scales the feed-forward duty term. 1 = full ideal buck duty, 0 = pure PI. Clamped to 0–2. In force at once."), Some(0.), Some(2.)));
+    put("KP", meta("", "Proportional gain of the regulator. In force at once."));
+    put("KI", meta("", "Integral gain of the regulator. In force at once."));
+    put("KD", meta("", "Derivative gain. Not used by the firmware."));
+    put("I_PS_INTERLOCK_VAL", meta("A", "Over-current interlock threshold. In force at once."));
+    put("V_PS_INTERLOCK_VAL", meta("V", "Over-voltage interlock threshold, also the upper limit of the waveform reference. In force at once."));
+    put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Upper load-resistance interlock threshold (open circuit). In force at once."));
+    put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Lower load-resistance interlock threshold (short circuit). In force at once."));
     put("INTERLOCKS_MASK", bits_meta("Enabled interlocks; a cleared bit ignores that interlock.", INTERLOCK_BITS));
     for (n, what) in [
         ("I_PS_ADC_CH", "power-supply current"),
@@ -518,7 +505,7 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("PWM_PERIOD_COUNTS", meta("", "PWM period in count-clock ticks. Applied at boot."));
     put("ADC_FREQ_DIVIDER", meta("", "ADC rate = PWM frequency / this. Applied at boot."));
     put("REGULATION_FREQ_DIVIDER", meta("", "Regulation rate = ADC rate / this. Applied at boot."));
-    put("FEEDBACK_FILTER_DIVIDER", meta("", "Feedback anti-alias corner as a divisor of the ADC rate; 0 = automatic."));
+    put("FEEDBACK_FILTER_DIVIDER", meta("", "Feedback anti-alias corner as a divisor of ADC_FREQUENCY (4–512); 0 = automatic. In force at once; read the applied corner in FEEDBACK_FILTER_FREQUENCY."));
     let mut range = ranged(meta("", "AD7606C input range per channel. Applied by ADC configure."), Some(0.), Some(11.));
     range.value_list = vl(ADC_RANGES);
     put("AD7606_RANGE", range);
@@ -563,7 +550,7 @@ fn commands() -> Vec<SysCommand> {
         c(16, "Scope stop", "Stop waiting for the oscilloscope trigger.", false),
         c(17, "Scope disable", "Leave oscilloscope mode.", false),
         c(9, "Save Parameters", "Save the live parameters, with the board name, into the selected parameter set. Any machine state.", false),
-        c(8, "Load Parameters", "Load the selected parameter set and make it the active set, loaded at every boot. Only from OFF or INTERLOCK, not during a calibration. Setpoints, gains, interlock limits, timing and network take effect after Reset firmware; AD7606C settings after ADC configure.", false),
+        c(8, "Load Parameters", "Load the selected parameter set and make it the active set, loaded at every boot. Only from OFF or INTERLOCK, not during a calibration. Gains, filter divider and interlock limits are in force at once; the voltage setpoint starts at the loaded value. Timing and network take effect after Reset firmware; AD7606C settings after ADC configure.", false),
         c(10, "ADC calibrate", "Measure every ADC channel on the calibration source and set the AD7606C offset and gain trims. Only with the supply OFF and the voltage loop off; the firmware ADC_OFFSET/ADC_GAIN are reset to 0/1, so run ADC fine calibrate afterwards.", false),
         c(11, "ADC fine calibrate", "Measure every ADC channel on GND and the calibration reference with the chip trims as they are, and set the firmware ADC_OFFSET/ADC_GAIN parameters. Same conditions as ADC calibrate.", false),
         c(18, "ADC configure", "Program the AD7606C from the AD7606_* parameters. Only from OFF or INTERLOCK; the output drops for a few milliseconds while it runs.", false),
@@ -825,7 +812,6 @@ fn operator(p: &Profile) -> Vec<Widget> {
             vec![
                 Block::fit(i, gw),
                 Block::sized(trend(p, "I_PS_MEAS", "", 60., 3), gw, 80.),
-                Block::fit(write(p, "I_PS_SETPOINT", "Setpoint", 3), gw),
             ],
             GAP,
         ),
@@ -991,17 +977,15 @@ fn regulation(p: &Profile) -> Vec<Widget> {
         ],
         side,
     );
+    // Parameters: a write is in force at once; Save Parameters keeps it.
     let gains = table(
         p,
-        Space::Register,
-        "Gains (live)",
+        Space::Parameter,
+        "Gains",
         &[
             ("KP", "Kp"),
             ("KI", "Ki"),
-            ("KD", "Kd"),
             ("FEEDFORWARD_GAIN", "Feed-forward gain"),
-            ("DI_DT_MAX", "dI/dt max"),
-            ("TRIG_PERIOD", "Trigger period"),
             ("FEEDBACK_FILTER_DIVIDER", "Filter divider"),
         ],
         side,
@@ -1161,10 +1145,10 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
         table(p, Space::Parameter, "", &cal_rows, qw),
     );
     let limits = group(
-        "Interlock limits (live)",
+        "Interlock limits",
         table(
             p,
-            Space::Register,
+            Space::Parameter,
             "",
             &[
                 ("I_PS_INTERLOCK_VAL", "Over-current"),
@@ -1307,10 +1291,10 @@ fn configuration(p: &Profile) -> Vec<Widget> {
             ("I_PS_MIN", "I min"),
             ("V_PS_MAX", "V max"),
             ("V_PS_MIN", "V min"),
-            ("I_PS_SETPOINT", "I setpoint at boot"),
-            ("V_PS_SETPOINT", "V setpoint at boot"),
-            ("TRIG_PERIOD", "Trigger period"),
-            ("DI_DT_MAX", "dI/dt max"),
+            ("I_PS_SETPOINT", "I setpoint (not used)"),
+            ("V_PS_SETPOINT", "V setpoint at boot / load"),
+            ("TRIG_PERIOD", "Trigger period (not used)"),
+            ("DI_DT_MAX", "dI/dt max (not used)"),
         ],
     );
     let filt = indexed("FILTER_COEFFS", 5, "Filter coeff.");
@@ -1318,7 +1302,7 @@ fn configuration(p: &Profile) -> Vec<Widget> {
         ("FEEDFORWARD_GAIN", "Feed-forward gain"),
         ("KP", "Kp"),
         ("KI", "Ki"),
-        ("KD", "Kd"),
+        ("KD", "Kd (not used)"),
         ("FEEDBACK_FILTER_DIVIDER", "Filter divider"),
     ];
     reg_rows.extend(refs(&filt));
@@ -1412,8 +1396,9 @@ fn configuration(p: &Profile) -> Vec<Widget> {
                           Parameters stores them, with the board name, in the selected set. \
                           Load Parameters (OFF or INTERLOCK) loads the selected set into the \
                           parameters and makes it the active set, loaded at every boot. \
-                          Selecting alone changes nothing. Setpoints, gains, interlock limits, \
-                          timing, channel and network parameters take effect after Reset \
+                          Selecting alone changes nothing. Gains, filter divider and interlock \
+                          limits are in force at once; the voltage setpoint starts at the loaded \
+                          value. Timing, channel and network parameters take effect after Reset \
                           firmware; AD7606C settings after ADC configure."),
                     inner(tw),
                 ),

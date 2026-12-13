@@ -28,6 +28,7 @@
 #include "main.h"
 #include "application_config.h"
 #include "dsRegisters.h"
+#include "registers.h"
 #include "datastream.h"
 #include "adc_cal.h"
 #include "mx25l.h"
@@ -444,9 +445,11 @@ static flash_store_status_t do_load(uint32_t k)
         return flash_store_status_FAILED;
     }
 
-    // Atomic (~1-2 us) so no task reads half of the old and half of the new set.
+    // Atomic (~1-2 us) so no task reads half of the old and half of the new
+    // set, or new parameters with old registers.
     taskENTER_CRITICAL();
     memcpy(m_load_target, &m_candidate, sizeof(m_candidate));
+    registers_parameters_loaded(m_load_target);
     taskEXIT_CRITICAL();
 
     // Make it the boot set. If this write fails, the parameters are live but

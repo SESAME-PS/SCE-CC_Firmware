@@ -236,33 +236,10 @@ void dsInitializeRegisters(ds_registers_t * regList)
 {
     regList->byName.FIRMWARE_VERSION                   = FW_VERSION ;
     
-    regList->byName.I_PS_SETPOINT                     = PARS.byName.I_PS_SETPOINT ;
-    regList->byName.V_PS_SETPOINT                     = PARS.byName.V_PS_SETPOINT ;
-    
-    
-    regList->byName.KP                         = PARS.byName.KP ;
-    regList->byName.KI                         = PARS.byName.KI ;
-    regList->byName.KD                         = PARS.byName.KD ;
-
-    // Scales CM7's feedforward duty term. No flash parameter backs it yet, so it
-    // boots at the full ideal Vout_ref/Vin feedforward; leaving it at 0 would
-    // silently boot the supply as a pure PI loop.
-    regList->byName.FEEDFORWARD_GAIN           = PARS.byName.FEEDFORWARD_GAIN ;
-
-    regList->byName.DI_DT_MAX                          = PARS.byName.DI_DT_MAX ;
-    regList->byName.TRIG_PERIOD                        = PARS.byName.TRIG_PERIOD ;
-
-    // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
-    // 0 selects the automatic F_ADC/(8M) rule and is what the loop was tuned
-    // around; CM7 reports whatever it actually applied in
-    // FEEDBACK_FILTER_FREQUENCY.
-    regList->byName.FEEDBACK_FILTER_DIVIDER            = PARS.byName.FEEDBACK_FILTER_DIVIDER ;
-
-    regList->byName.I_PS_INTERLOCK_VAL                = PARS.byName.I_PS_INTERLOCK_VAL;
-    regList->byName.V_PS_INTERLOCK_VAL                = PARS.byName.V_PS_INTERLOCK_VAL;
-    regList->byName.RESISTANCE_HIGH_INTERLOCK_VAL  = PARS.byName.RESISTANCE_HIGH_INTERLOCK_VAL;
-    regList->byName.RESISTANCE_LOW_INTERLOCK_VAL   = PARS.byName.RESISTANCE_LOW_INTERLOCK_VAL;
-    regList->byName.INTERLOCKS_MASK                    = PARS.byName.INTERLOCKS_MASK;
+    // The registers that start from a parameter; a Load Parameters sets
+    // them again (flash_store.c). Gains, filter divider and interlock limits
+    // have no register: the firmware reads the parameters.
+    registers_parameters_loaded(&PARS);
 
     regList->byName.INTERLOCKS                         = NO_INTERLOCKS;
     regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;
@@ -304,6 +281,13 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.FW_LAST_RESULT                     = fw_update_last_result();
 
     vRegisterRegisters_CLICommands();
+}
+
+void registers_parameters_loaded(const ds_parameters_t *pars)
+{
+    // The live setpoint starts at the value of the loaded set. The operator
+    // may change it later; Save Parameters does not store it.
+    REGS.byName.V_PS_SETPOINT = pars->byName.V_PS_SETPOINT;
 }
 
 /* datastream hook, called before a writable register is written from DSHub or

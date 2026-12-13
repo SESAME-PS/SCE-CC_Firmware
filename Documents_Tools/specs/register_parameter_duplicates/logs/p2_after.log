@@ -1,0 +1,11 @@
+# p2 2026-12-13 09:48:33 ip 10.1.22.208; WAVEFORM_AMPLITUDE = register 83
+PASS  par 12 = NaN refused               reply -10; value 8.5 (was 8.5)
+PASS  reg 83 = inf refused               reply -10; value 0.0 (was 0.0)
+PASS  write RO FIRMWARE_VERSION          reply -5; 1036831949 -> 1036831949
+PASS  write RO INTERLOCKS                reply -5; 0 -> 0
+PASS  write RO ANA_I2C_STATUS            reply -5; 0 -> 0
+PASS  write RO ANA_GPIO_APPLIED          reply -5; 1534 -> 1534
+PASS  write RO FW_UPDATE_STATE           reply -5; 8 -> 8
+PASS  write RO FW_LAST_RESULT            reply -5; 8 -> 8
+PASS  reg 83 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)

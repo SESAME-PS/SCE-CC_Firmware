@@ -1,0 +1,8 @@
+# t_dup 2026-12-13 09:31:25 ip 10.1.22.208; table old; active set 0; machine 0; supervisor 999; I_PS_MEAS 0.0; parameters {5: 1.0, 8: 1.0, 9: 0.25, 10: 20.0, 13: 6.0, 76: 32}
+FAIL  T3 filter divider parameter in force     1500.0 -> 1500.0 -> 1500.0 Hz
+FAIL  T4 tune kept by Save                     save 2, load 4: parameter KP 0.25; back to set 0: 4
+FAIL  T6 setpoint copied at Load               save 2, load 4: register 1.0 -> 1.0 (ACTIVE_SETPOINT 0.0); back to set 0: 4
+FAIL  T1 limit parameter in force              SHARED.vout_setpoint_max 6.0 -> 6.0 (parameter 4.25)
+FAIL  T2 gain parameters in force              SHARED kp, ki, ff (0.25, 20.0, 1.0) (parameters (0.3, 21.0, 0.9))
+      end: active set 0, selected 0, parameters unchanged, INTERLOCKS 0x0
+5 failure(s)

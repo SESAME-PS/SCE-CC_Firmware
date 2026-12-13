@@ -132,21 +132,12 @@ typedef struct PACKED
     uint32_t        FW_LAST_RESULT;
 
     /***** read/write registers *****/
-    float           I_PS_SETPOINT;    /* A */
+    /** Live voltage setpoint. The parameter V_PS_SETPOINT is the start value:
+     *  copied here at boot and at each Load Parameters. Save Parameters does
+     *  not store this register. */
     float           V_PS_SETPOINT;    /* V */
-    float           FEEDFORWARD_GAIN;
-    float           KP;
-    float           KI;
-    float           KD;
-    float           TRIG_PERIOD;    /* s */
-    float           DI_DT_MAX;    /* A/s */
     uint32_t        DIG_OUTPUTS;
     float           DAC_SETPOINT[4];    /* V */
-    float           I_PS_INTERLOCK_VAL;    /* A */
-    float           V_PS_INTERLOCK_VAL;    /* V */
-    float           RESISTANCE_HIGH_INTERLOCK_VAL;    /* Ω */
-    float           RESISTANCE_LOW_INTERLOCK_VAL;    /* Ω */
-    uint32_t        INTERLOCKS_MASK;
     uint32_t        WAVEFORM_MODE;
     float           WAVEFORM_AMPLITUDE;
     float           WAVEFORM_OFFSET;
@@ -156,13 +147,6 @@ typedef struct PACKED
     float           OSCILLOSCOPE_TRIG_LEVEL;    /* V */
     uint32_t        OSCILLOSCOPE_TRIG_DIR;
     uint32_t        OSCILLOSCOPE_TRIG_POS;    /* % */
-    /** Feedback anti-alias filter corner, as the divisor of the ADC sample rate:
-     *  the corner sits at ADC_FREQUENCY / this, snapped to the nearest entry of
-     *  the coefficient table (4..512, roughly half-octave steps).
-     *  0 = automatic, which is ADC_FREQUENCY/(8 * REGULATION_FREQ_DIVIDER) and
-     *  holds the loop's phase budget where it was designed. Read back what was
-     *  actually applied in FEEDBACK_FILTER_FREQUENCY. */
-    uint32_t        FEEDBACK_FILTER_DIVIDER;
     /** ADC (ANA18b) board TCA9555 outputs, bits 0-7 port 0, bits 8-15 port 1:
      *  0 ADC_RST, 1-8 ADC1..ADC8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST,
      *  12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Applied within 100 ms of a write.

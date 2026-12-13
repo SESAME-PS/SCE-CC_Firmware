@@ -30,6 +30,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
 | [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases open) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
+| [register_parameter_duplicates](register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 
 ## Finished specs
 
@@ -137,6 +138,15 @@ One line for each spec, then a short record. Read the spec itself for the detail
 
 ### udp_streaming — Active
 - **Brief:** continuous data streaming over UDP with the datastream library. S0 is done.
+
+### register_parameter_duplicates — Done 2026-12-13
+- **Brief:** remove the registers that copied a parameter (14 found). Removed 13 (interlock limits and mask, gains, filter divider, 4 unused); `V_PS_SETPOINT` stays the live setpoint and is copied at each Load.
+- **Benefits:**
+  - A parameter write or a Load of a set is in force in < 0.5 s (before: only after a reboot). Example: `SHARED.vout_setpoint_max` 6.0 → 4.25 after the write (before: no change).
+  - A tune is kept with one Save (before: the register tune was lost).
+  - Each loaded set starts at its own setpoint (before: the old setpoint stayed).
+  - Register table 107 → 94 words; the P2 regression now gets register numbers by name.
+- **Follow-ups:** `[DS] TCP` has 7 free stack words after one float parameter write (master too); the unused parameters stay in the stored layout.
 
 ## Draft specs
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.

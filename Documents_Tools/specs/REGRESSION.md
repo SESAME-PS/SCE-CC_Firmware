@@ -41,7 +41,7 @@ Scripts: `Done/parameter_sets_qspi/` (`ds.py`, `tcli.py`, `con.py`).
 | # | Check | Pass |
 |---|---|---|
 | P1 | Save a set, reboot, load it | the values are the same after the reboot |
-| P2 | `Done/i2c_bus_recovery/ds_p2.py` (bad values over datastream: NaN, infinity, out of range; writes to read-only registers). Do not use the old `Done/parameter_sets_qspi/ds.py`: its register numbers are from before i2c_bus_recovery, and its register 79 is now `DAC_SETPOINT[1]`. Take register numbers from `ds_sce2_cc_registers.h` | each bad value is refused; the stored value does not change |
+| P2 | `Done/register_parameter_duplicates/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Done/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
 | P3 | `PARAMS_SET` select, save and load over the TCP CLI | as in the spec parameter_sets_qspi, T4 |
 
 ## Console and CLI (USB console, TCP CLI, commands)

@@ -69,7 +69,7 @@
  *   and the host harness gates the table.
  *
  * THE OPERATOR CAN OVERRIDE THE CORNER, AND THEN NONE OF THE ABOVE HOLDS
- *   SHARED.feedback_filter_divisor (the FEEDBACK_FILTER_DIVIDER register) asks
+ *   SHARED.feedback_filter_divisor (the FEEDBACK_FILTER_DIVIDER parameter) asks
  *   for a corner at F_ADC/divisor, snapped to the nearest of the fifteen table
  *   entries; zero means the automatic rule above. Regulator_FilterCorner()
  *   resolves it and Regulator_ApplyConfig() installs any change at 100 Hz,
@@ -435,8 +435,8 @@ void Regulator_ApplyConfig(void)
     // PI and feedforward gains commanded by CM4 over shared memory (the
     // feedforward gain is sanitized/clamped in Regulator_SetGains). Note 0 is a
     // legitimate feedforward gain - it means "run pure PI" - so an unconfigured
-    // host that leaves the register at 0 gets no feedforward; CM4 seeds the
-    // register to 1.0 in dsInitializeRegisters() for that reason.
+    // host that sets the FEEDFORWARD_GAIN parameter to 0 gets no feedforward;
+    // the parameter default is 1.0 for that reason.
     Regulator_SetGains(SHARED.kp, SHARED.ki, SHARED.feedforward_gain);
 
     // Regulation multiplier M (0 on a fresh boot => firmware default).

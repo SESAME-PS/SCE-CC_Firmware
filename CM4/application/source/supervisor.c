@@ -86,11 +86,11 @@ void storeInterlockOrder(uint32_t interlock )
 {
     if (REGS.byName.FIRST_INTERLOCK == NO_INTERLOCKS)
     {
-        REGS.byName.FIRST_INTERLOCK = (interlock & REGS.byName.INTERLOCKS_MASK);
+        REGS.byName.FIRST_INTERLOCK = (interlock & PARS.byName.INTERLOCKS_MASK);
     }
     else if ( (REGS.byName.SECOND_INTERLOCK == NO_INTERLOCKS) && (REGS.byName.FIRST_INTERLOCK != interlock) )
     {
-        REGS.byName.SECOND_INTERLOCK = (interlock & REGS.byName.INTERLOCKS_MASK);
+        REGS.byName.SECOND_INTERLOCK = (interlock & PARS.byName.INTERLOCKS_MASK);
     }
 }
 
@@ -206,12 +206,14 @@ static void writeSharedData(void)
     SHARED.regulator_enable   = ((REGS.byName.REGULATOR_ENABLE != 0u) && !adc_cal_is_running()) ? 1u : 0u;
 
     SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
-    SHARED.kp                 = REGS.byName.KP;
-    SHARED.ki                 = REGS.byName.KI;
+    SHARED.kp                 = PARS.byName.KP;
+    SHARED.ki                 = PARS.byName.KI;
 
+    // Gains, interlock limits and the filter divider come straight from the
+    // parameters, so a parameter write or a Load is in force within 10 ms.
     // Scales CM7's feedforward duty term (1 = full Vout_ref/Vin, 0 = pure PI).
-    // Seeded to 1.0 in dsInitializeRegisters(); CM7 clamps it to [0, 2].
-    SHARED.feedforward_gain   = REGS.byName.FEEDFORWARD_GAIN;
+    // CM7 clamps it to [0, 2].
+    SHARED.feedforward_gain   = PARS.byName.FEEDFORWARD_GAIN;
 
     SHARED.waveform_mode      = REGS.byName.WAVEFORM_MODE;
     SHARED.waveform_amplitude = REGS.byName.WAVEFORM_AMPLITUDE;
@@ -221,14 +223,14 @@ static void writeSharedData(void)
 
     // Upper clamp CM7 applies to the generated reference, so a mis-set waveform
     // amplitude/offset cannot command its way past the over-voltage interlock.
-    SHARED.vout_setpoint_max  = REGS.byName.V_PS_INTERLOCK_VAL;
+    SHARED.vout_setpoint_max  = PARS.byName.V_PS_INTERLOCK_VAL;
 
     // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
-    // Zero means automatic and is what the loop was tuned around; anything else
-    // is the operator overriding it. CM7 validates and snaps it, applies it only
-    // at points where the ADC interrupt is not mid-sample, and reports the
-    // result in FEEDBACK_FILTER_FREQUENCY.
-    SHARED.feedback_filter_divisor = REGS.byName.FEEDBACK_FILTER_DIVIDER;
+    // Zero means automatic; anything else is the operator overriding it. CM7
+    // validates and snaps it, applies it only at points where the ADC
+    // interrupt is not mid-sample, and reports the result in
+    // FEEDBACK_FILTER_FREQUENCY.
+    SHARED.feedback_filter_divisor = PARS.byName.FEEDBACK_FILTER_DIVIDER;
 
     // Firmware ADC offset/gain calibration for CM7's control-loop measurements,
     // straight from the ADC_OFFSET / ADC_GAIN parameters - there are no
@@ -262,18 +264,18 @@ static void checkInterlocks(void)
         }
 
         // PS current interloick
-        if (REGS.byName.I_PS_MEAS > REGS.byName.I_PS_INTERLOCK_VAL)
+        if (REGS.byName.I_PS_MEAS > PARS.byName.I_PS_INTERLOCK_VAL)
         {
             setInterlock(I_PS_INTERLOCK_BIT);
         }
         // ps voltage interlock
-        if (REGS.byName.V_PS_MEAS > REGS.byName.V_PS_INTERLOCK_VAL)
+        if (REGS.byName.V_PS_MEAS > PARS.byName.V_PS_INTERLOCK_VAL)
         {
             setInterlock(V_PS_INTERLOCK_BIT);
         }
         // resistance interlock only when filament PS is on
-        if ( ( (REGS.byName.RESISTANCE > REGS.byName.RESISTANCE_HIGH_INTERLOCK_VAL) ||
-                (REGS.byName.RESISTANCE < REGS.byName.RESISTANCE_LOW_INTERLOCK_VAL) ) && 
+        if ( ( (REGS.byName.RESISTANCE > PARS.byName.RESISTANCE_HIGH_INTERLOCK_VAL) ||
+                (REGS.byName.RESISTANCE < PARS.byName.RESISTANCE_LOW_INTERLOCK_VAL) ) && 
                 (REGS.byName.PS_STATE == ps_state_ON) )
         {
             setInterlock(RESISTANCE_INTERLOCK_BIT);
@@ -319,7 +321,7 @@ static void checkInterlocks(void)
 
 void setInterlock( uint32_t interlock)
 {
-    set_bit(REGS.byName.INTERLOCKS, (interlock & REGS.byName.INTERLOCKS_MASK));
+    set_bit(REGS.byName.INTERLOCKS, (interlock & PARS.byName.INTERLOCKS_MASK));
     storeInterlockOrder(interlock);
 }
 

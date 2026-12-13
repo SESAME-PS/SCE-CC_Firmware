@@ -1,0 +1,34 @@
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				135072
+--- Minimum Free Heap: 			128864
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Network Buffer Failures: 		0
+--- Network RX: frames 1971, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 2352, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Time since startup [s]: 		162.4101
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	457	5	0.8             <1%
+IDLE           	R	0	51	12	162532.1        99%
+Tmr Svc        	B	10	83	13	200.0           <1%
+[A] LED1       	B	12	41	2	0.6             <1%
+[A] ANA Board  	B	2	65	7	170.7           <1%
+EMAC-task      	B	12	194	14	87.2            <1%
+IP-task        	B	11	236	1	164.8           <1%
+[A] FW Update  	B	1	307	10	4.8             <1%
+[A] LED2       	B	12	41	3	0.4             <1%
+[DS] UDP       	B	6	43	17	0.1             <1%
+[A] ADC Cal    	B	3	161	8	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	419	19	0.0             <1%
+[A] Log Dump   	B	2	155	18	0.1             <1%
+[A] SDCard Logg	S	12	536	11	103.5           <1%
+[A] Flash store	B	1	376	9	26.2            <1%
+[A] TCP CLI    	B	5	291	15	1.8             <1%
+[DS] TCP       	B	6	7	16	27.1            <1%
+[A] Supervisor 	B	7	63	6	263.1           <1%
+

@@ -47,6 +47,10 @@ ADC_CAL_STATUS,,RO,"AD7606C calibration (command 10): 0 idle, 1 running, 2 done,
 PARAMS_STORE_STATUS,,RO,"Parameter store: 0 idle, 1 busy, 2 saved, 3 unchanged (nothing written), 4 loaded, 5 restored (an older good copy was used), 6 running on defaults, 7 refused, 8 failed, 9 QSPI flash offline."
 PARAMS_SET_ACTIVE,,RO,"The active parameter set: the last one loaded with Load Parameters, and the one boot loads."
 PARAMS_SETS_VALID,,RO,"Bitmask of parameter sets holding a valid stored copy (bit k = set k)."
+ANA_I2C_STATUS,,RO,"ANA board I2C1 state: 0 OK, 1 expander does not answer, 2 TMP117 does not answer, 3 bus stuck, 4 board power came back and the AD7606C setup waits for OFF or INTERLOCK."
+ANA_I2C_ERRORS,,RO,ANA board I2C transfers that failed since boot.
+ANA_I2C_RECOVERIES,,RO,ANA board I2C bus recoveries since boot (SCL pulses sent to free SDA).
+ANA_GPIO_APPLIED,,RO,"ANA_GPIO_OUTPUTS value that the expander has accepted. 0xFFFFFFFF while the expander does not answer."
 FW_UPDATE_STATE,,RO,"Firmware update: 0 idle, 1 staged, 2 swapping, 3 install ready, 4 installed, 5 failed, 6 downloading, 7 installing, 8 rolled back."
 FW_UPDATE_PROGRESS,,RO,Bytes of the image staged in the QSPI (download) or copied into the inactive bank (install).
 FW_UPDATE_ERROR,,RO,"Last firmware update error (fw_error_t, fw_image.h), 0 = none."
@@ -54,21 +58,9 @@ FW_ACTIVE_BANK,,RO,Physical flash bank that runs the firmware: 1 or 2.
 FW_STAGED_VERSION,,RO,"Version of the staged image, 0 = none."
 FW_OTHER_VERSION,,RO,"Version of the image in the inactive bank, 0 = unknown."
 FW_LAST_RESULT,,RO,"Result of the last install or rollback (fw_state_t), 0 = none."
-I_PS_SETPOINT,A,RW,Target power-supply output current.
-V_PS_SETPOINT,V,RW,Target power-supply output voltage.
-FEEDFORWARD_GAIN,,RW,Scales the regulator feed-forward duty term (duty_ff = this x setpoint / V_DC_LINK). 1 applies the full ideal buck duty open-loop; 0 disables the feed-forward and leaves a pure PI loop. Clamped to 0-2. Defaults to 1.
-KP,,RW,Proportional gain of the current regulator.
-KI,,RW,Integral gain of the current regulator.
-KD,,RW,Derivative gain of the current regulator.
-TRIG_PERIOD,s,RW,Trigger period (time between trigger events).
-DI_DT_MAX,A/s,RW,Maximum allowed current slew rate during ramps.
+V_PS_SETPOINT,V,RW,Live target power-supply output voltage. Starts at the V_PS_SETPOINT parameter at boot and at each Load Parameters; Save Parameters does not store it.
 DIG_OUTPUTS,,RW,Digital output pin states as a bitmask.
 DAC_SETPOINT,V,RW,Commanded output voltage for DAC channel [0-3].
-I_PS_INTERLOCK_VAL,A,RW,Over-current interlock threshold for the power-supply current.
-V_PS_INTERLOCK_VAL,V,RW,Over-voltage interlock threshold for the power-supply voltage.
-RESISTANCE_HIGH_INTERLOCK_VAL,Ω,RW,Upper load-resistance interlock threshold (open-circuit detection).
-RESISTANCE_LOW_INTERLOCK_VAL,Ω,RW,Lower load-resistance interlock threshold (short-circuit detection).
-INTERLOCKS_MASK,,RW,Enable/disable bitmask applied to interlocks; a cleared bit ignores that interlock.
 WAVEFORM_MODE,,RW,Shape of the setpoint waveform generator (0=OFF 1=SINE 2=SQUARE 3=TRIANGLE 4=SAWTOOTH_UP 5=SAWTOOTH_DOWN 6=TRAPEZOID). While non-zero the generator replaces V_PS_SETPOINT as the regulator reference.
 WAVEFORM_AMPLITUDE,V,RW,Peak amplitude of the setpoint waveform - peak-to-peak swing is twice this. Ignored while WAVEFORM_MODE is OFF.
 WAVEFORM_OFFSET,V,RW,DC level the setpoint waveform is centred on. Takes the place of V_PS_SETPOINT while the generator runs.
@@ -78,7 +70,6 @@ OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger
 OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
 OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
 OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).
-FEEDBACK_FILTER_DIVIDER,,RW,Feedback anti-alias filter corner as a divisor of the ADC rate (0 = automatic).
 ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Bit 0 resets the AD7606C and erases its configuration until the next boot."
 REGULATOR_ENABLE,,RW,"Voltage loop on CM7: 0 off (buck outputs off), 1 regulating. Boots at 0; REGULATOR_STATE shows what CM7 is doing."
 PARAMS_SET,,RW,"Parameter set (0-7) that Save Parameters and Load Parameters act on. Selecting changes nothing else; boots at PARAMS_SET_ACTIVE."

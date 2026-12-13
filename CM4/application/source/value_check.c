@@ -55,11 +55,8 @@ static const float_span_t m_par_floats[] = {
 };
 
 static const float_span_t m_reg_floats[] = {
-    // I_PS_SETPOINT .. DI_DT_MAX: 8 consecutive floats
-    { REG_WORD(I_PS_SETPOINT),           (uint16_t)(REG_WORD(DI_DT_MAX) - REG_WORD(I_PS_SETPOINT) + 1u) },
+    { REG_WORD(V_PS_SETPOINT),           REG_WORDS(V_PS_SETPOINT) },
     { REG_WORD(DAC_SETPOINT),            REG_WORDS(DAC_SETPOINT) },
-    // the four interlock values
-    { REG_WORD(I_PS_INTERLOCK_VAL),      (uint16_t)(REG_WORD(RESISTANCE_LOW_INTERLOCK_VAL) - REG_WORD(I_PS_INTERLOCK_VAL) + 1u) },
     // WAVEFORM_AMPLITUDE .. WAVEFORM_PHASE
     { REG_WORD(WAVEFORM_AMPLITUDE),      (uint16_t)(REG_WORD(WAVEFORM_PHASE) - REG_WORD(WAVEFORM_AMPLITUDE) + 1u) },
     { REG_WORD(OSCILLOSCOPE_TRIG_LEVEL), REG_WORDS(OSCILLOSCOPE_TRIG_LEVEL) },

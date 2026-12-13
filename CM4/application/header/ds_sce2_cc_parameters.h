@@ -65,6 +65,11 @@ typedef struct PACKED
     uint32_t        PWM_PERIOD_COUNTS;
     uint32_t        ADC_FREQ_DIVIDER;
     uint32_t        REGULATION_FREQ_DIVIDER;
+    /* Feedback anti-alias filter corner, as the divisor of the ADC sample
+     * rate: the corner is ADC_FREQUENCY / this, snapped to the nearest entry
+     * of CM7's coefficient table (4..512). 0 = automatic,
+     * ADC_FREQUENCY / (8 * REGULATION_FREQ_DIVIDER). In force within 10 ms of
+     * a write; the register FEEDBACK_FILTER_FREQUENCY shows the applied corner. */
     uint32_t        FEEDBACK_FILTER_DIVIDER;
 
     /* AD7606C chip configuration, programmed by CM7 at boot. Datasheet codes;

@@ -1,0 +1,6 @@
+# t_static: 94 register words, 125 parameter words
+PASS  T5 no duplicate register in the header   duplicates: none
+PASS  T5 no firmware use of a duplicate register none
+PASS  T7 CSV rows = header registers           74 rows, 74 names; only CSV [], only header []
+PASS  T7 profile bindings = header indices     all agree
+0 failure(s)

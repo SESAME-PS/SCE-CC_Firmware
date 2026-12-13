@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `ee461b6` · **Date:** 2026-12-13
+**Firmware release:** master `a5becb3` + register_parameter_duplicates · **Date:** 2026-12-13
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -33,10 +33,9 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - The ADC rate and the regulation rate are integer divisions of the PWM frequency (`ADC_FREQ_DIVIDER`, `REGULATION_FREQ_DIVIDER`).
 
 ### Regulation
-- A PID voltage loop (`KP`, `KI`, `KD`) with feed-forward (`FEEDFORWARD_GAIN`).
+- A PI voltage loop (`KP`, `KI`) with feed-forward (`FEEDFORWARD_GAIN`). A gain change is in force in less than 0.5 s, without a reboot.
 - A configurable feedback filter (`FILTER_COEFFS`, `FEEDBACK_FILTER_DIVIDER`).
-- Current and voltage setpoints with minimum and maximum limits.
-- A current rate limit (`DI_DT_MAX`), with a warning when the limit is active.
+- A voltage setpoint (`V_PS_SETPOINT`) that the operator changes at run time. Each parameter set holds its own start setpoint.
 - The regulator runs in the ADC interrupt on the Cortex-M7, with low and measured latency.
 
 ### Analog outputs
@@ -74,7 +73,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 ## 3. Protection and Diagnostics
 
 ### Interlocks
-The firmware stops the supply when an interlock trips. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`):
+The firmware stops the supply when an interlock trips. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
 - external interlock input;
 - power supply current and voltage limits;
 - gun current and gun spark detection;
@@ -113,6 +112,7 @@ The firmware reports conditions that need the attention of the operator:
 - No writes to the internal code flash, so a save never stops the code.
 - The network settings are parameters: DHCP or a fixed IP address, the gateway, the DNS server, the net mask and the MAC address.
 - Every parameter value is checked before the firmware accepts it.
+- **One parameter source.** The gains, the feedback filter divider, the interlock limits and the interlock mask exist only as parameters. A parameter write or the load of a set is in force in less than 0.5 s. A tune is kept with one Save.
 
 ---
 
@@ -128,7 +128,7 @@ The firmware reports conditions that need the attention of the operator:
 | Firmware update | 2025 | Firmware download |
 
 ### Datastream register interface
-- A flat register table: read-only status registers and read/write control registers, read and written by index.
+- A flat register table: 76 read-only status registers and 18 read/write control registers, read and written by index. No register copies a parameter.
 - **Up to 134 000 reads per second** with pipelined TCP requests: up to 96 requests in one write, and all replies in one TCP segment.
 - About 1 700 single reads per second, request by request.
 - Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream or USB). Write commands from the other interfaces are refused.
@@ -178,7 +178,6 @@ These features are in the specifications, and they are not yet available in this
 - **Continuous data streaming over UDP.**
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
 - **Faster cable-loss detection** (today about 15 s).
-- **One parameter source:** removal of registers that copy a parameter value.
 
 ---
 
