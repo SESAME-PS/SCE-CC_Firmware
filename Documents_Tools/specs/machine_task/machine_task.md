@@ -94,3 +94,18 @@ A helper such as `app_notify(TaskHandle_t, uint32_t)` that returns false for a N
   - set `configCHECK_FOR_STACK_OVERFLOW` to 2 and make the hook record the task name (for example in a register or a log line) before it stops;
   - set the stack sizes per decision MT2.
   - *Accept:* every task has 25 % or more of its stack free after the worst measured load of R5; a test task that overflows on purpose is caught by the hook.
+  - **Note (2026-12-14):** [task_stack_sizing](../Done/task_stack_sizing/task_stack_sizing.md) did most of T4 for the tasks that run today: method 2, a hook that halts with the task name, and sizes from measurements. What stays for this spec is test MB5.
+
+## 6. Tests from other specs
+
+Other specs could not run these tests, because the machine task does not run (fault A). Rule: a session reports a blocked test, and the orchestrator adds it here (`CLAUDE.md`, user rule 2026-12-14). Run each test when this spec makes its command work. Record the result here and in the spec it came from.
+
+**Note for MT1:** option A (guard and refuse) makes the commands give `SYS_COMMAND_ERROR`, so MB1–MB4 still cannot pass with option A alone. They need RESET and the state commands to work (option B, or a minimal RESET path).
+
+| ID | From spec | Test | Passes if |
+|---|---|---|---|
+| MB1 | [i2c_bus_recovery](../Done/i2c_bus_recovery/i2c_bus_recovery.md) | Make an ANA board I2C fault, so `ANA_I2C_WARNING_BIT` is set. Send the operator Reset (`SYS:COM 5`). | CM4 continues; the bit stays set until the Reset; the Reset clears it |
+| MB2 | [failure_hooks](../failure_hooks/failure_hooks.md) T6 | On a test build with `FAULT_TEST` 1, set `WARNINGS` bits 10 (crash) and 11 (malloc) with `FAULT:TEST ASSERT` and `FAULT:TEST MALLOC`. Read `WARNINGS`. Send the operator Reset. | the crash and malloc bits stay set until the Reset; the Reset clears them; the Reset itself makes no crash record |
+| MB3 | [firmware_update](../Done/firmware_update/firmware_update.md) T8 | Send FW apply (command 20) and rollback (21) in STANDBY and TRIGGER ON; then in INTERLOCK | refused with the STATE status in STANDBY and TRIGGER ON; accepted in INTERLOCK (and in OFF, as today) |
+| MB4 | [register_parameter_duplicates](../Done/register_parameter_duplicates/register_parameter_duplicates.md) T1, T2 | Send the Reset, so `SUPERVISOR_STATE` is ON. Set an interlock limit below the measured value. | the `INTERLOCKS` bit of that limit is set, and the supply stops |
+| MB5 | [task_stack_sizing](../Done/task_stack_sizing/task_stack_sizing.md) | Run `stackrun.py` and N5 with the tasks that this spec creates (Machine, and PS, Logger, Regulator if MT1 is B) | each new task has at least 25 % of its stack free; sizes follow the task_stack_sizing rule |

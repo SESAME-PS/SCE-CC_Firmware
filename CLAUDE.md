@@ -47,6 +47,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 7. **The rig is shared.** Ask the orchestrator for the rig before you flash or test. Tell it when you stop, and which build is on the board.
 8. Ask the user directly for rig actions (cable, sudo, power). Tell the orchestrator about the request too (O3).
 9. Report to the orchestrator: at each finished target, at each decision for the user, when you are blocked, and when the spec is finished.
+   **Blocked tests:** if a test cannot run because a feature is missing (for example the machine task, machine_task fault A), record it in your spec as an open item and report it to the orchestrator. Do not drop the test (user rule, 2026-12-14).
 10. After a merge to master, rebase your branch when the orchestrator tells you.
 
 ### Rules for the orchestrator
@@ -56,3 +57,4 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 4. Merge: rebase onto master, run the tests again if master changed, fast-forward only. Push only when the user says "push" (O4).
 5. After a merge: tell the other active sessions to rebase; delete the branch; move the spec folder to `specs/Done`; update the tracker; archive the session after the user agrees.
 6. Tell the user in one line about each request from a session for a user action or decision.
+7. When a session reports a blocked test, add it as a test to the open spec that can run it. Tests that need the machine task go to `machine_task`. If no open spec fits, ask the user (user rule, 2026-12-14).
