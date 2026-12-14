@@ -31,7 +31,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases open) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
-| [task_stack_sizing](task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
+| [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
 
 ## Finished specs

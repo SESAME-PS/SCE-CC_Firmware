@@ -2,7 +2,7 @@
 # msp.sh cm4|cm7 : test T6 (spec task_stack_sizing). Read the main stack area of one core
 # over SWD (ST-LINK; CM7 ap=0, CM4 ap=3) without a halt, and count the 0xA5A5A5A5 fill
 # words from the bottom: that is the lowest free MSP since the boot (msp_fill.h).
-W=$(dirname "$0")/../../..
+W=$(dirname "$0")/../../../..
 case "$1" in cm4) ELF=$W/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf; AP=3;;
              cm7) ELF=$W/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf; AP=0;;
              *) echo "msp.sh cm4|cm7"; exit 1;; esac

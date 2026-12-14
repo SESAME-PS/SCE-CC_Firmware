@@ -701,7 +701,7 @@ void vApplicationMallocFailedHook( void )
 /*-----------------------------------------------------------*/
 
 /* Name of the task whose stack overflowed (empty if none). Read it over SWD:
- * Documents_Tools/specs/task_stack_sizing/overflow.sh (spec task_stack_sizing, TS4). */
+ * Documents_Tools/specs/Done/task_stack_sizing/overflow.sh (spec task_stack_sizing, TS4). */
 volatile char g_stack_overflow_task[configMAX_TASK_NAME_LEN];
 
 void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName )

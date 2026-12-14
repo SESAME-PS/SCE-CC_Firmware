@@ -2,7 +2,7 @@
 # overflow.sh [ELF] : test T4 (spec task_stack_sizing). Halt CM4 over SWD (ST-LINK, ap=3),
 # print the PC and its function, and the task name that the stack overflow hook stored
 # in g_stack_overflow_task (empty: no overflow found). CM4 stays halted.
-ELF=${1:-$(dirname "$0")/../../../CM4/Release_Combined/SCE-CC_Firmware_CM4.elf}
+ELF=${1:-$(dirname "$0")/../../../../CM4/Release_Combined/SCE-CC_Firmware_CM4.elf}
 T=$(ls -d /opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3*/tools/bin | head -1)
 CLI=/opt/stm32cubeprog/bin/STM32_Programmer_CLI
 C="-c port=SWD mode=HOTPLUG ap=3"

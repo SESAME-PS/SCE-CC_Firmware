@@ -10,7 +10,7 @@
  * below the current stack pointer. Call it once, at the start of main().
  * msp_free_bytes() counts the words that still hold the pattern, from the
  * bottom up: that is the lowest free MSP since the fill.
- * Documents_Tools/specs/task_stack_sizing/msp.sh reads the same value over SWD.
+ * Documents_Tools/specs/Done/task_stack_sizing/msp.sh reads the same value over SWD.
  */
 
 #ifndef MSP_FILL_H_
