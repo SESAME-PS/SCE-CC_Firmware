@@ -33,6 +33,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
+| [failure_hooks](failure_hooks/failure_hooks.md) | Draft | 2026-12-14 | — | — |
 
 ## Finished specs
 
@@ -161,6 +162,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Draft specs
+- **failure_hooks:** every FreeRTOS failure hook, assert and CPU fault handler gives a safe power stage, a crash record that stays after a reset, and a report at boot (`FW:CRASH`). Today the malloc failed hook is silent and the fault handlers record nothing.
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **machine_task:** a CM4 machine task and system commands (fault A).
