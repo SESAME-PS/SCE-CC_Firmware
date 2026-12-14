@@ -210,40 +210,24 @@
 #define TCP_CLI_TX_WINDOW_MSS           1
 // Task Priority
 #define TCP_CLI_TASK_PRIORITY           tskIDLE_PRIORITY + 5
-// Task stack size
-#define TCP_CLI_TASK_STACK_SIZE         6 * configMINIMAL_STACK_SIZE
+// Task stack size in words: 241 used at the worst case, rule TS1 (spec task_stack_sizing)
+#define TCP_CLI_TASK_STACK_SIZE         ( 352 )
 // Task name
 #define TCP_CLI_TASK_NAME               "[A] TCP CLI"
 // Port for TCP telnet interface
 #define TCP_CLI_PORT                    2008
 
-/****** TCP Datastream control interface **********/
-// Task Priority
-#define TCP_DATASTREAM_TASK_PRIORITY    tskIDLE_PRIORITY + 6
-// Task stack size
-#define TCP_DATASTREAM_TASK_STACK_SIZE  2 * configMINIMAL_STACK_SIZE
-// Task name
-#define TCP_DATASTREAM_TASK_NAME        "[A] TCP DSTREAM"
-// Port for TCP socket interface
-#define TCP_DATASTREAM_PORT             2009
-
-/****** UDP Datastream control interface **********/
-// Task Priority
-#define UDP_DATASTREAM_TASK_PRIORITY    tskIDLE_PRIORITY + 6
-// Task stack size
-#define UDP_DATASTREAM_TASK_STACK_SIZE  2 * configMINIMAL_STACK_SIZE
-// Task name
-#define UDP_DATASTREAM_TASK_NAME        "[A] UDP DSTREAM"
-// Port for UDP socket interface
-#define UDP_DATASTREAM_PORT             2010
+/****** TCP and UDP datastream **********************/
+// The datastream library takes its task settings (priority, stack, port) from
+// CM4/application/header/ds_app_config.h, not from this file.
 
 /**************** TCP Debug CLI ***********************/
 #define TCP_DEBUG_LOG_TASK_CREATE           1
 #if( TCP_DEBUG_LOG_TASK_CREATE == 1 )
     // Task Priority
     #define TCP_DEBUG_LOG_TASK_PRIORITY     tskIDLE_PRIORITY + 8
-    // Task stack size
-    #define TCP_DEBUG_LOG_TASK_STACK_SIZE   8 * configMINIMAL_STACK_SIZE
+    // Task stack size in words: 93 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define TCP_DEBUG_LOG_TASK_STACK_SIZE   ( 128 )
     // Task name
     #define TCP_DEBUG_LOG_TASK_NAME         "[A] TCP DEBUG CLI"
     // Port for TCP telnet interface
@@ -264,16 +248,16 @@
 /**************** USB CLI ***********************/
 // Task Priority
 #define USB_CLI_TASK_PRIORITY           (tskIDLE_PRIORITY + 1)
-// Task stack size
-#define USB_CLI_TASK_STACK_SIZE         ( 10 * configMINIMAL_STACK_SIZE )
+// Task stack size in words: 235 used at the worst case, rule TS1 (spec task_stack_sizing)
+#define USB_CLI_TASK_STACK_SIZE         ( 320 )
 // Task name
 #define USB_CLI_TASK_NAME               "[A] USB CLI"
 
 /**************** USB info print ***********************/
 // Task Priority
 #define USB_INFO_TASK_STACK_PRIORITY    (tskIDLE_PRIORITY + 1)
-// Task stack size
-#define USB_INFO_TASK_STACK_SIZE        ( 6 * configMINIMAL_STACK_SIZE )
+// Task stack size in words: 268 used at the worst case, rule TS1 (spec task_stack_sizing)
+#define USB_INFO_TASK_STACK_SIZE        ( 384 )
 // Task name
 #define USB_INFO_TASK_NAME              "[A] USB Info"
 
@@ -296,8 +280,9 @@
 // Image format: fw_image.h. Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md
 // Task Priority: low, so a download never delays the control tasks
 #define FW_UPDATE_TASK_PRIORITY         (tskIDLE_PRIORITY + 1)
-// Task stack size (the 4 KB block buffer is static, not on the stack)
-#define FW_UPDATE_TASK_STACK_SIZE       ( 6 * configMINIMAL_STACK_SIZE )
+// Task stack size in words: 93 used at the worst case, rule TS1 (spec task_stack_sizing).
+// The 4 KB block buffer is static, not on the stack.
+#define FW_UPDATE_TASK_STACK_SIZE       ( 128 )
 // Task name
 #define FW_UPDATE_TASK_NAME             "[A] FW Update"
 // Port for the TCP download
@@ -328,8 +313,8 @@
 /**************** ADC Log Dump *******************/
     // Task Priority
     #define LOG_DUMP_TASK_PRIORITY      tskIDLE_PRIORITY + 2
-    // Task stack size
-    #define LOG_DUMP_TASK_STACK_SIZE    4 * configMINIMAL_STACK_SIZE
+    // Task stack size in words: 151 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define LOG_DUMP_TASK_STACK_SIZE    ( 224 )
     // Task name
     #define LOG_DUMP_TASK_NAME          "[A] Log Dump"
     // number of bits to shift for general status register
@@ -368,17 +353,16 @@
 /**************** ANA board (I2C1) **********************/
     // Task Priority - slow housekeeping, below everything that matters to regulation
     #define ANA_BOARD_TASK_PRIORITY         tskIDLE_PRIORITY + 2
-    // Task stack size. +32 words over 2 x minimal: 23 % was free at REGRESSION N5
-    // with 128 words, below the 25 % limit (spec i2c_bus_recovery, 6.4).
-    #define ANA_BOARD_TASK_STACK_SIZE       ( 2 * configMINIMAL_STACK_SIZE + 32 )
+    // Task stack size in words: 101 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define ANA_BOARD_TASK_STACK_SIZE       ( 160 )
     // Task name
     #define ANA_BOARD_TASK_NAME             "[A] ANA Board"
 
 /**************** AD7606C calibration **********************/
     // Task Priority - housekeeping; it mostly waits on the ADC and on CM7
     #define ADC_CAL_TASK_PRIORITY           tskIDLE_PRIORITY + 3
-    // Task stack size
-    #define ADC_CAL_TASK_STACK_SIZE         3 * configMINIMAL_STACK_SIZE
+    // Task stack size in words: 144 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define ADC_CAL_TASK_STACK_SIZE         ( 192 )
     // Task name
     #define ADC_CAL_TASK_NAME               "[A] ADC Cal"
     // Slowest achieved ADC rate a calibration may run at. Each measurement waits
@@ -389,8 +373,8 @@
 /**************** Parameter store **********************/
     // Task Priority - lowest useful: a save may wait seconds on a sector erase
     #define FLASH_STORE_TASK_PRIORITY       tskIDLE_PRIORITY + 1
-    // Task stack size
-    #define FLASH_STORE_TASK_STACK_SIZE     8 * configMINIMAL_STACK_SIZE   // HAL QSPI calls + content checks
+    // Task stack size in words: 135 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define FLASH_STORE_TASK_STACK_SIZE     ( 192 )
     // Task name
     #define FLASH_STORE_TASK_NAME           "[A] Flash store"
     // How long MEMORY_RESET must be held at boot to start on defaults
@@ -424,8 +408,8 @@
 /**************** sd card logger ***********************/
 // Task Priority
 #define SDCARD_LOGGER_STACK_PRIORITY      configMAX_PRIORITIES - 1
-// Task stack size
-#define SDCARD_LOGGER_STACK_SIZE          ( 15 * configMINIMAL_STACK_SIZE )
+// Task stack size in words: 424 used at the worst case, rule TS1 (spec task_stack_sizing)
+#define SDCARD_LOGGER_STACK_SIZE          ( 576 )
 // Task name
 #define SDCARD_LOGGER_NAME                "[A] SDCard Logger"
 // wait time at boot

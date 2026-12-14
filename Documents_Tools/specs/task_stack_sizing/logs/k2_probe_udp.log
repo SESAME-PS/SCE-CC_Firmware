@@ -1,0 +1,18 @@
+08:13:03 probe udp: [DS] UDP start 107
+08:13:07 probe udp: control      [DS] UDP   89  <- lower
+08:13:10 probe udp: rreg         [DS] UDP   89
+08:13:14 probe udp: rreg bad     [DS] UDP   89
+08:13:17 probe udp: rpar         [DS] UDP   89
+08:13:21 probe udp: rpar bad     [DS] UDP   89
+08:13:24 probe udp: rsys         [DS] UDP   89
+08:13:28 probe udp: wreg float   [DS] UDP   55  <- lower
+08:13:31 probe udp: wreg inf     [DS] UDP   55
+08:13:35 probe udp: wreg RO      [DS] UDP   55
+08:13:38 probe udp: wreg bad     [DS] UDP   55
+08:13:42 probe udp: wpar float   [DS] UDP   55
+08:13:45 probe udp: wpar NaN     [DS] UDP   55
+08:13:49 probe udp: wpar bad     [DS] UDP   55
+08:13:52 probe udp: wsys         [DS] UDP   55
+08:13:56 probe udp: sys refused  [DS] UDP   55
+08:13:59 probe udp: type 100     [DS] UDP   55
+08:14:02 probe udp: 96 reads     [DS] UDP   55

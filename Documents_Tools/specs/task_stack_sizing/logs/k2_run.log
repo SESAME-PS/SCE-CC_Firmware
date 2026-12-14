@@ -1,0 +1,58 @@
+08:17:20 --- step S0
+08:17:24 stored S0: 19 tasks; below 25 %: none
+08:17:24 --- step T1
+08:17:24 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 83=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+08:17:28 stored T1: 19 tasks; below 25 %: none
+08:17:28 --- step T2a
+08:17:28 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 83=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+08:17:31 stored T2a: 19 tasks; below 25 %: none
+08:17:31 --- step T3a
+08:18:05 USB console: 4853 characters of reply
+08:18:16 stored T3a: 19 tasks; below 25 %: none
+08:18:16 --- step T3b
+08:18:45 TCP CLI: 4467 bytes of reply
+08:18:48 stored T3b: 19 tasks; below 25 %: none
+08:18:48 --- step T3c
+08:18:53 debug log: 0 bytes
+08:18:56 log dump 1: 294920 bytes
+08:18:58 log dump 2: 110598 bytes
+08:19:00 log dump 3: 131072 bytes
+08:19:02 log dump 4: 49152 bytes
+08:19:05 stored T3c: 19 tasks; below 25 %: none
+08:19:05 --- step T3d
+08:19:06 save: reply 0, PARAMS_STORE_STATUS 3
+08:19:06 load: reply 0, PARAMS_STORE_STATUS 4
+08:19:10 stored T3d: 19 tasks; below 25 %: none
+08:19:10 --- step T3e
+08:19:15 calibration 10: reply 0, ADC_CAL_STATUS 2
+08:19:17 calibration 11: reply 0, ADC_CAL_STATUS 2
+08:19:21 stored T3e: 19 tasks; below 25 %: none
+08:19:21 --- step T3g
+08:19:21 bad image: header: BAD_MAGIC, value 0 (0x00000000), 0.0 s
+08:19:30 good image: done: NONE, value 2107400973 (0x7D9C630D), 7.3 s
+08:19:33 stored T3g: 19 tasks; below 25 %: none
+08:19:33 --- step T3h
+08:19:38 ADC:STORE: 928 characters
+08:19:58 SDRAM:TEST: SDRAM:TEST SDRAM ring 0xC0200000..0xC07FFFFF: PASS, 0 mismatches, 1483 ms
+08:20:02 stored T3h: 19 tasks; below 25 %: none
+# k2.csv
+task              size   boot     S0     T1    T2a    T3a    T3b    T3c    T3d    T3e    T3g    T3h   worst  used  free%  by
+[A] SDCard Logg    576    152    152    152    152    152    152    152    152    152    152    152     152   424  26.4  boot
+[A] USB Info       384    361    361    361    361    142    142    142    142    142    142    142     142   242  37.0  T3a
+[A] TCP CLI        352    259    259    259    259    259    154    154    154    154    154    154     154   198  43.8  T3b
+[A] USB CLI        320    116    116    116    116    110    110    110    110    110    110    110     110   210  34.4  T3a
+IP-task            224     99     99     94     94     94     86     67     67     67     67     67      67   157  29.9  T3c
+[A] Log Dump       224    123    123    123    123    123    123     73     73     73     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107    107     55     55     55     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161    161     51     51     51      51   141  26.6  T3e
+[A] Flash store    192    159    159    159    159    159    159    159     66     66     57     57      57   135  29.7  T3g
+[DS] TCP           192    117    117     71     71     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160     84     84     84     84     84     84     84     84     84     63     63      63    97  39.4  T3g
+EMAC-task          128     74     74     68     68     68     68     66     66     66     66     66      66    62  51.6  T3c
+[A] FW Update      128     51     51     51     51     51     51     51     51     51     35     35      35    93  27.3  T3g
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35     35     35     35      35    93  27.3  boot
+[A] Supervisor     128     63     63     63     63     63     63     57     57     57     57     57      57    71  44.5  T3c
+Tmr Svc             96     60     60     60     60     60     60     55     55     55     55     55      55    41  57.3  T3c
+IDLE                64     51     51     51     51     51     51     51     51     51     51     51      51    13  79.7  boot
+[A] LED2            64     41     41     41     41     41     41     41     41     41     41     41      41    23  64.1  boot
+[A] LED1            64     41     41     41     41     41     41     41     41     41     41     41      41    23  64.1  boot

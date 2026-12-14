@@ -13,6 +13,7 @@
 #include "NetworkBufferManagement.h"
 #include "application_config.h"   /* NI_TEST switch */
 #include "eth_counters.h"         /* network driver counters (sys-stats) */
+#include "msp_fill.h"             /* main stack use (sys-stats) */
 
 #include <stdarg.h>
 #include <stdint.h>
@@ -174,6 +175,9 @@ void systemStats( char * pcWriteBuffer, size_t xBufferLen )
                   (unsigned long)xEth.dma_err, (unsigned long)xEth.dma_fbe, (unsigned long)xEth.mac_err,
                   (unsigned long)xEth.err_restart, (unsigned long)xEth.init_fail, (unsigned long)xEth.link_down );
 
+    // Lowest free main stack (interrupts) since the boot (spec task_stack_sizing, TS5)
+    prvStatsLine( &xWriter, "--- Minimum Free MSP [bytes]: \t\t%lu of %lu\r\n",
+                  (unsigned long)msp_free_bytes(), (unsigned long)msp_size_bytes() );
     prvStatsLine( &xWriter, "--- Time since startup [s]: \t\t%0.4f\r\n", fGetRunTimeCounterValueInSeconds() );
 }
 

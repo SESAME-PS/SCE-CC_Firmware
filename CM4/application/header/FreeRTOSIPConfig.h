@@ -139,7 +139,12 @@ task.  This setting is less important when the FreeRTOS Win32 simulator is used
 as the Win32 simulator only stores a fixed amount of information on the task
 stack.  FreeRTOS includes optional stack overflow detection, see:
 http://www.freertos.org/Stacks-and-stack-overflow-checking.html */
-#define ipconfigIP_TASK_STACK_SIZE_WORDS ( configMINIMAL_STACK_SIZE * 6 )
+// 167 words used at the worst case (REGRESSION N5); rule TS1 (spec task_stack_sizing)
+#define ipconfigIP_TASK_STACK_SIZE_WORDS ( 224 )
+
+/* Stack of the EMAC-task (STM32Hxx NetworkInterface.c), in words. The driver
+default is 256. 71 words used at the worst case (N5); rule TS1 (spec task_stack_sizing). */
+#define niEMAC_HANDLER_TASK_STACK_SIZE   ( 128 )
 
 
 /* If ipconfigUSE_NETWORK_EVENT_HOOK is set to 1 then FreeRTOS+TCP will call the

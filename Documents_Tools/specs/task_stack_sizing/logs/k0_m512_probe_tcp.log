@@ -1,0 +1,18 @@
+15:14:55 probe tcp: [DS] TCP start 437
+15:14:59 probe tcp: control      [DS] TCP  425  <- lower
+15:15:02 probe tcp: rreg         [DS] TCP  425
+15:15:06 probe tcp: rreg bad     [DS] TCP  425
+15:15:09 probe tcp: rpar         [DS] TCP  425
+15:15:13 probe tcp: rpar bad     [DS] TCP  425
+15:15:16 probe tcp: rsys         [DS] TCP  425
+15:15:20 probe tcp: wreg float   [DS] TCP  391  <- lower
+15:15:23 probe tcp: wreg inf     [DS] TCP  391
+15:15:27 probe tcp: wreg RO      [DS] TCP  391
+15:15:30 probe tcp: wreg bad     [DS] TCP  391
+15:15:34 probe tcp: wpar float   [DS] TCP  391
+15:15:37 probe tcp: wpar NaN     [DS] TCP  391
+15:15:41 probe tcp: wpar bad     [DS] TCP  391
+15:15:44 probe tcp: wsys         [DS] TCP  391
+15:15:48 probe tcp: sys refused  [DS] TCP  391
+15:15:51 probe tcp: type 100     [DS] TCP  391
+15:15:54 probe tcp: 96 reads     [DS] TCP  391

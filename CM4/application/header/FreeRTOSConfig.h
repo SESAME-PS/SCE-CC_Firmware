@@ -136,7 +136,8 @@
 // <q> Check stack overflow
 // <id> freertos_check_for_stack_overflow
 #ifndef configCHECK_FOR_STACK_OVERFLOW
-#define configCHECK_FOR_STACK_OVERFLOW 1
+// Method 2: also checks the last 16 bytes of each stack at a task switch (spec task_stack_sizing, TS4)
+#define configCHECK_FOR_STACK_OVERFLOW 2
 #endif
 
 // <q> Use maclloc failed hook
@@ -230,7 +231,8 @@
 // <i> Default is 64
 // <id> freertos_timer_task_stack_depth
 #ifndef TIMER_TASK_STACK_DEPTH
-#define configTIMER_TASK_STACK_DEPTH (2 * configMINIMAL_STACK_SIZE)
+// 45 words used at the worst case (N5); rule TS1 (spec task_stack_sizing)
+#define configTIMER_TASK_STACK_DEPTH (96)
 #endif
 
 /* Cortex-M specific definitions. */

@@ -1,0 +1,2 @@
+after bit-bang: IDR=0x0000c058 SCL(PB6)=1 SDA(PB7)=0
+pins back to I2C1, CM4 runs

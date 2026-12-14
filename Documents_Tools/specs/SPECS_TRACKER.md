@@ -31,7 +31,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases open) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
-| [task_stack_sizing](task_stack_sizing/task_stack_sizing.md) | Draft | 2026-12-13 | — | — |
+| [task_stack_sizing](task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
 
 ## Finished specs
@@ -150,9 +150,18 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - Register table 107 → 94 words; the P2 regression now gets register numbers by name.
 - **Follow-ups:** `[DS] TCP` has 7 free stack words after one float parameter write (master too); the unused parameters stay in the stored layout.
 
+### task_stack_sizing — Done 2026-12-14
+- **Brief:** a worst-case test (`stackrun.py`) for each CM4 task; every stack sized from it (rule: ≥ 25 % and ≥ 32 words free, multiple of 32); overflow detection method 2; main stacks measured and enlarged.
+- **Benefits:**
+  - `[DS] UDP` overflowed (0 of 128 free) and damaged the `[DS] TCP` TCB; the board crashed at the next parameter Save. Now 29 % free, no crash.
+  - `[DS] TCP` after a register write: 5 % → 37 % free. Every task ≥ 25.4 % free under the worst-case run and N5.
+  - A stack overflow now halts the board and names the task (before: silent).
+  - Free heap at boot 143 400 → 151 080 B (+7.5 KB); total task stacks 5 728 → 3 808 words.
+  - Main stack 1 → 1.5 KB on each core: CM4 14 % → 43 % free, CM7 20 % → 47 %.
+- **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
+
 ## Draft specs
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
-- **task_stack_sizing:** measure the worst-case stack of every CM4 task and set each size from it (the `[DS] TCP` task has 7 of 128 words free after one parameter write).
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **machine_task:** a CM4 machine task and system commands (fault A).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.

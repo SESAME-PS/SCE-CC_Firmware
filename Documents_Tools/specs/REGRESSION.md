@@ -9,7 +9,7 @@ Board 10.1.22.208, host 10.1.22.101. Run the scripts from their spec folder. Set
 |---|---|---|
 | B1 | Clean build: CM7, then CM4 (`jf.sh` builds and flashes) | no errors, no new warnings; sizes compared with master and recorded |
 | B2 | Boot, then `ping -c 100 10.1.22.208` | 100 of 100 |
-| B3 | USB console: `sys-stats`, `task-stats` (`con.py`) | no error counters above 0 after the boot; each task stack has at least 25 % free |
+| B3 | USB console: `sys-stats`, `task-stats` (`con.py`). For a spec that changes a task, its stack, or a code path of a task: the worst-case run `specs/Done/task_stack_sizing/stackrun.py run` from a fresh boot, then N5 (`stackrun.py read N5`, `stackrun.py table`) | no error counters above 0 after the boot; each task stack has at least 25 % free; `Minimum Free MSP` at least 25 % |
 | B4 | Test switches in `application_config.h` (for example `NI_TEST`) | all off |
 
 ## Network (FreeRTOS+TCP, the driver, the TCP and UDP servers, the datastream library)

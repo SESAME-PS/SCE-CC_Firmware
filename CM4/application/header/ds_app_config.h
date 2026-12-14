@@ -32,6 +32,17 @@
 // Task configuration
 #define DS_TCP_TASK_PRIORITY    6
 #define DS_UDP_TASK_PRIORITY    6
+// Task stack sizes in words: 121 (TCP) and 137 (UDP) used at the worst case,
+// a register write; rule TS1 (spec task_stack_sizing)
+#define DS_TCP_TASK_STACK_SIZE  192
+// Test switch, 0 in a normal build. 1: the [DS] UDP stack is 128 words again, so one
+// register write over UDP overflows it (test T4 of spec task_stack_sizing).
+#define STACK_OVERFLOW_TEST     0
+#if (STACK_OVERFLOW_TEST == 1)
+#define DS_UDP_TASK_STACK_SIZE  128
+#else
+#define DS_UDP_TASK_STACK_SIZE  192
+#endif
 #define DS_TCP_PORT             2009
 #define DS_UDP_PORT             2011
 

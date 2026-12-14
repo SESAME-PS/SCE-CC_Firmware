@@ -39,7 +39,7 @@ ENTRY(Reset_Handler)
 _estack = ORIGIN(RAM) + LENGTH(RAM); /* end of "RAM" Ram type memory */
 
 _Min_Heap_Size = 0x200; /* required amount of heap  */
-_Min_Stack_Size = 0x400; /* required amount of stack */
+_Min_Stack_Size = 0x600; /* main stack (MSP): 880 B (CM4) / 812 B (CM7) used at the worst case; 1.5 KB, user decision (spec task_stack_sizing, TS5) */
 
 /* Memories definition */
 MEMORY

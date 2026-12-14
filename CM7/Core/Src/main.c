@@ -33,6 +33,7 @@
 #include "regulator.h"
 #include "shared_data.h"
 #include "isr_profile.h"
+#include "msp_fill.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -85,6 +86,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+
+  // Fill the free main stack, so msp.sh can read its highest use over SWD (spec task_stack_sizing, TS5)
+  msp_fill();
 
   // set the address of the Vector Table if M4 core is booting from RAM
   #if defined (CM7_BOOT_COMBINED_FLASH)

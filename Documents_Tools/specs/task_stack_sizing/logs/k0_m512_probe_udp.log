@@ -1,0 +1,18 @@
+12:22:57 probe udp: [DS] UDP start 427
+12:23:01 probe udp: control      [DS] UDP  409  <- lower
+12:23:04 probe udp: rreg         [DS] UDP  409
+12:23:07 probe udp: rreg bad     [DS] UDP  409
+12:23:11 probe udp: rpar         [DS] UDP  409
+12:23:14 probe udp: rpar bad     [DS] UDP  409
+12:23:18 probe udp: rsys         [DS] UDP  409
+12:23:21 probe udp: wreg float   [DS] UDP  375  <- lower
+12:23:25 probe udp: wreg inf     [DS] UDP  375
+12:23:28 probe udp: wreg RO      [DS] UDP  375
+12:23:32 probe udp: wreg bad     [DS] UDP  375
+12:23:35 probe udp: wpar float   [DS] UDP  375
+12:23:39 probe udp: wpar NaN     [DS] UDP  375
+12:23:42 probe udp: wpar bad     [DS] UDP  375
+12:23:46 probe udp: wsys         [DS] UDP  375
+12:23:49 probe udp: sys refused  [DS] UDP  375
+12:23:53 probe udp: type 100     [DS] UDP  375
+12:23:56 probe udp: 96 reads     [DS] UDP  375

@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `fbe955b` · **Date:** 2026-12-13
+**Firmware release:** master `73862b2` + task_stack_sizing · **Date:** 2026-12-14
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -98,8 +98,9 @@ The firmware reports conditions that need the attention of the operator:
 - The board temperature (TMP117) is monitored.
 
 ### Built-in diagnostics
-- `sys-stats`: heap use, network buffers, network receive and transmit counters, and network error counters.
+- `sys-stats`: heap use, network buffers, network receive and transmit counters, network error counters, and the lowest free main stack (interrupt stack) since the boot.
 - `task-stats`: the state, priority, free stack and CPU time of each task. The output is always safe: it never writes past its buffer.
+- Stack overflow detection: an overflow of a task stack stops the controller at once, in a known state, and records the name of the task for the service engineer. Before, an overflow could damage other data without a report.
 - Interrupt timing measurement for the Cortex-M7 (a build option).
 
 ---
@@ -165,7 +166,8 @@ The firmware reports conditions that need the attention of the operator:
 
 - Every change follows a written specification with tests before and after the change.
 - Regression test lists for the base system, the network, the parameters, the console and the memory layout.
-- A maintained memory map and heap budget: each task stack keeps at least 25 % free under the highest load (one known exception is under work).
+- A maintained memory map and heap budget: each task stack is sized from its measured worst case (all console commands, datastream writes, a firmware download, calibration, an I2C fault, a cable pull and the 30-minute network stress test), and keeps at least 25 % free. The main stack of each core keeps more than 40 % free.
+- A repeatable worst-case stack test (`stackrun.py`) is part of the release checks.
 - A 30-minute network stress test is part of each release check.
 
 ---

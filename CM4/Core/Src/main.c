@@ -51,6 +51,7 @@
 #include "application_config.h"
 #include "ADC.h"
 #include "TCPDebugLog.h"
+#include "msp_fill.h"
 
 #include "usb_device.h"
 #include "application_config.h"
@@ -289,6 +290,9 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   GPIO_InitTypeDef GPIO_InitStruct;
+
+  // Fill the free main stack, so sys-stats can give its highest use (spec task_stack_sizing, TS5)
+  msp_fill();
 
 	__HAL_RCC_GPIOJ_CLK_ENABLE();
 
@@ -696,11 +700,31 @@ void vApplicationMallocFailedHook( void )
 }
 /*-----------------------------------------------------------*/
 
+/* Name of the task whose stack overflowed (empty if none). Read it over SWD:
+ * Documents_Tools/specs/task_stack_sizing/overflow.sh (spec task_stack_sizing, TS4). */
+volatile char g_stack_overflow_task[configMAX_TASK_NAME_LEN];
+
 void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName )
 {
-    /* Called whenever memory is not found by task in its task stack */
-    FreeRTOS_printf( ("%s: stack overflow", pcTaskName) );
-    configASSERT(true);
+    ( void ) xTask;
+
+    /* The kernel found a stack overflow at a task switch (method 2). The memory
+     * next to the stack can be corrupt, so do not continue: store the name and
+     * halt here, in a known place. No print: the network and the consoles use
+     * the heap, which can be the corrupt memory. */
+    taskDISABLE_INTERRUPTS();
+    for (uint32_t i = 0; i < configMAX_TASK_NAME_LEN; i++)
+    {
+        g_stack_overflow_task[i] = pcTaskName[i];
+        if (pcTaskName[i] == '\0')
+        {
+            break;
+        }
+    }
+    g_stack_overflow_task[configMAX_TASK_NAME_LEN - 1] = '\0';
+    for (;;)
+    {
+    }
 }
 
 // TODO: Remove later

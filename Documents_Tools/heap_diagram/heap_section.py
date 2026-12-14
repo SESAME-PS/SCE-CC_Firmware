@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "4728fdd + fw/firmware-update (final build of the spec)"
-DATE = "2026-12-08"
+BUILD = "73862b2 + rtos/task-stack-sizing (final build of the spec)"
+DATE = "2026-12-14"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -39,32 +39,32 @@ LISTEN_SOCKETS = 6       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (143400, "m")       # Free Heap, 50 s after boot (USB console)
-MIN_FREE_UNDER_LOAD = (115352, "m")  # Minimum Free Heap after REGRESSION N5 (USB console)
+FREE_AT_BOOT = (151080, "m")       # Free Heap, 53 s after boot (USB console)
+MIN_FREE_UNDER_LOAD = (123032, "m")  # Minimum Free Heap after REGRESSION N5 (USB console)
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
 #  under the highest load, source of the two min free values)
 # group: "net" = FreeRTOS+TCP, driver, datastream; "app" = application; "rtos" = kernel
 TASKS = [
-    ("IP-task",           "net",   384, 259, 217, "m"),
-    ("EMAC-task",         "net",   256, 228, 185, "m"),
-    ("[DS] TCP",          "net",   128,  53,  41, "m"),
-    ("[DS] UDP",          "net",   128,  43,  25, "m"),
-    ("[A] SDCard Logger", "app",   960, 536, 536, "m"),
-    ("[A] USB CLI",       "app",   640, 442, 405, "m"),
-    ("[A] Flash store",   "app",   512, 479, 479, "m"),
-    ("[A] TCP DEBUG CLI", "app",   512, 419, 419, "m"),
-    ("[A] TCP CLI",       "app",   384, 291, 291, "m"),
-    ("[A] FW Update",     "app",   384, 307, 301, "m"),  # firmware_update (T6)
-    ("[A] USB Info",      "app",   384, 361, 361, "m"),
-    ("[A] Log Dump",      "app",   256, 155, 155, "m"),
-    ("[A] ADC Cal",       "app",   192, 161, 161, "m"),
-    ("[A] ANA Board",     "app",   160, 106,  97, "m"),
+    ("IP-task",           "net",   224,  99,  57, "m"),
+    ("EMAC-task",         "net",   128,  59,  57, "m"),
+    ("[DS] TCP",          "net",   192, 117,  71, "m"),
+    ("[DS] UDP",          "net",   192, 107,  55, "m"),
+    ("[A] SDCard Logger", "app",   576, 152, 152, "m"),
+    ("[A] USB CLI",       "app",   320, 120,  85, "m"),
+    ("[A] Flash store",   "app",   192, 159,  57, "m"),
+    ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
+    ("[A] TCP CLI",       "app",   352, 259, 148, "m"),
+    ("[A] FW Update",     "app",   128,  51,  35, "m"),
+    ("[A] USB Info",      "app",   384, 361, 160, "m"),
+    ("[A] Log Dump",      "app",   224, 123,  73, "m"),
+    ("[A] ADC Cal",       "app",   192, 161,  51, "m"),
+    ("[A] ANA Board",     "app",   160,  84,  57, "m"),
     ("[A] Supervisor",    "app",   128,  63,  57, "m"),
     ("[A] LED1",          "app",    64,  41,  41, "m"),
     ("[A] LED2",          "app",    64,  41,  41, "m"),
-    ("Tmr Svc",           "rtos",  128,  92,  83, "m"),
+    ("Tmr Svc",           "rtos",   96,  60,  51, "m"),
     ("IDLE",              "rtos",   64,  51,  51, "m"),
 ]
 STACK_LIMIT = 0.25       # REGRESSION B3: each stack has at least 25 % free
