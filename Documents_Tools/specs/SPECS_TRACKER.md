@@ -34,6 +34,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
 | [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 open) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
+| [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
+| [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Draft | 2026-12-15 | — | — |
+| [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 
 ## Finished specs
 
@@ -172,6 +175,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Draft specs
+- **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
+- **cm7_hal_tick:** the CM7 HAL tick runs 3.75 times too fast, so CM7 delays and HAL time-outs are too short.
+- **misc_issues:** an open list of small issues (M1 AXI SRAM write lost at a reset, M2 `clean` leaves CM4 objects).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **machine_task:** a CM4 machine task and system commands (fault A).
