@@ -33,7 +33,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
-| [failure_hooks](failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 open) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
+| [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 open) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
 
 ## Finished specs
 

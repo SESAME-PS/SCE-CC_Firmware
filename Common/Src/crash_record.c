@@ -2,7 +2,7 @@
  * crash_record.c
  *
  * Fatal path of both cores: outputs off, record in SRAM4, then halt or reset.
- * Spec: Documents_Tools/specs/failure_hooks/failure_hooks.md (F2-F4).
+ * Spec: Documents_Tools/specs/Done/failure_hooks/failure_hooks.md (F2-F4).
  *
  * Rules for this file: no heap, no HAL call, no RTOS call that can block or
  * assert. The stack and the heap can be damaged when this code runs, so a

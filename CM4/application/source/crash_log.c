@@ -3,7 +3,7 @@
  *
  * CM4 side of the crash records: the boot report, the QSPI crash log, the
  * console command FW:CRASH and the malloc failure counter.
- * Spec: Documents_Tools/specs/failure_hooks/failure_hooks.md (F2, F3).
+ * Spec: Documents_Tools/specs/Done/failure_hooks/failure_hooks.md (F2, F3).
  */
 
 #include "crash_log.h"

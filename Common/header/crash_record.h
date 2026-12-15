@@ -1,7 +1,7 @@
 /*
  * crash_record.h
  *
- * Crash record of both cores. Spec: Documents_Tools/specs/failure_hooks/failure_hooks.md
+ * Crash record of both cores. Spec: Documents_Tools/specs/Done/failure_hooks/failure_hooks.md
  *
  * A fatal failure (assert, stack overflow, CPU fault, Error_Handler, a failed
  * create call) runs crash_fatal(): the HRTIM outputs TA1 and TA2 go off first,

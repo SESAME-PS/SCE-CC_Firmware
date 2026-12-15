@@ -3,7 +3,7 @@
  *
  * CM4 side of the crash records (crash_record.h): the report at boot, the
  * crash log in the QSPI flash, the console command FW:CRASH and the malloc
- * failure counter. Spec: Documents_Tools/specs/failure_hooks/failure_hooks.md
+ * failure counter. Spec: Documents_Tools/specs/Done/failure_hooks/failure_hooks.md
  *
  * QSPI log: CRASH_LOG_RECORDS records of 128 B in CRASH_LOG_SECTORS sectors at
  * CRASH_LOG_QSPI_BASE, used as a ring. Each record has a sequence number and a
