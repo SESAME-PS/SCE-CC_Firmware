@@ -1,0 +1,60 @@
+# T7 C1 and P1-P3, release build, 2026-12-15T08:57:58+03:00
+--- C1 USB
+0
+0
+--- C1 TCP CLI
+--- P2
+# p2 2026-12-15 08:58:25 ip 10.1.22.208; WAVEFORM_AMPLITUDE = register 85
+PASS  par 12 = NaN refused               reply -10; value 8.5 (was 8.5)
+PASS  reg 85 = inf refused               reply -10; value 0.0 (was 0.0)
+PASS  write RO FIRMWARE_VERSION          reply -5; 1036831949 -> 1036831949
+PASS  write RO INTERLOCKS                reply -5; 0 -> 0
+PASS  write RO ANA_I2C_STATUS            reply -5; 0 -> 0
+PASS  write RO ANA_GPIO_APPLIED          reply -5; 1534 -> 1534
+PASS  write RO FW_UPDATE_STATE           reply -5; 1 -> 1
+PASS  write RO FW_LAST_RESULT            reply -5; 8 -> 8
+PASS  reg 85 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)
+--- C1 run 2 (run 1: the USB Info page was active; the TCP CLI check printed nothing), 2026-12-15T08:59:05+03:00
+USB help: 9314 bytes, FW:CRASH lines 0, not recognised 0
+USB sys-stats/task-stats: 1 / 5, not recognised 0
+TCP help: 1771 bytes, FW:CRASH 1; sys-stats ok True; task-stats ok True; not recognised 0
+--- C1 USB run 3 (info page off), 2026-12-15T09:00:00+03:00
+USB help: 1 bytes, FW:CRASH lines 0, not recognised 0
+toggle pair 1: sys-stats answered: 0
+toggle pair 2: sys-stats answered: 0
+toggle pair 3: sys-stats answered: 0
+toggle pair 4: sys-stats answered: 0
+[A] USB Info   	S	1	160	4	126.6           <1%
+[A] USB CLI    	B	1	120	5	12.6            <1%
+--- P1/P3 (set 7, parameter 12), 2026-12-15T09:01:28+03:00
+Reset mode  : Software reset
+start: par12 8.5, status 4, active 0, valid 0xA5, set 0
+select set 7: (2, 95, 7)
+write par12: (4, 12, 1091305472)
+save (9): (0, 9, 0)
+after save: par12 8.75, status 2, active 0, valid 0xA5, set 7
+restore live par12: (4, 12, 1091043328)
+end (reboot now): par12 8.5, status 2, active 0, valid 0xA5, set 7
+--- reboot
+Reset mode  : Software reset
+start: par12 8.5, status 4, active 0, valid 0xA5, set 0
+select set 7: (2, 95, 7)
+TCP CLI SYS:COM 8: Not in Control
+after load of set 7: par12 8.5, status 4, active 0, valid 0xA5, set 7
+select boot set: (2, 95, 0)
+TCP CLI SYS:COM 8: Not in Control
+after load of the boot set: par12 8.5, status 4, active 0, valid 0xA5, set 0
+--- P3 load run 2 (run 1: the TCP CLI had no control: "Not in Control"), 2026-12-15T09:02:17+03:00
+start: par12 8.5, status 4, active 0, valid 0xA5, set 0
+select set 7: (2, 95, 7)
+TCP CLI SYS:COM 8: OK | OK
+after load of set 7: par12 8.75, status 4, active 7, valid 0xA5, set 7
+select boot set: (-6, 95, 0)
+TCP CLI SYS:COM 8: OK | OK
+after load of the boot set: par12 8.75, status 4, active 7, valid 0xA5, set 7
+--- restore the boot set 0 (the restore step of run 2 was refused: the TCP CLI held the control), 2026-12-15T09:02:34+03:00
+ctl (5, 0, 0)
+w:95=0 (2, 95, 0)
+sys:8 (0, 8, 0)
+par12 8.5 status 4 active 0 set 0

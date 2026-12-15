@@ -1,0 +1,11 @@
+# USB console after a flash: master 4f951eb build, the same sequence, 2026-12-15T09:06:50+03:00
+Download verified successfully
+master: USB sys-stats try 1: 0
+master: USB sys-stats try 2: 0
+master: USB sys-stats try 3: 0
+Download verified successfully
+rtt min/avg/max/mdev = 0.385/0.538/0.750/0.154 ms
+11 (1, 11, 0)
+76 (1, 76, 6)
+77 (1, 77, 3)
+release build rtos/failure-hooks (FAULT_TEST 0) on the board, 2026-12-15T09:07:46+03:00

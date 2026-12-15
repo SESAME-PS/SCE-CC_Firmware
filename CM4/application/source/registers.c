@@ -30,6 +30,7 @@
 #include "dsRegisters.h"
 #include "flash_store.h"
 #include "fw_update.h"
+#include "crash_log.h"
 #include "value_check.h"
 
 // Union used to read and write parameters as binary
@@ -249,7 +250,8 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // older record / running on defaults); Reset clears it like any warning.
     regList->byName.WARNINGS                           = NO_WARNINGS | flash_store_boot_warnings() |
                                                          ana_board_boot_warnings() |
-                                                         fw_update_boot_warnings();
+                                                         fw_update_boot_warnings() |
+                                                         crash_log_boot_warnings();
 
     // ADC board: expander outputs start at the state ana_board_init() drove at
     // boot, and the temperature reads NaN until the TMP117 first answers.
@@ -279,6 +281,9 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.FW_STAGED_VERSION                  = fw_update_staged_version();
     regList->byName.FW_OTHER_VERSION                   = fw_update_other_version();
     regList->byName.FW_LAST_RESULT                     = fw_update_last_result();
+    // The Flash store task sets both from the QSPI crash log when it starts.
+    regList->byName.CRASH_COUNT                        = 0;
+    regList->byName.CRASH_CAUSE                        = crash_log_boot_cause();
 
     vRegisterRegisters_CLICommands();
 }

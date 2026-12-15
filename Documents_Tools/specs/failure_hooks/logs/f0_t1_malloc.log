@@ -1,0 +1,32 @@
+# F0 T1 master 4f951eb + FAULT_TEST 1, 2026-12-14T12:24:13+03:00
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				151048
+--- Minimum Free Heap: 			149496
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 2, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 1, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		656 of 1536
+--- Time since startup [s]: 		30.9809
+
+FAULT:TEST MALLOC
+MALLOC: 146 blocks of 1 KB, free heap 151048 -> 368 -> 151048
+
+3 packets transmitted, 3 received, 0% packet loss, time 2019ms
+rtt min/avg/max/mdev = 0.495/0.622/0.867/0.173 ms
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				151016
+--- Minimum Free Heap: 			368
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Network RX: frames 6, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 5, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		656 of 1536
+--- Time since startup [s]: 		42.6376
+

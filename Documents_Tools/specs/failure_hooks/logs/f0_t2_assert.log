@@ -1,0 +1,18 @@
+# F0 T2 ASSERT master 4f951eb + FAULT_TEST 1, 2026-12-14T12:26:00+03:00
+Reset mode  : Software reset
+FAULT:TEST ASSERT
+
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+--- SWD
+CM4 DHCSR=0x01010000 (before halt)
+PC=0x08101C9A vAssertCalled
+LR=0x081021CD prvFaultTest
+XPSR=0x61000000 
+CFSR=0x00000000 HFSR=0x00000000 MMFAR=0x30002AF4 BFAR=0x30002AF4
+HRTIM OENR=0x00000008
+--- after reset
+Reset mode  : Software reset
+rtt min/avg/max/mdev = 0.477/0.645/0.813/0.168 ms
+--- Time since startup [s]: 		10.9869
+(no crash record, no report: the firmware has none)

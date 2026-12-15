@@ -130,6 +130,13 @@ typedef struct PACKED
     uint32_t        FW_OTHER_VERSION;
     /** Result of the last install or rollback (fw_state_t), 0 = none. */
     uint32_t        FW_LAST_RESULT;
+    /** Sequence number of the newest record in the QSPI crash log: the number
+     *  of crashes since the log was erased (FW:CRASH CLR). 0 = none. */
+    uint32_t        CRASH_COUNT;
+    /** Cause of the newest crash record (crash_cause_t in crash_record.h):
+     *  0 none, 1 assert, 2 stack overflow, 3 HardFault, 4 MemManage,
+     *  5 BusFault, 6 UsageFault, 7 Error_Handler, 8 create call. */
+    uint32_t        CRASH_CAUSE;
 
     /***** read/write registers *****/
     /** Live voltage setpoint. The parameter V_PS_SETPOINT is the start value:
@@ -163,6 +170,6 @@ typedef struct PACKED
     uint32_t        PARAMS_SET;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    76
+#define DS_REGISTERS_READ_ONLY_COUNT    78
 
 #endif /* DS_REGISTER_NAMES_H_ */

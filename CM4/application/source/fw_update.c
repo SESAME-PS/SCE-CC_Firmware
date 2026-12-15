@@ -29,6 +29,7 @@
 #include "mx25l.h"
 #include "FreeRTOS_CLI.h"
 #include "ds_app_config.h"
+#include "crash_record.h"
 
 /* Longest wait for a client before the task loop runs again [ms]. */
 #define FW_UPDATE_POLL_MS   500u
@@ -979,9 +980,6 @@ void task_app_fw_update_create(void)
     if (xTaskCreate(prvFwUpdateTask, FW_UPDATE_TASK_NAME, FW_UPDATE_TASK_STACK_SIZE, NULL,
                     FW_UPDATE_TASK_PRIORITY, &xCreatedFwUpdateTask) != pdPASS)
     {
-        while (1)
-        {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }

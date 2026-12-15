@@ -25,6 +25,7 @@
 #include "dsRegisters.h"
 
 #include "stdbool.h"
+#include "crash_record.h"
 
 // Task handle
 TaskHandle_t    xCreatedPsTask;
@@ -45,9 +46,7 @@ void task_app_ps_create(void)
     /* Create the task that handles the PS. */
     if (xTaskCreate(prvPSTask, PS_TASK_NAME, PS_TASK_STACK_SIZE, NULL, PS_TASK_PRIORITY, &xCreatedPsTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

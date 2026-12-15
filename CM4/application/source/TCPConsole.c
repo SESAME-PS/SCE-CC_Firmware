@@ -73,6 +73,7 @@
 
 /* Standard includes. */
 #include <stdint.h>
+#include "crash_record.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
@@ -144,9 +145,7 @@ void task_app_TCP_CLI_create(void)
     if (xTaskCreate(
             prvTCPCommandInterpreterTask, TCP_CLI_TASK_NAME, TCP_CLI_TASK_STACK_SIZE, ( void * ) TCP_CLI_PORT, TCP_CLI_TASK_PRIORITY, &xCreatedAppTCPCLITask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 
     /* Register the TCP console task with datastream system */

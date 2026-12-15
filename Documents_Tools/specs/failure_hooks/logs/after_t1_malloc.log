@@ -1,0 +1,11 @@
+# T1 after: failure_hooks build (F2-F5) + FAULT_TEST 1, 2026-12-14T14:18:02+03:00. Registers: 11 WARNINGS, 76 CRASH_COUNT, 77 CRASH_CAUSE
+FAULT:TEST MALLOC
+MALLOC: 136 blocks of 1 KB, free heap 142744 -> 2392 -> 142744
+
+rtt min/avg/max/mdev = 0.458/0.516/0.561/0.043 ms
+--- Free Heap: 				142720
+--- Minimum Free Heap: 			2392
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			1 (last: 1032 B, task [A] USB CLI)
+11 (1, 11, 2048)
+WARNINGS bit 11 (0x800) = malloc failed

@@ -120,6 +120,8 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (7, "Params store fault"),
     (8, "ANA board I2C"),
     (9, "Firmware install"),
+    (10, "Crash at last run"),
+    (11, "Malloc failed"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
     (0, "On"),
@@ -216,6 +218,18 @@ const FW_STATE: &[(u32, &str, Role)] = &[
     (6, "DOWNLOADING", Role::Info),
     (7, "INSTALLING", Role::Info),
     (8, "ROLLED BACK", Role::Ok),
+];
+/// CRASH_CAUSE (crash_cause_t in crash_record.h).
+const CRASH_CAUSE: &[(u32, &str, Role)] = &[
+    (0, "NONE", Role::Ok),
+    (1, "ASSERT", Role::Error),
+    (2, "STACK OVERFLOW", Role::Error),
+    (3, "HARDFAULT", Role::Error),
+    (4, "MEMMANAGE", Role::Error),
+    (5, "BUSFAULT", Role::Error),
+    (6, "USAGEFAULT", Role::Error),
+    (7, "ERROR HANDLER", Role::Error),
+    (8, "CREATE CALL", Role::Error),
 ];
 /// FW_UPDATE_ERROR (fw_error_t in fw_image.h).
 const FW_ERROR: &[(u32, &str, Role)] = &[
@@ -447,6 +461,8 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("FW_STAGED_VERSION", meta("", "Version of the image staged in the QSPI; 0 = none."));
     put("FW_OTHER_VERSION", meta("", "Version of the image in the inactive flash bank (the rollback image); 0 = unknown."));
     put("FW_LAST_RESULT", states_meta("Result of the last install or rollback; IDLE = none since the record was made.", FW_STATE));
+    put("CRASH_COUNT", meta("", "Records in the QSPI crash log: the sequence number of the newest one, the number of crashes since FW:CRASH CLR. FW:CRASH on the console shows them."));
+    put("CRASH_CAUSE", states_meta("Cause of the newest crash record. A crash turns the PWM outputs off, writes the record and resets the board; it starts in OFF.", CRASH_CAUSE));
     let mut loop_on = ranged(meta("", "Voltage loop on CM7. Off turns the buck outputs off. Boots Off; REGULATOR_STATE shows what CM7 is doing."), Some(0.), Some(1.));
     loop_on.value_list = vl(&[(0, "Off"), (1, "On")]);
     put("REGULATOR_ENABLE", loop_on);
@@ -1439,6 +1455,13 @@ fn configuration(p: &Profile) -> Vec<Widget> {
                         ("FW_LAST_RESULT", "Last result"),
                     ],
                     inner(tw),
+                ),
+                row(
+                    vec![
+                        Block::fit(state(p, "CRASH_CAUSE", "Last crash", CRASH_CAUSE), half),
+                        Block::fit(readout(p, "CRASH_COUNT", "Crash records", 0), half),
+                    ],
+                    GAP,
                 ),
             ],
             GAP,

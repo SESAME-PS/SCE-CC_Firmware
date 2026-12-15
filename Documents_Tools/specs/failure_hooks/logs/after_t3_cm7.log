@@ -1,0 +1,62 @@
+# T3 CM7 after (no debugger: reset path), 2026-12-14T14:22:13+03:00
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+3 (1, 3, 3)
+94 (1, 94, 1)
+HRTIM OENR=0x0000000B
+
+rtt min/avg/max/mdev = 0.476/0.638/0.801/0.162 ms
+--- Time since startup [s]: 		14.2613
+3 (1, 3, 0)
+11 (1, 11, 1024)
+76 (1, 76, 7)
+77 (1, 77, 4)
+94 (1, 94, 0)
+HRTIM OENR=0x00000008
+FW:CRASH 6
+#6 CM7 MEMMANAGE
+ up 87193 ms, task "", file  line 0
+ pc 0x00001666 lr 0x0000166D xpsr 0x61000000 sp 0x20001C50
+ cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last MEMMANAGE at pc 0x00001666
+
+FW:CRASH
+crash log: 7 records
+#1 CM4 ASSERT up=37.363s pc=0x08102029 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] USB CLI main.c:757 n=1
+#2 CM4 HARDFAULT up=27.220s pc=0x081025B4 lr=0x08102507 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#3 CM4 HARDFAULT up=49.932s pc=0x081025B4 lr=0x08102507 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#4 CM4 HARDFAULT up=42.792s pc=0x081025B4 lr=0x08102507 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#5 CM4 HARDFAULT up=26.097s pc=0x081025B4 lr=0x08102507 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#6 CM7 MEMMANAGE up=87.193s pc=0x00001666 lr=0x0000166D cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#7 CM7 MEMMANAGE up=1.034s pc=0x00001666 lr=0x000080FB cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+FW:CRASH 7
+#7 CM7 MEMMANAGE
+ up 1034 ms, task "", file  line 0
+ pc 0x00001666 lr 0x000080FB xpsr 0x61000000 sp 0x20001C50
+ cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last MEMMANAGE at pc 0x00001666
+
+
+# Run 2, 2026-12-14T14:23:51+03:00. Run 1: record #7 was a second CM7 crash at the next boot (the CM7 write of 0 to the test word in AXI SRAM was lost at the reset). The test build now clears the test word at the CM4 boot.
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+3 (1, 3, 3)
+94 (1, 94, 1)
+HRTIM OENR=0x0000000B
+
+--- Time since startup [s]: 		17.4209
+3 (1, 3, 0)
+11 (1, 11, 1024)
+76 (1, 76, 8)
+77 (1, 77, 4)
+94 (1, 94, 0)
+HRTIM OENR=0x00000008
+FW:CRASH 8
+#8 CM7 MEMMANAGE
+ up 45136 ms, task "", file  line 0
+ pc 0x00001666 lr 0x0000166D xpsr 0x61000000 sp 0x20001C50
+ cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last MEMMANAGE at pc 0x00001666
+FW:CRASH 9
+no record #9
+

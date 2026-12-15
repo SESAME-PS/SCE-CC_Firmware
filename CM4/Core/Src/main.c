@@ -52,6 +52,8 @@
 #include "ADC.h"
 #include "TCPDebugLog.h"
 #include "msp_fill.h"
+#include "crash_record.h"
+#include "crash_log.h"
 
 #include "usb_device.h"
 #include "application_config.h"
@@ -105,6 +107,9 @@ uint32_t resetDetectFlag __attribute__( (section( ".noinit_data" ) ) );
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN PFP */
+#if (FAULT_TEST == 1)
+void vRegisterFaultTestCommand(void);
+#endif
 
 void SystemClock_Config(void);
 void PeriphCommonClock_Config(void);
@@ -314,6 +319,12 @@ int main(void)
   // one. Config is seeded and the ready flag is published later (see below), once
   // dsInitialize() has populated PARS.
   shared_data_init();
+#if (FAULT_TEST == 1)
+  // failure_hooks test build: clear the CM7 test word (outside shared_data_t).
+  // The AXI SRAM can lose the last 32-bit write of CM7 at a reset (64-bit ECC
+  // buffer), so CM7 alone cannot clear it before its crash.
+  *(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 4u) = 0u;
+#endif
   // The ADC store's ping-pong and indices too (NOLOAD, like the shared block).
   adc_store_clear();
 
@@ -530,6 +541,13 @@ int main(void)
   
   // Register user defined CLI commands
   vRegisterApplicationCLICommands();
+#if (FAULT_TEST == 1)
+  vRegisterFaultTestCommand();
+#endif
+  // Crash records of the last run: FW:CRASH, and the debug log line (sent when
+  // the network is up). The Flash store task copies them to the QSPI log.
+  crash_log_register_cli();
+  crash_log_boot_report();
 
   // Task for toggling LED periodically
   task_app_led_create();
@@ -554,7 +572,11 @@ int main(void)
   // Start sdcard logging task
   task_app_sdcard_logger_create();
   
-  startFreeRTOSTaskTimers();
+  // Creates and starts the software timers: a failure is fatal (FH6).
+  if (startFreeRTOSTaskTimers() != pdPASS)
+  {
+    CREATE_FAILED();
+  }
   
   /* Start scheduler */
   vTaskStartScheduler();
@@ -688,62 +710,129 @@ static void MPU_Config_SDRAM(void)
   HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
 }
 
+#if (FAULT_TEST == 1)
+/* failure_hooks test build only. CLI "FAULT:TEST <kind> [addr]" makes one
+ * failure on purpose (tests T1-T5). */
+#include "FreeRTOS_CLI.h"
+#include "queue.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Test word at the end of the 4 KB SHARED area. shared_data_t does not use it.
+ * CM7 makes a fault when it reads FAULT_TEST_CM7_MAGIC there. */
+#define FAULT_TEST_CM7_WORD   (*(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 4u))
+#define FAULT_TEST_CM7_MAGIC  0xFA017E57u
+#define FAULT_TEST_BAD_ADDR   0x60000000u   /* FMC bank 1: not configured */
+#define FAULT_TEST_MALLOC_MAX 512u
+
+static void *m_fault_test_blocks[FAULT_TEST_MALLOC_MAX];
+
+static BaseType_t prvFaultTest(char *out, size_t max, const char *cmd)
+{
+    BaseType_t len = 0, len_addr = 0;
+    const char *kind = FreeRTOS_CLIGetParameter(cmd, 1, &len);
+    const char *addr_text = FreeRTOS_CLIGetParameter(cmd, 2, &len_addr);
+    const uint32_t addr = (addr_text != NULL) ? (uint32_t)strtoul(addr_text, NULL, 0) : FAULT_TEST_BAD_ADDR;
+
+    if ((kind != NULL) && (strncmp(kind, "MALLOC", 6) == 0))
+    {
+        /* T1: allocate 1 KB blocks until the heap is full, then release all. */
+        const size_t free_before = xPortGetFreeHeapSize();
+        uint32_t n = 0u;
+        while (n < FAULT_TEST_MALLOC_MAX)
+        {
+            m_fault_test_blocks[n] = pvPortMalloc(1024u);
+            if (m_fault_test_blocks[n] == NULL)
+            {
+                break;
+            }
+            n++;
+        }
+        const size_t free_full = xPortGetFreeHeapSize();
+        for (uint32_t i = 0u; i < n; i++)
+        {
+            vPortFree(m_fault_test_blocks[i]);
+        }
+        snprintf(out, max, "MALLOC: %lu blocks of 1 KB, free heap %lu -> %lu -> %lu\r\n",
+                 (unsigned long)n, (unsigned long)free_before, (unsigned long)free_full,
+                 (unsigned long)xPortGetFreeHeapSize());
+    }
+    else if ((kind != NULL) && (strncmp(kind, "ASSERT", 6) == 0))
+    {
+        configASSERT(0);   /* T2 */
+        snprintf(out, max, "ASSERT: returned\r\n");
+    }
+    else if ((kind != NULL) && (strncmp(kind, "HARDFAULT7", 10) == 0))
+    {
+        FAULT_TEST_CM7_WORD = FAULT_TEST_CM7_MAGIC;   /* T3 on CM7 */
+        snprintf(out, max, "HARDFAULT7: CM7 fault requested\r\n");
+    }
+    else if ((kind != NULL) && (strncmp(kind, "HARDFAULT", 9) == 0))
+    {
+        const uint32_t value = *(volatile uint32_t *)addr;   /* T3 on CM4 */
+        snprintf(out, max, "HARDFAULT: read 0x%08lX at 0x%08lX, no fault\r\n",
+                 (unsigned long)value, (unsigned long)addr);
+    }
+    else if ((kind != NULL) && (strncmp(kind, "ERROR", 5) == 0))
+    {
+        Error_Handler();   /* T5 */
+        snprintf(out, max, "ERROR: returned\r\n");
+    }
+    else if ((kind != NULL) && (strncmp(kind, "CREATE", 6) == 0))
+    {
+        /* T5: a create call that fails, with the check of the real create calls. */
+        QueueHandle_t q = xQueueCreate(100000u, 16u);
+        if (q == NULL)
+        {
+            CREATE_FAILED();
+        }
+        snprintf(out, max, "CREATE: handle 0x%08lX, the code continues\r\n", (unsigned long)(uintptr_t)q);
+    }
+    else
+    {
+        snprintf(out, max, "use FAULT:TEST MALLOC|ASSERT|HARDFAULT [addr]|HARDFAULT7|ERROR|CREATE\r\n");
+    }
+    return pdFALSE;
+}
+
+static const CLI_Command_Definition_t FaultTestCommand =
+{
+    "FAULT:TEST",
+    "\r\nFAULT:TEST <kind> [addr] :\r\n Test build: make one failure (MALLOC, ASSERT, HARDFAULT, HARDFAULT7, ERROR, CREATE).\r\n",
+    prvFaultTest,
+    -1
+};
+
+void vRegisterFaultTestCommand(void)
+{
+    FreeRTOS_CLIRegisterCommand(&FaultTestCommand);
+}
+#endif /* FAULT_TEST */
+
+/* Spec failure_hooks, FH4: count the failure, keep the task and the size,
+ * set MALLOC_FAILED_WARNING_BIT, and continue. The caller handles the NULL
+ * (FreeRTOS+TCP counts a network buffer that it cannot get). */
 void vApplicationMallocFailedHook( void )
 {
-    /* Called if a call to pvPortMalloc() fails because there is insufficient
-    free memory available in the FreeRTOS heap.  pvPortMalloc() is called
-    internally by FreeRTOS API functions that create tasks, queues, software
-    timers, and semaphores.  The size of the FreeRTOS heap is set by the
-    configTOTAL_HEAP_SIZE configuration constant in FreeRTOSConfig.h. */
-    FreeRTOS_printf( ("Memory Allocation Failed") );
-    configASSERT(true);
+    crash_log_malloc_failed();
 }
 /*-----------------------------------------------------------*/
 
-/* Name of the task whose stack overflowed (empty if none). Read it over SWD:
- * Documents_Tools/specs/Done/task_stack_sizing/overflow.sh (spec task_stack_sizing, TS4). */
-volatile char g_stack_overflow_task[configMAX_TASK_NAME_LEN];
-
+/* The kernel found a stack overflow at a task switch (method 2). The memory
+ * next to the stack can be damaged: a fatal failure with the task name. */
 void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName )
 {
     ( void ) xTask;
-
-    /* The kernel found a stack overflow at a task switch (method 2). The memory
-     * next to the stack can be corrupt, so do not continue: store the name and
-     * halt here, in a known place. No print: the network and the consoles use
-     * the heap, which can be the corrupt memory. */
-    taskDISABLE_INTERRUPTS();
-    for (uint32_t i = 0; i < configMAX_TASK_NAME_LEN; i++)
-    {
-        g_stack_overflow_task[i] = pcTaskName[i];
-        if (pcTaskName[i] == '\0')
-        {
-            break;
-        }
-    }
-    g_stack_overflow_task[configMAX_TASK_NAME_LEN - 1] = '\0';
-    for (;;)
-    {
-    }
+    crash_fatal( crash_cause_STACK_OVERFLOW, NULL, 0u, pcTaskName, 0u );
 }
+/*-----------------------------------------------------------*/
 
-// TODO: Remove later
+/* configASSERT failed: a fatal failure with the file and the line. */
 void vAssertCalled( const char * pcFile,
                     uint32_t ulLine )
 {
-    volatile char * pcFileName = ( volatile char * ) pcFile;
-    volatile uint32_t ulLineNumber = ulLine;
-
-    ( void ) pcFileName;
-    ( void ) ulLineNumber;
-
-    taskDISABLE_INTERRUPTS();
-    {
-        while( 1 )
-        {
-        }
-    }
-    taskENABLE_INTERRUPTS();
+    crash_fatal( crash_cause_ASSERT, pcFile, ulLine, NULL, 0u );
 }
 /* USER CODE END 4 */
 
@@ -776,11 +865,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
-  __disable_irq();
-  while (1)
-  {
-  }
+  /* A HAL init failed: a fatal failure. The record holds the caller address. */
+  crash_fatal(crash_cause_ERROR_HANDLER, NULL, 0u, NULL, (uint32_t)__builtin_return_address(0));
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT

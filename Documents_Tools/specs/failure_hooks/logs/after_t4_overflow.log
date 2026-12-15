@@ -1,0 +1,15 @@
+# T4 after: STACK_OVERFLOW_TEST 1 ([DS] UDP 128 words) + FAULT_TEST 1, 2026-12-14T14:26:20+03:00. Register 78 V_PS_SETPOINT
+V_PS_SETPOINT raw=1065353216
+ctl (5, 0, 0)
+w:78=1065353216 no reply
+--- Time since startup [s]: 		15.3664
+11 (1, 11, 1024)
+76 (1, 76, 12)
+77 (1, 77, 2)
+FW:CRASH 12
+#12 CM4 STACK_OVERFLOW
+ up 9419 ms, task "[DS] UDP", file  line 0
+ pc 0x0810202F lr 0x00000000 xpsr 0x4000000E sp 0x30047FA8
+ cfsr 0x00000000 hfsr 0x00000000 mmfar 0xE000ED34 bfar 0xE000ED38
+ crashes before the copy 1, last STACK_OVERFLOW at pc 0x0810202F
+

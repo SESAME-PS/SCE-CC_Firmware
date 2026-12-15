@@ -1,0 +1,38 @@
+# T2b: 3 records, then a power cycle, 2026-12-14T14:29:20+03:00. Record #1 is the operator Reset assert of T6 (machine_task fault A).
+
+FAULT:TEST HARDFAULT7
+HARDFAULT7: CM7 fault requested
+
+76 (1, 76, 2)
+77 (1, 77, 3)
+FW:CRASH
+crash log: 2 records
+SRAM4 (not in the log): CM7 MEMMANAGE up=59.559s pc=0x00001666 lr=0x0000166D cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+
+--- Time since startup [s]: 		48.3067
+76 (1, 76, 2)
+77 (1, 77, 3)
+FW:CRASH
+crash log: 2 records
+SRAM4 (not in the log): CM7 MEMMANAGE up=59.559s pc=0x00001666 lr=0x0000166D cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+
+CM7 DHCSR=0x01010001
+CM7 uwTick=59559 ms
+CM7 uwTick 2 s later=59559 ms
+--- after the power cycle (user), 2026-12-14T14:35:55+03:00
+--- Time since startup [s]: 		11.6367
+11 (1, 11, 0)
+76 (1, 76, 2)
+77 (1, 77, 3)
+FW:CRASH
+crash log: 2 records
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+
+CM7 DHCSR=0x01010000
+CM7 uwTick=74867 ms
+CM7 uwTick 2 s later=82695 ms

@@ -1,0 +1,33 @@
+# T3 CM4 after (no debugger: reset path), 2026-12-14T14:19:35+03:00. Registers: 3 REGULATOR_STATE, 11 WARNINGS, 76 CRASH_COUNT, 77 CRASH_CAUSE, 94 REGULATOR_ENABLE
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+3 (1, 3, 3)
+94 (1, 94, 1)
+HRTIM OENR=0x0000000B
+
+rtt min/avg/max/mdev = 0.433/0.534/0.636/0.101 ms
+--- Time since startup [s]: 		15.8169
+3 (1, 3, 0)
+11 (1, 11, 1024)
+76 (1, 76, 2)
+77 (1, 77, 3)
+94 (1, 94, 0)
+HRTIM OENR=0x00000008
+--- debug log (port 2020) after the boot:
+Portenta debug output.
+CRASH at the last run: CM4 HARDFAULT up=27.220s pc=0x081025B4 lr=0x08102507 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+SD card not detected, suspending task
+--- FW:CRASH
+FW:CRASH
+crash log: 2 records
+#1 CM4 ASSERT up=37.363s pc=0x08102029 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] USB CLI main.c:757 n=1
+#2 CM4 HARDFAULT up=27.220s pc=0x081025B4 lr=0x08102507 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+FW:CRASH 2
+#2 CM4 HARDFAULT
+ up 27220 ms, task "[A] USB CLI", file  line 0
+ pc 0x081025B4 lr 0x08102507 xpsr 0x61000000 sp 0x30002B10
+ cfsr 0x00008200 hfsr 0x40000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last HARDFAULT at pc 0x081025B4
+
+prvFaultTest	/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/failure-hooks-476c65/CM4/Release_Combined/../Core/Src/main.c:767
+vApplicationStackOverflowHook	/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/failure-hooks-476c65/CM4/Release_Combined/../Core/Src/main.c:821

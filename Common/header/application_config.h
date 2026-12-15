@@ -158,6 +158,11 @@
 // all off in a normal build. The rig scripts are in the spec folder.
 // #define NI_TEST                         // test counters, CLI "NET:STAT [CLR]" and "NET:FAULT FBE|MAC|RBU|TXHOLD|MUTEX|TXFAIL"
 // #define NI_TEST_INIT_FAIL            // with NI_TEST: act as if HAL_ETH_Init() failed (T8)
+
+// Test only (failure_hooks spec, tests T1-T5). Keep it 0 in a normal build.
+// 1: the CLI command "FAULT:TEST MALLOC|ASSERT|HARDFAULT|HARDFAULT7|ERROR|CREATE"
+// makes one failure on purpose. The rig scripts are in the spec folder.
+#define FAULT_TEST                      0
 #define DEFAULT_DEVICE_ID               (uint32_t)(0xFFFFFFFF - 0x000000AA)         // Some unique ID for the device as a default
 
 /************************

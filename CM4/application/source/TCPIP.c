@@ -6,6 +6,8 @@
  */ 
 
 #include <TCPDebugLog.h>
+#include "crash_log.h"
+#include "crash_record.h"
 #include "TCPIP.h"
 #include "application_config.h"
 //#include "console.h"
@@ -211,6 +213,12 @@ uint32_t ulApplicationGetNextSequenceNumber( uint32_t ulSourceAddress,
 				{
                     /* creation of TCPDebugQueue */
                     TCPDebugQueueHandle = xQueueCreate(TCPDebugQueue_SIZE, DEBUG_MAX_MESSAGE_SIZE);
+                    if (TCPDebugQueueHandle == NULL)
+                    {
+                        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
+                    }
+                    /* The crash record of the last run, as the first message. */
+                    crash_log_send_boot_line();
 					/* Create the task that handles the CLI. */
 					task_app_TCP_Debug_Log_create();
 				}

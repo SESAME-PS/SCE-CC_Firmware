@@ -32,6 +32,7 @@
 #include "TCPIP.h"
 #include "tcp_server.h"
 #include "printf.h"
+#include "crash_record.h"
 
 #define LOG_DUMP_BUFFER_LENGTH 20
 // Task handle
@@ -59,9 +60,7 @@ void task_app_logger_create(void)
     /* Create the task that handles the CLI. */
     if (xTaskCreate(prvLoggerTask, LOGGER_TASK_NAME, LOGGER_TASK_STACK_SIZE, NULL, LOGGER_TASK_PRIORITY, &xCreatedLoggerTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 
@@ -71,9 +70,7 @@ void task_app_log_dump_create(void)
     /* Create the task that handles the CLI. */
     if (xTaskCreate(prvLogDumpTask, LOG_DUMP_TASK_NAME, LOG_DUMP_TASK_STACK_SIZE, ( void * ) LOG_DUMP_PORT, LOG_DUMP_TASK_PRIORITY, &xCreatedLogDumpTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

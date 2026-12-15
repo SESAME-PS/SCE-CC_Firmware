@@ -34,6 +34,7 @@
 #include "shared_data.h"
 #include "isr_profile.h"
 #include "msp_fill.h"
+#include "crash_record.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -224,6 +225,16 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+
+#if (FAULT_TEST == 1)
+    // failure_hooks test build only (T3 on CM7): CM4 "FAULT:TEST HARDFAULT7"
+    // writes the magic into the test word at the end of the SHARED area.
+    if (*(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 4u) == 0xFA017E57u)
+    {
+      *(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 4u) = 0u;
+      (void)*(volatile uint32_t *)0x60000000u;   // FMC bank 1: not configured
+    }
+#endif
 
     // Non-blocking housekeeping scheduler. The fast voltage loop runs in the ADC
     // ISR; here we only do slow, non-time-critical work off the HAL tick.
@@ -441,11 +452,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
-  __disable_irq();
-  while (1)
-  {
-  }
+  /* A HAL init failed: a fatal failure. The record holds the caller address. */
+  crash_fatal(crash_cause_ERROR_HANDLER, NULL, 0u, NULL, (uint32_t)__builtin_return_address(0));
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT

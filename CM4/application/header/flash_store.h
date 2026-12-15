@@ -20,6 +20,7 @@
 #include "apptypes.h"
 #include "dsParameters.h"
 #include "fw_image.h"
+#include "crash_record.h"
 
 extern TaskHandle_t xCreatedFlashStoreTask;
 
@@ -84,5 +85,13 @@ fw_store_result_t flash_store_fw_record_write(const fw_record_t *record);
 
 /* Read the newest valid update record. fw_store_EMPTY: none was written. */
 fw_store_result_t flash_store_fw_record_read(fw_record_t *record);
+
+/* Crash log (crash_log.h), through the store task. Read the record at ring
+ * index 0..CRASH_LOG_RECORDS-1: fw_store_OK if it is valid, fw_store_EMPTY if
+ * not. Task context only. */
+fw_store_result_t flash_store_crash_read(uint32_t index, crash_record_t *record);
+
+/* Erase the crash log. Task context only. */
+fw_store_result_t flash_store_crash_clear(void);
 
 #endif /* FLASH_STORE_H_ */

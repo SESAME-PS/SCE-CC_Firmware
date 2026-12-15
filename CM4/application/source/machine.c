@@ -26,6 +26,7 @@
 #include "supervisor.h"
 #include "ps.h"
 #include "dsRegisters.h"
+#include "crash_record.h"
 
 // Task handle
 TaskHandle_t    xCreatedMachineTask;
@@ -43,9 +44,7 @@ void task_app_machine_create(void)
     /* Create the task that handles the State Machine. */
     if (xTaskCreate(prvMachineTask, MACHINE_TASK_NAME, MACHINE_TASK_STACK_SIZE, NULL, MACHINE_TASK_PRIORITY, &xCreatedMachineTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

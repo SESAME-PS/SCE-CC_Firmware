@@ -1,0 +1,51 @@
+# F0 T3 HARDFAULT CM7 master 4f951eb + FAULT_TEST 1, 2026-12-14T12:27:43+03:00. Registers: 3 REGULATOR_STATE, 8 INTERLOCKS, 11 WARNINGS, 92 REGULATOR_ENABLE
+Reset mode  : Software reset
+3 (1, 3, 0)
+8 (1, 8, 0)
+11 (1, 11, 0)
+w:92=1 (-6, 92, 0)
+3 (1, 3, 0)
+92 (1, 92, 0)
+HRTIM OENR=0x00000008
+FAULT:TEST HARDFAULT7
+HARDFAULT7: CM7 fault requested
+
+2 packets transmitted, 2 received, 0% packet loss, time 1026ms
+rtt min/avg/max/mdev = 0.312/0.356/0.400/0.044 ms
+3 (1, 3, 0)
+92 (1, 92, 0)
+--- SWD CM7
+CM7 DHCSR=0x01010000 (before halt)
+PC=0x0000160C MemManage_Handler
+LR=0xFFFFFFE9 ??
+XPSR=0x61000004 
+CFSR=0x00000082 HFSR=0x00000000 MMFAR=0x60000000 BFAR=0x60000000
+HRTIM OENR=0x00000008
+
+# Run 2 (the first run had no control interface: the write was refused, -6), 2026-12-14T12:28:23+03:00
+Reset mode  : Software reset
+ctl (5, 0, 0)
+w:92=1 (2, 92, 1)
+3 (1, 3, 3)
+8 (1, 8, 0)
+11 (1, 11, 0)
+92 (1, 92, 1)
+HRTIM OENR=0x0000000B
+FAULT:TEST HARDFAULT7
+HARDFAULT7: CM7 fault requested
+
+rtt min/avg/max/mdev = 0.328/0.332/0.337/0.004 ms
+3 (1, 3, 3)
+8 (1, 8, 0)
+11 (1, 11, 0)
+92 (1, 92, 1)
+HRTIM OENR=0x0000000B
+5 s later:
+HRTIM OENR=0x0000000B
+--- SWD CM7
+CM7 DHCSR=0x01010000 (before halt)
+PC=0x0000160C MemManage_Handler
+LR=0xFFFFFFE9 ??
+XPSR=0x61000004 
+CFSR=0x00000082 HFSR=0x00000000 MMFAR=0x60000000 BFAR=0x60000000
+HRTIM OENR=0x0000000B

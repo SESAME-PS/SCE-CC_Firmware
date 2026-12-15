@@ -21,6 +21,7 @@
 #include "apptypes.h"
 #include "dsRegisters.h"
 #include "adc_cal.h"
+#include "crash_record.h"
 
 /* TCA9555 command bytes. Writing two data bytes after an even command byte
  * fills the port 0 / port 1 pair in one transaction. */
@@ -311,10 +312,7 @@ void task_app_ana_board_create(void)
     if (xTaskCreate(prvAnaBoardTask, ANA_BOARD_TASK_NAME, ANA_BOARD_TASK_STACK_SIZE, NULL,
                     ANA_BOARD_TASK_PRIORITY, &xCreatedAnaBoardTask) != pdPASS)
     {
-        while (1)
-        {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

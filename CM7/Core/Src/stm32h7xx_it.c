@@ -22,6 +22,7 @@
 #include "stm32h7xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "crash_record.h"
 #include "isr_profile.h"
 /* USER CODE END Includes */
 
@@ -47,6 +48,13 @@
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN PFP */
+/* The fault handlers are naked: no prologue uses the stack, which can be the
+ * damaged memory. CRASH_FAULT_ENTRY moves to the fault stack in SRAM4 and runs
+ * the fatal path (crash_record.h, spec failure_hooks). It never returns. */
+void HardFault_Handler(void) __attribute__((naked));
+void MemManage_Handler(void) __attribute__((naked));
+void BusFault_Handler(void) __attribute__((naked));
+void UsageFault_Handler(void) __attribute__((naked));
 
 /* USER CODE END PFP */
 
@@ -89,12 +97,7 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-	volatile uint32_t hfsr = SCB->HFSR;    // Hard Fault Status Register
-	volatile uint32_t cfsr = SCB->CFSR;    // Configurable Fault Status Register
-	volatile uint32_t mmfar = SCB->MMFAR;  // MemManage Fault Address Register
-	volatile uint32_t bfar = SCB->BFAR;    // Bus Fault Address Register
-
-	__asm("BKPT #0");  // Break into debugger
+  CRASH_FAULT_ENTRY(3);   /* crash_cause_HARDFAULT */
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {
@@ -109,7 +112,7 @@ void HardFault_Handler(void)
 void MemManage_Handler(void)
 {
   /* USER CODE BEGIN MemoryManagement_IRQn 0 */
-
+  CRASH_FAULT_ENTRY(4);   /* crash_cause_MEMMANAGE */
   /* USER CODE END MemoryManagement_IRQn 0 */
   while (1)
   {
@@ -124,7 +127,7 @@ void MemManage_Handler(void)
 void BusFault_Handler(void)
 {
   /* USER CODE BEGIN BusFault_IRQn 0 */
-
+  CRASH_FAULT_ENTRY(5);   /* crash_cause_BUSFAULT */
   /* USER CODE END BusFault_IRQn 0 */
   while (1)
   {
@@ -139,7 +142,7 @@ void BusFault_Handler(void)
 void UsageFault_Handler(void)
 {
   /* USER CODE BEGIN UsageFault_IRQn 0 */
-
+  CRASH_FAULT_ENTRY(6);   /* crash_cause_USAGEFAULT */
   /* USER CODE END UsageFault_IRQn 0 */
   while (1)
   {

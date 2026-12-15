@@ -73,6 +73,7 @@
 
 /* Standard includes. */
 #include <stdint.h>
+#include "crash_record.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
@@ -149,9 +150,7 @@ void task_app_TCP_Debug_Log_create(void)
             TCP_DEBUG_LOG_TASK_PRIORITY, 
             &xCreatedAppTCPDebugCLITask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

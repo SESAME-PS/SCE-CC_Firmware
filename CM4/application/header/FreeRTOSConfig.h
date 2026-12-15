@@ -338,22 +338,25 @@ to exclude the API function. */
 
 // </e>
 
-/* Normal assert() semantics without relying on the provision of an assert.h
-header file. */
-// TODO: use this later
-/* #define configASSERT(x)                                                                                                \
-    if ((x) == 0) {                                                                                                    \
-         taskDISABLE_INTERRUPTS();                                                                                      \
-         for (;;)                                                                                                       \
-             ;                                                                                                          \
-    } */
-
-/* Assert call defined for debug builds. */
+/* A failed assert is a fatal failure: vAssertCalled() (CM4/Core/Src/main.c)
+records the file and the line in the crash record, turns off the power stage
+and resets the system (spec failure_hooks). */
 extern void vAssertCalled( const char * pcFile,
                            uint32_t ulLine );
 #ifndef configASSERT
     #define configASSERT( x )    if( ( x ) == 0 ) vAssertCalled( __FILE__, __LINE__ )
 #endif
+
+/* Keep the size of a failed pvPortMalloc() request for the malloc failed hook
+(heap_4 calls traceMALLOC before the hook). Spec failure_hooks, FH4. */
+extern volatile uint32_t g_malloc_failed_size;
+#define traceMALLOC( pvAddress, uiSize )                          \
+    do {                                                          \
+        if( ( pvAddress ) == NULL )                               \
+        {                                                         \
+            g_malloc_failed_size = ( uint32_t ) ( uiSize );       \
+        }                                                         \
+    } while( 0 )
 
 /* Definitions that map the FreeRTOS port interrupt handlers to their CMSIS
 standard names - or at least those used in the unmodified vector table. */

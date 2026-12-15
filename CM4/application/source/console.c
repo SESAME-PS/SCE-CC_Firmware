@@ -37,6 +37,7 @@
 #endif
 #include "shared_data.h"
 #include "ad7606c_settings.h"
+#include "crash_record.h"
 
 /* Dimensions the buffer into which input characters are placed. */
 #define cmdUART_MAX_INPUT_SIZE	60
@@ -258,9 +259,7 @@ static void UART_mutex_create(void)
     UART_mutex = xSemaphoreCreateMutex();
 
     if (UART_mutex == NULL) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 
@@ -573,9 +572,7 @@ static void task_app_usb_CLI_create(void)
     if (xTaskCreate(
             prvAppUSBCLITask, USB_CLI_TASK_NAME, USB_CLI_TASK_STACK_SIZE, NULL, USB_CLI_TASK_PRIORITY, &xCreatedAppUSBCLITask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 
     /* Register the USB console task with datastream system */
@@ -591,9 +588,7 @@ static void task_app_usb_info_create(void)
     if (xTaskCreate(
             prvAppUSBInfoTask, USB_INFO_TASK_NAME, USB_INFO_TASK_STACK_SIZE, NULL, USB_INFO_TASK_STACK_PRIORITY, &xCreatedAppUSBInfoTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

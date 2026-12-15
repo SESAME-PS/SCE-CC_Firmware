@@ -7,10 +7,11 @@ Board 10.1.22.208, host 10.1.22.101. Run the scripts from their spec folder. Set
 ## Base (each merge)
 | # | Check | Pass |
 |---|---|---|
-| B1 | Clean build: CM7, then CM4 (`jf.sh` builds and flashes) | no errors, no new warnings; sizes compared with master and recorded |
+| B1 | Clean build: CM7, then CM4 (`jf.sh` builds and flashes). The CubeIDE `clean` rule does not delete the objects of `CM4/application/source`: delete all `*.o` under both `Release_Combined` folders first. A full build of master 4f951eb gives CM7 6 and CM4 44 warnings | no errors, no new warnings; sizes compared with master and recorded |
 | B2 | Boot, then `ping -c 100 10.1.22.208` | 100 of 100 |
 | B3 | USB console: `sys-stats`, `task-stats` (`con.py`). For a spec that changes a task, its stack, or a code path of a task: the worst-case run `specs/Done/task_stack_sizing/stackrun.py run` from a fresh boot, then N5 (`stackrun.py read N5`, `stackrun.py table`) | no error counters above 0 after the boot; each task stack has at least 25 % free; `Minimum Free MSP` at least 25 % |
-| B4 | Test switches in `application_config.h` (for example `NI_TEST`) | all off |
+| B4 | Test switches in `application_config.h` (for example `NI_TEST`, `FAULT_TEST`) and `STACK_OVERFLOW_TEST` in `ds_app_config.h` | all off (0) |
+| B5 | After the boot: `FW:CRASH` and the registers `WARNINGS`, `CRASH_COUNT` | no new crash record; WARNINGS bits 10 (crash) and 11 (malloc) clear |
 
 ## Network (FreeRTOS+TCP, the driver, the TCP and UDP servers, the datastream library)
 Scripts: `Done/tcp_servers/tcpsrv_test.py`, `Done/datastream_tcp/tcptest.py`, `Done/network_interface/netstress.py`.
@@ -56,3 +57,16 @@ Scripts: `Done/parameter_sets_qspi/` (`ds.py`, `tcli.py`, `con.py`).
 | M1 | Compare the `.map` files with master | no section moved by accident; ASSERTs pass |
 | M2 | `Documents_Tools/memory_map.html` | refreshed if the layout changed; section 5 (CM4 heap diagram) updated if a task, a stack, the heap or a network buffer changed (rule "CM4 heap diagram" in `CLAUDE.md`) |
 | M3 | Run the Base list and the ADC list | pass |
+
+## Failure handling (failure hooks, fault handlers, crash records)
+Scripts: `Done/failure_hooks/` (`con.py`, `dsreg.py`, `swdstate.sh`, `dbghold.sh`, `cm7tick.sh`). Test build: `FAULT_TEST` 1 (CLI `FAULT:TEST`).
+
+**Caution:** after an ST-LINK flash or a debug session, do a power cycle before you test a crash reaction. A debugger sets C_DEBUGEN, and only a power-on reset clears it; while it is set, a crash halts the core instead of a reset (spec failure_hooks, finding F-B).
+
+| # | Check | Pass |
+|---|---|---|
+| F1 | `FAULT:TEST MALLOC` | `sys-stats` counts the failure with the task and the size; WARNINGS bit 11; the board continues |
+| F2 | `FAULT:TEST ASSERT`, `HARDFAULT`, `HARDFAULT7`, `ERROR`, `CREATE`, each with `REGULATOR_ENABLE` 1 | one record for each in `FW:CRASH` (cause, core, PC, file and line); the board restarts in OFF (HRTIM `OENR` 0x08); WARNINGS bit 10 |
+| F3 | `dbghold.sh CM4` and `CM7` (a debugger connected) during a fault | the core halts in the fatal path; `OENR` 0x08 |
+| F4 | A power cycle | the QSPI crash log is the same; no false record |
+

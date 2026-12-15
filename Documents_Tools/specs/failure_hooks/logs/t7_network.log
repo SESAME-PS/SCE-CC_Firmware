@@ -1,0 +1,28 @@
+# T7 Network N1-N4 and Console C1/C2, release build, 2026-12-15T08:36:30+03:00
+--- N1 reconnect 2008
+08:36:30 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+--- N1 reconnect 2011
+08:36:50 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 204 ms
+--- N1 reconnect 2020
+08:36:55 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+--- N2
+08:37:00 port 2008: after 200 synabort connects, a normal connect gives: ok (2 ms)
+--- N3
+08:37:40 task-stats: 20 runs, output lengths [1023], last line b'[A] Supervisor \tB\t7\t57\t6\t369.7           <1%'
+08:38:00 sys-stats: 20 runs, output lengths [561, 562], last line b'--- Time since startup [s]: \t\t251.4807'
+08:38:03 session 2: first command ok
+08:38:18 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+--- N4
+              ^^^^^^^^^^^^^^^^^^^^^^^
+OSError: closed
+
+# N4 run 2 after a reset, 2026-12-15T08:57:33+03:00. Run 1 was cut: another client (DSHub of the user) used datastream TCP.
+{'ok': 200}
+96 requests: 0.8 ms, 123970 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.2 ms, 77225 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1763 reads/s
+--- C2
+08:57:38 after a session that ran task-stats and closed: empty first line gives 0 bytes: b''
+08:57:41 after a session that ended with quit: empty first line gives 0 bytes; session still open: True
+08:57:49 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+08:57:50 after the tests, ping/TCP CLI answers: True

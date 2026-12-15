@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `73862b2` + task_stack_sizing · **Date:** 2026-12-14
+**Firmware release:** master `4f951eb` + failure_hooks · **Date:** 2026-12-14
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -15,6 +15,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **8-channel, 48 kHz measurement.** Every ADC reading of the last 4 seconds is kept in memory.
 - **Configuration that stays.** 8 parameter sets in external flash, each with two copies. A power loss during a save loses no set.
 - **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
+- **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
 - **Strong, tested networking.** Six TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
 ---
@@ -88,7 +89,8 @@ The firmware reports conditions that need the attention of the operator:
 - DAC timeout, gun sparks, trigger problems and rate limit active;
 - parameter store events (a set was restored from its second copy, the defaults are in use, or a flash fault);
 - analog board I2C fault;
-- firmware update fault.
+- firmware update fault;
+- a crash at the last run, and a memory allocation failure.
 
 **Latched by design.** The firmware only sets a warning or an interlock bit. Only the operator Reset clears it, so no fault can go unseen.
 
@@ -100,8 +102,17 @@ The firmware reports conditions that need the attention of the operator:
 ### Built-in diagnostics
 - `sys-stats`: heap use, network buffers, network receive and transmit counters, network error counters, and the lowest free main stack (interrupt stack) since the boot.
 - `task-stats`: the state, priority, free stack and CPU time of each task. The output is always safe: it never writes past its buffer.
-- Stack overflow detection: an overflow of a task stack stops the controller at once, in a known state, and records the name of the task for the service engineer. Before, an overflow could damage other data without a report.
+- Stack overflow detection: an overflow of a task stack is a fatal failure (see below), with the name of the task in the crash record. Before, an overflow could damage other data without a report.
+- Memory allocation failures are counted in `sys-stats`, with the task and the size of the last request, and set a warning. The controller continues; the network stack handles a buffer that it cannot get.
 - Interrupt timing measurement for the Cortex-M7 (a build option).
+
+### Safe stop and crash records
+- **Each software failure has a defined reaction, on both cores:** a failed software check (assert), a stack overflow, the four processor fault types, a hardware set-up failure and a failed task or queue creation.
+- **The power stage goes off first.** The failed core turns the PWM outputs off with a direct register write, before any other step. Measured: the outputs are off after a fault on either core (before: after a Cortex-M7 fault, the PWM continued with the last duty and no regulation).
+- **Restart in OFF.** The controller then restarts automatically and starts in OFF, so the supply does not start again without an operator command. Before, the controller stayed dead until a power cycle. With a debugger connected, the core stops instead, for analysis.
+- **Crash records that stay.** Each record holds the cause, the core, the task, the source file and line, the program counter and the fault registers. The record survives the restart in internal memory, and the controller then copies it to the external flash: the last 32 to 64 records stay after a power loss.
+- **Reports at the next start:** the console command `FW:CRASH` (a list, the details of one record, or erase), a line in the debug log, the registers `CRASH_COUNT` and `CRASH_CAUSE`, and a warning bit.
+- **No crash loop.** After 3 crashes in a row with no record saved, the controller stops in a safe state instead of a restart.
 
 ---
 

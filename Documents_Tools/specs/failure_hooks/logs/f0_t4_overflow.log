@@ -1,0 +1,26 @@
+# F0 T4 master 4f951eb + FAULT_TEST 1 + STACK_OVERFLOW_TEST 1 ([DS] UDP 128 words), 2026-12-14T13:32:02+03:00. Register 93 PARAMS_SET
+ctl (5, 0, 0)
+93 (1, 93, 0)
+w:93=0 (2, 93, 0)
+2 packets transmitted, 2 received, 0% packet loss, time 1060ms
+rtt min/avg/max/mdev = 0.319/0.326/0.334/0.007 ms
+--- SWD before the reset
+/bin/bash: line 2: ../Done/task_stack_sizing/overflow.sh: Permission denied
+--- after a reset
+Reset mode  : Software reset
+/bin/bash: line 2: ../Done/task_stack_sizing/overflow.sh: Permission denied
+
+# Run 2, 2026-12-14T13:32:35+03:00: run 1 wrote PARAMS_SET (93), no overflow; overflow.sh had no execute bit. Now register 76 V_PS_SETPOINT (float), its own value.
+V_PS_SETPOINT raw=1065353216
+ctl (5, 0, 0)
+w:76=1065353216 no reply
+2 packets transmitted, 0 received, 100% packet loss, time 1051ms
+
+--- SWD before the reset
+PC=0x08101C7C vApplicationStackOverflowHook
+g_stack_overflow_task="[DS] UDP"
+--- after a reset
+Reset mode  : Software reset
+rtt min/avg/max/mdev = 0.611/0.611/0.611/0.000 ms
+PC=0x0810BCC8 prvIdleTask
+g_stack_overflow_task=""

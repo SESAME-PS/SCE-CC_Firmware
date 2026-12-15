@@ -16,6 +16,7 @@
 #include "printf.h"
 #include "string.h"
 #include "application_config.h"
+#include "crash_record.h"
 
 
 TaskHandle_t xCreatedAppSDCardLoggerTask;
@@ -298,9 +299,7 @@ void task_app_sdcard_logger_create(void)
 {
 	/* Create task to make led1 blink */
 	if (xTaskCreate(task_sdcard_logger, SDCARD_LOGGER_NAME, SDCARD_LOGGER_STACK_SIZE, NULL, SDCARD_LOGGER_STACK_PRIORITY, &xCreatedAppSDCardLoggerTask) != pdPASS) {
-		while (1) {
-			;
-		}
+		CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
 	}
 }
 

@@ -1,0 +1,61 @@
+# T3 CM4 after, debugger connected (OpenOCD, C_DEBUGEN): halt path, 2026-12-14T14:20:21+03:00
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+Error : single core device does not have a Cortex-M4
+
+rtt min/avg/max/mdev = 0.623/528.300/1055.978/527.677 ms, pipe 2
+--- reset
+Reset mode  : Software reset
+11 (1, 11, 0)
+76 (1, 76, 3)
+77 (1, 77, 3)
+FW:CRASH 3
+#3 CM4 HARDFAULT
+ up 49932 ms, task "[A] USB CLI", file  line 0
+ pc 0x081025B4 lr 0x08102507 xpsr 0x61000000 sp 0x30002B10
+ cfsr 0x00008200 hfsr 0x40000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last HARDFAULT at pc 0x081025B4
+
+
+# Run 2 (run 1: OpenOCD needs DUAL_CORE 1; the fault took the reset path, record #3), 2026-12-14T14:21:09+03:00
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+/opt/st/stm32cubeide_2.2.0/plugins/com.st.stm32cube.ide.mcu.debug.openocd_2.3.400.202606220929/resources/openocd/st_scripts/target/stm32h7x.cfg:200: Error: can't read "AP_NUM": no such variable
+
+--- reset
+Reset mode  : Software reset
+11 (1, 11, 0)
+76 (1, 76, 4)
+77 (1, 77, 3)
+FW:CRASH 4
+#4 CM4 HARDFAULT
+ up 42792 ms, task "[A] USB CLI", file  line 0
+ pc 0x081025B4 lr 0x08102507 xpsr 0x61000000 sp 0x30002B10
+ cfsr 0x00008200 hfsr 0x40000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last HARDFAULT at pc 0x081025B4
+
+
+# Run 3 (run 2: OpenOCD needs AP_NUM; reset path again, record #4), 2026-12-14T14:21:39+03:00
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+FAULT:TEST HARDFAULT
+
+DHCSR
+0xe000edf0: 01010001 
+OENR
+0x40017794: 00000008 
+[stm32h7x.cm4] halted due to debug-request, current mode: Handler HardFault
+pc (/32): 0x081014a6
+--- reset
+Reset mode  : Software reset
+11 (1, 11, 1024)
+76 (1, 76, 5)
+77 (1, 77, 3)
+FW:CRASH 5
+#5 CM4 HARDFAULT
+ up 26097 ms, task "[A] USB CLI", file  line 0
+ pc 0x081025B4 lr 0x08102507 xpsr 0x61000000 sp 0x30002B10
+ cfsr 0x00008200 hfsr 0x40000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last HARDFAULT at pc 0x081025B4
+
+finish	/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/failure-hooks-476c65/Common/Src/crash_record.c:254

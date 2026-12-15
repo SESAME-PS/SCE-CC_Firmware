@@ -9,7 +9,7 @@
 **                  FLASH     = 768K  Memory is divided. Actual start is 0x08000000 and actual length is 2048K
 **                  CM4_FLASH = 128K  The second to last 128Kbytes are used to stor CM4 program 
 **                  RAM       = 4K    AXI SRAM 0x24000000 (CM7); AXI_FREE 488K after it; AXI_SHARED 20K at 0x2407B000
-**                  RAM_D3    = 64K   SRAM4 (D3), not used by either core
+**                  RAM_D3    = 64K   SRAM4 (D3): crash record of both cores (crash_record.h)
 **                  DTCMRAM   = 128K
 **                  ITCMRAM   = 64K
 **
@@ -51,7 +51,7 @@ MEMORY
   FLASH       (rx)  : ORIGIN = 0x081C0000, LENGTH = 128K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   RAM         (xrw) : ORIGIN = 0x24000000, LENGTH = 4K   /* AXI SRAM, CM7: .ram_data (ADC_reading, the DMA1 target) */
   AXI_FREE    (rw)  : ORIGIN = 0x24001000, LENGTH = 488K /* AXI SRAM, not used: kept free for the stream buffers (memory_layout.md) */
-  /* RAM_D3 (SRAM4, 0x38000000, 64K) is not used by either core; no region defined. */
+  RAM_D3      (rw)  : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 (D3): crash record of both cores at the start (crash_record.h); the rest is not used */
   DTCMRAM     (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
   AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM4 (shared_data.h, adc_store.h) */
   ITCMRAM_ISR (xrw) : ORIGIN = 0x00000000, LENGTH = 1K    /* This is used for the interrupt vector table, to be copied by user*/
@@ -218,6 +218,17 @@ SECTIONS
     . = ALIGN(32);
     PROVIDE_HIDDEN (__shared_data_end = .);
   } >AXI_SHARED
+
+  /* Crash record of both cores (Common/header/crash_record.h, spec failure_hooks):
+     the record slots and the fault stacks in SRAM4. NOLOAD and outside .data
+     and .bss: the startup code does not clear it, so it stays after a reset.
+     Fixed address, the same for both cores (CRASH_SRAM_BASE). */
+  .crash_record 0x38000000 (NOLOAD):
+  {
+    KEEP (*(.crash_record))
+  } >RAM_D3
+  ASSERT(ADDR(.crash_record) == 0x38000000, "the crash record must be at CRASH_SRAM_BASE (crash_record.h)")
+  ASSERT(SIZEOF(.crash_record) == 0x500, "the crash record must be CRASH_SRAM_SIZE bytes (crash_record.h)")
 
   /* Uninitialized data section into "RAM" Ram type memory */
   . = ALIGN(4);

@@ -19,6 +19,7 @@
 #include "dsRegisters.h"
 #include "supervisor.h"
 #include "machine.h"
+#include "crash_record.h"
 
 // Task handle
 TaskHandle_t        xCreatedRegulatorTask;
@@ -98,9 +99,7 @@ void task_app_regulator_create(void)
     /* Create the task that handles the CLI. */
     if (xTaskCreate(prvRegulatorTask, REGULATOR_TASK_NAME, REGULATOR_TASK_STACK_SIZE, NULL, REGULATOR_TASK_PRIORITY, &xCreatedRegulatorTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 /*-----------------------------------------------------------*/

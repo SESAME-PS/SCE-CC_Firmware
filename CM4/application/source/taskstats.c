@@ -14,6 +14,7 @@
 #include "application_config.h"   /* NI_TEST switch */
 #include "eth_counters.h"         /* network driver counters (sys-stats) */
 #include "msp_fill.h"             /* main stack use (sys-stats) */
+#include "crash_log.h"            /* malloc failures (sys-stats) */
 
 #include <stdarg.h>
 #include <stdint.h>
@@ -159,6 +160,8 @@ void systemStats( char * pcWriteBuffer, size_t xBufferLen )
     prvStatsLine( &xWriter, "--- Free Network Buffers: \t\t%d\r\n", (unsigned int)uxGetNumberOfFreeNetworkBuffers() );
     prvStatsLine( &xWriter, "--- Minimum Free Network Buffers: \t%d\r\n", (unsigned int)uxGetMinimumFreeNetworkBuffers() );
     prvStatsLine( &xWriter, "--- Network Buffer Failures: \t\t%lu\r\n", (unsigned long)ulNetworkBufferFailures );
+    prvStatsLine( &xWriter, "--- Malloc Failures: \t\t\t%lu (last: %lu B, task %s)\r\n", (unsigned long)crash_log_malloc_count(),
+                  (unsigned long)crash_log_malloc_size(), crash_log_malloc_task() );
 
     /* Network driver counters (spec network_interface, F11). */
     vEthCountersGet( &xEth );

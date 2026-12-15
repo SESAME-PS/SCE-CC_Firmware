@@ -13,6 +13,7 @@
 #include "application_config.h"
 #include <FreeRTOS.h>
 #include "task.h"
+#include "crash_record.h"
 
 static TaskHandle_t     xCreatedAppLed1Task, xCreatedAppLed2Task;
 
@@ -63,16 +64,12 @@ void task_app_led_create(void)
 {
     /* Create task to make led1 blink */
     if (xTaskCreate(prvLED1Task, LED1_TASK_NAME, LED_TASK_STACK_SIZE, NULL, LED_TASK_STACK_PRIORITY, &xCreatedAppLed1Task) != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 
     /* Create task to make led2 blink */
     if (xTaskCreate(prvLED2Task, LED2_TASK_NAME, LED_TASK_STACK_SIZE, NULL, LED_TASK_STACK_PRIORITY, &xCreatedAppLed2Task) != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

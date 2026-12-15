@@ -1,0 +1,44 @@
+# T6: WARNINGS latched until the operator Reset (system command 5), 2026-12-14T14:27:37+03:00
+
+11 (1, 11, 1024)
+(0x400 = crash record)
+FAULT:TEST MALLOC
+MALLOC: 137 blocks of 1 KB, free heap 142792 -> 1392 -> 142792
+
+11 (1, 11, 3072)
+(0xC00 = crash record + malloc)
+FW:CRASH CLR
+crash log erased
+
+--- 30 s later, after FW:CRASH CLR:
+11 (1, 11, 3072)
+76 (1, 76, 0)
+77 (1, 77, 0)
+--- operator Reset
+ctl (5, 0, 0)
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/failure-hooks-476c65/Documents_Tools/specs/failure_hooks/dsreg.py", line 24, in <module>
+    print(arg, tx(0, int(arg[4:], 0), 0))
+               ~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/failure-hooks-476c65/Documents_Tools/specs/failure_hooks/dsreg.py", line 21, in tx
+    return struct.unpack('<hHI', s.recv(8))
+                                 ~~~~~~^^^
+TimeoutError: timed out
+11 (1, 11, 1024)
+
+FW:CRASH
+crash log: 1 records
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+sys-stats
+--- Number of tasks: 			19
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Minimum Free MSP [bytes]: 		604 of 1536
+--- Time since startup [s]: 		20.4563
+
+FW:CRASH 1
+#1 CM4 ASSERT
+ up 54629 ms, task "[DS] TCP", file tasks.c line 7845
+ pc 0x08102041 lr 0x00000000 xpsr 0x00000000 sp 0x3000B8B8
+ cfsr 0x00000000 hfsr 0x00000000 mmfar 0xE000ED34 bfar 0xE000ED38
+ crashes before the copy 1, last ASSERT at pc 0x08102041
+

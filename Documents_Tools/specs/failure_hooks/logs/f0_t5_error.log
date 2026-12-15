@@ -1,0 +1,20 @@
+# F0 T5 ERROR master 4f951eb + FAULT_TEST 1, 2026-12-14T12:24:44+03:00
+FAULT:TEST ERROR
+
+2 packets transmitted, 0 received, 100% packet loss, time 1018ms
+
+
+--- SWD
+CM4 DHCSR=0x: (before halt)
+PC=0x08101CB6 Error_Handler
+LR=0x081021F5 prvFaultTest
+xPSR= 
+CFSR=0x: HFSR=0x: MMFAR=0x: BFAR=0x:
+HRTIM OENR=0x:
+--- SWD (second read, script fixed)
+CM4 DHCSR=0x01010000 (before halt)
+PC=0x08101CB6 Error_Handler
+LR=0x081021F5 prvFaultTest
+XPSR=0x61000000 
+CFSR=0x00000000 HFSR=0x00000000 MMFAR=0xE000EDF8 BFAR=0xE000EDF8
+HRTIM OENR=0x00000008

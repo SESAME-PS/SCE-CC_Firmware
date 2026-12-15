@@ -58,6 +58,8 @@ FW_ACTIVE_BANK,,RO,Physical flash bank that runs the firmware: 1 or 2.
 FW_STAGED_VERSION,,RO,"Version of the staged image, 0 = none."
 FW_OTHER_VERSION,,RO,"Version of the image in the inactive bank, 0 = unknown."
 FW_LAST_RESULT,,RO,"Result of the last install or rollback (fw_state_t), 0 = none."
+CRASH_COUNT,,RO,"Sequence number of the newest record in the QSPI crash log: the number of crashes since the log was erased (FW:CRASH CLR). 0 = none."
+CRASH_CAUSE,,RO,"Cause of the newest crash record: 0 none, 1 assert, 2 stack overflow, 3 HardFault, 4 MemManage, 5 BusFault, 6 UsageFault, 7 Error_Handler, 8 create call."
 V_PS_SETPOINT,V,RW,Live target power-supply output voltage. Starts at the V_PS_SETPOINT parameter at boot and at each Load Parameters; Save Parameters does not store it.
 DIG_OUTPUTS,,RW,Digital output pin states as a bitmask.
 DAC_SETPOINT,V,RW,Commanded output voltage for DAC channel [0-3].

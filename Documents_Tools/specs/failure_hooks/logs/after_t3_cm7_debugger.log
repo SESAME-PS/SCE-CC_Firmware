@@ -1,0 +1,25 @@
+# T3 CM7 after, debugger connected to CM7 (OpenOCD, C_DEBUGEN): halt path, 2026-12-14T14:24:25+03:00
+ctl (5, 0, 0)
+w:94=1 (2, 94, 1)
+HRTIM OENR=0x0000000B
+FAULT:TEST HARDFAULT7
+HARDFAULT7: CM7 fault requested
+
+DHCSR
+0xe000edf0: 01010001 
+OENR
+0x40017794: 00000008 
+[stm32h7x.cm7] halted due to debug-request, current mode: Handler MemManage
+pc (/32): 0x00000b12
+--- reset
+Reset mode  : Software reset
+11 (1, 11, 1024)
+76 (1, 76, 9)
+77 (1, 77, 4)
+FW:CRASH 9
+#9 CM7 MEMMANAGE
+ up 144081 ms, task "", file  line 0
+ pc 0x00001666 lr 0x0000166D xpsr 0x61000000 sp 0x20001C50
+ cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+ crashes before the copy 1, last MEMMANAGE at pc 0x00001666
+

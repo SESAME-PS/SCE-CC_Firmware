@@ -1,0 +1,10 @@
+# F0 T5 CREATE master 4f951eb + FAULT_TEST 1, 2026-12-14T12:24:31+03:00
+FAULT:TEST CREATE
+CREATE: handle 0x00000000, the code continues
+
+2 packets transmitted, 2 received, 0% packet loss, time 1046ms
+rtt min/avg/max/mdev = 0.390/0.405/0.421/0.015 ms
+sys-stats
+--- Number of tasks: 			19
+--- Free Heap: 				151000
+--- Minimum Free Heap: 			368

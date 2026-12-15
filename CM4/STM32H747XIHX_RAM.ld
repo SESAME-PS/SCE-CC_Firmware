@@ -47,6 +47,7 @@ MEMORY
   RAM_EXEC  (xrw) : ORIGIN = 0x30040000, LENGTH = 24K    /* This is SRAM3 */
   RAM       (xrw) : ORIGIN = 0x30046000, LENGTH = 8K     /* This is SRAM3 */
   RAM_ADC   (xrw) : ORIGIN = 0x30000000, LENGTH = 256K    /* This includes SRAM1 and SRAM2 */
+  RAM_D3      (rw)  : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 (D3): crash record of both cores at the start (crash_record.h); the rest is not used */
 }
 
 /* Define output sections */
@@ -163,6 +164,17 @@ SECTIONS
 	. = ALIGN(32);
 	PROVIDE_HIDDEN (__shared_data_end = .);
   } >RAM_ADC
+
+  /* Crash record of both cores (Common/header/crash_record.h, spec failure_hooks):
+     the record slots and the fault stacks in SRAM4. NOLOAD and outside .data
+     and .bss: the startup code does not clear it, so it stays after a reset.
+     Fixed address, the same for both cores (CRASH_SRAM_BASE). */
+  .crash_record 0x38000000 (NOLOAD):
+  {
+    KEEP (*(.crash_record))
+  } >RAM_D3
+  ASSERT(ADDR(.crash_record) == 0x38000000, "the crash record must be at CRASH_SRAM_BASE (crash_record.h)")
+  ASSERT(SIZEOF(.crash_record) == 0x500, "the crash record must be CRASH_SRAM_SIZE bytes (crash_record.h)")
 
   /* Uninitialized data section */
   . = ALIGN(4);

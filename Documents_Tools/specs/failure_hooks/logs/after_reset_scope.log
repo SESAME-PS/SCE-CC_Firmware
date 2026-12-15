@@ -1,0 +1,10 @@
+# Does a CM4 crash (NVIC_SystemReset on CM4) reset CM7? CM7 uwTick before and after, 2026-12-14T14:36:16+03:00
+CM7 DHCSR=0x01010000
+CM7 uwTick=119562 ms
+
+CM7 DHCSR=0x01010000
+CM7 uwTick=50499 ms
+--- Time since startup [s]: 		16.6134
+76 (1, 76, 3)
+CM7 uwTick: +79323 ms in 21.1 s of PC time: rate 3.75
+CM4 uwTick: +21154 ms in 21.2 s of PC time: rate 1.00

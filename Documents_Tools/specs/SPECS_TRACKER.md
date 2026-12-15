@@ -33,9 +33,19 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
-| [failure_hooks](failure_hooks/failure_hooks.md) | Draft | 2026-12-14 | — | — |
+| [failure_hooks](failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 open) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
 
 ## Finished specs
+
+### failure_hooks — Closed 2026-12-15
+- **Brief:** asserts, stack overflow, the 4 CPU faults and `Error_Handler` on both cores, and failed create calls, run one fatal path: PWM outputs TA1/TA2 off, a 128 B record in SRAM4, then a reset (a halt with a debugger, or after 3 crashes with no copy). At boot the Flash store task copies the record to a QSPI log (newest 32–64). Malloc failures are counted and continue.
+- **Benefits:**
+  - A CM7 fault turns the PWM off (before: TA1/TA2 stayed on with the last duty and no regulation, `OENR` 0x0B → 0x08).
+  - No dead board: every failure restarts the board in OFF (before: halt or lockup until a power cycle).
+  - Each crash is recorded with cause, core, task, file/line, PC and fault registers, and stays after a power loss (before: nothing). It already caught a master bug: a system command 1–7 crashes the board (machine_task fault A).
+  - Malloc failures are counted with the task and size, WARNINGS bit 11 (before: silent).
+  - Cost: CM4 code +6 KB, RAM +1.1 KB, CM7 code +1.3 KB, 1.25 KB of SRAM4, 8 KB of QSPI; 2 new RO registers (`CRASH_COUNT`, `CRASH_CAUSE`) move the RW registers by 2.
+- **Open:** the operator Reset part of T6 (machine_task MB2). Follow-ups: the CM7 HAL tick runs 3.75× too fast; the USB console can deadlock on the info page toggle (F-F); the 5 create calls in the datastream library are not checked.
 
 ### firmware_update — Closed 2026-12-13
 - **Brief:** update the CM4+CM7 firmware over TCP port 2025 (`Documents_Tools/fw_update/fw_update.py`): the image (header with CRC-32) is staged in the QSPI, copied into the inactive flash bank, checked, and started with a `SWAP_BANK` swap (commands 20 apply, 21 rollback; OFF or INTERLOCK only). One binary; no loader; no linker change.
@@ -162,7 +172,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Draft specs
-- **failure_hooks:** every FreeRTOS failure hook, assert and CPU fault handler gives a safe power stage, a crash record that stays after a reset, and a report at boot (`FW:CRASH`). Today the malloc failed hook is silent and the fault handlers record nothing.
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **machine_task:** a CM4 machine task and system commands (fault A).

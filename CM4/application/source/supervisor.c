@@ -28,6 +28,7 @@
 #include "machine.h"
 #include "LED.h"
 #include "ni_test.h"
+#include "crash_record.h"
 
 #ifdef NI_TEST
 /* Test build (spec network_interface, T15): the longest gap between two
@@ -330,9 +331,7 @@ void task_app_supervisor_create(void)
     /* Create the task that handles the CLI. */
     if (xTaskCreate(prvSupervisorTask, SUPERVISOR_TASK_NAME, SUPERVISOR_TASK_STACK_SIZE, NULL, SUPERVISOR_TASK_PRIORITY, &xCreatedSupervisorTask)
         != pdPASS) {
-        while (1) {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
 

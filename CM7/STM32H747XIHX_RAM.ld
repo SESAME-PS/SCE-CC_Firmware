@@ -167,6 +167,17 @@ SECTIONS
     __bss_end__ = _ebss;
   } >RAM
 
+  /* Crash record of both cores (Common/header/crash_record.h, spec failure_hooks):
+     the record slots and the fault stacks in SRAM4. NOLOAD and outside .data
+     and .bss: the startup code does not clear it, so it stays after a reset.
+     Fixed address, the same for both cores (CRASH_SRAM_BASE). */
+  .crash_record 0x38000000 (NOLOAD):
+  {
+    KEEP (*(.crash_record))
+  } >RAM_D3
+  ASSERT(ADDR(.crash_record) == 0x38000000, "the crash record must be at CRASH_SRAM_BASE (crash_record.h)")
+  ASSERT(SIZEOF(.crash_record) == 0x500, "the crash record must be CRASH_SRAM_SIZE bytes (crash_record.h)")
+
   /* User_heap_stack section, used to check that there is enough "RAM" Ram  type memory left */
   ._user_heap_stack :
   {

@@ -50,6 +50,7 @@ MEMORY
   AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM7 (shared_data.h, adc_store.h) */
   /* AXI SRAM 0x24000000-0x2407AFFF is not used by CM4: CM7 RAM (4K) and AXI_FREE (488K), see the CM7 script. */
   SDRAM     (rw)  : ORIGIN = 0xC0000000, LENGTH = 1M            /* External SDRAM for CM4; CM7 has 0xC0100000 (1M), the ADC ring 0xC0200000 (6M), see adc_store.h */
+  RAM_D3      (rw)  : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 (D3): crash record of both cores at the start (crash_record.h); the rest is not used */
 }
 
 /* Define output sections */
@@ -162,6 +163,17 @@ SECTIONS
     . = ALIGN(32);
     PROVIDE_HIDDEN (__shared_data_end = .);
   } >AXI_SHARED
+
+  /* Crash record of both cores (Common/header/crash_record.h, spec failure_hooks):
+     the record slots and the fault stacks in SRAM4. NOLOAD and outside .data
+     and .bss: the startup code does not clear it, so it stays after a reset.
+     Fixed address, the same for both cores (CRASH_SRAM_BASE). */
+  .crash_record 0x38000000 (NOLOAD):
+  {
+    KEEP (*(.crash_record))
+  } >RAM_D3
+  ASSERT(ADDR(.crash_record) == 0x38000000, "the crash record must be at CRASH_SRAM_BASE (crash_record.h)")
+  ASSERT(SIZEOF(.crash_record) == 0x500, "the crash record must be CRASH_SRAM_SIZE bytes (crash_record.h)")
 
   /* Uninitialized data section */
   . = ALIGN(4);

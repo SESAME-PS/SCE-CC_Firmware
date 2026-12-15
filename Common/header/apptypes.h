@@ -175,6 +175,8 @@ typedef enum
 #define PARAMS_STORE_FAULT_WARNING_BIT  (uint32_t)(1 << 7)  // the QSPI flash failed (absent, wrong ID, write or verify error)
 #define ANA_I2C_WARNING_BIT             (uint32_t)(1 << 8)  // ANA board I2C was not OK (ANA_I2C_STATUS not 0); latched: only Reset clears it
 #define FW_UPDATE_WARNING_BIT           (uint32_t)(1 << 9)  // a firmware install failed (FW_UPDATE_ERROR); latched: only Reset clears it
+#define CRASH_RECORD_WARNING_BIT        (uint32_t)(1 << 10) // the last run ended in a crash (FW:CRASH, crash_record.h); latched: only Reset clears it
+#define MALLOC_FAILED_WARNING_BIT       (uint32_t)(1 << 11) // a pvPortMalloc() failed (sys-stats); latched: only Reset clears it
 
 // Power supply status bits
 #define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)

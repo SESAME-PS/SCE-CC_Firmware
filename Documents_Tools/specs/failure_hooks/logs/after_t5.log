@@ -1,0 +1,27 @@
+# T5 after: ERROR then CREATE, 2026-12-14T14:24:58+03:00
+
+--- Time since startup [s]: 		16.3957
+11 (1, 11, 1024)
+76 (1, 76, 10)
+77 (1, 77, 7)
+FW:CRASH 10
+#10 CM4 ERROR_HANDLER
+ up 18518 ms, task "[A] USB CLI", file  line 0
+ pc 0x081025D5 lr 0x00000000 xpsr 0x20000000 sp 0x30002AE8
+ cfsr 0x00000000 hfsr 0x00000000 mmfar 0xE000ED34 bfar 0xE000ED38
+ crashes before the copy 1, last ERROR_HANDLER at pc 0x081025D5
+
+
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Time since startup [s]: 		16.3957
+11 (1, 11, 1024)
+76 (1, 76, 11)
+77 (1, 77, 8)
+FW:CRASH 11
+#11 CM4 CREATE
+ up 21861 ms, task "[A] USB CLI", file main.c line 788
+ pc 0x081025FF lr 0x00000000 xpsr 0x20000000 sp 0x30002AF8
+ cfsr 0x00000000 hfsr 0x00000000 mmfar 0xE000ED34 bfar 0xE000ED38
+ crashes before the copy 1, last CREATE at pc 0x081025FF
+
+0x081025D5 = prvFaultTest

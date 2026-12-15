@@ -65,6 +65,7 @@
 #include "ad7606c_params.h"
 #include "ana_board.h"
 #include "ADC.h"
+#include "crash_record.h"
 
 #define CAL_WINDOWS             16u     /* ring passes averaged per measurement (16 x 500 rows) */
 #define CAL_SWITCH_MS           300u    /* ADC board task apply (100 ms) + first settling */
@@ -745,9 +746,6 @@ void task_app_adc_cal_create(void)
     if (xTaskCreate(prvAdcCalTask, ADC_CAL_TASK_NAME, ADC_CAL_TASK_STACK_SIZE, NULL,
                     ADC_CAL_TASK_PRIORITY, &xCreatedAdcCalTask) != pdPASS)
     {
-        while (1)
-        {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }

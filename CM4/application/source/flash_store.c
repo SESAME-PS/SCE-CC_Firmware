@@ -34,6 +34,8 @@
 #include "mx25l.h"
 #include "ab_record.h"
 #include "fw_image.h"
+#include "crash_log.h"
+#include "crash_record.h"
 
 #ifdef FLASH_STORE_CUT_TEST
 #include <stdio.h>
@@ -480,6 +482,8 @@ typedef enum
     FW_OP_READ,
     FW_OP_RECORD_WRITE,
     FW_OP_RECORD_READ,
+    FW_OP_CRASH_READ,           /* crash log record at ring index `offset` (crash_log.h) */
+    FW_OP_CRASH_CLEAR,          /* erase the crash log */
 #ifdef FW_STAGE_TEST
     FW_OP_READ_RAW,             /* test build: read any chip address (offset = address) */
 #endif
@@ -583,6 +587,13 @@ static void fw_do_request(void)
         case FW_OP_RECORD_READ:
             m_fw_req.result = fw_do_record_read((fw_record_t *)m_fw_req.dst);
             break;
+        case FW_OP_CRASH_READ:
+            m_fw_req.result = crash_log_read_index(m_fw_req.offset, (crash_record_t *)m_fw_req.dst) ?
+                              fw_store_OK : fw_store_EMPTY;
+            break;
+        case FW_OP_CRASH_CLEAR:
+            m_fw_req.result = crash_log_erase() ? fw_store_OK : fw_store_FLASH_ERROR;
+            break;
 #ifdef FW_STAGE_TEST
         case FW_OP_READ_RAW:
             m_fw_req.result = (mx25l_read(m_fw_req.offset, m_fw_req.dst, m_fw_req.len) == MX25L_OK) ?
@@ -645,6 +656,16 @@ fw_store_result_t flash_store_fw_record_write(const fw_record_t *record)
                (r == AB_ERR_VERIFY) ? fw_store_VERIFY_ERROR : fw_store_FLASH_ERROR;
     }
     return fw_request(FW_OP_RECORD_WRITE, 0u, record, NULL, sizeof(*record));
+}
+
+fw_store_result_t flash_store_crash_read(uint32_t index, crash_record_t *record)
+{
+    return fw_request(FW_OP_CRASH_READ, index, NULL, record, sizeof(*record));
+}
+
+fw_store_result_t flash_store_crash_clear(void)
+{
+    return fw_request(FW_OP_CRASH_CLEAR, 0u, NULL, NULL, 0u);
 }
 
 fw_store_result_t flash_store_fw_record_read(fw_record_t *record)
@@ -931,6 +952,10 @@ static void prvFlashStoreTask(void *pvParameters)
         flash_store_message_t   Received_message;
     } message;
 
+    // Crash records of the last run (SRAM4) into the QSPI crash log. Here, in
+    // this task, because only this task drives the QSPI (spec failure_hooks).
+    crash_log_boot_copy();
+
     for (;;)
     {
         // wait for a command message
@@ -990,10 +1015,7 @@ void task_app_flash_store_create(void)
     m_fw_done = xSemaphoreCreateBinary();
     if ((m_fw_lock == NULL) || (m_fw_done == NULL))
     {
-        while (1)
-        {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 #ifdef FLASH_STORE_CUT_TEST
     FreeRTOS_CLIRegisterCommand(&CutCommand);
@@ -1004,9 +1026,6 @@ void task_app_flash_store_create(void)
     if (xTaskCreate(prvFlashStoreTask, FLASH_STORE_TASK_NAME, FLASH_STORE_TASK_STACK_SIZE, NULL,
                     FLASH_STORE_TASK_PRIORITY, &xCreatedFlashStoreTask) != pdPASS)
     {
-        while (1)
-        {
-            ;
-        }
+        CREATE_FAILED();   /* fatal, with a crash record (spec failure_hooks, FH6) */
     }
 }
