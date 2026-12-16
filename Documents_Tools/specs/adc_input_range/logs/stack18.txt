@@ -1,0 +1,20 @@
+=== 2026-12-16 11:45:37 branch ana/adc-input-range
+boot:        [DS] TCP       	B	6	117	16	0.0             <1%
+read only: 1
+after reads: [DS] TCP       	B	6	105	16	0.1             <1%
+cmd 18: (0, 1)
+after cmd 18: [DS] TCP       	B	6	80	16	0.6             <1%
+=== 2026-12-16 11:46:01 search for the 35 words: same session, no reset
+par write AD7606_RANGE[6]=9: 4
+after int par write: [DS] TCP       	B	6	80	16	0.6             <1%
+after p2.py: [DS] TCP       	B	6	71	16	1.3             <1%
+load 0: 4
+after Load: [DS] TCP       	B	6	71	16	1.3             <1%
+=== 2026-12-16 11:46:47 branch ana/adc-input-range, 3 rounds
+boot:          [DS] TCP       	B	6	117	16	0.0             <1%
+commands 18: 39, not OK: 0
+after rounds:  [DS] TCP       	B	6	69	16	7.0             <1%
+=== 2026-12-16 11:49:00 master 9d480a9 (master headers), 3 rounds
+boot:          [DS] TCP       	B	6	117	16	0.0             <1%
+commands 18: 39, not OK: 0
+after rounds:  [DS] TCP       	B	6	82	16	6.0             <1%

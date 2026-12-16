@@ -1,0 +1,23 @@
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	85	5	1631.6          <1%
+IDLE           	R	0	51	12	1815301.2       66%
+Tmr Svc        	B	10	51	13	3355.7          <1%
+EMAC-task      	B	12	57	14	271305.2        9%
+[A] ANA Board  	B	2	55	7	2404.5          <1%
+[A] FW Update  	B	1	35	10	487.5           <1%
+IP-task        	B	11	57	1	524313.9        19%
+[A] LED1       	B	12	41	2	5.3             <1%
+[A] LED2       	B	12	41	3	4.4             <1%
+[DS] UDP       	B	6	55	17	11535.4         <1%
+[A] SDCard Logg	S	12	152	11	105.7           <1%
+[A] USB Info   	S	1	164	4	14.0            <1%
+[A] TCP DEBUG C	B	8	35	19	1.7             <1%
+[A] Log Dump   	B	2	73	18	562.9           <1%
+[A] ADC Cal    	B	3	48	8	134.9           <1%
+[DS] TCP       	B	6	35	16	103687.9        3%
+[A] Flash store	B	1	51	9	3078.9          <1%
+[A] TCP CLI    	B	5	154	15	17.7            <1%
+[A] Supervisor 	B	7	57	6	4520.5          <1%
+

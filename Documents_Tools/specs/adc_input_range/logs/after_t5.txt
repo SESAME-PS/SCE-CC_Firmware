@@ -1,0 +1,39 @@
+=== 2026-12-16 11:35:31 a_t5
+T5: each code on ADC7; source minus on AGND (J1 B17 to B18)
+code  0: reply=0 status=1 applied=0 ADC7_SE=1 settling=0x00 ADC[6]= +1.2404 V
+code  1: reply=0 status=1 applied=1 ADC7_SE=1 settling=0x00 ADC[6]= +1.6585 V
+code  2: reply=0 status=1 applied=2 ADC7_SE=1 settling=0x00 ADC[6]= +1.7268 V
+code  3: reply=0 status=1 applied=3 ADC7_SE=1 settling=0x00 ADC[6]= +1.9842 V
+code  4: reply=0 status=1 applied=4 ADC7_SE=1 settling=0x00 ADC[6]= +2.0100 V
+code  5: reply=0 status=1 applied=5 ADC7_SE=1 settling=0x00 ADC[6]= +1.2101 V
+code  6: reply=0 status=1 applied=6 ADC7_SE=1 settling=0x00 ADC[6]= +1.8652 V
+code  7: reply=0 status=1 applied=7 ADC7_SE=1 settling=0x00 ADC[6]= +1.9194 V
+code  8: reply=0 status=1 applied=8 ADC7_SE=0 settling=0x00 ADC[6]= -0.0158 V
+code  9: reply=0 status=1 applied=9 ADC7_SE=0 settling=0x00 ADC[6]= -0.0049 V
+code 10: reply=0 status=1 applied=10 ADC7_SE=0 settling=0x00 ADC[6]= -0.0303 V
+code 11: reply=0 status=1 applied=11 ADC7_SE=0 settling=0x00 ADC[6]= -0.0048 V
+restored code 9: reply=0 status=1; MACHINE_STATE=0 WARNINGS=0x100 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+NOTE: this run is not valid. ADC7 reads about 0 V in the differential codes (before the wiring change: 5.05 V): the source is not on ADC7+ (J1 B16). ANA_I2C_ERRORS 3 during the wiring change (WARNINGS bit 8). Asked the user to check the wiring.
+=== 2026-12-16 11:41:43 a_t5
+T5: each code on ADC7; source minus on AGND (J1 B17 to B18)
+code  0: reply=0 status=1 applied=0 ADC7_SE=1 settling=0x00 ADC[6]= +2.5010 V
+code  1: reply=0 status=1 applied=1 ADC7_SE=1 settling=0x00 ADC[6]= +5.0019 V
+code  2: reply=0 status=1 applied=2 ADC7_SE=1 settling=0x00 ADC[6]= +5.0440 V
+code  3: reply=0 status=1 applied=3 ADC7_SE=1 settling=0x00 ADC[6]= +5.0441 V
+code  4: reply=0 status=1 applied=4 ADC7_SE=1 settling=0x00 ADC[6]= +5.0441 V
+code  5: reply=0 status=1 applied=5 ADC7_SE=1 settling=0x00 ADC[6]= +5.0019 V
+code  6: reply=0 status=1 applied=6 ADC7_SE=1 settling=0x00 ADC[6]= +5.0147 V
+code  7: reply=0 status=1 applied=7 ADC7_SE=1 settling=0x00 ADC[6]= +5.0077 V
+code  8: reply=0 status=1 applied=8 ADC7_SE=0 settling=0x00 ADC[6]= +1.8770 V
+code  9: reply=0 status=1 applied=9 ADC7_SE=0 settling=0x00 ADC[6]= +2.2130 V
+code 10: reply=0 status=1 applied=10 ADC7_SE=0 settling=0x00 ADC[6]= +2.3058 V
+code 11: reply=0 status=1 applied=11 ADC7_SE=0 settling=0x00 ADC[6]= +2.4323 V
+restored code 9: reply=0 status=1; MACHINE_STATE=0 WARNINGS=0x100 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+NOTE: codes 0-7 of this run are valid (5.044 V in codes 2-4). Codes 8-11 read 1.88-2.43 V: ADC7- (J1 B17) is not driven in this wiring (the source minus is on AGND, B17 open). Codes 8-11 are measured again with the source as a floating differential input (B16 +, B17 -).
+=== 2026-12-16 11:43:14 a_t5
+T5: codes ['8', '9', '10', '11'] on ADC7 (codes 0-7: source minus on AGND, B17 to B18; codes 8-11: floating differential source, B16 +, B17 -)
+code  8: reply=0 status=1 applied=8 ADC7_SE=0 settling=0x00 ADC[6]= +5.0019 V
+code  9: reply=0 status=1 applied=9 ADC7_SE=0 settling=0x00 ADC[6]= +5.0474 V
+code 10: reply=0 status=1 applied=10 ADC7_SE=0 settling=0x00 ADC[6]= +5.0482 V
+code 11: reply=0 status=1 applied=11 ADC7_SE=0 settling=0x00 ADC[6]= +5.0489 V
+restored code 9: reply=0 status=1; MACHINE_STATE=0 WARNINGS=0x100 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9

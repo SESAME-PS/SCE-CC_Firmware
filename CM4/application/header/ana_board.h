@@ -2,8 +2,10 @@
  * ana_board.h
  *
  * SCE2_ANA18b analog board peripherals on I2C1, owned by CM4:
- *  - TCA9555 16-bit I/O expander driving the ADC/DAC control lines, set from
- *    the ANA_GPIO_OUTPUTS register.
+ *  - TCA9555 16-bit I/O expander driving the ADC/DAC control lines. Only the
+ *    firmware sets them (spec adc_input_range, IR2): the input switches follow
+ *    the AD7606C range codes, the calibration lines follow the calibration,
+ *    and the DAC lines stay low. ANA_GPIO_APPLIED shows the lines.
  *  - TMP117 temperature sensor, read periodically into ANA_TEMPERATURE.
  *
  * After the scheduler starts, the ANA board task is the only user of I2C1.
@@ -20,17 +22,28 @@
 #include <FreeRTOS.h>
 #include <task.h>
 
+#include "ad7606c_settings.h"
+
 /* 7-bit I2C addresses. */
 #define ANA_TCA9555_ADDRESS         0x20u
 /* TMP117 address is set by its ADD0 pin: GND 0x48, V+ 0x49, SDA 0x4A, SCL 0x4B. */
 #define ANA_TMP117_ADDRESS          0x48u
 
-/* ANA_GPIO_OUTPUTS bit map. Bits 0-7 are TCA9555 port 0, bits 8-15 port 1. */
-/* ADC_RST is the AD7606C's real RESET pin. Setting it - or pulsing it through
- * the register - wipes every chip register back to its power-on default, and
- * CM7 does not know it happened: the chip keeps converting at the default
- * ranges and oversampling instead of the configured ones. ana_board_init()
- * pulses it once at boot, before CM7 programs the chip. */
+/* Expander output bit map (ANA_GPIO_APPLIED). Bits 0-7 are TCA9555 port 0,
+ * bits 8-15 port 1. The lines go directly to the switch inputs (schematic
+ * SCE2-ANA18b v1.1, pages 2 and 4). The ADG1436 connects SxA when INx = 1 and
+ * SxB when INx = 0. Levels measured on the board (spec adc_input_range, T1):
+ *   ADCx_SE          1 = ADCx- leg of the ADC on AGND (single ended),
+ *                    0 = ADCx- input on the ADC (differential).
+ *   ADC_CAL          1 = all eight ADCx+ legs on the calibration line,
+ *                    0 = the ADCx+ inputs on the ADC.
+ *   ADC_CAL_2V5_GND  1 = calibration line at 0 V (AGND), 0 = at 2.5 V.
+ * At power-on the TCA9555 pins are inputs with pull-ups: all lines read 1
+ * until ana_board_init() runs (ADC held in reset).
+ * ADC_RST is the AD7606C's real RESET pin. Setting it wipes every chip
+ * register back to its power-on default, and CM7 does not know it happened.
+ * Only ana_board_init() (boot) and the power recovery (R8) pulse it, before
+ * CM7 programs the chip. */
 #define ANA_GPIO_ADC_RST            (1u << 0)
 #define ANA_GPIO_ADC1_SE            (1u << 1)
 #define ANA_GPIO_ADC2_SE            (1u << 2)
@@ -50,13 +63,33 @@
 
 #define ANA_GPIO_OUTPUTS_MASK       0xFFFFu
 
-/* Boot state: ADC out of reset, all eight channels single-ended, ADC_CAL set,
- * DAC control lines low. = 0x05FE */
-#define ANA_GPIO_OUTPUTS_DEFAULT    ( ANA_GPIO_ADC1_SE | ANA_GPIO_ADC2_SE | ANA_GPIO_ADC3_SE | \
-                                      ANA_GPIO_ADC4_SE | ANA_GPIO_ADC5_SE | ANA_GPIO_ADC6_SE | \
-                                      ANA_GPIO_ADC7_SE | ANA_GPIO_ADC8_SE | ANA_GPIO_ADC_CAL )
+/* SE bit of channel ch (0-7). */
+#define ANA_GPIO_ADC_SE(ch)         (ANA_GPIO_ADC1_SE << (ch))
+#define ANA_GPIO_ADC_SE_ALL         0x01FEu
 
-/* How often the task checks ANA_GPIO_OUTPUTS for a change, and how often it
+/* Boot state, before the range codes are known: ADC out of reset, all eight
+ * channels single ended, the inputs on the ADC (ADC_CAL clear), the idle
+ * calibration line at 0 V, DAC control lines low. = 0x03FE (IR5).
+ * Before spec adc_input_range the boot state set ADC_CAL (0x05FE): all
+ * channels measured the calibration line after each boot (F3). */
+#define ANA_GPIO_OUTPUTS_DEFAULT    ( ANA_GPIO_ADC_SE_ALL | ANA_GPIO_ADC_CAL_2V5_GND )
+
+/* After a switch change the channel reading is marked not valid
+ * (ADC_INPUT_SETTLING) for this time. Measured: a driven input settles
+ * within one sample (< 5 ms) after the expander write (spec adc_input_range). */
+#define ANA_INPUT_SETTLE_MS         100u
+
+/* Longest wait for the expander to apply a switch change before a range
+ * change (command 18) or a calibration step goes on. */
+#define ANA_SWITCH_TIMEOUT_MS       500u
+
+/* After a range request, while a channel waits for CM7 to apply its
+ * differential code before its switch can follow, the task polls at this
+ * period, for at most this time after the request. */
+#define ANA_SWITCH_FAST_POLL_MS         5u
+#define ANA_SWITCH_FAST_POLL_LIMIT_MS   1000u
+
+/* How often the task checks the outputs for a change, and how often it
  * reads the temperature. The TMP117 converts once a second by default
  * (8 averages), so reading faster than that returns the same value. */
 #define ANA_BOARD_POLL_PERIOD_MS        100u
@@ -80,6 +113,14 @@ typedef enum
                                                waits for machine state OFF or INTERLOCK */
     ana_i2c_status_dummy             = 0x7FFFFFFF
 } ana_i2c_status_t;
+
+/* Messages to the ANA board task. */
+typedef enum
+{
+    ana_board_message_NONE   = 0,
+    ana_board_message_UPDATE = 1,   /* the requested switch state changed: apply it now */
+    ana_board_message_dummy  = 0x7FFFFFFF
+} ana_board_message_t;
 
 extern TaskHandle_t xCreatedAnaBoardTask;
 
@@ -108,9 +149,34 @@ uint32_t ana_board_i2c_errors(void);
 uint32_t ana_board_i2c_recoveries(void);
 
 /*
- * Start the task that keeps the expander in step with ANA_GPIO_OUTPUTS and
- * reads the TMP117 into ANA_TEMPERATURE.
+ * Start the task that keeps the expander in step with the range codes and the
+ * calibration, and reads the TMP117 into ANA_TEMPERATURE.
  */
 void task_app_ana_board_create(void);
+
+/*
+ * The range codes that are about to go to the chip (command 18, the
+ * calibration, the boot). Rule of the task (IR3): the SE bit of a channel is
+ * 0 (differential) only if both the code in the chip (adc_range_applied) and
+ * the requested code are differential. Thus a change to single ended puts
+ * ADCx- on AGND before the chip changes, and a change to differential puts
+ * ADCx- on the input only after the chip changed. Call it before the request
+ * to CM7, then ana_board_wait_applied().
+ */
+void ana_board_request_ranges(const uint32_t range[AD7606C_CHANNELS]);
+
+/*
+ * Calibration source: on puts all ADCx+ legs on the calibration line and all
+ * ADCx- legs on AGND (IR4); gnd selects 0 V (true) or the 2.5 V reference.
+ * Off: the inputs and the switches from the range codes, the line at 0 V.
+ * Call ana_board_wait_applied() after it.
+ */
+void ana_board_set_calibration(bool on, bool gnd);
+
+/*
+ * Wait until the expander has the output state that the firmware requests
+ * now. Returns false after timeout_ms (I2C fault). From a task only.
+ */
+bool ana_board_wait_applied(uint32_t timeout_ms);
 
 #endif /* ANA_BOARD_H_ */

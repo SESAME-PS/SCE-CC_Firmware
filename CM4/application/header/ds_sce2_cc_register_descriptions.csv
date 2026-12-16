@@ -50,7 +50,8 @@ PARAMS_SETS_VALID,,RO,"Bitmask of parameter sets holding a valid stored copy (bi
 ANA_I2C_STATUS,,RO,"ANA board I2C1 state: 0 OK, 1 expander does not answer, 2 TMP117 does not answer, 3 bus stuck, 4 board power came back and the AD7606C setup waits for OFF or INTERLOCK."
 ANA_I2C_ERRORS,,RO,ANA board I2C transfers that failed since boot.
 ANA_I2C_RECOVERIES,,RO,ANA board I2C bus recoveries since boot (SCL pulses sent to free SDA).
-ANA_GPIO_APPLIED,,RO,"ANA_GPIO_OUTPUTS value that the expander has accepted. 0xFFFFFFFF while the expander does not answer."
+ANA_GPIO_APPLIED,,RO,"ADC (ANA18b) board TCA9555 outputs as the expander accepted them: 0 ADC_RST, 1-8 ADC1..8_SE (1 = single ended), 9 ADC_CAL_2V5_GND (1 = 0 V), 10 ADC_CAL (1 = calibration line on all inputs), 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Set only by the firmware; the SE bits follow AD7606_RANGE. Boots at 0x03FE. 0xFFFFFFFF while the expander does not answer."
+ADC_INPUT_SETTLING,,RO,"Bit per ADC channel: the reading is not valid. Set for 100 ms after an input switch change, and while the calibration line is on."
 FW_UPDATE_STATE,,RO,"Firmware update: 0 idle, 1 staged, 2 swapping, 3 install ready, 4 installed, 5 failed, 6 downloading, 7 installing, 8 rolled back."
 FW_UPDATE_PROGRESS,,RO,Bytes of the image staged in the QSPI (download) or copied into the inactive bank (install).
 FW_UPDATE_ERROR,,RO,"Last firmware update error (fw_error_t, fw_image.h), 0 = none."
@@ -72,6 +73,5 @@ OSCILLOSCOPE_TRIG_CHANNEL,,RW,ADC channel index used as the oscilloscope trigger
 OSCILLOSCOPE_TRIG_LEVEL,V,RW,Voltage threshold that arms the oscilloscope trigger.
 OSCILLOSCOPE_TRIG_DIR,,RW,Oscilloscope trigger edge direction (rising/falling).
 OSCILLOSCOPE_TRIG_POS,%,RW,Pre-trigger position within the capture buffer (0-100%).
-ANA_GPIO_OUTPUTS,,RW,"ADC (ANA18b) board TCA9555 outputs as a bitmask: 0 ADC_RST, 1-8 ADC1..8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Bit 0 resets the AD7606C and erases its configuration until the next boot."
 REGULATOR_ENABLE,,RW,"Voltage loop on CM7: 0 off (buck outputs off), 1 regulating. Boots at 0; REGULATOR_STATE shows what CM7 is doing."
 PARAMS_SET,,RW,"Parameter set (0-7) that Save Parameters and Load Parameters act on. Selecting changes nothing else; boots at PARAMS_SET_ACTIVE."

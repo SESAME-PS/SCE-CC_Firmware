@@ -76,7 +76,7 @@ typedef struct PACKED
      * see Common/header/ad7606c_settings.h for every value and limit. An
      * out-of-range value makes CM7 fall back to the compiled defaults and
      * report INVALID_SETTINGS. */
-    uint32_t        AD7606_RANGE[8];            /* 0-11, 3 = +/-10 V */
+    uint32_t        AD7606_RANGE[8];            /* 0-7 single ended, 8-11 differential: also sets the input switch; 3 = SE +/-10 V */
     uint32_t        AD7606_BANDWIDTH;           /* bit per channel, 1 = high */
     uint32_t        AD7606_OSR;                 /* 0-8, ratio 2^code */
     uint32_t        AD7606_OS_PAD;              /* 0-15 */

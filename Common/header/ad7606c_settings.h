@@ -22,9 +22,9 @@
  *                      voltage loop runs on.
  * RESET: the chip's RESET pin is ADC_RST on the ANA board's TCA9555, which
  * belongs to CM4 (I2C1). CM4 pulses it at boot before releasing CM7, so CM7
- * always programs the chip from a full reset. Any later reset - including a
- * write of ADC_RST through ANA_GPIO_OUTPUTS - silently returns every register
- * to its power-on default.
+ * always programs the chip from a full reset. Any later reset silently returns
+ * every register to its power-on default. Only the firmware drives ADC_RST
+ * (boot, ANA board power recovery); no register can write it.
  *
  * Likewise the INT_CRC_ERR_EN bit of DIGITAL_DIAG_ENABLE is rejected: once set,
  * the chip requires a CRC byte on every SPI frame, which neither the register
@@ -41,7 +41,12 @@
 /* Range codes (RANGE_CHx_CHy registers). Bipolar and unipolar are single
  * ended; the differential codes need the inputs wired differentially. Codes
  * 12-15 alias to +/-20 V differential in the chip and are rejected here so
- * that each range has exactly one code. */
+ * that each range has exactly one code.
+ *
+ * The code also selects the ANA board input switch of the channel (spec
+ * adc_input_range, IR1): codes 0-7 put ADCx- on AGND (ADCx_SE = 1), codes
+ * 8-11 put the ADCx- input on the ADC (ADCx_SE = 0). The ANA board task
+ * derives the switch from the code (ana_board.c); nothing else sets it. */
 #define AD7606C_RANGE_PM2V5         0u
 #define AD7606C_RANGE_PM5V          1u
 #define AD7606C_RANGE_PM6V25        2u
@@ -55,6 +60,14 @@
 #define AD7606C_RANGE_DIFF_PM12V5   10u
 #define AD7606C_RANGE_DIFF_PM20V    11u
 #define AD7606C_RANGE_MAX           11u
+#define AD7606C_RANGE_FIRST_DIFF    AD7606C_RANGE_DIFF_PM5V
+
+/* True for a differential range code (8-11): the channel needs ADCx- on its
+ * input, not on AGND. */
+static inline int ad7606c_range_is_differential(uint32_t code)
+{
+    return (code >= AD7606C_RANGE_FIRST_DIFF) && (code <= AD7606C_RANGE_MAX);
+}
 
 /* What the chip runs on after a reset in software mode, and therefore what CM7
  * reports as the applied range whenever configuring did not succeed. */

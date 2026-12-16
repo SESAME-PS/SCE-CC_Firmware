@@ -5,6 +5,7 @@
  */
 
 #include "ad7606c_params.h"
+#include "ana_board.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -67,6 +68,17 @@ bool ad7606c_request_configure(uint32_t *request)
 
     ad7606c_params_to_settings(&PARS, &settings);
     if (ad7606c_validate(&settings) != 0u)
+    {
+        return false;
+    }
+
+    // Input switches first (spec adc_input_range, IR3): a channel that goes to
+    // a single-ended code gets ADCx- on AGND before the chip changes. A
+    // channel that goes to a differential code stays on AGND until CM7 has
+    // applied the code; the ANA board task then switches it. If the expander
+    // does not apply it (I2C fault), the request is refused.
+    ana_board_request_ranges(settings.range);
+    if (!ana_board_wait_applied(ANA_SWITCH_TIMEOUT_MS))
     {
         return false;
     }

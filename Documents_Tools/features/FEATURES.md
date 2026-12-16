@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `4f951eb` + failure_hooks · **Date:** 2026-12-14
+**Firmware release:** master `9d480a9` + adc_input_range · **Date:** 2026-12-16
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -55,10 +55,19 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
   - the gain, offset and phase trims of each channel;
   - the diagnostics, the open-circuit detection and the over/under-voltage monitors.
 - One command programs the chip from the parameters. Another command restores the factory defaults.
+
+### Single-ended and differential inputs
+- Each channel has 12 input ranges: 8 single-ended ranges (±2.5 V to ±12.5 V, 0–5 V to 0–12.5 V) and 4 differential ranges (±5 V to ±20 V).
+- One parameter for each channel sets the range and the input mode together. The firmware sets the analog board input switch from it, so the range and the switch always agree.
+- The setting is kept in the parameter set and comes back at each boot.
+- A mode change uses a safe sequence: the channel never has a single-ended range with a signal on its minus input. The switch follows the chip within 6 ms.
+- The firmware marks each channel reading as not valid while its input changes (`ADC_INPUT_SETTLING`).
+- After each boot, the channels measure their inputs at once, in the mode of the stored set.
 - After a power loss of the analog board, the firmware programs the ADC again automatically.
 
 ### Calibration
 - Automatic ADC calibration against a reference voltage (`ADC_CAL_REFERENCE`), in the chip and in the firmware.
+- The calibration works in each range, single ended and differential. Each channel is calibrated in its own range. Example: a differential channel reads 5.047 V for a 5.048 V input after the calibration.
 - A gain and an offset for each channel (`ADC_GAIN`, `ADC_OFFSET`).
 - Configurable averaging of the live readings (`ADC_AVERAGE_SAMPLES`).
 

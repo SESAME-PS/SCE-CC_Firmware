@@ -22,6 +22,7 @@
 #include "dsRegisters.h"
 #include "adc_cal.h"
 #include "crash_record.h"
+#include "shared_data.h"
 
 /* TCA9555 command bytes. Writing two data bytes after an even command byte
  * fills the port 0 / port 1 pair in one transaction. */
@@ -71,10 +72,26 @@ static struct
     bool        i2c_fault;          /* the last attempt failed: rate-limited retries */
     bool        adc_setup_pending;  /* R8: board power came back, CM7 configure to send */
     uint16_t    outputs_applied;    /* what the expander accepted */
+    uint16_t    outputs_published;  /* the last known value in ANA_GPIO_APPLIED, for the settle marks */
     uint16_t    config;             /* the last read of the expander direction registers */
     uint32_t    temperature_tick;
     uint32_t    retry_tick;
 } m_task;
+
+/* What the other tasks request (command 18, the calibration). The task turns
+ * it into the expander outputs (ana_board_target()). */
+static volatile uint32_t m_requested_range[AD7606C_CHANNELS] =
+{
+    AD7606C_RANGE_RESET, AD7606C_RANGE_RESET, AD7606C_RANGE_RESET, AD7606C_RANGE_RESET,
+    AD7606C_RANGE_RESET, AD7606C_RANGE_RESET, AD7606C_RANGE_RESET, AD7606C_RANGE_RESET
+};
+static volatile bool m_cal_on  = false;
+static volatile bool m_cal_gnd = true;      /* idle calibration line at 0 V (IR5) */
+static volatile TickType_t m_request_tick;  /* when the last range request came */
+
+/* Per channel: the tick until which the reading is not valid after a switch
+ * change. Only the ANA board task uses it. */
+static TickType_t m_settle_until[AD7606C_CHANNELS];
 
 static void prvAnaBoardTask(void *pvParameters);
 
@@ -317,6 +334,144 @@ void task_app_ana_board_create(void)
 }
 
 /* ------------------------------------------------------------------------ */
+/* Requested outputs                                                         */
+
+/*
+ * The expander outputs that the firmware wants now (spec adc_input_range):
+ *  - A channel is differential (SE bit 0) only if the code in the chip and the
+ *    requested code are both differential (IR1, IR3). Between the two steps of
+ *    a mode change the channel is "differential code, ADCx- on AGND", which is
+ *    in the chip specification.
+ *  - All channels single ended during a calibration (IR4) and while the chip
+ *    waits for its setup after a board power loss (its codes are then at the
+ *    reset value, not at adc_range_applied).
+ *  - ADC_CAL and ADC_CAL_2V5_GND from the calibration; ADC_RST, the DAC and
+ *    the spare lines 0.
+ */
+static uint16_t ana_board_target(void)
+{
+    const bool force_se = m_cal_on || m_task.adc_setup_pending || adc_cal_is_running();
+    uint16_t outputs = 0u;
+
+    // One SE bit for each channel: single ended unless both codes are differential.
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        const bool differential = !force_se &&
+                                  ad7606c_range_is_differential(SHARED.adc_range_applied[ch]) &&
+                                  ad7606c_range_is_differential(m_requested_range[ch]);
+        if (!differential)
+        {
+            outputs |= (uint16_t)ANA_GPIO_ADC_SE(ch);
+        }
+    }
+
+    if (m_cal_on)
+    {
+        outputs |= (uint16_t)ANA_GPIO_ADC_CAL;
+    }
+    if (m_cal_gnd)
+    {
+        outputs |= (uint16_t)ANA_GPIO_ADC_CAL_2V5_GND;
+    }
+    return outputs;
+}
+
+/* Wake the task, so that it applies a new request at once and not at the
+ * next poll. Before the scheduler starts there is no task yet: it applies
+ * the request at its first pass. */
+static void ana_board_notify(void)
+{
+    if (xCreatedAnaBoardTask != NULL)
+    {
+        (void)xTaskNotify(xCreatedAnaBoardTask, (uint32_t)ana_board_message_UPDATE,
+                          eSetValueWithOverwrite);
+    }
+}
+
+void ana_board_request_ranges(const uint32_t range[AD7606C_CHANNELS])
+{
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        m_requested_range[ch] = range[ch];
+    }
+    m_request_tick = xTaskGetTickCount();
+    ana_board_notify();
+}
+
+/* Bit per channel: the requested code is differential, but ADCx- is still on
+ * AGND in `outputs`. Outside a calibration and a board setup, this is the
+ * time between the request and the switch (the chip code first, IR3), or a
+ * code that CM7 did not apply. The reading of such a channel is not valid. */
+static uint32_t ana_board_switch_pending(uint16_t outputs)
+{
+    uint32_t mask = 0u;
+
+    // Only the forced single-ended states are not a pending change.
+    if (m_cal_on || m_task.adc_setup_pending || adc_cal_is_running())
+    {
+        return 0u;
+    }
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        if (ad7606c_range_is_differential(m_requested_range[ch]) &&
+            ((outputs & ANA_GPIO_ADC_SE(ch)) != 0u))
+        {
+            mask |= (1u << ch);
+        }
+    }
+    return mask;
+}
+
+void ana_board_set_calibration(bool on, bool gnd)
+{
+    m_cal_gnd = gnd;
+    m_cal_on  = on;
+    ana_board_notify();
+}
+
+bool ana_board_wait_applied(uint32_t timeout_ms)
+{
+    const TickType_t start = xTaskGetTickCount();
+
+    // The task publishes what the expander accepted; compare it with what
+    // the firmware wants now.
+    while (!m_task.expander_ok || (m_task.outputs_applied != ana_board_target()))
+    {
+        if ((xTaskGetTickCount() - start) >= pdMS_TO_TICKS(timeout_ms))
+        {
+            return false;
+        }
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+    return true;
+}
+
+/* Mark the channels whose input changed between two applied output states.
+ * While the calibration line is on, no channel reads its input; a channel
+ * whose switch does not yet agree with its requested code is not valid
+ * either. Returns the ADC_INPUT_SETTLING bit mask. */
+static uint32_t ana_board_settling(uint16_t before, uint16_t after)
+{
+    const TickType_t now = xTaskGetTickCount();
+    const bool cal_changed = ((before ^ after) & ANA_GPIO_ADC_CAL) != 0u;
+    uint32_t mask = ana_board_switch_pending(after);
+
+    for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
+    {
+        // A switch change on this channel, or the calibration line on or off.
+        if (cal_changed || (((before ^ after) & ANA_GPIO_ADC_SE(ch)) != 0u))
+        {
+            m_settle_until[ch] = now + pdMS_TO_TICKS(ANA_INPUT_SETTLE_MS);
+        }
+        if (((after & ANA_GPIO_ADC_CAL) != 0u) || ((int32_t)(m_settle_until[ch] - now) > 0))
+        {
+            mask |= (1u << ch);
+        }
+    }
+    return mask;
+}
+
+/* ------------------------------------------------------------------------ */
 /* Task                                                                      */
 
 /*
@@ -364,6 +519,12 @@ static void ana_board_publish(uint32_t applied)
     REGS.byName.ANA_I2C_ERRORS     = m_errors;
     REGS.byName.ANA_I2C_RECOVERIES = m_recoveries;
     REGS.byName.ANA_GPIO_APPLIED   = applied;
+    // Settle marks only from known states: not while the expander does not answer.
+    if (applied != ANA_GPIO_APPLIED_NONE)
+    {
+        REGS.byName.ADC_INPUT_SETTLING = ana_board_settling(m_task.outputs_published, (uint16_t)applied);
+        m_task.outputs_published = (uint16_t)applied;
+    }
 
     // Set only, never clear: the status register shows the present state.
     if (m_status != (uint32_t)ana_i2c_status_OK)
@@ -386,13 +547,19 @@ static void prvAnaBoardTask(void *pvParameters)
     m_task.expander_ok      = false;
     m_task.tmp117_ok        = true;
     m_task.temperature_tick = temperature_every;
+    m_task.outputs_published = (uint16_t)ANA_GPIO_OUTPUTS_DEFAULT;
+
+    /* True when the last wait was a full poll period. Early passes (a request,
+     * or the fast poll while a switch change waits) do not count for the
+     * temperature and the retry periods. */
+    bool full_period = true;
 
     for (;;)
     {
-        /* Single 32-bit read; the datastream task is the only other writer. */
-        uint16_t outputs = (uint16_t)(REGS.byName.ANA_GPIO_OUTPUTS & ANA_GPIO_OUTPUTS_MASK);
+        /* What the firmware wants now: from the range codes and the calibration. */
+        uint16_t outputs = ana_board_target();
 
-        if (m_task.temperature_tick < temperature_every)
+        if (full_period && (m_task.temperature_tick < temperature_every))
         {
             m_task.temperature_tick++;
         }
@@ -402,7 +569,7 @@ static void prvAnaBoardTask(void *pvParameters)
         bool attempt = true;
         if (m_task.i2c_fault)
         {
-            attempt = (++m_task.retry_tick >= retry_every);
+            attempt = full_period && (++m_task.retry_tick >= retry_every);
         }
 
         if (attempt)
@@ -466,7 +633,7 @@ static void prvAnaBoardTask(void *pvParameters)
 
             // A failed device makes the next attempts rate-limited. A failed
             // TMP117 alone does not: it is read once a second only, and the
-            // expander must follow ANA_GPIO_OUTPUTS without delay.
+            // expander must follow the requested outputs without delay.
             const bool fault = m_task.bus_stuck || !m_task.expander_ok ||
                                (!m_task.tmp117_ok && !(ana_i2c_scl_high() && ana_i2c_sda_high()));
 
@@ -514,8 +681,24 @@ static void prvAnaBoardTask(void *pvParameters)
         }
         ana_board_publish(m_task.expander_ok ? (uint32_t)m_task.outputs_applied : ANA_GPIO_APPLIED_NONE);
 
-        /* Plain delay: INCLUDE_xTaskDelayUntil is off, and a little drift in a
-         * housekeeping poll does not matter. */
-        vTaskDelay(pdMS_TO_TICKS(ANA_BOARD_POLL_PERIOD_MS));
+        /* Wait for the poll period, or less if a request comes
+         * (ana_board_message_UPDATE). While a channel waits for CM7 to apply
+         * its differential code (IR3), poll fast so that the switch follows
+         * within a few milliseconds - but only for a short time after the
+         * request, so a code that CM7 refused does not keep the fast poll. */
+        TickType_t wait = pdMS_TO_TICKS(ANA_BOARD_POLL_PERIOD_MS);
+        if (m_task.expander_ok && !m_task.i2c_fault &&
+            (ana_board_switch_pending(m_task.outputs_applied) != 0u) &&
+            ((xTaskGetTickCount() - m_request_tick) < pdMS_TO_TICKS(ANA_SWITCH_FAST_POLL_LIMIT_MS)))
+        {
+            wait = pdMS_TO_TICKS(ANA_SWITCH_FAST_POLL_MS);
+        }
+        union {
+            uint32_t            xReceived_message;
+            ana_board_message_t Received_message;
+        } message;
+        const BaseType_t woken = xTaskNotifyWait(0xffffffffu, 0xffffffffu,
+                                                 &(message.xReceived_message), wait);
+        full_period = (woken == pdFALSE) && (wait == pdMS_TO_TICKS(ANA_BOARD_POLL_PERIOD_MS));
     }
 }

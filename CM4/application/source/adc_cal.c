@@ -21,12 +21,17 @@
  *   the first step and a short closed loop (N-1, N, N+1) picks the best.
  *
  * THE SOURCE
- *   ANA_GPIO_ADC_CAL routes all eight inputs to the calibration source and
+ *   ANA_GPIO_ADC_CAL routes all eight ADCx+ legs to the calibration source and
  *   ANA_GPIO_ADC_CAL_2V5_GND picks GND (set) or the reference (clear), whose
- *   value is the ADC_CAL_REFERENCE parameter. They are switched through the
- *   ANA_GPIO_OUTPUTS register, which the ADC board task applies within 100 ms.
- *   The run waits until ANA_GPIO_APPLIED shows the new value. If the expander
- *   does not accept it (I2C fault), the run stops with FAILED_I2C.
+ *   value is the ADC_CAL_REFERENCE parameter. The run asks the ANA board task
+ *   for them (ana_board_set_calibration()); with the source on, the task also
+ *   puts every ADCx- leg on AGND (spec adc_input_range, IR4), so a channel
+ *   with a differential code is calibrated in its own range. Before that
+ *   spec, the ADCx- leg of a differential channel stayed on its input and
+ *   its trims went to their limits (F8). The run waits until the expander has
+ *   applied the request. If it does not (I2C fault), the run stops with
+ *   FAILED_I2C. At the end the source is off: the inputs and the switches
+ *   follow the range codes again, and the idle line is at 0 V.
  *
  * THE FIRMWARE CORRECTION
  *   CM4 and CM7 both read  volts = (raw_volts - ADC_OFFSET) * ADC_GAIN,  from
@@ -45,8 +50,9 @@
  *   enters a measurement.
  *   After a configure pass, wait for the ring to hold only fresh samples. After
  *   switching the source, also wait for the inputs to stop moving
- *   (wait_settled): the board idles with the 2.5 V source selected, and a
- *   remnant of it still decaying when GND is measured would read as an offset.
+ *   (wait_settled): the inputs were on their own signals (or on the 2.5 V
+ *   source in the step before), and a remnant still decaying when GND is
+ *   measured would read as an offset.
  */
 
 #include "adc_cal.h"
@@ -71,7 +77,6 @@
 #define CAL_SWITCH_MS           300u    /* ADC board task apply (100 ms) + first settling */
 #define CAL_CONFIG_TIMEOUT_MS   1000u   /* for CM7 to handle one configure pass */
 #define CAL_APPLY_TIMEOUT_MS    500u    /* for the expander to accept a source switch */
-#define CAL_APPLY_POLL_MS       10u
 #define SETTLE_PERIOD_MS        50u     /* settling checks no closer than this */
 #define SETTLE_COUNTS           0.25f   /* a check agrees: no channel moved more than this */
 #define SETTLE_AGREEMENTS       2u      /* consecutive agreeing checks that mean settled */
@@ -89,7 +94,6 @@ static volatile bool m_running = false;
 static float    m_counts[AD7606C_CHANNELS];
 static int32_t  m_saved_offset[AD7606C_CHANNELS];
 static uint32_t m_saved_gain[AD7606C_CHANNELS];
-static uint32_t m_saved_ana;
 static bool     m_limited;
 
 /* ------------------------------------------------------------------------ */
@@ -160,23 +164,12 @@ static void wait_settled(void)
  */
 static bool select_source(bool on, bool gnd)
 {
-    uint32_t v = REGS.byName.ANA_GPIO_OUTPUTS;
-
-    // Change only the two calibration bits; the rest are the operator's.
-    v = on  ? (v | ANA_GPIO_ADC_CAL)         : (v & ~ANA_GPIO_ADC_CAL);
-    v = gnd ? (v | ANA_GPIO_ADC_CAL_2V5_GND) : (v & ~ANA_GPIO_ADC_CAL_2V5_GND);
-    REGS.byName.ANA_GPIO_OUTPUTS = v;
-
-    // The ANA board task publishes what the expander accepted. Until it
-    // equals the request, the inputs are not switched.
-    const TickType_t start = xTaskGetTickCount();
-    while (REGS.byName.ANA_GPIO_APPLIED != (v & ANA_GPIO_OUTPUTS_MASK))
+    // The ANA board task owns the lines; until the expander has the request,
+    // the inputs are not switched.
+    ana_board_set_calibration(on, gnd);
+    if (!ana_board_wait_applied(CAL_APPLY_TIMEOUT_MS))
     {
-        if ((xTaskGetTickCount() - start) >= pdMS_TO_TICKS(CAL_APPLY_TIMEOUT_MS))
-        {
-            return false;
-        }
-        vTaskDelay(pdMS_TO_TICKS(CAL_APPLY_POLL_MS));
+        return false;
     }
 
     vTaskDelay(pdMS_TO_TICKS(CAL_SWITCH_MS));
@@ -652,7 +645,6 @@ static void prvAdcCalTask(void *pvParameters)
 
         // Save what the run may change, so it can be put back afterwards.
         m_limited   = false;
-        m_saved_ana = REGS.byName.ANA_GPIO_OUTPUTS;
         for (uint32_t ch = 0; ch < AD7606C_CHANNELS; ch++)
         {
             m_saved_offset[ch] = PARS.byName.AD7606_OFFSET_TRIM[ch];
@@ -698,8 +690,10 @@ static void prvAdcCalTask(void *pvParameters)
             (void)apply();
         }
 
-        // The inputs back to what the operator had, calibration source off.
-        REGS.byName.ANA_GPIO_OUTPUTS = m_saved_ana;
+        // Calibration source off, idle line at 0 V: the inputs and the
+        // switches follow the range codes again (IR4). The task applies it
+        // even if this run failed on I2C; it does not wait here.
+        ana_board_set_calibration(false, true);
 
         set_status(result);
         m_running = false;

@@ -253,9 +253,9 @@ void dsInitializeRegisters(ds_registers_t * regList)
                                                          fw_update_boot_warnings() |
                                                          crash_log_boot_warnings();
 
-    // ADC board: expander outputs start at the state ana_board_init() drove at
-    // boot, and the temperature reads NaN until the TMP117 first answers.
-    regList->byName.ANA_GPIO_OUTPUTS                   = ANA_GPIO_OUTPUTS_DEFAULT;
+    // ADC board: the temperature reads NaN until the TMP117 first answers.
+    // The expander outputs have no register: the firmware sets them
+    // (spec adc_input_range); ANA_GPIO_APPLIED shows them.
     regList->byName.ANA_TEMPERATURE                    = NAN;
     // ANA board I2C: the boot result of ana_board_init(). Nothing is applied
     // until the task has configured the expander on its first pass.
@@ -263,6 +263,7 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.ANA_I2C_ERRORS                     = ana_board_i2c_errors();
     regList->byName.ANA_I2C_RECOVERIES                 = ana_board_i2c_recoveries();
     regList->byName.ANA_GPIO_APPLIED                   = ANA_GPIO_APPLIED_NONE;
+    regList->byName.ADC_INPUT_SETTLING                 = 0;
 
     // The voltage loop starts off; the operator turns it on.
     regList->byName.REGULATOR_ENABLE                   = 0;

@@ -37,8 +37,19 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
 | [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Draft | 2026-12-15 | — | — |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
+| [adc_input_range](adc_input_range/adc_input_range.md) | Closed | 2026-12-16 | 2026-12-16 (T6 open) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 
 ## Finished specs
+
+### adc_input_range — Closed 2026-12-16
+- **Brief:** `AD7606_RANGE` (codes 0–7 single ended, 8–11 differential) is the one source: the ANA board task sets each input switch from it, in a safe sequence. No register can write the ANA board lines (`ANA_GPIO_OUTPUTS` removed). New RO register `ADC_INPUT_SETTLING`. No new parameter.
+- **Benefits:**
+  - After each boot the channels measure their inputs (before: all 8 read the 2.50 V calibration line).
+  - The range and the switch always agree, and come back from the set at each boot. Example: a 5.05 V differential input in code 9 read 2.00 V with the switch on AGND; now 5.05 V.
+  - Calibration of a differential channel: DONE, ADC7 5.047 V for 5.048 V (before: DONE_LIMITS, trims at their limits, +5.4 %).
+  - The switch follows a range change within 6–9 ms, and the reading is marked not valid until it settles.
+  - Cost: CM4 code +592 B, RAM +76 B; the RO registers after `ANA_GPIO_APPLIED` and the RW registers before `REGULATOR_ENABLE` move up by 1.
+- **Open:** T6 (a mode change while the regulator runs) is machine_task MB6. The ADC calibration task stack is at the 25 % limit (48 of 192 words free). Once `[DS] TCP` showed 35 of 192 words free (18 %), not reproduced (69–82 in all repeat tests).
 
 ### failure_hooks — Closed 2026-12-15
 - **Brief:** asserts, stack overflow, the 4 CPU faults and `Error_Handler` on both cores, and failed create calls, run one fatal path: PWM outputs TA1/TA2 off, a 128 B record in SRAM4, then a reset (a halt with a debugger, or after 3 crashes with no copy). At boot the Flash store task copies the record to a QSPI log (newest 32–64). Malloc failures are counted and continue.

@@ -1,0 +1,27 @@
+=== 2026-12-16 10:57:22 a_t4
+T4 after, part 1: code 3 on ADC7, save into set 6, load it, reset
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+PARAMS_SET_ACTIVE=0 PARAMS_SETS_VALID=0xE7
+code 3: cmd 18 reply=0 after 0.005 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC7_SE=1 code=9 settling=1
+  0.018 s: ADC7_SE=1 code=3 settling=1
+  0.101 s: ADC7_SE=1 code=3 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0280 ADC_RANGE_APPLIED[6]=3
+  reading                          ADC[6]= +1.9545 V | all:  +0.000  +0.120  +0.000  +0.026  +0.003  -0.052  +1.954  +0.001
+save into set 6: PARAMS_STORE_STATUS=2
+load set 6:      PARAMS_STORE_STATUS=4
+now reset the board (command 255)
+=== 2026-12-16 10:57:46 a_t4after
+T4 after, part 2 (after the reset)
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0280 ADC_RANGE_APPLIED[6]=3
+PARAMS_SET_ACTIVE=6 AD7606_RANGE[6]=3
+reading                            ADC[6]= +2.0327 V | all:  +0.001  +0.119  +0.000  +0.026  +0.003  -0.206  +2.033  +0.001
+load the old active set 0 again: PARAMS_STORE_STATUS=4
+code 9: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.002 s: ADC7_SE=1 code=3 settling=1
+  0.008 s: ADC7_SE=0 code=3 settling=1
+  0.012 s: ADC7_SE=0 code=9 settling=1
+  0.105 s: ADC7_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+  reading                          ADC[6]= +5.0506 V | all:  +0.001  +0.119  +0.000  +0.026  +0.003  -0.218  +5.051  +0.001
+PARAMS_SET_ACTIVE=0

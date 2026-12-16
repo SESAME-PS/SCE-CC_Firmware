@@ -147,7 +147,8 @@ const DIG_OUT_BITS: &[(u8, &str)] = &[
     (16, "ADC cal"),
     (17, "ADC 3V/GND"),
 ];
-/// ANA_GPIO_OUTPUTS, the ADC (ANA18b) board's TCA9555 outputs (ana_board.h).
+/// ANA_GPIO_APPLIED, the ADC (ANA18b) board's TCA9555 outputs (ana_board.h).
+/// Only the firmware sets them; the SE bits follow AD7606_RANGE.
 const ANA_GPIO_BITS: &[(u8, &str)] = &[
     (0, "ADC reset"),
     (1, "ADC1 SE"),
@@ -164,8 +165,6 @@ const ANA_GPIO_BITS: &[(u8, &str)] = &[
     (12, "DAC TC/SB"),
     (13, "DAC M/Z"),
 ];
-const ANA_GPIO_ADC_CAL_2V5_GND: u32 = 1 << 9;
-const ANA_GPIO_ADC_CAL: u32 = 1 << 10;
 /// ADC_CONFIG_STATUS (ad7606c_status_t in ad7606c_settings.h).
 const ADC_CONFIG: &[(u32, &str, Role)] = &[
     (0, "NOT CONFIGURED", Role::Idle),
@@ -280,14 +279,14 @@ const PARAM_SET_BITS: &[(u8, &str)] = &[
 ];
 /// AD7606C range codes (RANGE_CHx_CHy registers).
 const ADC_RANGES: &[(u32, &str)] = &[
-    (0, "±2.5 V"),
-    (1, "±5 V"),
-    (2, "±6.25 V"),
-    (3, "±10 V"),
-    (4, "±12.5 V"),
-    (5, "0–5 V"),
-    (6, "0–10 V"),
-    (7, "0–12.5 V"),
+    (0, "SE ±2.5 V"),
+    (1, "SE ±5 V"),
+    (2, "SE ±6.25 V"),
+    (3, "SE ±10 V"),
+    (4, "SE ±12.5 V"),
+    (5, "SE 0–5 V"),
+    (6, "SE 0–10 V"),
+    (7, "SE 0–12.5 V"),
     (8, "Diff ±5 V"),
     (9, "Diff ±10 V"),
     (10, "Diff ±12.5 V"),
@@ -428,7 +427,6 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     dir.value_list = vl(&[(0, "Rising"), (1, "Falling")]);
     put("OSCILLOSCOPE_TRIG_DIR", dir);
     put("OSCILLOSCOPE_TRIG_POS", ranged(meta("%", "Pre-trigger position within the capture buffer."), Some(0.), Some(100.)));
-    put("ANA_GPIO_OUTPUTS", bits_meta("ADC (ANA18b) board TCA9555 outputs. Bit 10 engages ADC calibration; bit 9 picks its input, clear for 2.5 V, set for GND. Applied within 100 ms; boots at 0x05FE.", ANA_GPIO_BITS));
     put("ADC_CONFIG_STATUS", states_meta("Result of the last AD7606C configuration pass; BUSY while a requested reconfigure is in progress. DEFAULTS APPLIED means a parameter was out of range at boot.", ADC_CONFIG));
     put("ADC_CONFIG_DETAIL", meta("", "Chip register address a VERIFY FAILED or DEFAULTS APPLIED result refers to; 0 otherwise."));
     put("ADC_ID", meta("", "AD7606C ID register: device ID in bits 7–4 (3 = AD7606C-18), silicon revision in bits 3–0."));
@@ -453,7 +451,8 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("ANA_I2C_STATUS", states_meta("ADC (ANA18b) board I2C. EXPANDER: the TCA9555 does not answer (board absent or unpowered). TMP117: the sensor does not answer. BUS STUCK: SDA or SCL stays low after a recovery. ADC SETUP PENDING: board power came back; the AD7606C is programmed again at the next OFF or INTERLOCK. Retried once a second.", ANA_I2C));
     put("ANA_I2C_ERRORS", meta("", "ADC board I2C transfers that failed since boot."));
     put("ANA_I2C_RECOVERIES", meta("", "ADC board I2C bus recoveries since boot: SCL pulses sent to free a stuck SDA."));
-    put("ANA_GPIO_APPLIED", bits_meta("ANA_GPIO_OUTPUTS value the TCA9555 has accepted. 0xFFFFFFFF while it does not answer.", ANA_GPIO_BITS));
+    put("ANA_GPIO_APPLIED", bits_meta("ADC (ANA18b) board TCA9555 outputs, as the expander accepted them. Only the firmware sets them: ADCx SE (1 = single ended, ADCx− on AGND) follows the channel range; ADC cal (all inputs on the calibration line) and Cal input GND (1 = 0 V, 0 = 2.5 V) follow the ADC calibration. Boots at 0x03FE. 0xFFFFFFFF while the expander does not answer.", ANA_GPIO_BITS));
+    put("ADC_INPUT_SETTLING", bits_meta("ADC channels whose reading is not valid: for 100 ms after an input switch change, while the switch waits for a new differential range, and while the calibration line is on.", ADC_CH_BITS));
     put("FW_UPDATE_STATE", states_meta("Firmware update. STAGED: a checked image is in the QSPI and can be applied. DOWNLOADING: an image comes in on TCP port 2025. INSTALLING: the image is copied into the inactive flash bank. SWAPPING / INSTALL READY: the copy is checked; the bank swap is started or waits for OFF or INTERLOCK. INSTALLED: the new image runs. ROLLED BACK: the rollback swap was done. FAILED: the install failed and the old image runs.", FW_STATE));
     put("FW_UPDATE_PROGRESS", meta("B", "Bytes of the image staged in the QSPI during a download, or copied into the inactive bank during an install."));
     put("FW_UPDATE_ERROR", states_meta("Last firmware update error. BAD ...: the image or its header was refused; nothing was installed. TIMEOUT / CONNECTION LOST / REPLACED: the download stopped. QSPI / RECORD: a flash fault. BUSY: an install runs. NOT STAGED: apply without a checked image. FLASH / VERIFY: the copy into the inactive bank failed; the old image runs. STATE: apply or rollback outside OFF and INTERLOCK. NO ROLLBACK: the inactive bank has no known good image.", FW_ERROR));
@@ -522,7 +521,7 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("ADC_FREQ_DIVIDER", meta("", "ADC rate = PWM frequency / this. Applied at boot."));
     put("REGULATION_FREQ_DIVIDER", meta("", "Regulation rate = ADC rate / this. Applied at boot."));
     put("FEEDBACK_FILTER_DIVIDER", meta("", "Feedback anti-alias corner as a divisor of ADC_FREQUENCY (4–512); 0 = automatic. In force at once; read the applied corner in FEEDBACK_FILTER_FREQUENCY."));
-    let mut range = ranged(meta("", "AD7606C input range per channel. Applied by ADC configure."), Some(0.), Some(11.));
+    let mut range = ranged(meta("", "AD7606C input range per channel. SE ranges put ADCx− on AGND; Diff ranges put the ADCx− input on the ADC. The range and the input switch change together at ADC configure; the reading is not valid until ADC_INPUT_SETTLING clears."), Some(0.), Some(11.));
     range.value_list = vl(ADC_RANGES);
     put("AD7606_RANGE", range);
     put("AD7606_BANDWIDTH", ranged(bits_meta("AD7606C high analog bandwidth, bit per channel.", ADC_CH_BITS), Some(0.), Some(255.)));
@@ -686,12 +685,6 @@ fn dropdown(p: &Profile, name: &str, label: &str, options: &[(u32, &str)]) -> Wi
     w.options = vl(options);
     // Sent directly, as the operator asked; nothing in this Profile asks first.
     w.confirm = false;
-    w
-}
-/// A dropdown that changes only the `mask` bits of a bitmask register.
-fn bit_dropdown(p: &Profile, name: &str, label: &str, mask: u32, options: &[(u32, &str)]) -> Widget {
-    let mut w = dropdown(p, name, label, options);
-    w.bit_mask = mask;
     w
 }
 fn table(p: &Profile, space: Space, label: &str, rows: &[(&str, &str)], width: f32) -> Block {
@@ -1086,15 +1079,14 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
         column(
             vec![
                 matrix_block(matrix(p, "DIG_OUTPUTS", "Digital outputs", 32, Role::Accent), hw),
-                matrix_block(matrix(p, "ANA_GPIO_OUTPUTS", "ADC board outputs", 16, Role::Accent), hw),
+                matrix_block(matrix(p, "ANA_GPIO_APPLIED", "ADC board lines", 16, Role::Accent), hw),
                 table(
                     p,
                     Space::Register,
                     "",
                     &[
                         ("DIG_OUTPUTS", "Digital outputs"),
-                        ("ANA_GPIO_OUTPUTS", "ADC board outputs"),
-                        ("ANA_GPIO_APPLIED", "ADC board applied"),
+                        ("ANA_GPIO_APPLIED", "ADC board lines"),
                         ("DAC_SETPOINT[0]", "DAC 0 setpoint"),
                         ("DAC_SETPOINT[1]", "DAC 1 setpoint"),
                         ("DAC_SETPOINT[2]", "DAC 2 setpoint"),
@@ -1115,20 +1107,13 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
         "Analog",
         table(p, Space::Register, "", &analog_rows, qw),
     );
-    // ADC (ANA18b) board: calibration switch and input, and its temperature.
+    // ADC (ANA18b) board: which inputs settle, and its temperature and I2C state.
     let qhalf = span(qw, 2, 1, GAP);
     let adc_board = group(
         "ADC board",
         column(
             vec![
-                Block::fit(
-                    bit_dropdown(p, "ANA_GPIO_OUTPUTS", "Calibration", ANA_GPIO_ADC_CAL, &[(0, "Off · measuring"), (1, "On · calibrating")]),
-                    qw,
-                ),
-                Block::fit(
-                    bit_dropdown(p, "ANA_GPIO_OUTPUTS", "Calibration input", ANA_GPIO_ADC_CAL_2V5_GND, &[(0, "2.5 V"), (1, "GND")]),
-                    qw,
-                ),
+                matrix_block(matrix(p, "ADC_INPUT_SETTLING", "Input settling", 8, Role::Warn), qw),
                 row(
                     vec![
                         Block::fit(readout(p, "ANA_TEMPERATURE", "Board temperature", 1), qhalf),
@@ -1749,8 +1734,8 @@ const HEX: &[&str] = &[
     "DIG_INPUTS",
     "DIG_OUTPUTS",
     "INTERLOCKS_MASK",
-    "ANA_GPIO_OUTPUTS",
     "ANA_GPIO_APPLIED",
+    "ADC_INPUT_SETTLING",
     "FW_STAGED_VERSION",
     "FW_OTHER_VERSION",
     "ADC_ID",

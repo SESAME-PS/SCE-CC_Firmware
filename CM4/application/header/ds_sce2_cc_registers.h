@@ -110,9 +110,17 @@ typedef struct PACKED
     uint32_t        ANA_I2C_ERRORS;
     /** ANA board I2C bus recoveries since boot (SCL pulses sent to free SDA). */
     uint32_t        ANA_I2C_RECOVERIES;
-    /** ANA_GPIO_OUTPUTS value that the expander has accepted.
-     *  0xFFFFFFFF while the expander does not answer. */
+    /** ADC (ANA18b) board TCA9555 outputs, as the expander accepted them.
+     *  Bits 0-7 port 0, bits 8-15 port 1: 0 ADC_RST, 1-8 ADC1..ADC8_SE
+     *  (1 = single ended), 9 ADC_CAL_2V5_GND (1 = 0 V), 10 ADC_CAL (1 = the
+     *  calibration line on all inputs), 11 DAC_RST, 12 DAC_TC_SB, 13 DAC_M_Z,
+     *  14-15 spare. Only the firmware sets them: the SE bits follow the range
+     *  codes (AD7606_RANGE). Boots at 0x03FE. 0xFFFFFFFF while the expander
+     *  does not answer. */
     uint32_t        ANA_GPIO_APPLIED;
+    /** Bit per ADC channel: the reading is not valid. Set for 100 ms after a
+     *  change of the input switch, and while the calibration line is on. */
+    uint32_t        ADC_INPUT_SETTLING;
     /** Firmware update state (fw_state_t in fw_image.h): 0 idle, 1 staged,
      *  2 swapping, 3 install ready, 4 installed, 5 failed, 6 downloading,
      *  7 installing, 8 rolled back. */
@@ -154,13 +162,6 @@ typedef struct PACKED
     float           OSCILLOSCOPE_TRIG_LEVEL;    /* V */
     uint32_t        OSCILLOSCOPE_TRIG_DIR;
     uint32_t        OSCILLOSCOPE_TRIG_POS;    /* % */
-    /** ADC (ANA18b) board TCA9555 outputs, bits 0-7 port 0, bits 8-15 port 1:
-     *  0 ADC_RST, 1-8 ADC1..ADC8_SE, 9 ADC_CAL_2V5_GND, 10 ADC_CAL, 11 DAC_RST,
-     *  12 DAC_TC_SB, 13 DAC_M_Z, 14-15 spare. Applied within 100 ms of a write.
-     *  Bit 0 is the AD7606C's real reset: setting it erases the chip's
-     *  configuration (ranges, oversampling, calibration) until the next boot.
-     *  Boots at 0x05FE; see ana_board.h. */
-    uint32_t        ANA_GPIO_OUTPUTS;
     /** Voltage loop on CM7: 0 = off (buck outputs off), 1 = regulating.
      *  Boots at 0. CM7 follows it within 10 ms; REGULATOR_STATE shows what
      *  CM7 is actually doing. */
@@ -170,6 +171,6 @@ typedef struct PACKED
     uint32_t        PARAMS_SET;
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    78
+#define DS_REGISTERS_READ_ONLY_COUNT    79
 
 #endif /* DS_REGISTER_NAMES_H_ */

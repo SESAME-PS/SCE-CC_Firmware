@@ -1,0 +1,73 @@
+=== 2026-12-16 10:55:21 a_t3
+T3 after: the switch follows the code; no register sets the switch
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+code 3: cmd 18 reply=0 after 0.005 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC7_SE=1 code=9 settling=1
+  0.014 s: ADC7_SE=1 code=3 settling=1
+  0.102 s: ADC7_SE=1 code=3 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0280 ADC_RANGE_APPLIED[6]=3
+  reading                          ADC[6]= +1.9106 V | all:  +0.001  +0.142  +0.000  +0.030  +0.003  -0.076  +1.911  +0.001
+code 9: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.003 s: ADC7_SE=1 code=3 settling=0
+  0.013 s: ADC7_SE=1 code=9 settling=0
+  0.101 s: ADC7_SE=1 code=9 settling=1
+  0.103 s: ADC7_SE=0 code=9 settling=1
+  0.202 s: ADC7_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+  reading                          ADC[6]= +5.0504 V | all:  +0.001  +0.140  +0.000  +0.030  +0.003  -0.072  +5.050  +0.001
+code 0: cmd 18 reply=0 after 0.006 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC7_SE=1 code=9 settling=1
+  0.018 s: ADC7_SE=1 code=0 settling=1
+  0.102 s: ADC7_SE=1 code=0 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0280 ADC_RANGE_APPLIED[6]=0
+  reading                          ADC[6]= +1.3448 V | all:  +0.001  +0.139  +0.000  +0.030  +0.003  -0.071  +1.345  +0.001
+code 11: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.002 s: ADC7_SE=1 code=0 settling=0
+  0.006 s: ADC7_SE=1 code=11 settling=0
+  0.102 s: ADC7_SE=1 code=11 settling=1
+  0.104 s: ADC7_SE=0 code=11 settling=1
+  0.203 s: ADC7_SE=0 code=11 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=11
+  reading                          ADC[6]= +5.0523 V | all:  +0.001  +0.137  +0.000  +0.029  +0.003  -0.068  +5.052  +0.001
+code 9: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.003 s: ADC7_SE=0 code=11 settling=0
+  0.009 s: ADC7_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+  reading                          ADC[6]= +5.0506 V | all:  +0.001  +0.136  +0.000  +0.029  +0.003  -0.067  +5.051  +0.001
+write ANA_GPIO_APPLIED=0x0280: status -5, register now 0x0200 (was 0x0200)
+--- second run: after the fix of the settle mark and the fast poll ---
+=== 2026-12-16 10:56:51 a_t3
+T3 after: the switch follows the code; no register sets the switch
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+code 3: cmd 18 reply=0 after 0.005 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC7_SE=1 code=9 settling=1
+  0.015 s: ADC7_SE=1 code=3 settling=1
+  0.101 s: ADC7_SE=1 code=3 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0280 ADC_RANGE_APPLIED[6]=3
+  reading                          ADC[6]= +1.9062 V | all:  +0.001  +0.123  +0.000  +0.027  +0.003  -0.244  +1.906  +0.001
+code 9: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.003 s: ADC7_SE=1 code=3 settling=1
+  0.009 s: ADC7_SE=0 code=3 settling=1
+  0.013 s: ADC7_SE=0 code=9 settling=1
+  0.107 s: ADC7_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+  reading                          ADC[6]= +5.0506 V | all:  +0.001  +0.122  +0.000  +0.027  +0.003  -0.229  +5.051  +0.001
+code 0: cmd 18 reply=0 after 0.005 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC7_SE=1 code=9 settling=1
+  0.011 s: ADC7_SE=1 code=0 settling=1
+  0.102 s: ADC7_SE=1 code=0 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0280 ADC_RANGE_APPLIED[6]=0
+  reading                          ADC[6]= +1.3119 V | all:  +0.001  +0.122  +0.000  +0.027  +0.003  -0.287  +1.312  +0.001
+code 11: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.002 s: ADC7_SE=1 code=0 settling=1
+  0.008 s: ADC7_SE=0 code=0 settling=1
+  0.010 s: ADC7_SE=0 code=11 settling=1
+  0.106 s: ADC7_SE=0 code=11 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=11
+  reading                          ADC[6]= +5.0523 V | all:  +0.001  +0.122  +0.000  +0.027  +0.003  -0.239  +5.052  +0.001
+code 9: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.002 s: ADC7_SE=0 code=11 settling=0
+  0.011 s: ADC7_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[6]=9
+  reading                          ADC[6]= +5.0507 V | all:  +0.001  +0.121  +0.000  +0.027  +0.003  -0.250  +5.051  +0.001
+write ANA_GPIO_APPLIED=0x0280: status -5, register now 0x0200 (was 0x0200)

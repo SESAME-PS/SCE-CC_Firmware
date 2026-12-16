@@ -1,0 +1,27 @@
+=== 2026-12-16 09:59:52 t3
+T3 mismatch on ADC[6]
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ANA_GPIO_OUTPUTS=0x05FE ANA_GPIO_APPLIED=0x05FE ADC_RANGE_APPLIED[6]=9
+code 9 (+-10 V diff) with ADC7_SE=1 (minus on AGND): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=9, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +1.8688 V | all:  +1.946  +1.939  +1.940  +1.940  +1.951  +1.903  +1.869  +1.945
+code 3 (+-10 V SE) with ADC7_SE=0 (minus on the input): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=3, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +1.8950 V | all:  +1.946  +1.939  +1.940  +1.940  +1.951  +1.903  +1.895  +1.945
+reference: code 9 with ADC7_SE=0 (agree): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=9, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +1.9469 V | all:  +1.946  +1.939  +1.940  +1.940  +1.950  +1.903  +1.947  +1.944
+reference: code 3 with ADC7_SE=1 (agree): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=3, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +1.8986 V | all:  +1.946  +1.939  +1.940  +1.940  +1.950  +1.902  +1.899  +1.945
+restored AD7606_RANGE[6]=9 (cmd 18 reply 0, status 1), ANA_GPIO_OUTPUTS=0x05FE
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ANA_GPIO_OUTPUTS=0x05FE ANA_GPIO_APPLIED=0x05FE ADC_RANGE_APPLIED[6]=9
+NOTE: the run above is not valid: the script did not clear ADC7_SE in the SE=0 cases (fixed).
+=== 2026-12-16 10:00:21 t3
+T3 mismatch on ADC[6]
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ANA_GPIO_OUTPUTS=0x05FE ANA_GPIO_APPLIED=0x05FE ADC_RANGE_APPLIED[6]=9
+code 9 (+-10 V diff) with ADC7_SE=1 (minus on AGND): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=9, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +2.0036 V | all:  +1.946  +1.939  +1.940  +1.940  +1.950  +1.903  +2.004  +1.945
+code 3 (+-10 V SE) with ADC7_SE=0 (minus on the input): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=3, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +5.0477 V | all:  +1.946  +1.939  +1.940  +1.940  +1.950  +1.904  +5.048  +1.945
+reference: code 9 with ADC7_SE=0 (agree): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=9, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +5.0508 V | all:  +1.946  +1.939  +1.940  +1.940  +1.950  +1.904  +5.051  +1.945
+reference: code 3 with ADC7_SE=1 (agree): par write st=4, cmd 18 reply=0, ADC_CONFIG_STATUS=1, ADC_RANGE_APPLIED=3, WARNINGS 0x0 -> 0x0
+  reading                          ADC[6]= +1.8809 V | all:  +1.946  +1.939  +1.940  +1.940  +1.950  +1.905  +1.881  +1.945
+restored AD7606_RANGE[6]=9 (cmd 18 reply 0, status 1), ANA_GPIO_OUTPUTS=0x05FE
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ANA_GPIO_OUTPUTS=0x05FE ANA_GPIO_APPLIED=0x05FE ADC_RANGE_APPLIED[6]=9

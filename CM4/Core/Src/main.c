@@ -532,6 +532,9 @@ int main(void)
       ad7606c_settings_t adc_settings;
       ad7606c_params_to_settings(&PARS, &adc_settings);
       SHARED.adc_settings = adc_settings;
+      // The input switches follow these codes: a differential channel goes to
+      // its ADCx- input only after CM7 has programmed its code (IR3).
+      ana_board_request_ranges(adc_settings.range);
   }
 
   shared_data_publish_ready();
@@ -557,7 +560,7 @@ int main(void)
 
   task_app_supervisor_create();
 
-  // ANA board: I/O expander from ANA_GPIO_OUTPUTS, TMP117 into ANA_TEMPERATURE
+  // ANA board: I/O expander from the range codes and the calibration, TMP117 into ANA_TEMPERATURE
   task_app_ana_board_create();
 
   // AD7606C calibration, started by system command 10
