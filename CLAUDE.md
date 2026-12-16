@@ -39,7 +39,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 ### Rules for a spec session
 1. Work on one spec only, on your own branch `<area>/<task>` in your own worktree, from the latest master.
    **Plan first:** before you change a file, present a plan to the user and get the user's approval. Do this for each spec and for each later change of the plan (user rule, 2026-12-07).
-2. Change only the files that your brief permits. Do not touch the files of another active session.
+2. Change only the files that your brief permits, and only in your own worktree, never in the main checkout. Commit only on your own branch, never on `master`.
 3. Confirm each finding with a test before the fix. Run the same test after the fix. Record both results in the spec.
 4. Keep the scripts and `logs/` in the spec folder. Update the spec tracker.
 5. Ask the user before your commit. Make one commit for the finished spec, on your branch (O2).
@@ -51,7 +51,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 10. After a merge to master, rebase your branch when the orchestrator tells you.
 
 ### Rules for the orchestrator
-1. At most **2** active spec sessions (O1). Two sessions never change the same files at the same time. One session at a time holds each shared file (`application_config.h`, `FreeRTOSIPConfig.h`, the `.ioc`, the linker scripts).
+1. At most **2** active spec sessions (O1). No file is locked, because each session works in its own worktree (user rule, 2026-12-15). Before a merge, rebase the branch onto master and repair the conflicts that remain. Tell the other sessions which files changed, also the files that many specs change (`application_config.h`, `FreeRTOSIPConfig.h`, the `.ioc`, the linker scripts).
 2. Give the rig to one session at a time.
 3. Before a merge, check: the targets and their before/after results; the full diff (no test switches on, no debug code, no files outside the brief); a clean CM7 and CM4 build with no new warnings; the regression lists in `Documents_Tools/specs/REGRESSION.md` for the changed areas (O5); the spec, its logs, the tracker, and the memory map if the layout changed; the commit text.
 4. Merge: rebase onto master, run the tests again if master changed, fast-forward only. Push only when the user says "push" (O4).
