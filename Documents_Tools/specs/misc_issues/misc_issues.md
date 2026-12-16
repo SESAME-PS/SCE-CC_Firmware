@@ -15,6 +15,9 @@ How to use this spec:
 |---|---|---|---|---|
 | M1 | 2026-12-15 | AXI SRAM loses the last CM7 write at a reset | failure_hooks F-D | Open |
 | M2 | 2026-12-15 | CubeIDE `clean` does not delete the CM4 application objects | failure_hooks F-E | Open |
+| M3 | 2026-12-16 | `[DS] TCP` stack went down to 18 % free one time | adc_input_range | Open |
+| M4 | 2026-12-16 | `[A] ADC Cal` stack is at the 25 % limit | adc_input_range | Open |
+| M5 | 2026-12-16 | ANA board I2C errors during wiring changes | adc_input_range | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -30,3 +33,24 @@ How to use this spec:
 - **Risk:** a warning count from a "clean" build is not the real count, and an old object can stay in a build after a header change.
 - **Proposed action:** `build.sh clean` (in `Done/task_stack_sizing`) also deletes `CM4/Release_Combined/application/**/*.o` and `*.d`. Make one build script for all specs in `Documents_Tools/` (for example `Documents_Tools/build.sh`), and record the new warning baseline.
 - **Test:** `build.sh clean`, then count the `.o` files in `CM4/Release_Combined/application/source` (confirms if they are not 0), and the warnings. After the action: 0 objects after clean; the full count of warnings.
+
+### M3 – `[DS] TCP` stack went down to 18 % free one time
+
+- **Facts:** after the adc_input_range T5 runs and a wiring change, `task-stats` showed `[DS] TCP` with 35 of 192 words free (18 %). All repeat tests gave 69–82 words free. Command 18 over the datastream was not in `stackrun.py` before; it uses 13 words more than on master (69 against 82 words free). Source: `Done/adc_input_range/logs/stack18.txt`.
+- **Risk:** the task can be near the 25 % limit, or below it, in a sequence that no test covers.
+- **Proposed action:** add command 18, the parameter Load and the calibration commands over the datastream to `stackrun.py`. Find the sequence that gives the low value. Then set the stack size from the measured value.
+- **Test:** `stackrun.py` with the new steps, the N5 stress test and a DSHub connection. Confirms if a value below 48 words free occurs. After the action: at least 25 % free in all steps.
+
+### M4 – `[A] ADC Cal` stack is at the 25 % limit
+
+- **Facts:** after adc_input_range, a calibration run (commands 10 and 11) leaves 48 of 192 words free (25.0 %). Before the spec: 51 words. Source: `Done/adc_input_range/logs/b3_stackrun.csv`, step T3e.
+- **Risk:** a small change in the calibration path can take the task below 25 %.
+- **Proposed action:** increase the stack to 208 words (or 224), and update the heap diagram (`heap_section.py`).
+- **Test:** calibration commands 10 and 11, then `task-stats`. Confirms 48 words free. After the action: more than 25 % free.
+
+### M5 – ANA board I2C errors during wiring changes
+
+- **Facts:** during the adc_input_range wiring changes on the ADC inputs, `ANA_I2C_ERRORS` increased by 3, on master and on the branch. The task recovered each time.
+- **Risk:** probably none, if the cause is a disturbance from the wiring. Not known if a disturbance in operation can cause the same errors.
+- **Proposed action:** find the cause: the cable, the ground connection or the bus speed. Record the result. Change nothing if the cause is the wiring work only.
+- **Test:** connect and disconnect a source on an ADC input 20 times, with the board powered. Read `ANA_I2C_ERRORS` before and after.

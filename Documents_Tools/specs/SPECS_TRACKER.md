@@ -37,7 +37,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
 | [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Draft | 2026-12-15 | — | — |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
-| [adc_input_range](adc_input_range/adc_input_range.md) | Closed | 2026-12-16 | 2026-12-16 (T6 open) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
+| [adc_input_range](Done/adc_input_range/adc_input_range.md) | Closed | 2026-12-16 | 2026-12-16 (T6 open) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 
 ## Finished specs
 

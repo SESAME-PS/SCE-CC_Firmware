@@ -5,7 +5,7 @@
 # (ADC_CONFIGURE). At the end ADC7 is at its old code again.
 # Appends to logs/stack18.txt.
 cd "$(dirname "$0")"
-CON=../Done/task_stack_sizing/con.py
+CON=../task_stack_sizing/con.py
 L=logs/stack18.txt
 N=${2:-3}
 python3 -c "import t_range as t; d=t.Ds('10.1.22.208'); d.command(255)" 2>/dev/null
