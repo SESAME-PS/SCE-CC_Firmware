@@ -1,0 +1,7 @@
+# master 72847f3, ST-LINK flash, no power cycle
+# clk7.sh 2026-12-17T13:51:35+03:00
+RCC: CR=0x3F07C025 CFGR=0x0000401B D1CFGR=0x00000048 D2CFGR=0x00000440 PLLCKSELR=0x01905052 PLL1DIVR=0x010102BF
+real clocks: SYSCLK source PLL1 480.0 MHz, CM7 core 480.0 MHz, HCLK (D2) 240.0 MHz, PCLK1 120.0 MHz, TIM5 clock 240.0 MHz
+CM7 variables: SystemCoreClock 64.0 MHz, SystemD2Clock 64.0 MHz
+TIM5: PSC=63 ARR=999 -> counter 3.7500 MHz, tick 0.2667 ms (rate 3.7500)
+T2 -> FAIL (CM7 variables = real clocks, TIM5 counter 1 MHz)

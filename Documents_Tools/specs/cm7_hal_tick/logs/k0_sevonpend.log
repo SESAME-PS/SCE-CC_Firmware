@@ -1,0 +1,4 @@
+# K0 addition: why the CM7 STOP wait ends early. CM7 over SWD (hot plug, no halt), fix build, 2026-12-17T14:36:25+03:00
+SCB_SCR (0xE000ED10) = 0x00000010
+NVIC_ISPR0 (0xE000E200) = 0x50000000
+NVIC_ISER0 (0xE000E100) = 0x00001880

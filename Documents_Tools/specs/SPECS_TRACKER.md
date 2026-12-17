@@ -35,11 +35,20 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
 | [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 passed in machine_task, 2026-12-17) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
-| [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Draft | 2026-12-15 | — | — |
+| [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 
 ## Finished specs
+
+### cm7_hal_tick — Done 2026-12-17
+- **Brief:** the CM7 HAL tick ran 3.75 times too fast. Cause: CM7 left its STOP wait early (`SEVONPEND` and the CM4 TIM4 interrupt) and ran `HAL_Init()` before CM4 set the PLL. Fix: CM7 waits for the HSEM 0 flag.
+- **Benefits:**
+  - CM7/CM4 tick ratio 3.7507 → 1.0001; TIM5 prescaler 63 → 239; `SystemCoreClock` / `SystemD2Clock` 64 / 64 → 480 / 240 MHz.
+  - Each CM7 delay and time-out has its real value: the housekeeping runs at 100 Hz (before 375 Hz), the shared-data fault net is 10 s (before 2.7 s).
+  - The CM7 crash uptime is in ms (T4: 26.15 s at about 26.3 s real; before: 3.75 × too large).
+  - CM7 no longer writes `RCC->CFGR` (HRTIM clock select) at the same time as the CM4 clock set-up.
+  - New regression check B6 (`cm7tick.sh`).
 
 ### adc_sdram_storage — Done 2026-12-17
 - **Brief:** store every ADC reading (48 kHz, 8 channels) in a 4.0 s ring in the external SDRAM, through MDMA, with a header for each 250-reading block.
@@ -202,7 +211,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 
 ## Draft specs
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
-- **cm7_hal_tick:** the CM7 HAL tick runs 3.75 times too fast, so CM7 delays and HAL time-outs are too short.
 - **misc_issues:** an open list of small issues, M1–M9 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.

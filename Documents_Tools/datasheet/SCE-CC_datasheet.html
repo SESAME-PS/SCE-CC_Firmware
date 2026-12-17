@@ -487,7 +487,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
 </section>
 
 <section id="safety">
-  <h2>Safety: the firmware sets, only the operator clears<small>An interlock stops the loop in the same 10 ms supervisor cycle. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
+  <h2>Safety: the firmware sets, only the operator clears<small>An interlock stops the loop within 20 ms: the supervisor sets the stop in its 10 ms cycle, and CM7 applies it at its 10 ms housekeeping. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Interlocks (<code>INTERLOCKS</code>, 8)</h3>

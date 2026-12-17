@@ -12,6 +12,7 @@ Board 10.1.22.208, host 10.1.22.101. The shared tools are in `Documents_Tools/sc
 | B3 | USB console: `sys-stats`, `task-stats` (`scripts/con.py`). For a spec that changes a task, its stack, or a code path of a task: the worst-case run `test_scripts/stackrun.py run` from a fresh boot, then N5 (`stackrun.py read N5`, `stackrun.py table`) | no error counters above 0 after the boot; each task stack has at least 25 % free; `Minimum Free MSP` at least 25 % |
 | B4 | Test switches in `application_config.h` (for example `NI_TEST`, `FAULT_TEST`) and `STACK_OVERFLOW_TEST` in `ds_app_config.h` | all off (0) |
 | B5 | After the boot: `FW:CRASH` and the registers `WARNINGS`, `CRASH_COUNT` | no new crash record; WARNINGS bits 10 (crash) and 11 (malloc) clear |
+| B6 | CM7 HAL tick: `specs/cm7_hal_tick/cm7tick.sh 120` (CM7 and CM4 `uwTick` over SWD, no halt) | ratio CM7/CM4 1.000 ± 0.001 |
 
 ## Network (FreeRTOS+TCP, the driver, the TCP and UDP servers, the datastream library)
 Scripts: `test_scripts/tcpsrv_test.py`, `test_scripts/tcptest.py`, `test_scripts/netstress.py`.

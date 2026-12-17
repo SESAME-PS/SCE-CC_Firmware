@@ -1,0 +1,16 @@
+# T4: fix + FAULT_TEST 1 test build, after a power cycle, 2026-12-17T14:17:43+03:00
+## before: FW:CRASH had 9 records (all CM4, from earlier tests)
+## sys-stats, then FAULT:TEST HARDFAULT7 at once (host 14:17:43.734671601)
+--- Network TX: frames 4, time-outs 0, failures 0, longest wait 0 ms
+--- Time since startup [s]: 		26.2576
+## after the restart (host 14:18:06)
+FW:CRASH
+crash log: 10 records
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#3 CM4 HARDFAULT up=34.504s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#4 CM4 ASSERT up=3377.132s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+## FW:CRASH, all records (host 14:18:13)
+crash log: 10 records
+#10 CM7 MEMMANAGE up=26.154s pc=0x00001688 lr=0x0000168F cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+--- Time since startup [s]: 		30.7117

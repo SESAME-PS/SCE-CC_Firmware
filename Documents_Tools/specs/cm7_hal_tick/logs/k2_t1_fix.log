@@ -1,0 +1,8 @@
+# fix (CT1 = HSEM wait)
+# cm7tick.sh 2026-12-17T14:12:16+03:00 interval 120 s, uwTick CM7 0x20000888, CM4 0x300007c8
+CM7 DHCSR=0x01010000
+start: CM7 uwTick=21802 ms, CM4 uwTick=22917 ms
+end:   CM7 uwTick=143009 ms, CM4 uwTick=144109 ms
+CM7 uwTick: +121207 ms in 121.19 s of host time: rate 1.0001
+CM4 uwTick: +121192 ms in 121.19 s of host time: rate 1.0000
+T1 ratio CM7/CM4 = 1.0001 -> PASS (1.000 +/- 0.001)

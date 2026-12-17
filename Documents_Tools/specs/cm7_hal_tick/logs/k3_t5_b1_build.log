@@ -1,0 +1,13 @@
+# B1 full build (all *.o deleted), 2026-12-17T14:18:33+03:00
+## master 72847f3
+CM7 built, warnings: 2 
+CM4 built, warnings: 40 
+   text	   data	    bss	    dec	    hex	filename
+  36012	    184	  24072	  60268	   eb6c	CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 229452	    848	 262844	 493144	  78658	CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+## fix (cm7/hal-tick)
+CM7 built, warnings: 2 
+CM4 built, warnings: 40 
+   text	   data	    bss	    dec	    hex	filename
+  36044	    184	  24072	  60300	   eb8c	CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 229484	    848	 262844	 493176	  78678	CM4/Release_Combined/SCE-CC_Firmware_CM4.elf

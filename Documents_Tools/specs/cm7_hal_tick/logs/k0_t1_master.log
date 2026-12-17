@@ -1,0 +1,8 @@
+# master 72847f3
+# cm7tick.sh 2026-12-17T13:51:49+03:00 interval 120 s, uwTick CM7 0x20000888, CM4 0x300007c8
+CM7 DHCSR=0x01010000
+start: CM7 uwTick=115870 ms, CM4 uwTick=32011 ms
+end:   CM7 uwTick=570442 ms, CM4 uwTick=153207 ms
+CM7 uwTick: +454572 ms in 121.21 s of host time: rate 3.7504
+CM4 uwTick: +121196 ms in 121.20 s of host time: rate 1.0000
+T1 ratio CM7/CM4 = 3.7507 -> FAIL (1.000 +/- 0.001)

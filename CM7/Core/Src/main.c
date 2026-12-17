@@ -137,6 +137,14 @@ int main(void)
   HAL_PWREx_ClearPendingEvent();
   HAL_PWREx_EnterSTOPMode(PWR_MAINREGULATOR_ON, PWR_STOPENTRY_WFE, PWR_D1_DOMAIN);
 
+  // The STOP wait above can end before CM4 releases HSEM 0 (spec cm7_hal_tick, K0).
+  // Stay here until the release. CM4 sets the clocks before it releases HSEM 0, so
+  // HAL_Init() below reads the real clocks and the TIM5 tick is 1 ms.
+  while (__HAL_HSEM_GET_FLAG(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_0)) == 0U)
+  {
+    __NOP();
+  }
+
   /* Clear HSEM flag */
   __HAL_HSEM_CLEAR_FLAG(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_0));
   /* Deactivate HSEM notification for Cortex-M4*/

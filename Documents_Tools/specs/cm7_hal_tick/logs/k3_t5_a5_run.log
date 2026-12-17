@@ -1,0 +1,30 @@
+# A5 fix build, setpoint 2.0 V (current, active set 0), 2026-12-17T14:26:44+03:00
+ADC:STORE
+state RUNNING  live_count 17597255  live_pos 254
+blocks written 70388  dropped 0  mdma errors 0  write_slot 500
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 60 us, max 60 us
+
+## start: ctl sys:2 sys:3
+ctl (5, 0, 0)
+sys:2 (0, 2, 0)
+sys:3 (0, 3, 0)
+ADC:STORE
+state RUNNING  live_count 46629094  live_pos 93
+blocks written 186516  dropped 0  mdma errors 0  write_slot 660
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 60 us, max 142 us
+
+## stop: ctl sys:2 sys:1
+ctl (5, 0, 0)
+sys:2 (0, 2, 0)
+sys:1 (0, 1, 0)
+1 (1, 1, 0)
+3 (1, 3, 0)
+8 (1, 8, 0)
+11 (1, 11, 0)
+77 (1, 77, 10)
+crash log: 10 records
+# end 2026-12-17T14:36:56+03:00
