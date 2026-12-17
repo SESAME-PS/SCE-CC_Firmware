@@ -58,6 +58,9 @@ button.copy:focus-visible{outline:2px solid var(--acc)}
 .pkt div:first-child{background:var(--acc);color:#fff}
 .pkt small{display:block;color:#aeb2b8;font-size:12px}
 .pkt div:first-child small{color:#ffe0d1}
+.legend{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:12.5px;line-height:1.7;color:var(--dim);display:grid;grid-template-columns:max-content 1fr;column-gap:12px}
+.legend dt{font-family:"Geist Mono",ui-monospace,monospace;font-weight:600;color:var(--ink)}
+.legend dd{margin:0}
 .bytes{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font:12px "Geist Mono",monospace;color:var(--dim);text-align:center}
 .svgbox svg{width:100%;height:auto;display:block}
 .svgbox text{font-family:Geist,sans-serif}
@@ -72,12 +75,12 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">2df7854</span> · 2026-12-17</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">c02a5a1</span> · 2026-12-17</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
   <div class="diagram" role="img" aria-label="Block diagram: the operator talks to the Cortex-M4 over Ethernet and USB; the M4 shares data with the M7; the M7 drives the HRTIM PWM outputs and reads the 8-channel ADC; the ADC readings go into a 4-second SDRAM ring; parameters and crash records are in QSPI flash.">
-  <svg viewBox="0 0 1200 380" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 1200 395" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa0a8"/></marker>
     <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker></defs>
     <g font-size="15" fill="#eceef0">
@@ -114,7 +117,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <text x="470" y="282" text-anchor="middle" font-size="13" fill="#8d929a">registers · parameters · interlocks</text>
       <!-- QSPI -->
       <rect x="338" y="296" width="264" height="34" rx="5" fill="#1b1d20" stroke="#4a4f56"/>
-      <text x="470" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">QSPI: 8 parameter sets · crash log · FW image</text>
+      <text x="470" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">QSPI: 8 sets · crash log · FW image</text>
       <!-- shared -->
       <line x1="622" y1="150" x2="718" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="670" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">shared</text>
@@ -134,20 +137,22 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <text x="845" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">SDRAM: 4.0 s ADC ring</text>
       <line x1="845" y1="256" x2="845" y2="294" stroke="#9aa0a8" stroke-width="2" marker-end="url(#ar)"/>
       <!-- hardware -->
-      <line x1="972" y1="184" x2="1040" y2="184" stroke="#ff4f00" stroke-width="3" marker-end="url(#ao)"/>
+      <line x1="952" y1="184" x2="1040" y2="184" stroke="#ff4f00" stroke-width="3" marker-end="url(#ao)"/>
       <rect x="1042" y="150" width="140" height="70" rx="8" fill="#24272b" stroke="#ff4f00"/>
       <text x="1112" y="176" text-anchor="middle" font-weight="700">Buck stage</text>
       <text x="1112" y="196" text-anchor="middle" font-size="12" fill="#c7cad0">TA1 PC6 · TA2 PC7</text>
       <text x="1112" y="212" text-anchor="middle" font-size="12" fill="#8d929a">TA2 = inverse of TA1</text>
-      <line x1="1040" y1="120" x2="972" y2="120" stroke="#9aa0a8" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="1040" y1="120" x2="952" y2="120" stroke="#9aa0a8" stroke-width="2" marker-end="url(#ar)"/>
       <rect x="1042" y="60" width="140" height="70" rx="8" fill="#24272b" stroke="#4a4f56"/>
       <text x="1112" y="86" text-anchor="middle" font-weight="700">AD7606C-18</text>
       <text x="1112" y="106" text-anchor="middle" font-size="12" fill="#c7cad0">8 ch · 18 bit · 48 kHz</text>
       <text x="1112" y="122" text-anchor="middle" font-size="12" fill="#8d929a">CONVST TB2 PA8</text>
       <rect x="1042" y="250" width="140" height="70" rx="8" fill="#24272b" stroke="#4a4f56"/>
-      <text x="1112" y="276" text-anchor="middle" font-weight="700">ANA board</text>
-      <text x="1112" y="296" text-anchor="middle" font-size="12" fill="#c7cad0">input switches · TMP117</text>
-      <text x="1112" y="312" text-anchor="middle" font-size="12" fill="#8d929a">I2C, from the M4</text>
+      <text x="1112" y="280" text-anchor="middle" font-weight="700">ANA board</text>
+      <text x="1112" y="302" text-anchor="middle" font-size="12" fill="#c7cad0">input switches · TMP117</text>
+      <!-- I2C link: from the bottom of the M4 box, under the M7, to the ANA board -->
+      <path d="M470 342V362H1112V322" fill="none" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="790" y="382" text-anchor="middle" font-size="13" fill="#c7cad0">I2C to the ANA board</text>
     </g>
   </svg>
   </div>
@@ -191,11 +196,11 @@ SYS:COM 2
 SYS:COM 3
 REG:R 1 i
 SYS:COM 1</pre>
-      <h3>Example: datastream (Python, <code>dsreg.py</code>)</h3>
+      <h3>The same steps: datastream (Python, <code>dsreg.py</code>)</h3>
       <div class="copyrow"><button class="copy" data-for="ex2">Copy</button></div>
-<pre id="ex2">python3 dsreg.py ctl sys:2 sys:3
-python3 dsreg.py r:1 r:3
+<pre id="ex2">python3 dsreg.py ctl w:79=0x3F800000 sys:2 sys:3 r:1
 python3 dsreg.py ctl sys:1</pre>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends raw 32-bit words: <code>0x3F800000</code> is the float 1.0. Each run opens a new connection, so each line takes control again (<code>ctl</code>). The script is in <code>Documents_Tools/specs/Done/failure_hooks/</code>.</p>
       <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Do not send an empty line on the USB console: it can stop the console (open item F-F).</p>
     </div>
   </div>
@@ -204,37 +209,40 @@ python3 dsreg.py ctl sys:1</pre>
 <section id="states">
   <h2>Four machine states, one rule table<small>Each command goes through the same rule table (<code>m_rules[]</code> in <code>machine.c</code>). A command that the state does not permit gives <code>SYS_COMMAND_ERROR</code>. No command can stop the controller.</small></h2>
   <div class="card svgbox" role="img" aria-label="State diagram: OFF to STANDBY with command 2; STANDBY to ON with command 3; ON to STANDBY with command 2; STANDBY and ON to OFF with command 1; any state to INTERLOCK on an interlock or command 4; INTERLOCK to OFF with command 5, the operator Reset.">
-  <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
-    <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-    <marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker></defs>
-    <g fill="none" stroke="currentColor" stroke-width="2" font-size="15">
-      <rect x="40" y="60" width="170" height="80" rx="40"/>
-      <rect x="415" y="60" width="170" height="80" rx="40"/>
-      <rect x="790" y="60" width="170" height="80" rx="40" fill="#ff4f00" stroke="#ff4f00"/>
-      <rect x="415" y="210" width="170" height="70" rx="35" stroke="#ff4f00" stroke-dasharray="6 4"/>
-      <path d="M212 88H413" marker-end="url(#sa)"/>
-      <path d="M413 116H212" marker-end="url(#sa)"/>
-      <path d="M587 88H788" marker-end="url(#sa)"/>
-      <path d="M788 116H587" marker-end="url(#sa)"/>
-      <path d="M875 58C875 10 125 10 125 58" marker-end="url(#sa)"/>
-      <path d="M415 245H125V142" stroke="#ff4f00" marker-end="url(#sr)"/>
-      <path d="M875 142V245H587" stroke="#ff4f00" marker-end="url(#sr)"/>
-      <path d="M500 142V208" stroke="#ff4f00" marker-end="url(#sr)"/>
-    </g>
-    <g fill="currentColor" font-size="15" text-anchor="middle">
-      <text x="125" y="98" font-weight="700" font-size="18">OFF</text><text x="125" y="120" font-size="13">loop off · boot state</text>
-      <text x="500" y="98" font-weight="700" font-size="18">STANDBY</text><text x="500" y="120" font-size="13">ready · loop off</text>
-      <text x="875" y="98" font-weight="700" font-size="18" fill="#fff">ON</text><text x="875" y="120" font-size="13" fill="#fff">voltage loop runs</text>
-      <text x="500" y="243" font-weight="700" font-size="18" fill="#ff4f00">INTERLOCK</text><text x="500" y="264" font-size="13">loop off · latched</text>
-      <text x="312" y="80" font-size="13">2 · no interlock, no cal</text>
-      <text x="312" y="134" font-size="13">1</text>
-      <text x="687" y="80" font-size="13">3</text>
-      <text x="687" y="134" font-size="13">2</text>
-      <text x="500" y="28" font-size="13">1 · from ON</text>
-      <text x="270" y="238" font-size="13" fill="#ff4f00">5 · Reset, interlock gone</text>
-      <text x="740" y="238" font-size="13" fill="#ff4f00">interlock or 4, from any state</text>
-    </g>
-  </svg>
+  <svg viewBox="0 0 1000 305" xmlns="http://www.w3.org/2000/svg">
+     <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+     <marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker></defs>
+     <g fill="none" stroke="currentColor" stroke-width="2" font-size="15">
+       <rect x="40" y="60" width="170" height="80" rx="40"/>
+       <rect x="415" y="60" width="170" height="80" rx="40"/>
+       <rect x="790" y="60" width="170" height="80" rx="40" fill="#ff4f00" stroke="#ff4f00"/>
+       <rect x="415" y="215" width="170" height="70" rx="35" stroke="#ff4f00" stroke-dasharray="6 4"/>
+       <path d="M212 88H413" marker-end="url(#sa)"/>
+       <path d="M413 116H212" marker-end="url(#sa)"/>
+       <path d="M587 88H788" marker-end="url(#sa)"/>
+       <path d="M788 116H587" marker-end="url(#sa)"/>
+       <path d="M875 58V32H125V58" marker-end="url(#sa)"/>
+       <path d="M150 142V234H413" stroke="#ff4f00" marker-end="url(#sr)"/>
+       <path d="M500 142V213" stroke="#ff4f00" marker-end="url(#sr)"/>
+       <path d="M875 142V250H587" stroke="#ff4f00" marker-end="url(#sr)"/>
+       <path d="M415 268H100V142" stroke="#ff4f00" marker-end="url(#sr)"/>
+     </g>
+     <g fill="currentColor" font-size="15" text-anchor="middle">
+       <text x="125" y="98" font-weight="700" font-size="18">OFF</text><text x="125" y="120" font-size="13">loop off · boot state</text>
+       <text x="500" y="98" font-weight="700" font-size="18">STANDBY</text><text x="500" y="120" font-size="13">ready · loop off</text>
+       <text x="875" y="98" font-weight="700" font-size="18" fill="#fff">ON</text><text x="875" y="120" font-size="13" fill="#fff">voltage loop runs</text>
+       <text x="500" y="248" font-weight="700" font-size="18" fill="#ff4f00">INTERLOCK</text><text x="500" y="269" font-size="13">loop off · latched</text>
+       <text x="312" y="78" font-size="13">2 · no interlock, no cal</text>
+       <text x="312" y="134" font-size="13">1</text>
+       <text x="687" y="78" font-size="13">3</text>
+       <text x="687" y="134" font-size="13">2</text>
+       <text x="500" y="22" font-size="13">1 · from ON</text>
+       <text x="282" y="226" font-size="13" fill="#ff4f00">interlock or 4</text>
+       <text x="510" y="183" font-size="13" fill="#ff4f00" text-anchor="start">interlock or 4</text>
+       <text x="731" y="242" font-size="13" fill="#ff4f00">interlock or 4</text>
+       <text x="258" y="288" font-size="13" fill="#ff4f00">5 · Reset, interlock gone</text>
+     </g>
+   </svg>
   </div>
   <div class="grid2" style="margin-top:20px">
     <div class="card">
@@ -308,6 +316,13 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td><code>STATE:GENERAL</code></td><td>The machine status as one hex number</td></tr>
         <tr><td><code>ADC:R ch</code></td><td>Read one ADC channel</td></tr>
       </tbody></table>
+      <dl class="legend" aria-label="Legend of the command arguments">
+        <dt>n</dt><dd>System command number (see "System commands")</dd>
+        <dt>a</dt><dd>Address: the register number or the parameter word number</dd>
+        <dt>v</dt><dd>Value to write, for example 5 or 1.0</dd>
+        <dt>i|f</dt><dd>Type: i = integer, f = float. Type one of the two.</dd>
+        <dt>ch</dt><dd>ADC channel number, 0 to 7</dd>
+      </dl>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Diagnostics and maintenance</h3>
@@ -497,7 +512,32 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
 
 <section id="update">
   <h2>Firmware update over Ethernet<small>About 25 s from the start of the download to the new firmware. The new image goes into the flash bank that does not run, so a power cut at any step leaves a bootable image.</small></h2>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="margin-top:0">Prepare the update image (<code>make_image.py</code>)</h3>
+    <p style="margin:0 0 12px;font-size:14px;color:var(--dim)">The update tool sends a <code>.fwu</code> file: a 64-byte header, then the combined CM4 + CM7 binary. The build does not make this file. Run <code>make_image.py</code> after each build that you want to send.</p>
+    <ol class="steps">
+      <li><div><b>Set the version.</b> Change <code>DS_FIRMWARE_VERSION</code> in <code>CM4/application/header/ds_app_config.h</code> (now <code>0x0010</code>, version 0.1). The firmware does not refuse an older version, so the version is for the operator only.</div></li>
+      <li><div><b>Build.</b> Build CM7, then CM4, in the configuration <code>Release_Combined</code>. The CM4 binary holds the code of both cores.</div></li>
+      <li><div><b>Make the image.</b> Run the first command below. The script writes <code>SCE-CC_Firmware.fwu</code> next to the binary.</div></li>
+      <li><div><b>Check the image.</b> Run the second command. It makes the same checks as the firmware.</div></li>
+    </ol>
+    <div class="copyrow"><button class="copy" data-for="ex5">Copy</button></div>
+<pre id="ex5">cd Documents_Tools/fw_update
+python3 make_image.py ../../CM4/Release_Combined/SCE-CC_Firmware_CM4.bin
+python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pre>
+    <p style="margin:8px 0 12px;font-size:14px;color:var(--dim)">Output of the check: <code>OK: version 0x0010, 822628 bytes, CRC 0x5EF5743B, git c02a5a1c</code>. Use <code>-o FILE</code> to give another output file.</p>
+    <table class="stack"><thead><tr><th>Header field</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Magic · header version</td><td><code>SCFW</code> · 1</td></tr>
+      <tr><td>Board ID</td><td><code>0x5CE2CC01</code>: an image for another board is refused</td></tr>
+      <tr><td>Firmware version</td><td><code>DS_FIRMWARE_VERSION</code> of the build</td></tr>
+      <tr><td>Load address · length</td><td><code>0x08100000</code> · at most 896 KB</td></tr>
+      <tr><td>Payload CRC-32 · header CRC-32</td><td>Checked by the script and by the firmware</td></tr>
+      <tr><td>Build time · git hash</td><td>For the operator: <code>make_image.py --check</code> shows the git hash. The firmware does not use them.</td></tr>
+    </tbody></table>
+    <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">The script also checks that the binary starts with a CM4 vector table. It reads all the constants from <code>Common/header/fw_image.h</code>, so the script and the firmware always agree.</p>
+  </div>
   <div class="card">
+    <h3 style="margin-top:0">Send and install the image (<code>fw_update.py</code>)</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px">
       <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>1 · Download</b><br><span style="font-size:14px;color:#aeb2b8">TCP 2025 → QSPI, CRC-32 checked</span></div>
       <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>2 · Staged</b><br><span style="font-size:14px;color:#aeb2b8">nothing installed yet</span></div>
@@ -505,9 +545,10 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <div style="background:var(--acc);color:#fff;padding:12px;border-radius:6px"><b>4 · Installed</b><br><span style="font-size:14px">restart on the new image</span></div>
     </div>
     <div class="copyrow"><button class="copy" data-for="ex4">Copy</button></div>
-<pre id="ex4">python3 fw_update.py 10.1.22.208 image.fwu            # send and stage
-python3 fw_update.py 10.1.22.208 image.fwu --apply    # send and install
-python3 fw_update.py 10.1.22.208 --rollback           # back to the other bank</pre>
+<pre id="ex4">cd Documents_Tools/fw_update
+python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu            # send and stage
+python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu --apply    # send and install
+python3 fw_update.py 10.1.22.208 --rollback                                                # back to the other bank</pre>
     <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Install and rollback need the machine in OFF or INTERLOCK and the interface in control. Read <code>FW:STATUS</code> or <code>FW_UPDATE_STATE</code> (70).</p>
   </div>
 </section>
@@ -529,7 +570,7 @@ python3 fw_update.py 10.1.22.208 --rollback           # back to the other bank</
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">2df7854</span> · 2026-12-17. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">c02a5a1</span> · 2026-12-17. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

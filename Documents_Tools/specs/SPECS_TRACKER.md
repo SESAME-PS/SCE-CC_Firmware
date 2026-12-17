@@ -199,7 +199,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 ## Draft specs
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
 - **cm7_hal_tick:** the CM7 HAL tick runs 3.75 times too fast, so CM7 delays and HAL time-outs are too short.
-- **misc_issues:** an open list of small issues (M1 AXI SRAM write lost at a reset, M2 `clean` leaves CM4 objects).
+- **misc_issues:** an open list of small issues, M1–M8 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.

@@ -16,10 +16,11 @@ How to use this spec:
 | M1 | 2026-12-15 | AXI SRAM loses the last CM7 write at a reset | failure_hooks F-D | Open |
 | M2 | 2026-12-15 | CubeIDE `clean` does not delete the CM4 application objects | failure_hooks F-E | Open |
 | M3 | 2026-12-16 | `[DS] TCP` stack went down to 18 % free one time | adc_input_range | Open |
-| M4 | 2026-12-16 | `[A] ADC Cal` stack is at the 25 % limit | adc_input_range | Open |
+| M4 | 2026-12-16 | `[A] ADC Cal` stack is below the 25 % limit | adc_input_range, adc_sdram_storage | Open |
 | M5 | 2026-12-16 | ANA board I2C errors during wiring changes | adc_input_range | Open |
 | M6 | 2026-12-17 | WARNINGS bit 8 (ANA I2C) set during the stack run and N5 | machine_task F12 | Open |
 | M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Open (safety: candidate to move to a spec) |
+| M8 | 2026-12-17 | `stackrun.py` has no stack size for `[A] Machine` | adc_sdram_storage merge check | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -43,12 +44,13 @@ How to use this spec:
 - **Proposed action:** add command 18, the parameter Load and the calibration commands over the datastream to `stackrun.py`. Find the sequence that gives the low value. Then set the stack size from the measured value.
 - **Test:** `stackrun.py` with the new steps, the N5 stress test and a DSHub connection. Confirms if a value below 48 words free occurs. After the action: at least 25 % free in all steps.
 
-### M4 – `[A] ADC Cal` stack is at the 25 % limit
+### M4 – `[A] ADC Cal` stack is below the 25 % limit
 
 - **Facts:** after adc_input_range, a calibration run (commands 10 and 11) leaves 48 of 192 words free (25.0 %). Before the spec: 51 words. Source: `Done/adc_input_range/logs/b3_stackrun.csv`, step T3e.
+- **Facts (2026-12-17, adc_sdram_storage merge check, step T3e):** master 2df7854 leaves 44 of 192 words free (22.9 %); the adc_sdram_storage build leaves 42 (21.9 %). The task code is the same in both builds, so the 2 words are a change of the exception frame. The value is now below the limit on master. Sources: `Done/adc_sdram_storage/logs/merge_check_master_t3e_stackrun.csv`, `Done/adc_sdram_storage/logs/merge_check_b3_stackrun.csv`.
 - **Risk:** a small change in the calibration path can take the task below 25 %.
 - **Proposed action:** increase the stack to 208 words (or 224), and update the heap diagram (`heap_section.py`).
-- **Test:** calibration commands 10 and 11, then `task-stats`. Confirms 48 words free. After the action: more than 25 % free.
+- **Test:** calibration commands 10 and 11, then `task-stats`. Confirms 42–48 words free (below or at 25 %). After the action: more than 25 % free.
 
 ### M5 – ANA board I2C errors during wiring changes
 
@@ -70,3 +72,10 @@ How to use this spec:
 - **Risk (safety):** in OFF and STANDBY, an overvoltage on the output is not seen by the V_PS interlock. An old high value can also hold an interlock after the cause is gone.
 - **Proposed action:** CM7 publishes `vin_measured` and `vout_measured` from each ADC sample (or at its 100 Hz housekeeping) also when the loop is off. Check the same for `I_PS_MEAS`. Because this touches safety, the misc_issues rules say to move it to a spec of its own; the user decides.
 - **Test:** loop off (OFF), change the input on the V_PS channel. Confirms if `V_PS_MEAS` does not follow. After the action: `V_PS_MEAS` follows within 10 ms in OFF, STANDBY and ON; an interlock limit below the value trips in OFF.
+
+### M8 – `stackrun.py` has no stack size for `[A] Machine`
+
+- **Facts:** the size table in `Done/task_stack_sizing/stackrun.py` (`MASTER`, `K2`) has no line for the Machine task, which machine_task added (`MACHINE_TASK_STACK_SIZE` 96 words, `application_config.h`). The script checks only the tasks in its table, so it does not check the 25 % limit for this task. Source: the adc_sdram_storage merge check, 2026-12-17.
+- **Risk:** a low free stack of the Machine task is not reported by the stack run.
+- **Proposed action:** add `"[A] Machine": 96` to the table. Better: read the stack sizes from `application_config.h`, so that the table cannot differ from the build.
+- **Test:** `stackrun.py` on master: confirms that `[A] Machine` is not in the result. After the action: the task is in the result, with its percentage free.
