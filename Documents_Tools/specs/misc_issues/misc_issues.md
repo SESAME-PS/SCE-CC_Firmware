@@ -18,6 +18,8 @@ How to use this spec:
 | M3 | 2026-12-16 | `[DS] TCP` stack went down to 18 % free one time | adc_input_range | Open |
 | M4 | 2026-12-16 | `[A] ADC Cal` stack is at the 25 % limit | adc_input_range | Open |
 | M5 | 2026-12-16 | ANA board I2C errors during wiring changes | adc_input_range | Open |
+| M6 | 2026-12-17 | WARNINGS bit 8 (ANA I2C) set during the stack run and N5 | machine_task F12 | Open |
+| M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Open (safety: candidate to move to a spec) |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -54,3 +56,17 @@ How to use this spec:
 - **Risk:** probably none, if the cause is a disturbance from the wiring. Not known if a disturbance in operation can cause the same errors.
 - **Proposed action:** find the cause: the cable, the ground connection or the bus speed. Record the result. Change nothing if the cause is the wiring work only.
 - **Test:** connect and disconnect a source on an ADC input 20 times, with the board powered. Read `ANA_I2C_ERRORS` before and after.
+
+### M6 – WARNINGS bit 8 (ANA I2C) set during the stack run and N5
+
+- **Facts:** at the end of the machine_task stack run and N5 (2026-12-17), WARNINGS bit 8 (ANA board I2C) was set with no operator action and no wiring change. It stayed latched until the Reset, which is correct. Source: `Done/machine_task/machine_task.md`, F12.
+- **Risk:** an I2C fault under network load can stop the ANA board task from applying a switch change or reading the temperature for a short time.
+- **Proposed action:** log `ANA_I2C_STATUS`, `ANA_I2C_ERRORS` and `ANA_I2C_RECOVERIES` during N5. Find the status (1 expander, 2 TMP117, 3 bus stuck) and the time of the error. See also M5.
+- **Test:** N5 and the stack run with the I2C registers read once a second. Confirms if `ANA_I2C_ERRORS` increases. After the action: no error in N5, or a known cause and a recorded decision.
+
+### M7 – `V_PS_MEAS` is old while the CM7 loop is off
+
+- **Facts:** CM7 writes `vout_measured` only in `Regulator_Update()`, which runs only while the loop is on (`CM7/application/source/regulator.c`). With the loop off, `V_PS_MEAS` keeps its last value: with no supply it read exactly 2.000 V. The Supervisor compares this value with the V_PS interlock limit. Source: `Done/machine_task/machine_task.md`, F13.
+- **Risk (safety):** in OFF and STANDBY, an overvoltage on the output is not seen by the V_PS interlock. An old high value can also hold an interlock after the cause is gone.
+- **Proposed action:** CM7 publishes `vin_measured` and `vout_measured` from each ADC sample (or at its 100 Hz housekeeping) also when the loop is off. Check the same for `I_PS_MEAS`. Because this touches safety, the misc_issues rules say to move it to a spec of its own; the user decides.
+- **Test:** loop off (OFF), change the input on the V_PS channel. Confirms if `V_PS_MEAS` does not follow. After the action: `V_PS_MEAS` follows within 10 ms in OFF, STANDBY and ON; an interlock limit below the value trips in OFF.

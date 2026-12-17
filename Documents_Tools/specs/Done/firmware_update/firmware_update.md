@@ -313,4 +313,4 @@ About four sessions of one to two hours: T2 (30 min, read only), T5–T6 (2 h), 
 
 The run logs are in `logs/`.
 
-**machine_task MB3 (2026-12-17):** pass. Apply and rollback are refused with STATE (19) in STANDBY and ON; apply is accepted in INTERLOCK and installs (bank 2 → 1, INSTALLED). Rollback in INTERLOCK: same gate, not sent ([machine_task](../../machine_task/machine_task.md), 6.1). The T8 STATE and INTERLOCK cases are done.
+**machine_task MB3 (2026-12-17):** pass. Apply and rollback are refused with STATE (19) in STANDBY and ON; apply is accepted in INTERLOCK and installs (bank 2 → 1, INSTALLED). Rollback in INTERLOCK: same gate, not sent ([machine_task](../machine_task/machine_task.md), 6.1). The T8 STATE and INTERLOCK cases are done.

@@ -1,6 +1,6 @@
 # Spec: single-ended and differential input range of the ANA board ADC
 
-**Status:** closed 2026-12-16. R0–R5 are done. Open: T6 (machine_task MB6); one `[DS] TCP` stack reading of 35 words free that is not explained (T8, B3).
+**Status:** done 2026-12-17. R0–R5 are done. T6 passed in machine_task MB6 (2026-12-17). The `[DS] TCP` stack reading of 35 words free and the ADC Cal stack margin are misc_issues M3 and M4.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first). Ask the user for the decisions **one at a time**, after the tests of R0, each with the test results that apply to it.
 
@@ -185,4 +185,4 @@ Notes:
 | `Documents_Tools/dshub/sce2_profile.rs`, `SCE2-CC_1.dshub-profile` | "ADC board lines" from `ANA_GPIO_APPLIED`; the two calibration dropdowns removed; "Input settling" matrix; range names SE / Diff |
 | `FEATURES.md`, `REGRESSION.md`, `SPECS_TRACKER.md` | records |
 
-**machine_task MB6 (2026-12-17):** pass. In ON (the CM7 loop runs), ADC configure (18) and Load Parameters (8) are refused, and the ADC ranges do not change ([machine_task](../../machine_task/machine_task.md), 6.1). T6 is done.
+**machine_task MB6 (2026-12-17):** pass. In ON (the CM7 loop runs), ADC configure (18) and Load Parameters (8) are refused, and the ADC ranges do not change ([machine_task](../machine_task/machine_task.md), 6.1). T6 is done.

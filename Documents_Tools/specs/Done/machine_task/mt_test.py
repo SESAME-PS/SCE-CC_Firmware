@@ -18,7 +18,7 @@ a check fails."""
 import os, re, socket, struct, sys, time
 
 HOST = '10.1.22.208'
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')
 HDR = os.path.join(ROOT, 'CM4', 'application', 'header', 'ds_sce2_cc_registers.h')
 
 # Register numbers: count the 32-bit words of the struct.

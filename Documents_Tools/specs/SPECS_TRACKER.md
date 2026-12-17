@@ -20,7 +20,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
 | [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Closed | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
-| [machine_task](machine_task/machine_task.md) | Closed | 2026-12-03 | 2026-12-17 (MB4 with supply open) | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
+| [machine_task](Done/machine_task/machine_task.md) | Closed | 2026-12-03 | 2026-12-17 (MB4 with supply open) | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
 | [firmware_download](Done/firmware_download/firmware_download.md) | Done | 2026-12-04 | 2026-12-07 | Unused TCP download server removed (FD1 = A); binaries unchanged |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
@@ -37,7 +37,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
 | [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Draft | 2026-12-15 | — | — |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
-| [adc_input_range](Done/adc_input_range/adc_input_range.md) | Closed | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
+| [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 
 ## Finished specs
 
@@ -50,9 +50,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - The state gates work (before: `MACHINE_STATE` was always OFF): firmware install, Load, ADC configure and calibration are refused while the loop runs.
   - The operator Reset works and is the only way to clear the latched warnings (MB1, MB2).
   - Blocked tests MB1–MB6 of five specs ran and pass.
-- **Open:** MB4 with the supply on (the supply output stops). Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
+- **Open:** MB4 with the supply on (the supply output stops). Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
 
-### adc_input_range — Closed 2026-12-16
+### adc_input_range — Done 2026-12-17
 - **Brief:** `AD7606_RANGE` (codes 0–7 single ended, 8–11 differential) is the one source: the ANA board task sets each input switch from it, in a safe sequence. No register can write the ANA board lines (`ANA_GPIO_OUTPUTS` removed). New RO register `ADC_INPUT_SETTLING`. No new parameter.
 - **Benefits:**
   - After each boot the channels measure their inputs (before: all 8 read the 2.50 V calibration line).
@@ -60,7 +60,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - Calibration of a differential channel: DONE, ADC7 5.047 V for 5.048 V (before: DONE_LIMITS, trims at their limits, +5.4 %).
   - The switch follows a range change within 6–9 ms, and the reading is marked not valid until it settles.
   - Cost: CM4 code +592 B, RAM +76 B; the RO registers after `ANA_GPIO_APPLIED` and the RW registers before `REGULATOR_ENABLE` move up by 1.
-- **Open:** none for T6: machine_task MB6 passed (2026-12-17). The ADC calibration task stack is at the 25 % limit (48 of 192 words free). Once `[DS] TCP` showed 35 of 192 words free (18 %), not reproduced (69–82 in all repeat tests).
+- **Open:** none. T6 passed in machine_task MB6 (2026-12-17). The stack follow-ups are misc_issues M3 and M4.
 
 ### failure_hooks — Closed 2026-12-15
 - **Brief:** asserts, stack overflow, the 4 CPU faults and `Error_Handler` on both cores, and failed create calls, run one fatal path: PWM outputs TA1/TA2 off, a 128 B record in SRAM4, then a reset (a halt with a debugger, or after 3 crashes with no copy). At boot the Flash store task copies the record to a QSPI log (newest 32–64). Malloc failures are counted and continue.

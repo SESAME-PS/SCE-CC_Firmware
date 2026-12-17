@@ -1,6 +1,6 @@
 # Spec: memory layout improvements
 
-**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. All targets are done (M0, M1, M3–M6). M2 is dropped (6.2). The final record is in 10.5. Fault A is moved to [machine_task.md](../../machine_task/machine_task.md).
+**Status:** approved 2026-12-03. Decisions D1–D4 (section 7) are accepted as recommended. All targets are done (M0, M1, M3–M6). M2 is dropped (6.2). The final record is in 10.5. Fault A is moved to [machine_task.md](../machine_task/machine_task.md).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
@@ -372,7 +372,7 @@ The publish section is 17 cycles cheaper and its worst case 48 cycles lower: CM4
 
 **Not tested:** the SD card (SDMMC2 with buffers in D2). The rig has no card; the SD logger task suspends itself at boot.
 
-**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](../../machine_task/machine_task.md), section 1.1 and target T4.
+**Observation (not M4):** the stack high-water marks after the stress test are low: ANA Board 25 words, datastream UDP 25 words, datastream TCP 45 words, Supervisor 57 words (`task-stats`). Before the stress test they were 50, 43, 49 and 63. This is moved to [machine_task.md](../machine_task/machine_task.md), section 1.1 and target T4.
 
 ### 10.4 M5 (2026-12-03)
 
@@ -427,7 +427,7 @@ Build: M5 sources. The CM4 code is the same as in M4; M5 changed only CM7 and it
 **Heap and stacks (CM4):**
 - Heap: 200 KB (`heap_4`). Free after boot 158 304 B, minimum 156 744 B. Minimum in the 30-minute stress test (10.3, same CM4 code): **65 184 B (32 %)**, so the R6 margin of 32 KB is met with 2× margin.
 - Network buffers: 56 free after boot, 0 failures. Under the stress test, failures are counted and CM4 does not halt (R6).
-- Stack high-water marks after boot (free words): ANA Board 52, `[DS] UDP` 43, `[DS] TCP` 49, Supervisor 63. The lower values after the stress test (10.3) are open in [machine_task.md](../../machine_task/machine_task.md) T4.
+- Stack high-water marks after boot (free words): ANA Board 52, `[DS] UDP` 43, `[DS] TCP` 49, Supervisor 63. The lower values after the stress test (10.3) are open in [machine_task.md](../machine_task/machine_task.md) T4.
 
 **Memory, before → final:**
 
@@ -465,7 +465,7 @@ Build: M5 sources. The CM4 code is the same as in M4; M5 changed only CM7 and it
 | R9 | Met: regulation, ADC store and network work; the ISR cost is lower. |
 | R10 | Met: comments on new blocks; the memory map page shows the final layout. |
 
-**Open work moved to other specs:** [machine_task.md](../../machine_task/machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp/datastream_tcp.md), [isr_order.md](../../isr_order/isr_order.md), [i2c_bus_recovery.md](../i2c_bus_recovery/i2c_bus_recovery.md).
+**Open work moved to other specs:** [machine_task.md](../machine_task/machine_task.md) (fault A, stack margins), [datastream_tcp.md](../datastream_tcp/datastream_tcp.md), [isr_order.md](../../isr_order/isr_order.md), [i2c_bus_recovery.md](../i2c_bus_recovery/i2c_bus_recovery.md).
 
 ## Scripts
 

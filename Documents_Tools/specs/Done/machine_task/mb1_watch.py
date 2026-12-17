@@ -5,7 +5,7 @@ operator Reset (system command 5) and prints the result. Pass: bit 8 is set
 during the fault, stays set after the release, and only the Reset clears it.
 Register numbers come from the header (fw_update.register_index)."""
 import sys, os, time, socket, struct
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fw_update'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'fw_update'))
 import fw_update as fu
 R = fu.register_index
 dur = float(sys.argv[1]) if len(sys.argv) > 1 else 120

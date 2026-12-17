@@ -11,7 +11,7 @@ the files of those tasks are listed, not failed (DEAD below).
 Exit 1 when a raw notify goes to a task that is not created from live code."""
 import os, re, sys
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')
 DIRS = [os.path.join(ROOT, 'CM4', 'application', 'source'), os.path.join(ROOT, 'CM4', 'Core', 'Src')]
 
 src = {}
