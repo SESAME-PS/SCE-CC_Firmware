@@ -21,6 +21,7 @@ How to use this spec:
 | M6 | 2026-12-17 | WARNINGS bit 8 (ANA I2C) set during the stack run and N5 | machine_task F12 | Open |
 | M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Open (safety: candidate to move to a spec) |
 | M8 | 2026-12-17 | `stackrun.py` has no stack size for `[A] Machine` | adc_sdram_storage merge check | Open |
+| M9 | 2026-12-17 | Board restart with no crash record | adc_sdram_storage merge check | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -34,7 +35,7 @@ How to use this spec:
 
 - **Facts:** `make clean` in `CM4/Release_Combined` does not delete the objects of `CM4/application/source`. So a "clean" build compiles only part of CM4 again, and gives fewer warnings (40) than a full build (44 on master 4f951eb). REGRESSION B1 now tells this.
 - **Risk:** a warning count from a "clean" build is not the real count, and an old object can stay in a build after a header change.
-- **Proposed action:** `build.sh clean` (in `Done/task_stack_sizing`) also deletes `CM4/Release_Combined/application/**/*.o` and `*.d`. Make one build script for all specs in `Documents_Tools/` (for example `Documents_Tools/build.sh`), and record the new warning baseline.
+- **Proposed action:** `Documents_Tools/scripts/build.sh clean` also deletes `CM4/Release_Combined/application/**/*.o` and `*.d`. Record the new warning baseline. (The shared build script exists since 2026-12-17.)
 - **Test:** `build.sh clean`, then count the `.o` files in `CM4/Release_Combined/application/source` (confirms if they are not 0), and the warnings. After the action: 0 objects after clean; the full count of warnings.
 
 ### M3 – `[DS] TCP` stack went down to 18 % free one time
@@ -75,7 +76,14 @@ How to use this spec:
 
 ### M8 – `stackrun.py` has no stack size for `[A] Machine`
 
-- **Facts:** the size table in `Done/task_stack_sizing/stackrun.py` (`MASTER`, `K2`) has no line for the Machine task, which machine_task added (`MACHINE_TASK_STACK_SIZE` 96 words, `application_config.h`). The script checks only the tasks in its table, so it does not check the 25 % limit for this task. Source: the adc_sdram_storage merge check, 2026-12-17.
+- **Facts:** the size table in `test_scripts/stackrun.py` (first in `Done/task_stack_sizing/`) (`MASTER`, `K2`) has no line for the Machine task, which machine_task added (`MACHINE_TASK_STACK_SIZE` 96 words, `application_config.h`). The script checks only the tasks in its table, so it does not check the 25 % limit for this task. Source: the adc_sdram_storage merge check, 2026-12-17.
 - **Risk:** a low free stack of the Machine task is not reported by the stack run.
 - **Proposed action:** add `"[A] Machine": 96` to the table. Better: read the stack sizes from `application_config.h`, so that the table cannot differ from the build.
 - **Test:** `stackrun.py` on master: confirms that `[A] Machine` is not in the result. After the action: the task is in the result, with its percentage free.
+
+### M9 – Board restart with no crash record
+
+- **Facts:** on 2026-12-17 at about 12:51:41, during a pause in the adc_sdram_storage merge check, the board restarted. No test command was in progress. There was no new crash record, and WARNINGS was 0 after the restart. The operator does not know if a reset or a power cycle was done at that time. Source: `Done/adc_sdram_storage/adc_sdram_storage.md`, section "Merge check".
+- **Risk:** if the cause is not the operator, a restart that the crash log does not record can occur. The possible causes include a power loss, a brown-out reset, the reset pin, or a watchdog that the crash path does not record.
+- **Proposed action:** read the RCC reset flags (`RCC_RSR`: pin, power-on, brown-out, independent watchdog, window watchdog, software) at each boot, and keep the last value in a register or in the crash log. Then a restart always shows its cause.
+- **Test:** before the action: a pin reset, a power cycle and a software reset give no different record (confirms). After the action: each of the three restarts shows its own cause.

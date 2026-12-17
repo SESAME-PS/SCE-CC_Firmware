@@ -5,7 +5,7 @@
  * payload. The payload is the full combined binary (CM4 + CM7), as the
  * probe writes it at FW_IMAGE_LOAD_ADDRESS.
  *
- * Documents_Tools/fw_update/make_image.py reads the FW_IMAGE_* values from
+ * Documents_Tools/scripts/make_image.py reads the FW_IMAGE_* values from
  * this file. Change them here only.
  *
  * Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (section 6.2)

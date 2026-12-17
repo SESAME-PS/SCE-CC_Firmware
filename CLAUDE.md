@@ -53,6 +53,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 2. Change only the files that your brief permits, and only in your own worktree, never in the main checkout. Commit only on your own branch, never on `master`.
 3. Confirm each finding with a test before the fix. Run the same test after the fix. Record both results in the spec.
 4. Keep the scripts and `logs/` in the spec folder. Update the spec tracker.
+   **Shared scripts:** use the tools in `Documents_Tools/scripts/` and the tests in `Documents_Tools/test_scripts/` first. Do not write a new script for a job that one of them does. If a spec needs more, improve the shared script there, keep its old use working, and update its `README.md`. Put only scripts for one spec in the spec folder. Run the shared tests from the spec folder, so that the records go into its `logs/` (user rule, 2026-12-17).
 5. Ask the user before your commit. Make one commit for the finished spec, on your branch (O2).
 6. **Do not merge into master. Do not push.** Only the orchestrator merges and pushes (O4).
 7. **The rig is shared.** Ask the orchestrator for the rig before you flash or test. Tell it when you stop, and which build is on the board.

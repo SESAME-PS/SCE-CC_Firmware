@@ -34,4 +34,4 @@ How to use this spec: implement one target at a time. Tick a target only when it
 - [ ] **L2 – Record.** *Accept:* T3 passes; the results are in this spec.
 
 ## 6. Files
-`CM4/application/header/FreeRTOSIPConfig.h`. Scripts: copy `stallwatch.py`, `con.py` and `jf.sh` from `Done/dump_cable_stall`. Note: the network_driver_unified spec also changes the network driver. Do not run both at the same time.
+`CM4/application/header/FreeRTOSIPConfig.h`. Scripts: use `Documents_Tools/scripts/con.py` and `build_flash_jlink.sh`; copy `stallwatch.py` from `Done/dump_cable_stall`. Note: the network_driver_unified spec also changes the network driver. Do not run both at the same time.

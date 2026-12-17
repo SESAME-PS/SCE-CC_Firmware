@@ -1,0 +1,17 @@
+# Test scripts
+
+These scripts are the shared tests of the project, for the checks in [`../specs/REGRESSION.md`](../specs/REGRESSION.md) and for the specs. Use them first. If a spec needs more, improve the script here and keep its old use working. Put a test for one spec only in the spec folder.
+
+Run a test from the spec folder: the scripts that keep records write them into `logs/` of the current folder. The board IP is `DS_BOARD_IP` (default `10.1.22.208`). The tools that the tests call are in [`../scripts`](../scripts/README.md).
+
+| Script | Regression | Use |
+|---|---|---|
+| `stackrun.py run\|read\|probe\|table\|new` | B3 | Worst-case stack of each CM4 task (records in `logs/`) |
+| `netstress.py SECONDS [FLOOD_AT] [--usb]` | N5, N6 | Network load (TCP, UDP, ping) with `sys-stats`; survives a cable pull |
+| `tcptest.py MODE [N]` | N | Datastream TCP: reconnect, pipelines, lost clients |
+| `tcpsrv_test.py MODE [PORT] [N]` | N | Application TCP servers: one client, refusal, welcome text |
+| `udpburst.py` | N | UDP request bursts on port 2011 |
+| `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
+| `pset.py save\|load [SET]` | P1, P3 | Parameter Save and Load with an empty set (default 7) |
+| `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
+| `test_make_image.py BIN` | — | `make_image.py` makes a good image and refuses bad ones (no rig) |

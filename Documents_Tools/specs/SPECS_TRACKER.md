@@ -81,7 +81,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **Open:** none for T6: machine_task MB2 passed (2026-12-17). Follow-ups: the CM7 HAL tick runs 3.75× too fast; the USB console can deadlock on the info page toggle (F-F); the 5 create calls in the datastream library are not checked.
 
 ### firmware_update — Closed 2026-12-13
-- **Brief:** update the CM4+CM7 firmware over TCP port 2025 (`Documents_Tools/fw_update/fw_update.py`): the image (header with CRC-32) is staged in the QSPI, copied into the inactive flash bank, checked, and started with a `SWAP_BANK` swap (commands 20 apply, 21 rollback; OFF or INTERLOCK only). One binary; no loader; no linker change.
+- **Brief:** update the CM4+CM7 firmware over TCP port 2025 (`Documents_Tools/scripts/fw_update.py`): the image (header with CRC-32) is staged in the QSPI, copied into the inactive flash bank, checked, and started with a `SWAP_BANK` swap (commands 20 apply, 21 rollback; OFF or INTERLOCK only). One binary; no loader; no linker change.
 - **Benefits:**
   - Firmware update without a probe: about 25 s from the start of the download to the new image (before: probe only).
   - A reset at each of the 6 steps and two real power cuts (during the erase, before the swap) leave a bootable image every time; the running bank is never written.
@@ -203,7 +203,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 ## Draft specs
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
 - **cm7_hal_tick:** the CM7 HAL tick runs 3.75 times too fast, so CM7 delays and HAL time-outs are too short.
-- **misc_issues:** an open list of small issues, M1–M8 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
+- **misc_issues:** an open list of small issues, M1–M9 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.

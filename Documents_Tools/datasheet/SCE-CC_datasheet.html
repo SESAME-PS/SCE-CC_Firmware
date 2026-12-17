@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">c02a5a1</span> · 2026-12-17</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">72847f3</span> · 2026-12-17</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -198,9 +198,9 @@ REG:R 1 i
 SYS:COM 1</pre>
       <h3>The same steps: datastream (Python, <code>dsreg.py</code>)</h3>
       <div class="copyrow"><button class="copy" data-for="ex2">Copy</button></div>
-<pre id="ex2">python3 dsreg.py ctl w:79=0x3F800000 sys:2 sys:3 r:1
+<pre id="ex2">python3 dsreg.py ctl w:79=1.0 sys:2 sys:3 r:1
 python3 dsreg.py ctl sys:1</pre>
-      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends raw 32-bit words: <code>0x3F800000</code> is the float 1.0. Each run opens a new connection, so each line takes control again (<code>ctl</code>). The script is in <code>Documents_Tools/specs/Done/failure_hooks/</code>.</p>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends a value with a decimal point or an exponent (<code>1.0</code>, <code>2.5e-1</code>) as a float, a <code>0x</code> value as raw bits, and other values as integers. Use <code>rf:79</code> to read a register as a float. Each run opens a new connection, so each line takes control again (<code>ctl</code>). The script is in <code>Documents_Tools/scripts/</code>. Set <code>DS_BOARD_IP</code> for another board address.</p>
       <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Do not send an empty line on the USB console: it can stop the console (open item F-F).</p>
     </div>
   </div>
@@ -286,7 +286,7 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td class="n">3</td><td>On</td><td>STANDBY → ON. The voltage loop starts.</td><td>STANDBY</td><td><code>MACHINE_STATE</code>, <code>REGULATOR_STATE</code></td></tr>
         <tr><td class="n">4</td><td>Soft interlock</td><td>Sets the software interlock → INTERLOCK</td><td>any</td><td><code>INTERLOCKS</code></td></tr>
         <tr><td class="n">5</td><td>Reset</td><td>Clears INTERLOCKS and WARNINGS. INTERLOCK → OFF if the cause is gone.</td><td>any</td><td><code>MACHINE_STATE</code></td></tr>
-        <tr><td class="n">8</td><td>Load parameters</td><td>Loads the set in <code>PARAMS_SET</code> and makes it active</td><td>OFF, INTERLOCK</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
+        <tr><td class="n">8</td><td>Load parameters</td><td>Loads the set in <code>PARAMS_SET</code> and makes it the active set and the boot set</td><td>OFF, INTERLOCK</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
         <tr><td class="n">9</td><td>Save parameters</td><td>Saves the live parameters into the set in <code>PARAMS_SET</code></td><td>any</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
         <tr><td class="n">10</td><td>Calibrate ADC (chip)</td><td>Sets the AD7606C gain and offset trims from the reference</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
         <tr><td class="n">11</td><td>Calibrate ADC (firmware)</td><td>Sets <code>ADC_OFFSET</code> and <code>ADC_GAIN</code> from the residual</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
@@ -522,7 +522,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <li><div><b>Check the image.</b> Run the second command. It makes the same checks as the firmware.</div></li>
     </ol>
     <div class="copyrow"><button class="copy" data-for="ex5">Copy</button></div>
-<pre id="ex5">cd Documents_Tools/fw_update
+<pre id="ex5">cd Documents_Tools/scripts
 python3 make_image.py ../../CM4/Release_Combined/SCE-CC_Firmware_CM4.bin
 python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pre>
     <p style="margin:8px 0 12px;font-size:14px;color:var(--dim)">Output of the check: <code>OK: version 0x0010, 822628 bytes, CRC 0x5EF5743B, git c02a5a1c</code>. Use <code>-o FILE</code> to give another output file.</p>
@@ -545,7 +545,7 @@ python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pr
       <div style="background:var(--acc);color:#fff;padding:12px;border-radius:6px"><b>4 · Installed</b><br><span style="font-size:14px">restart on the new image</span></div>
     </div>
     <div class="copyrow"><button class="copy" data-for="ex4">Copy</button></div>
-<pre id="ex4">cd Documents_Tools/fw_update
+<pre id="ex4">cd Documents_Tools/scripts
 python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu            # send and stage
 python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu --apply    # send and install
 python3 fw_update.py 10.1.22.208 --rollback                                                # back to the other bank</pre>
@@ -570,7 +570,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">c02a5a1</span> · 2026-12-17. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">72847f3</span> · 2026-12-17. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

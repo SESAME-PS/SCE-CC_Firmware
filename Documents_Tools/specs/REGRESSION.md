@@ -2,19 +2,19 @@
 
 The orchestrator runs these lists before each merge (decision O5, `CLAUDE.md`, "Spec orchestration"). Run **Base** for each merge. Then run the list of each area that the spec changed. Record the results in the spec, in a "Merge check" section.
 
-Board 10.1.22.208, host 10.1.22.101. Run the scripts from their spec folder. Set `TMPDIR` to a folder that you can write (the console log goes there).
+Board 10.1.22.208, host 10.1.22.101. The shared tools are in `Documents_Tools/scripts/`, and the shared tests in `Documents_Tools/test_scripts/` (see their `README.md`). Run a test from your spec folder, so that its records go into `logs/` there. Set `DS_BOARD_IP` if the board has another address. Set `TMPDIR` to a folder that you can write (the console log goes there).
 
 ## Base (each merge)
 | # | Check | Pass |
 |---|---|---|
-| B1 | Clean build: CM7, then CM4 (`jf.sh` builds and flashes). The CubeIDE `clean` rule does not delete the objects of `CM4/application/source`: delete all `*.o` under both `Release_Combined` folders first. A full build of master 4f951eb gives CM7 6 and CM4 44 warnings | no errors, no new warnings; sizes compared with master and recorded |
+| B1 | Clean build: CM7, then CM4 (`scripts/build.sh`; `scripts/build_flash_jlink.sh` or `scripts/build_flash_stlink.sh` builds and flashes). The CubeIDE `clean` rule does not delete the objects of `CM4/application/source`: delete all `*.o` under both `Release_Combined` folders first. A full build of master 4f951eb gives CM7 6 and CM4 44 warnings | no errors, no new warnings; sizes compared with master and recorded |
 | B2 | Boot, then `ping -c 100 10.1.22.208` | 100 of 100 |
-| B3 | USB console: `sys-stats`, `task-stats` (`con.py`). For a spec that changes a task, its stack, or a code path of a task: the worst-case run `specs/Done/task_stack_sizing/stackrun.py run` from a fresh boot, then N5 (`stackrun.py read N5`, `stackrun.py table`) | no error counters above 0 after the boot; each task stack has at least 25 % free; `Minimum Free MSP` at least 25 % |
+| B3 | USB console: `sys-stats`, `task-stats` (`scripts/con.py`). For a spec that changes a task, its stack, or a code path of a task: the worst-case run `test_scripts/stackrun.py run` from a fresh boot, then N5 (`stackrun.py read N5`, `stackrun.py table`) | no error counters above 0 after the boot; each task stack has at least 25 % free; `Minimum Free MSP` at least 25 % |
 | B4 | Test switches in `application_config.h` (for example `NI_TEST`, `FAULT_TEST`) and `STACK_OVERFLOW_TEST` in `ds_app_config.h` | all off (0) |
 | B5 | After the boot: `FW:CRASH` and the registers `WARNINGS`, `CRASH_COUNT` | no new crash record; WARNINGS bits 10 (crash) and 11 (malloc) clear |
 
 ## Network (FreeRTOS+TCP, the driver, the TCP and UDP servers, the datastream library)
-Scripts: `Done/tcp_servers/tcpsrv_test.py`, `Done/datastream_tcp/tcptest.py`, `Done/network_interface/netstress.py`.
+Scripts: `test_scripts/tcpsrv_test.py`, `test_scripts/tcptest.py`, `test_scripts/netstress.py`.
 
 | # | Check | Pass |
 |---|---|---|
@@ -26,7 +26,7 @@ Scripts: `Done/tcp_servers/tcpsrv_test.py`, `Done/datastream_tcp/tcptest.py`, `D
 | N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
 
 ## ADC and CM7 (ADC interrupt, regulator, filters, SDRAM store, MDMA)
-Scripts: `Done/adc_sdram_storage/read_prof.py` (profiling build), `Done/adc_sdram_storage/con.py`.
+Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 
 | # | Check | Pass |
 |---|---|---|
@@ -38,12 +38,12 @@ Scripts: `Done/adc_sdram_storage/read_prof.py` (profiling build), `Done/adc_sdra
 | A6 | Input switches (ANA board): `Done/adc_input_range/t_range.py IP a_boot`, then `a_t3`. It needs a DC source on ADC7 as a differential input; it changes the code of ADC7 and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
 ## Parameters (QSPI parameter sets, value checks)
-Scripts: `Done/parameter_sets_qspi/` (`ds.py`, `tcli.py`, `con.py`).
+Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/p2.py` (P2), `scripts/dsreg.py`, `scripts/stats.py`, `scripts/con.py`.
 
 | # | Check | Pass |
 |---|---|---|
 | P1 | Save a set, reboot, load it | the values are the same after the reboot |
-| P2 | `Done/register_parameter_duplicates/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Done/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
+| P2 | `test_scripts/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Done/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
 | P3 | `PARAMS_SET` select, save and load over the TCP CLI | as in the spec parameter_sets_qspi, T4 |
 
 ## Console and CLI (USB console, TCP CLI, commands)
@@ -60,7 +60,7 @@ Scripts: `Done/parameter_sets_qspi/` (`ds.py`, `tcli.py`, `con.py`).
 | M3 | Run the Base list and the ADC list | pass |
 
 ## Failure handling (failure hooks, fault handlers, crash records)
-Scripts: `Done/failure_hooks/` (`con.py`, `dsreg.py`, `swdstate.sh`, `dbghold.sh`, `cm7tick.sh`). Test build: `FAULT_TEST` 1 (CLI `FAULT:TEST`).
+Scripts: `scripts/con.py`, `scripts/dsreg.py`, `scripts/swdstate.sh`; `Done/failure_hooks/` (`dbghold.sh`, `cm7tick.sh`). Test build: `FAULT_TEST` 1 (CLI `FAULT:TEST`).
 
 **Caution:** after an ST-LINK flash or a debug session, do a power cycle before you test a crash reaction. A debugger sets C_DEBUGEN, and only a power-on reset clears it; while it is set, a crash halts the core instead of a reset (spec failure_hooks, finding F-B).
 
@@ -73,7 +73,7 @@ Scripts: `Done/failure_hooks/` (`con.py`, `dsreg.py`, `swdstate.sh`, `dbghold.sh
 
 
 ## Machine states and system commands (machine task, supervisor, application commands)
-Scripts: `Done/machine_task/` (`check_notify.py`, `mt_test.py`, `mb_test.py`). Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
+Scripts: `test_scripts/check_notify.py`; `Done/machine_task/` (`mt_test.py`, `mb_test.py`). Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
 
 | # | Check | Pass |
 |---|---|---|
