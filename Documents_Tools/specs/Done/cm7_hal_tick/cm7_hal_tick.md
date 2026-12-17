@@ -6,7 +6,7 @@ How to use this spec: implement one target at a time. Tick a target only when it
 
 ## 1. Problem
 
-Found in [failure_hooks](../Done/failure_hooks/failure_hooks.md), section 7 (finding F-C). In master b10c9df.
+Found in [failure_hooks](../failure_hooks/failure_hooks.md), section 7 (finding F-C). In master b10c9df.
 
 - **Measured:** the CM7 `uwTick` counted 79 323 ms in 21.1 s of real time: 3.75 times too fast. The CM4 tick is correct (1.00) (`failure_hooks/cm7tick.sh`, `failure_hooks/logs/after_reset_scope.log`).
 - **The CM7 time base is TIM5** (`CM7/Core/Src/stm32h7xx_hal_timebase_tim.c`). `HAL_InitTick()` computes the TIM5 prescaler from `HAL_RCC_GetPCLK1Freq()` (1 MHz counter, period 1000).

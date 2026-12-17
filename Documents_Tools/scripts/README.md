@@ -35,6 +35,7 @@ These scripts are the shared tools of the project. Operators use them, and each 
 | Script | Use |
 |---|---|
 | `swdstate.sh CM4\|CM7 [ELF]` | Core state over SWD: DHCSR, PC, LR, fault registers, HRTIM outputs (halts the core) |
+| `clk7.sh [ELF]` | CM7 `SystemCoreClock`, `SystemD2Clock`, TIM5 prescaler and the real clocks from RCC, over SWD (no halt) |
 | `read_prof.py CM7.elf` | CM7 ISR profile over SWD (profiling build) |
 | `pcapsum.py FILE [FROM] [TO]` | List the packets of a tcpdump capture |
 

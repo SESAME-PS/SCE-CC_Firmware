@@ -13,5 +13,6 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `udpburst.py` | N | UDP request bursts on port 2011 |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
 | `pset.py save\|load [SET]` | P1, P3 | Parameter Save and Load with an empty set (default 7) |
+| `cm7tick.sh [SECONDS]` | B6 | CM7/CM4 HAL tick ratio over SWD, no halt (ratio 1.000 ± 0.001) |
 | `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
 | `test_make_image.py BIN` | — | `make_image.py` makes a good image and refuses bad ones (no rig) |
