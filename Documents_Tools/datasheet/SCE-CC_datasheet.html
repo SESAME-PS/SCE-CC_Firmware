@@ -329,7 +329,7 @@ python3 dsreg.py ctl sys:1</pre>
       <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
         <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, lowest free main stack, allocation failures</td></tr>
         <tr><td><code>task-stats</code></td><td>State, priority, free stack and CPU time of each task</td></tr>
-        <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 4-second ADC ring; freeze or resume the copy</td></tr>
+        <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 4-second ADC ring: blocks written and dropped, MDMA errors, bad headers and gaps, headers with the overrun flag, copy time. Freeze or resume the copy.</td></tr>
         <tr><td><code>SDRAM:TEST</code></td><td>Pattern test of the ADC ring area. Erases the stored history.</td></tr>
         <tr><td><code>FW:STATUS</code></td><td>Update state, progress, error, active bank, versions</td></tr>
         <tr><td><code>FW:APPLY</code> · <code>FW:ROLLBACK</code></td><td>The same as commands 20 and 21</td></tr>

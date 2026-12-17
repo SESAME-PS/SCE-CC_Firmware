@@ -3,6 +3,7 @@
  *
  * Console commands for the ADC sample store (Common/header/adc_store.h).
  *   ADC:STORE [FREEZE|REARM]   status and ring check; freeze or resume copying
+ *   ADC:STORE OVERRUN          test only (ADC_STORE_TEST_OVERRUN): force one dropped block
  *   SDRAM:TEST                 pattern test of the 6 MB ring area (destructive)
  */
 
@@ -18,6 +19,7 @@
 #include "FreeRTOS_CLI.h"
 
 #include "adc_store.h"
+#include "application_config.h"
 
 #define COMMAND_TIMEOUT_MS  100u    /* CM7 applies a command within one block (5 ms) */
 #define CM7_CYCLES_PER_US   480u    /* CM7 core clock, MHz (copy times are CM7 cycles) */
@@ -59,7 +61,8 @@ static bool send_command(adc_store_command_t command)
  * strictly falling, first_sample = sequence x readings. Gaps (dropped or frozen
  * blocks) are counted, not failures. The slot at write_slot is being refilled,
  * so a full ring has ADC_STORE_SLOTS - 1 readable slots. */
-static void check_ring(uint32_t *checked, uint32_t *bad, uint32_t *gaps)
+static void check_ring(uint32_t *checked, uint32_t *bad, uint32_t *gaps,
+                       uint32_t *flagged, uint32_t *overrun_newest)
 {
     const uint32_t written = ADC_STORE.ctrl.blocks_written;
     const uint32_t count   = (written < ADC_STORE_SLOTS) ? written : (ADC_STORE_SLOTS - 1u);
@@ -69,6 +72,8 @@ static void check_ring(uint32_t *checked, uint32_t *bad, uint32_t *gaps)
     *checked = 0u;
     *bad     = 0u;
     *gaps    = 0u;
+    *flagged = 0u;
+    *overrun_newest = 0u;
 
     for (uint32_t i = 0u; i < count; i++)
     {
@@ -84,9 +89,22 @@ static void check_ring(uint32_t *checked, uint32_t *bad, uint32_t *gaps)
         {
             (*bad)++;
         }
-        else if ((i > 0u) && (seq != previous - 1u))
+        else
         {
-            (*gaps)++;
+            if ((i > 0u) && (seq != previous - 1u))
+            {
+                (*gaps)++;
+            }
+            // Headers that say blocks were dropped before them; the newest
+            // valid header gives the drop total CM7 saw at that block.
+            if (h->flags & ADC_BLOCK_FLAG_OVERRUN)
+            {
+                (*flagged)++;
+            }
+            if (i == 0u)
+            {
+                *overrun_newest = h->overrun_total;
+            }
         }
         previous = seq;
         (*checked)++;
@@ -157,20 +175,30 @@ static BaseType_t prvAdcStoreCommand(char *pcWriteBuffer, size_t xWriteBufferLen
     {
         (void)send_command(adc_store_command_REARM);
     }
+#if ADC_STORE_TEST_OVERRUN
+    else if ((arg != NULL) && (strncmp(arg, "OVERRUN", (size_t)len) == 0) && (len == 7))
+    {
+        // Make the next copy long, then wait for the dropped block and the
+        // flagged header after it (about 15 ms).
+        (void)send_command(adc_store_command_TEST_OVERRUN);
+        vTaskDelay(pdMS_TO_TICKS(30));
+    }
+#endif
     else if (arg != NULL)
     {
         snprintf(pcWriteBuffer, xWriteBufferLen, "Usage: ADC:STORE [FREEZE|REARM]\r\n");
         return pdFALSE;
     }
 
-    uint32_t checked, bad, gaps;
-    check_ring(&checked, &bad, &gaps);
+    uint32_t checked, bad, gaps, flagged, overrun_newest;
+    check_ring(&checked, &bad, &gaps, &flagged, &overrun_newest);
     const int newest = compare_newest();
 
     snprintf(pcWriteBuffer, xWriteBufferLen,
              "state %s  live_count %lu  live_pos %lu\r\n"
              "blocks written %lu  dropped %lu  mdma errors %lu  write_slot %lu\r\n"
              "ring: %lu headers checked, %lu bad, %lu gaps; newest slot vs ping-pong: %s\r\n"
+             "overrun: %lu flagged headers, newest overrun_total %lu\r\n"
              "block copy: last %lu us, max %lu us\r\n",
              state_name(ADC_STORE.ctrl.state),
              (unsigned long)ADC_STORE.ctrl.live_count, (unsigned long)ADC_STORE.ctrl.live_pos,
@@ -178,6 +206,7 @@ static BaseType_t prvAdcStoreCommand(char *pcWriteBuffer, size_t xWriteBufferLen
              (unsigned long)ADC_STORE.ctrl.mdma_errors, (unsigned long)ADC_STORE.ctrl.write_slot,
              (unsigned long)checked, (unsigned long)bad, (unsigned long)gaps,
              (newest == 1) ? "match" : (newest == 0) ? "MISMATCH" : (newest == -2) ? "frozen" : "busy, retry",
+             (unsigned long)flagged, (unsigned long)overrun_newest,
              (unsigned long)(ADC_STORE.ctrl.copy_cycles_last / CM7_CYCLES_PER_US),
              (unsigned long)(ADC_STORE.ctrl.copy_cycles_max / CM7_CYCLES_PER_US));
     return pdFALSE;

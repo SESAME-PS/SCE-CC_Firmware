@@ -1,7 +1,7 @@
 /*
  * adc_store_cm7.c
  *
- * CM7 side of the ADC store (spec: Documents_Tools/specs/adc_sdram_storage/adc_sdram_storage.md).
+ * CM7 side of the ADC store (spec: Documents_Tools/specs/Done/adc_sdram_storage/adc_sdram_storage.md).
  *
  * The ADC ISR fills the ping-pong in AXI SRAM; at the end of each half it calls
  * adc_store_half_complete(), which starts a software-triggered MDMA copy of the
@@ -29,6 +29,7 @@
 #include "stm32h7xx_hal.h"
 #include "adc_store.h"
 #include "shared_data.h"
+#include "application_config.h"
 
 #define ADC_STORE_MDMA_IRQ_PRIORITY     3u      /* below modulator (0), ADC (1), SPI (2) */
 #define ADC_STORE_MDMA_CHANNEL          MDMA_Channel0
@@ -41,6 +42,16 @@
 #define DWT_LAR_UNLOCK  0xC5ACCE55UL
 
 static MDMA_HandleTypeDef m_mdma;
+
+#if ADC_STORE_TEST_OVERRUN
+/* Test only. A forced long copy moves 8000 B from one fixed word to one fixed
+ * word (no address increment, so it writes only the first word of the slot)
+ * and repeats the block ADC_STORE_TEST_REPEATS times. At about 62 us for each
+ * block, it runs for about 6 ms, longer than the 5.2 ms of one half. */
+#define ADC_STORE_TEST_REPEATS  100u
+static uint32_t      m_ctcr_normal;         /* channel CTCR as HAL_MDMA_Init() set it */
+static bool          m_test_long_copy;      /* the next copy is the long test copy */
+#endif
 
 /* The copy in flight, captured when it was started (ADC ISR context). */
 typedef struct
@@ -179,7 +190,23 @@ static void start_copy(uint32_t src, uint32_t dst, uint32_t bytes)
     MDMA_Channel_TypeDef *ch = ADC_STORE_MDMA_CHANNEL;
 
     ch->CIFCR  = ADC_STORE_MDMA_CLEAR_ALL;
+#if ADC_STORE_TEST_OVERRUN
+    // Test copy: repeated block mode, fixed addresses, no address update.
+    if (m_test_long_copy)
+    {
+        m_test_long_copy = false;
+        ch->CTCR   = (m_ctcr_normal & ~(MDMA_CTCR_TRGM | MDMA_CTCR_SINC | MDMA_CTCR_DINC)) | MDMA_CTCR_TRGM_1;
+        ch->CBRUR  = 0u;
+        ch->CBNDTR = (bytes & MDMA_CBNDTR_BNDT) | ((ADC_STORE_TEST_REPEATS - 1u) << MDMA_CBNDTR_BRC_Pos);
+    }
+    else
+    {
+        ch->CTCR   = m_ctcr_normal;
+        ch->CBNDTR = bytes & MDMA_CBNDTR_BNDT;      // one block, no repeat
+    }
+#else
     ch->CBNDTR = bytes & MDMA_CBNDTR_BNDT;          // one block, no repeat
+#endif
     ch->CSAR   = src;
     ch->CDAR   = dst;
     ch->CCR   |= MDMA_CCR_TEIE | MDMA_CCR_CTCIE | MDMA_CCR_EN;
@@ -212,6 +239,10 @@ void adc_store_start(void)
     m_mdma.Init.SourceBlockAddressOffset = 0;
     m_mdma.Init.DestBlockAddressOffset   = 0;
     (void)HAL_MDMA_Init(&m_mdma);                   // channel set-up only; copies use start_copy()
+#if ADC_STORE_TEST_OVERRUN
+    m_ctcr_normal    = ADC_STORE_MDMA_CHANNEL->CTCR;
+    m_test_long_copy = false;
+#endif
 
     HAL_NVIC_SetPriority(MDMA_IRQn, ADC_STORE_MDMA_IRQ_PRIORITY, 0u);
     HAL_NVIC_EnableIRQ(MDMA_IRQn);
@@ -265,6 +296,14 @@ void adc_store_half_complete(uint32_t half)
         ADC_STORE.ctrl.state   = adc_store_state_RUNNING;
         ADC_STORE.ctrl.command = adc_store_command_NONE;
     }
+#if ADC_STORE_TEST_OVERRUN
+    else if (command == adc_store_command_TEST_OVERRUN)
+    {
+        // The copy started at this boundary is the long one; the next block drops.
+        m_test_long_copy = true;
+        ADC_STORE.ctrl.command = adc_store_command_NONE;
+    }
+#endif
 
     // Frozen: the ring keeps its history; the sequence still counts, so the
     // gap shows in the headers after re-arm.

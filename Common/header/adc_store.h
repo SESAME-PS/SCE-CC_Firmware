@@ -2,7 +2,7 @@
  * adc_store.h
  *
  * Layout of the ADC sample store, shared by both cores.
- * Spec: Documents_Tools/specs/adc_sdram_storage/adc_sdram_storage.md
+ * Spec: Documents_Tools/specs/Done/adc_sdram_storage/adc_sdram_storage.md
  *
  *   AXI SRAM 0x2407C000 (16 KB)  ping-pong of 2 x 250 readings + control area
  *   SDRAM    0xC0000000 (1 MB)   CM4 general .sdram
@@ -104,6 +104,7 @@ typedef enum
     adc_store_command_NONE   = 0,
     adc_store_command_FREEZE = 1,       /* stop copying at the next block boundary */
     adc_store_command_REARM  = 2,       /* resume copying at the next block boundary */
+    adc_store_command_TEST_OVERRUN = 3, /* test only (ADC_STORE_TEST_OVERRUN): make the next copy long */
 
     adc_store_command_dummy  = 0xFFFFFFFF
 } adc_store_command_t;
@@ -117,7 +118,7 @@ typedef struct
     uint32_t live_pos;          /* CM7: newest complete ping-pong row, 0..ADC_STORE_LIVE_ROWS-1 */
     uint32_t write_slot;        /* CM7: next SDRAM slot to fill */
     uint32_t blocks_written;    /* CM7: blocks completed since boot */
-    uint32_t blocks_dropped;    /* CM7: blocks lost (copy busy or frozen) */
+    uint32_t blocks_dropped;    /* CM7: blocks lost (copy busy); frozen blocks show as gaps */
     uint32_t mdma_errors;       /* CM7: MDMA transfer errors */
     uint32_t state;             /* CM7: adc_store_state_t */
     uint32_t command;           /* CM4: adc_store_command_t */

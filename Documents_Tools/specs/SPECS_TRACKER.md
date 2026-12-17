@@ -16,7 +16,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [tcp_servers](Done/tcp_servers/tcp_servers.md) | Done | 2026-12-04 | 2026-12-05 | No more port lock-out on the TCP servers |
 | [network_interface](Done/network_interface/network_interface.md) | Done | 2026-12-04 | 2026-12-05 | FreeRTOS+TCP V4.4.2; 13 driver defects fixed |
 | [dump_cable_stall](Done/dump_cable_stall/dump_cable_stall.md) | Done | 2026-12-05 | 2026-12-05 | No 60 s TCP stall after a cable pull during a log dump; dumps 8–68 × faster |
-| [adc_sdram_storage](adc_sdram_storage/adc_sdram_storage.md) | Active | 2026-12-02 | — (S2, S3 open) | Every ADC reading kept for 4.0 s in SDRAM |
+| [adc_sdram_storage](Done/adc_sdram_storage/adc_sdram_storage.md) | Done | 2026-12-02 | 2026-12-17 | Every ADC reading kept for 4.0 s in SDRAM; 0 drops; regulation unchanged |
 | [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
 | [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Closed | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
@@ -40,6 +40,14 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 
 ## Finished specs
+
+### adc_sdram_storage — Done 2026-12-17
+- **Brief:** store every ADC reading (48 kHz, 8 channels) in a 4.0 s ring in the external SDRAM, through MDMA, with a header for each 250-reading block.
+- **Benefits:**
+  - The last 4.0 s of all 8 channels are available for the scope, post-mortem and streaming specs. 0 blocks dropped in 68 minutes and in a 10-minute regulation run.
+  - The filter cost for each sample fell from 285 to 159 cycles; the block copy takes 60–333 µs of 5.2 ms, by MDMA, not by the CPU.
+  - A dropped block is counted and flagged in the next header (forced test: 4 overruns → 4 drops, 4 flags).
+  - Regulation is the same: 1.0 V setpoint, mean 1.00001 V, 0.64 mV std. dev., peak error 0.18 %.
 
 ### machine_task — Closed 2026-12-17
 
@@ -169,10 +177,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - Cause: each dump value was one TCP segment; a lost client held all shared segment descriptors. The dump now sends 1 KB chunks and ends on a failed send.
   - Other ports send data at once after the cable comes back; the dumps are 8–68 × faster with the same bytes.
 - **Follow-ups:** datastream reply batching; the 15 s link check; `logger_buff` is never written (the dumps send zeros).
-
-### adc_sdram_storage — Active
-- **Brief:** store every ADC reading (48 kHz, 8 channels) in a 4.0 s ring in the external SDRAM, through MDMA.
-- **Results so far:** 0 blocks dropped in 68 minutes; the block copy takes 62 µs of 5.2 ms; the filter cost for each sample fell from 285 to 159 cycles. S2 and S3 each have one item open.
 
 ### udp_streaming — Active
 - **Brief:** continuous data streaming over UDP with the datastream library. S0 is done.

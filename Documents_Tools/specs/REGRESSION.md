@@ -26,7 +26,7 @@ Scripts: `Done/tcp_servers/tcpsrv_test.py`, `Done/datastream_tcp/tcptest.py`, `D
 | N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
 
 ## ADC and CM7 (ADC interrupt, regulator, filters, SDRAM store, MDMA)
-Scripts: `adc_sdram_storage/read_prof.py` (profiling build), `adc_sdram_storage/con.py`.
+Scripts: `Done/adc_sdram_storage/read_prof.py` (profiling build), `Done/adc_sdram_storage/con.py`.
 
 | # | Check | Pass |
 |---|---|---|

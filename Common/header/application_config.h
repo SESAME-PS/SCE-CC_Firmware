@@ -47,6 +47,13 @@
  * Measure on Release. Debug is -Og and its numbers mean nothing. */
 #define ENABLE_ISR_PROFILING        0
 
+/* Test only: set to 1 to add the console command "ADC:STORE OVERRUN".
+ * The command makes the next ADC store block copy (MDMA) about 100 times
+ * longer than normal, so the block after it finds the MDMA busy and is dropped.
+ * Use it to check the overrun count and the OVERRUN header flag
+ * (spec adc_sdram_storage, target S3). Keep it 0 in all other builds. */
+#define ADC_STORE_TEST_OVERRUN      0
+
 /****************************************************
  ********** Power On reset definitions **************
  ****************************************************/

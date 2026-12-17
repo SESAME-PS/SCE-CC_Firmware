@@ -58,7 +58,7 @@ Base: branch `adc/sdram-storage`, commit 59cb497 (ADC SDRAM store). The current 
 
 ### 2.5 Measured CM7 ISR cost (reference for M1 and M2)
 
-CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](../../adc_sdram_storage/adc_sdram_storage.md)):
+CM7 cycles, 48 kHz, regulator off, about 5.7 M samples each (from [adc_sdram_storage.md](../adc_sdram_storage/adc_sdram_storage.md)):
 
 | Site | Mean | Worst |
 |---|---|---|

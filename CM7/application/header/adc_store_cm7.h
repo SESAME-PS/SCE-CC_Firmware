@@ -3,7 +3,7 @@
  *
  * CM7 side of the ADC store: copies each full ping-pong half into the SDRAM
  * ring with MDMA and writes the slot header. Layout: Common/header/adc_store.h.
- * Spec: Documents_Tools/specs/adc_sdram_storage/adc_sdram_storage.md
+ * Spec: Documents_Tools/specs/Done/adc_sdram_storage/adc_sdram_storage.md
  */
 
 #ifndef ADC_STORE_CM7_H_

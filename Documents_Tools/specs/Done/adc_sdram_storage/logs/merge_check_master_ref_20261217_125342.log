@@ -1,0 +1,16 @@
+=== master build: ADC:STORE (no overrun line expected)
+ADC:STORE
+state RUNNING  live_count 678030  live_pos 29
+blocks written 2712  dropped 0  mdma errors 0  write_slot 408
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+block copy: last 199 us, max 199 us
+
+=== A1 master
+ADC0,ADC1,ADC2,ADC3,ADC4,ADC5,ADC6,ADC7
+5.9966,0.00026643,0.00043459,0.0093022,0.0028882,-0.0064684,0.0034876,0.0012724
+12:53:45 record file /home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/adc-sdram-finish-a45431/Documents_Tools/specs/Done/task_stack_sizing/logs/adc_store_master_t3e.csv
+12:53:48 stored S0: 20 tasks; below 25 %: none
+12:53:53 calibration 10: reply 0, ADC_CAL_STATUS 2
+12:53:54 calibration 11: reply 0, ADC_CAL_STATUS 2
+12:53:58 stored T3e: 20 tasks; below 25 %: {'[A] ADC Cal': 44}
+[A] ADC Cal        192    161     44      44   148  22.9  T3e LOW

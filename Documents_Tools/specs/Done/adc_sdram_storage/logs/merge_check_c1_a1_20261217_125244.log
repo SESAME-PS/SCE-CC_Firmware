@@ -1,0 +1,26 @@
+=== C1 USB
+0
+SYS:COM <VALUE> :
+ADC:STORE [FREEZE|REARM] :
+SDRAM:TEST :
+ADC:STORE
+state RUNNING  live_count 3337378  live_pos 377
+blocks written 13349  dropped 0  mdma errors 0  write_slot 293
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 60 us, max 60 us
+
+=== C1 TCP CLI 2008
+--- help: 1771 chars, not recognised: False
+--- sys-stats: 554 chars, not recognised: False
+--- task-stats: 1071 chars, not recognised: False
+--- ADC:STORE: 275 chars, not recognised: False
+state RUNNING  live_count 3773845  live_pos 344
+blocks written 15095  dropped 0  mdma errors 0  write_slot 503
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 60 us, max 60 us
+
+=== A1
+ADC0,ADC1,ADC2,ADC3,ADC4,ADC5,ADC6,ADC7
+5.997,3.7521e-05,0.00028199,0.0093022,0.0029645,-0.0059343,0.0032587,0.0011961

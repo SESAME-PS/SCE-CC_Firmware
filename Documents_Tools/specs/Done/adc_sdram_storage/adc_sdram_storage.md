@@ -1,6 +1,6 @@
 # Spec: ADC sample storage in external SDRAM
 
-**Status:** approved 2026-12-02. S0, S1, S4 and S5 are done (rig, 2026-12-03). S2 and S3 pass everything except one item each (see the rig results). Branch `adc/sdram-storage`, uncommitted.
+**Status:** Done 2026-12-17. All targets S0–S5 pass. The storage code is on `master` (commits 59cb497, 4a6db52, 655054e, 9b353ef). The finish work (S3 forced-overrun test, S2 regulation check, merge check) is on branch `adc/sdram-storage-finish`.
 
 ## Rig results 2026-12-03
 | Check | Result |
@@ -34,14 +34,82 @@
 - **Checker race:** `ADC:STORE` occasionally reported 1 bad header. It also checked the slot at `write_slot`, which is mid-copy. Readable history is `ADC_STORE_SLOTS - 1` slots (767, 3.99 s); this rule is now in `adc_store.h` and the checker.
 - **Frozen display:** while frozen, the newest-slot comparison said "MISMATCH". It now reports "frozen".
 
-**Not yet verified:**
-- regulation running on this build (S2: the supply was kept off);
-- a forced overrun (S3).
+**Not verified on 2026-12-03** (done in the finish work below): regulation with the supply on (S2), a forced overrun (S3).
 
+## Finish work 2026-12-05 to 2026-12-17 (branch `adc/sdram-storage-finish`)
+
+**S3 forced overrun, test method:**
+- **Test switch:** `ADC_STORE_TEST_OVERRUN` in `Common/header/application_config.h`, 0 by default. When it is 1, the console accepts `ADC:STORE OVERRUN`. With 0, no test code is compiled on either core.
+- **What the command does:** CM4 sends `adc_store_command_TEST_OVERRUN` through the control area. At the next block boundary, CM7 starts that block copy in MDMA repeated-block mode: 100 repeats, fixed source and destination word. The copy takes about 100 × 62 µs ≈ 6 ms, which is more than one half (5.2 ms).
+- **Why this method:** the next half finds the MDMA really busy. Thus the test uses the real drop path (`m_copy_busy`), not a simulated drop. The fixed addresses make the long copy write only the first data word of its own slot.
+- **Expected result:** `blocks_dropped` +1, one gap in the ring, the next header has the `OVERRUN` flag and `overrun_total` 1, `block copy: last` ≈ 6 ms. The slot of the long copy holds bad data (its header stays valid).
+- **Console change (all builds):** `ADC:STORE` now also prints `overrun: N flagged headers, newest overrun_total M`.
+- **Scripts:** `bf.sh [test]` builds and flashes (ST-LINK). `s3_overrun.sh` runs the check and writes `logs/s3_overrun_<date>.log`.
+- **Procedure:**
+  1. Flash the normal build (`bf.sh`). Send `ADC:STORE OVERRUN`: the reply must be the usage line (no test code).
+  2. Flash the test build (`bf.sh test`). Run `s3_overrun.sh`.
+  3. Flash the normal build again, and leave it on the board.
+
+**S3 rig result 2026-12-06** (ST-LINK; base `bf13bbe` plus the finish changes; logs `logs/s3_normal_build_*.log`, `logs/s3_overrun_*.log`):
+
+| Check | Before | After |
+|---|---|---|
+| Normal build: `ADC:STORE OVERRUN` | — | usage line (no test code) |
+| `blocks_dropped` | 0 | +1 for each forced overrun (4 commands → 4) |
+| Headers with `OVERRUN` in the ring | 0 | 1 for each forced overrun still in the 4 s ring |
+| Newest header `overrun_total` | 0 | 1 → 4 |
+| Longest copy since boot | 197 µs | 6000 µs (the forced copy) |
+| Bad headers, MDMA errors | 0 | 0 |
+
+- **Result:** S3 passes. A drop is counted and flagged in the next header, and the store then continues with no error.
+- **Observation:** a normal copy sometimes takes 197–281 µs (before: 60 µs) while CM4 reads the ring headers from SDRAM at the same time (`ADC:STORE`). This is still less than 6 % of the 5.2 ms limit.
+
+**S2 regulation, test method:** a fixed setpoint test at 1.0 V (user decision 2026-12-05). It waited for a supply from 2026-12-07 to 2026-12-17 (user decision).
+- **No A/B with the old build:** `e126234` is older than the QSPI parameter sets and the bank swap. A flash of it can use the parameter sets in the old format. Thus the test uses fixed pass criteria (plan approved by the user 2026-12-17).
+- **Loop start (machine_task):** take control, write `V_PS_SETPOINT` = 1.0 (live register, not saved), system command 2 (OFF → STANDBY), then 3 (STANDBY → ON). Stop: command 2, then 1. Register numbers come from `ds_sce2_cc_registers.h`.
+- **Record:** `s2_read.py 600 5` (about 5 samples each second, 10 minutes), and `ADC:STORE` at the start and at the end.
+- **Pass:** `V_PS_MEAS` within ±5 % of 1.0 V and stable; no interlock, no fault, 0 modulator underruns; the store has 0 drops, 0 MDMA errors and continuous headers.
+
+**S2 rig result 2026-12-17** (build `2df7854` plus the finish changes, switch 0; supply 6.0 V; logs `logs/s2_before_*.log`, `logs/s2_regulation_*`):
+
+| Value (2831 samples, 600 s) | Mean | Std. dev. | Min / max |
+|---|---|---|---|
+| `V_PS_MEAS` | 1.00001 V | 0.64 mV | 0.99804 / 1.00150 V |
+| `ERROR` | −0.01 mV | 0.64 mV | −1.49 / +1.81 mV |
+| `PWM_DUTY` | 0.16804 | 0.00013 | 0.16773 / 0.16844 |
+| `V_DC_LINK` | 5.99517 V | 0.12 mV | 5.99480 / 5.99550 V |
+
+- **States:** `MACHINE_STATE` 4 and `REGULATOR_STATE` 3 in all samples; `INTERLOCKS` 0; `MODULATOR_UNDERRUNS` 0.
+- **ADC store while the loop ran:** 115 705 blocks, 0 dropped, 0 MDMA errors, 0 bad headers, no gap; longest copy 333 µs.
+- **After the stop:** state OFF, the output 0 V (ADC1 −0.04 mV).
+- **Result:** S2 passes. The peak error is 0.18 % of the setpoint. The duty (0.168) agrees with 1.0 V / 6.0 V.
+
+## Merge check 2026-12-17
+
+Build `2df7854` plus the finish changes, test switches 0 (the firmware is the same on `c02a5a1`: only documents changed). Lists Base, ADC (A1, A3, A5) and C1 of `REGRESSION.md`. Logs: `logs/merge_check_*`.
+
+| # | Result |
+|---|---|
+| B1 | Clean full build, no errors; CM7 2 and CM4 40 warnings, none in a changed file. Sizes: CM7 the same (36 012 B text); CM4 +128 B text (the `ADC:STORE` overrun line), data and bss the same. |
+| B2 | `ping -c 100`: 100 of 100 |
+| B3 | Boot: no error counters; `Minimum Free MSP` 648 of 1536 B (42 %). `stackrun.py` S0 T1 T2a T3a T3b T3c T3e T3h, N5, T3d: all tasks ≥ 25 % free except `[A] ADC Cal` (see below). Record `logs/merge_check_b3_stackrun.csv`. |
+| B4 | `ENABLE_ISR_PROFILING`, `ADC_STORE_TEST_OVERRUN`, `TESTING`, `FAULT_TEST`, `STACK_OVERFLOW_TEST` are 0; `NI_TEST` is not defined |
+| B5 | No new crash record (9 old records from earlier tests); `WARNINGS` 0 |
+| A1 | `REGS.ADC` the same as on the master reference build, within 0.6 mV (ADC0 = supply 5.997 V, the others < 10 mV) |
+| A3 | `ADC:STORE` after 10 minutes and more: RUNNING, 0 dropped, 0 MDMA errors, headers continuous (also 129 285 blocks during S2) |
+| A5 | The S2 run above (10 minutes, regulator at its normal rate): pass |
+| C1 | `help`, `sys-stats`, `task-stats`, `ADC:STORE` on the USB console and the TCP CLI: complete, no "not recognised" |
+| N5 | (part of B3) `netstress.py 1800 1530 --usb`: 0 errors, 0 % ping loss (355 238 pings), minimum free heap 120 872 B, 0 network buffer failures |
+
+**Notes:**
+- **`[A] ADC Cal` below 25 %:** 42 of 192 words free (21.9 %) after T3e on this build. The master reference build (only `adc_store_cli.c` from master) gives 44 words (22.9 %). The task code is the same, so this is not from this spec. It is misc_issues M4 (the orchestrator updates it).
+- **T3d** ran in the empty parameter set 3 (user approval). A Load makes the loaded set the boot set, so set 3 became active. Set 0 was loaded again (command 8, no save): set 0 is active, and set 3 keeps the test data.
+- **T3g was not run** (open item of the merge check): it writes a firmware image into the inactive bank, which holds the rollback image. This spec does not change the firmware update path.
+- **A board restart at about 12:51** during a pause, before the T3d step, with no crash record. It was not caused by a test command.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass, and note the date and commit next to it.
 
-Based on the design note *ADC Streaming, Scope and Post-Mortem* (2026-12-02). This spec implements only its **storage** part: every ADC reading goes into a large SDRAM ring that the oscilloscope, post-mortem and streaming services will read later. Those services are not built here; their interfaces are prepared. The streamer is specified in [udp_streaming.md](../udp_streaming/udp_streaming.md).
+Based on the design note *ADC Streaming, Scope and Post-Mortem* (2026-12-02). This spec implements only its **storage** part: every ADC reading goes into a large SDRAM ring that the oscilloscope, post-mortem and streaming services will read later. Those services are not built here; their interfaces are prepared. The streamer is specified in [udp_streaming.md](../../udp_streaming/udp_streaming.md).
 
 ## 1. Context
 - **Today:**
@@ -201,7 +269,7 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings.
     - **Test command:** `SDRAM:TEST` in the new `CM4/application/source/adc_store_cli.c`.
     - **Build:** both cores build with no new warnings. The map shows `ADC_STORE` at 0x2407_C000 on both, the CM4 stack ending at 0x2407_C000, and the embedded CM7 image matches.
     - **Not yet on the rig:** the board was disconnected.
-- [ ] **S2 – Ping-pong replaces `ADC_buff`:**
+- [x] **S2 – Ping-pong replaces `ADC_buff`** (rig 2026-12-03; regulation with the supply 2026-12-17):
   - the decode into the AXI ping-pong, filters fed from registers, `live_count` / `live_pos`;
   - CM7 and CM4 readers moved, calibration windows doubled, the averaging limit updated;
   - `ADC_buff` / `buff_index` / the `static` header definitions removed.
@@ -210,7 +278,7 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings.
     - `REGS.ADC` and the interlock readings unchanged on the rig;
     - ADC calibration (commands 10/11) still passes;
     - regulation behaves the same.
-- [ ] **S3 – MDMA block copy to the SDRAM ring:**
+- [x] **S3 – MDMA block copy to the SDRAM ring** (rig 2026-12-03; forced overrun 2026-12-06):
   - the MDMA channel, the half-boundary kick, the MDMA-complete interrupt, slot headers, the control area, overrun and error handling, the HSEM release, `ADC:STORE`.
   - *Accept:*
     - `blocks_written` rises at `adc_frequency` / 250 (192 per second);
@@ -252,7 +320,7 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings.
 ## 5. Later (separate specs, using what this one prepares)
 - **Capture engine:** M7 trigger evaluation per sample; the interlock input on an M7 timer capture or EXTI for an exact trip sample; scope and post-mortem modes ("interlock always wins"); post-trigger countdown into FREEZE; post-mortem locked until acknowledged.
 - **CM4 block consumer:** the HSEM interrupt → a task notification; `stream_read_slot`; reading frozen captures.
-- **Streamer:** [udp_streaming.md](../udp_streaming/udp_streaming.md), adapted to read SDRAM blocks.
+- **Streamer:** [udp_streaming.md](../../udp_streaming/udp_streaming.md), adapted to read SDRAM blocks.
 - **Post-mortem persistence:** copy a frozen capture to QSPI flash.
 - **Optional:** pack 18-bit samples into 3 bytes for streaming.
 
@@ -263,3 +331,6 @@ The scripts used for this spec are in this folder. They use the rig addresses: b
 - `read_prof.py CM7.elf`: reads the `g_prof_*` ISR statistics from CM7 over SWD (ST-Link, AP 0, hot plug). Needs a build with `ENABLE_ISR_PROFILING` 1.
 - `con.py [-t SECONDS] [LINE ...]`: USB console client. Sends each line one character at a time and logs the exchange to `$TMPDIR/sce_console.log`.
 - `quiet.sh`: stops the 1 s info page of the USB console (uses `con.py`).
+- `bf.sh [test]`: builds CM7, then CM4 (`Release_Combined`), and flashes the CM4 hex (it holds CM7) with the ST-LINK. With `test`, it builds with `ADC_STORE_TEST_OVERRUN` 1 and then sets the switch back to 0.
+- `s3_overrun.sh`: the S3 forced-overrun check (test build). Writes `logs/s3_overrun_<date>.log`.
+- `s2_read.py [SECONDS] [RATE]`: reads the regulation registers over datastream TCP (numbers from `ds_sce2_cc_registers.h`) and prints CSV lines. S2 used `s2_read.py 600 5`.

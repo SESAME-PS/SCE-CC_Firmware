@@ -1,0 +1,62 @@
+=== before
+ADC:STORE
+state RUNNING  live_count 350767  live_pos 266
+blocks written 1403  dropped 0  mdma errors 0  write_slot 635
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 197 us, max 197 us
+
+=== force
+ADC:STORE OVERRUN
+state RUNNING  live_count 475005  live_pos 4
+blocks written 1898  dropped 1  mdma errors 0  write_slot 362
+ring: 767 headers checked, 0 bad, 1 gaps; newest slot vs ping-pong: busy, retry
+overrun: 1 flagged headers, newest overrun_total 1
+block copy: last 60 us, max 6000 us
+
+=== after 2 s
+ADC:STORE
+state RUNNING  live_count 689693  live_pos 192
+blocks written 2757  dropped 1  mdma errors 0  write_slot 453
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 1
+block copy: last 60 us, max 6000 us
+
+=== after 5 s (flagged header has left the ring)
+ADC:STORE
+state RUNNING  live_count 951629  live_pos 128
+blocks written 3805  dropped 1  mdma errors 0  write_slot 733
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 1
+block copy: last 60 us, max 6000 us
+
+=== force 3 more
+ADC:STORE OVERRUN
+state RUNNING  live_count 1075566  live_pos 65
+blocks written 4300  dropped 2  mdma errors 0  write_slot 460
+ring: 767 headers checked, 0 bad, 1 gaps; newest slot vs ping-pong: match
+overrun: 1 flagged headers, newest overrun_total 2
+block copy: last 280 us, max 6000 us
+
+ADC:STORE OVERRUN
+state RUNNING  live_count 1151310  live_pos 309
+blocks written 4602  dropped 3  mdma errors 0  write_slot 762
+ring: 767 headers checked, 0 bad, 2 gaps; newest slot vs ping-pong: match
+overrun: 2 flagged headers, newest overrun_total 3
+block copy: last 281 us, max 6000 us
+
+ADC:STORE OVERRUN
+state RUNNING  live_count 1227264  live_pos 263
+blocks written 4904  dropped 4  mdma errors 0  write_slot 296
+ring: 767 headers checked, 0 bad, 3 gaps; newest slot vs ping-pong: busy, retry
+overrun: 3 flagged headers, newest overrun_total 4
+block copy: last 60 us, max 6000 us
+
+=== after
+ADC:STORE
+state RUNNING  live_count 1296031  live_pos 30
+blocks written 5180  dropped 4  mdma errors 0  write_slot 572
+ring: 767 headers checked, 0 bad, 2 gaps; newest slot vs ping-pong: busy, retry
+overrun: 2 flagged headers, newest overrun_total 4
+block copy: last 200 us, max 6000 us
+
