@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCE-CC firmware datasheet</title>
+<meta name="claude:search" content="A one-page datasheet of the SCE-CC controller firmware in an infographic style. It shows the system block diagram, the key figures, the machine states, the system commands, the console commands, the datastream packet format, the network ports and the main registers, with short procedures to use each one. Similar to an electronic component datasheet or a quick reference card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#e8e9eb);--dim:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#c23c00,#ff7a3d);--band:light-dark(#111214,#0b0c0d);--bandink:#eceef0;--ok:light-dark(#1d7a3a,#5fd082);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.92em}code{overflow-wrap:anywhere}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--band);color:var(--bandink);padding:28px 0 36px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;border-bottom:3px solid var(--acc);padding-bottom:14px}
+.top h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.top .meta{color:#aeb2b8;font-size:14px}
+.lead{max-width:70ch;color:#cfd2d6;margin:16px 0 18px}
+.diagram{background:#1b1d20;border:1px solid #2d3035;border-radius:10px;padding:10px}
+.diagram svg{width:100%;height:auto;display:block}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;white-space:nowrap;padding:6px 20px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+@media(max-width:900px){nav.scroll{position:static}}
+section{padding:40px 0 8px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:16px;font-weight:400;color:var(--dim);margin-top:6px;line-height:1.4}
+h3{font-size:19px;margin:22px 0 8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0 0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fig b{display:block;font-size:34px;line-height:1.05;font-weight:700}
+.fig b em{font-style:normal;color:var(--acc2);font-size:.55em;margin-left:4px}
+.fig span{color:var(--dim);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--dim);font-size:13px}
+td.n{font-family:"Geist Mono",monospace;font-weight:500;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin:1px 2px 1px 0;white-space:nowrap}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.no{color:var(--no);border-color:currentColor}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+ol.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center}
+.warn{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.warn b{color:var(--acc2)}
+pre{background:var(--band);color:var(--bandink);padding:12px 14px;border-radius:8px;font:14px/1.5 "Geist Mono",monospace;margin:8px 0}
+.copyrow{display:flex;justify-content:flex-end}
+button.copy{font:13px Geist,sans-serif;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--acc)}
+.pkt{display:grid;grid-template-columns:2fr 2fr 4fr;gap:4px;margin:10px 0 4px;text-align:center;font-size:14px}
+.pkt div{background:var(--band);color:var(--bandink);padding:10px 4px;border-radius:6px}
+.pkt div:first-child{background:var(--acc);color:#fff}
+.pkt small{display:block;color:#aeb2b8;font-size:12px}
+.pkt div:first-child small{color:#ffe0d1}
+.bytes{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font:12px "Geist Mono",monospace;color:var(--dim);text-align:center}
+.svgbox svg{width:100%;height:auto;display:block}
+.svgbox text{font-family:Geist,sans-serif}
+footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+  <div class="top">
+    <h1>SCE-CC controller firmware</h1>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">2df7854</span> · 2026-12-17</div>
+  </div>
+  <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
+
+  <div class="diagram" role="img" aria-label="Block diagram: the operator talks to the Cortex-M4 over Ethernet and USB; the M4 shares data with the M7; the M7 drives the HRTIM PWM outputs and reads the 8-channel ADC; the ADC readings go into a 4-second SDRAM ring; parameters and crash records are in QSPI flash.">
+  <svg viewBox="0 0 1200 380" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa0a8"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker></defs>
+    <g font-size="15" fill="#eceef0">
+      <!-- operator side -->
+      <rect x="20" y="40" width="190" height="300" rx="10" fill="#24272b" stroke="#3a3e44"/>
+      <text x="115" y="68" text-anchor="middle" font-weight="700">Operator</text>
+      <text x="40" y="104" font-size="14" fill="#c7cad0">DSHub panel</text>
+      <text x="40" y="130" font-size="14" fill="#c7cad0">fw_update.py</text>
+      <text x="40" y="156" font-size="14" fill="#c7cad0">Python scripts</text>
+      <text x="40" y="182" font-size="14" fill="#c7cad0">Terminal (TCP 2008)</text>
+      <text x="40" y="208" font-size="14" fill="#c7cad0">USB serial console</text>
+      <text x="40" y="300" font-size="13" fill="#8d929a">One interface</text>
+      <text x="40" y="318" font-size="13" fill="#8d929a">in control at a time</text>
+      <!-- links -->
+      <line x1="212" y1="150" x2="318" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="265" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">Ethernet</text>
+      <text x="265" y="172" text-anchor="middle" font-size="12" fill="#8d929a">2008 2009 2011</text>
+      <text x="265" y="188" text-anchor="middle" font-size="12" fill="#8d929a">2020 2025</text>
+      <line x1="212" y1="250" x2="318" y2="250" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="265" y="240" text-anchor="middle" font-size="13" fill="#c7cad0">USB</text>
+      <!-- M4 -->
+      <rect x="320" y="40" width="300" height="300" rx="10" fill="#2b2e33" stroke="#4a4f56"/>
+      <text x="470" y="68" text-anchor="middle" font-weight="700">Cortex-M4 · FreeRTOS</text>
+      <g font-size="13" fill="#d6d9dd">
+        <rect x="338" y="86" width="128" height="34" rx="5" fill="#ff4f00"/><text x="402" y="108" text-anchor="middle" fill="#fff" font-weight="500">Machine</text>
+        <rect x="474" y="86" width="128" height="34" rx="5" fill="#3a3e44"/><text x="538" y="108" text-anchor="middle">Supervisor</text>
+        <rect x="338" y="128" width="128" height="34" rx="5" fill="#3a3e44"/><text x="402" y="150" text-anchor="middle">Datastream</text>
+        <rect x="474" y="128" width="128" height="34" rx="5" fill="#3a3e44"/><text x="538" y="150" text-anchor="middle">TCP / USB CLI</text>
+        <rect x="338" y="170" width="128" height="34" rx="5" fill="#3a3e44"/><text x="402" y="192" text-anchor="middle">Flash store</text>
+        <rect x="474" y="170" width="128" height="34" rx="5" fill="#3a3e44"/><text x="538" y="192" text-anchor="middle">FW update</text>
+        <rect x="338" y="212" width="128" height="34" rx="5" fill="#3a3e44"/><text x="402" y="234" text-anchor="middle">ADC calibration</text>
+        <rect x="474" y="212" width="128" height="34" rx="5" fill="#3a3e44"/><text x="538" y="234" text-anchor="middle">ANA board I2C</text>
+      </g>
+      <text x="470" y="282" text-anchor="middle" font-size="13" fill="#8d929a">registers · parameters · interlocks</text>
+      <!-- QSPI -->
+      <rect x="338" y="296" width="264" height="34" rx="5" fill="#1b1d20" stroke="#4a4f56"/>
+      <text x="470" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">QSPI: 8 parameter sets · crash log · FW image</text>
+      <!-- shared -->
+      <line x1="622" y1="150" x2="718" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="670" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">shared</text>
+      <text x="670" y="172" text-anchor="middle" font-size="12" fill="#8d929a">loop enable</text>
+      <text x="670" y="188" text-anchor="middle" font-size="12" fill="#8d929a">setpoint · gains</text>
+      <!-- M7 -->
+      <rect x="720" y="40" width="250" height="300" rx="10" fill="#2b2e33" stroke="#4a4f56"/>
+      <text x="845" y="68" text-anchor="middle" font-weight="700">Cortex-M7 · bare metal</text>
+      <rect x="740" y="90" width="210" height="60" rx="6" fill="#ff4f00"/>
+      <text x="845" y="116" text-anchor="middle" fill="#fff" font-weight="700">PI voltage loop</text>
+      <text x="845" y="136" text-anchor="middle" fill="#ffe0d1" font-size="13">in the ADC DMA interrupt</text>
+      <rect x="740" y="164" width="210" height="40" rx="6" fill="#3a3e44"/>
+      <text x="845" y="189" text-anchor="middle" font-size="13">HRTIM + duty modulator</text>
+      <rect x="740" y="214" width="210" height="40" rx="6" fill="#3a3e44"/>
+      <text x="845" y="239" text-anchor="middle" font-size="13">MDMA block copy</text>
+      <rect x="740" y="296" width="210" height="34" rx="5" fill="#1b1d20" stroke="#4a4f56"/>
+      <text x="845" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">SDRAM: 4.0 s ADC ring</text>
+      <line x1="845" y1="256" x2="845" y2="294" stroke="#9aa0a8" stroke-width="2" marker-end="url(#ar)"/>
+      <!-- hardware -->
+      <line x1="972" y1="184" x2="1040" y2="184" stroke="#ff4f00" stroke-width="3" marker-end="url(#ao)"/>
+      <rect x="1042" y="150" width="140" height="70" rx="8" fill="#24272b" stroke="#ff4f00"/>
+      <text x="1112" y="176" text-anchor="middle" font-weight="700">Buck stage</text>
+      <text x="1112" y="196" text-anchor="middle" font-size="12" fill="#c7cad0">TA1 PC6 · TA2 PC7</text>
+      <text x="1112" y="212" text-anchor="middle" font-size="12" fill="#8d929a">TA2 = inverse of TA1</text>
+      <line x1="1040" y1="120" x2="972" y2="120" stroke="#9aa0a8" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="1042" y="60" width="140" height="70" rx="8" fill="#24272b" stroke="#4a4f56"/>
+      <text x="1112" y="86" text-anchor="middle" font-weight="700">AD7606C-18</text>
+      <text x="1112" y="106" text-anchor="middle" font-size="12" fill="#c7cad0">8 ch · 18 bit · 48 kHz</text>
+      <text x="1112" y="122" text-anchor="middle" font-size="12" fill="#8d929a">CONVST TB2 PA8</text>
+      <rect x="1042" y="250" width="140" height="70" rx="8" fill="#24272b" stroke="#4a4f56"/>
+      <text x="1112" y="276" text-anchor="middle" font-weight="700">ANA board</text>
+      <text x="1112" y="296" text-anchor="middle" font-size="12" fill="#c7cad0">input switches · TMP117</text>
+      <text x="1112" y="312" text-anchor="middle" font-size="12" fill="#8d929a">I2C, from the M4</text>
+    </g>
+  </svg>
+  </div>
+
+  <div class="figs">
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">48<em>kHz</em></b><span style="color:#aeb2b8">8 ADC channels, 18 bit, simultaneous</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">4.0<em>s</em></b><span style="color:#aeb2b8">of every ADC reading kept in SDRAM</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">8<em>sets</em></b><span style="color:#aeb2b8">parameter sets, each with an A/B copy</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">25<em>s</em></b><span style="color:#aeb2b8">firmware update over Ethernet</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">134k<em>/s</em></b><span style="color:#aeb2b8">register reads with pipelined TCP</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#ff4f00">≈5<em>ms</em></b><span style="color:#aeb2b8">from an interlock to the INTERLOCK state</span></div>
+  </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
+</nav>
+
+<main class="wrap">
+
+<section id="quick-start">
+  <h2>Start the voltage loop in four steps<small>The loop runs only in the state ON. Use any interface: DSHub, the datastream, the TCP console or the USB console.</small></h2>
+  <div class="warn"><b>WARNING:</b> make sure that the power stage is safe before step 4. In ON, the PWM outputs TA1 (PC6) and TA2 (PC7) start to switch within 10 ms. TA2 is the exact inverse of TA1, with no dead time.</div>
+  <div class="grid2">
+    <div class="card">
+      <ol class="steps">
+        <li><div><b>Take control.</b> Datastream type 5, or the console command <code>CONTROL</code>. Only the interface in control can write and send commands.</div></li>
+        <li><div><b>Set the setpoint.</b> Write the output voltage to register <code>V_PS_SETPOINT</code> (79, float).</div></li>
+        <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set or an ADC calibration runs.</div></li>
+        <li><div><b>Go to ON.</b> System command 3. <code>MACHINE_STATE</code> reads 4, and <code>REGULATOR_STATE</code> reads 3 when the M7 regulates.</div></li>
+      </ol>
+      <p style="margin:14px 0 0;color:var(--dim)">To stop: command 2 (back to STANDBY, loop off) or command 1 (OFF).</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Example: USB or TCP console</h3>
+      <div class="copyrow"><button class="copy" data-for="ex1">Copy</button></div>
+<pre id="ex1">CONTROL
+REG:W 79 1.0 f
+SYS:COM 2
+SYS:COM 3
+REG:R 1 i
+SYS:COM 1</pre>
+      <h3>Example: datastream (Python, <code>dsreg.py</code>)</h3>
+      <div class="copyrow"><button class="copy" data-for="ex2">Copy</button></div>
+<pre id="ex2">python3 dsreg.py ctl sys:2 sys:3
+python3 dsreg.py r:1 r:3
+python3 dsreg.py ctl sys:1</pre>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Do not send an empty line on the USB console: it can stop the console (open item F-F).</p>
+    </div>
+  </div>
+</section>
+
+<section id="states">
+  <h2>Four machine states, one rule table<small>Each command goes through the same rule table (<code>m_rules[]</code> in <code>machine.c</code>). A command that the state does not permit gives <code>SYS_COMMAND_ERROR</code>. No command can stop the controller.</small></h2>
+  <div class="card svgbox" role="img" aria-label="State diagram: OFF to STANDBY with command 2; STANDBY to ON with command 3; ON to STANDBY with command 2; STANDBY and ON to OFF with command 1; any state to INTERLOCK on an interlock or command 4; INTERLOCK to OFF with command 5, the operator Reset.">
+  <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    <marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker></defs>
+    <g fill="none" stroke="currentColor" stroke-width="2" font-size="15">
+      <rect x="40" y="60" width="170" height="80" rx="40"/>
+      <rect x="415" y="60" width="170" height="80" rx="40"/>
+      <rect x="790" y="60" width="170" height="80" rx="40" fill="#ff4f00" stroke="#ff4f00"/>
+      <rect x="415" y="210" width="170" height="70" rx="35" stroke="#ff4f00" stroke-dasharray="6 4"/>
+      <path d="M212 88H413" marker-end="url(#sa)"/>
+      <path d="M413 116H212" marker-end="url(#sa)"/>
+      <path d="M587 88H788" marker-end="url(#sa)"/>
+      <path d="M788 116H587" marker-end="url(#sa)"/>
+      <path d="M875 58C875 10 125 10 125 58" marker-end="url(#sa)"/>
+      <path d="M415 245H125V142" stroke="#ff4f00" marker-end="url(#sr)"/>
+      <path d="M875 142V245H587" stroke="#ff4f00" marker-end="url(#sr)"/>
+      <path d="M500 142V208" stroke="#ff4f00" marker-end="url(#sr)"/>
+    </g>
+    <g fill="currentColor" font-size="15" text-anchor="middle">
+      <text x="125" y="98" font-weight="700" font-size="18">OFF</text><text x="125" y="120" font-size="13">loop off · boot state</text>
+      <text x="500" y="98" font-weight="700" font-size="18">STANDBY</text><text x="500" y="120" font-size="13">ready · loop off</text>
+      <text x="875" y="98" font-weight="700" font-size="18" fill="#fff">ON</text><text x="875" y="120" font-size="13" fill="#fff">voltage loop runs</text>
+      <text x="500" y="243" font-weight="700" font-size="18" fill="#ff4f00">INTERLOCK</text><text x="500" y="264" font-size="13">loop off · latched</text>
+      <text x="312" y="80" font-size="13">2 · no interlock, no cal</text>
+      <text x="312" y="134" font-size="13">1</text>
+      <text x="687" y="80" font-size="13">3</text>
+      <text x="687" y="134" font-size="13">2</text>
+      <text x="500" y="28" font-size="13">1 · from ON</text>
+      <text x="270" y="238" font-size="13" fill="#ff4f00">5 · Reset, interlock gone</text>
+      <text x="740" y="238" font-size="13" fill="#ff4f00">interlock or 4, from any state</text>
+    </g>
+  </svg>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3 style="margin-top:0">What each state permits</h3>
+      <table class="stack">
+        <thead><tr><th>Action</th><th>OFF</th><th>STANDBY</th><th>ON</th><th>INTERLOCK</th></tr></thead>
+        <tbody>
+          <tr><td>Voltage loop and PWM</td><td><span class="pill no">off</span></td><td><span class="pill no">off</span></td><td><span class="pill on">on</span></td><td><span class="pill no">off</span></td></tr>
+          <tr><td>Load a parameter set (8)</td><td><span class="pill ok">yes</span></td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill ok">yes</span></td></tr>
+          <tr><td>Save a parameter set (9)</td><td><span class="pill ok">yes</span></td><td><span class="pill ok">yes</span></td><td><span class="pill ok">yes</span></td><td><span class="pill ok">yes</span></td></tr>
+          <tr><td>ADC calibration (10, 11)</td><td><span class="pill ok">yes</span></td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td></tr>
+          <tr><td>ADC configure (18)</td><td><span class="pill ok">yes</span></td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill ok">yes</span></td></tr>
+          <tr><td>Firmware install, rollback (20, 21)</td><td><span class="pill ok">yes</span></td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill ok">yes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">State registers</h3>
+      <table class="stack">
+        <thead><tr><th>Register</th><th>No.</th><th>Values</th></tr></thead>
+        <tbody>
+          <tr><td><code>MACHINE_STATE</code></td><td class="n">1</td><td>0 OFF · 3 STANDBY · 4 ON · 20 INTERLOCK</td></tr>
+          <tr><td><code>REGULATOR_STATE</code></td><td class="n">3</td><td>0 off · 3 the M7 regulates</td></tr>
+          <tr><td><code>SUPERVISOR_STATE</code></td><td class="n">6</td><td>1 ON (from boot) · 20 INTERLOCK</td></tr>
+          <tr><td><code>INTERLOCKS</code></td><td class="n">8</td><td>bit mask; 0 = no interlock</td></tr>
+          <tr><td><code>WARNINGS</code></td><td class="n">11</td><td>bit mask; latched until the Reset</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="commands">
+  <h2>System commands<small>Send a command number with datastream type 0, or with <code>SYS:COM n</code> on a console. The interface must be in control. The reply OK means "accepted": read the status register for the result.</small></h2>
+  <div class="card scroll">
+    <table class="stack">
+      <thead><tr><th>No.</th><th>Command</th><th>Effect</th><th>Permitted</th><th>Result in</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>Off</td><td>STANDBY or ON → OFF. The loop stops.</td><td>STANDBY, ON</td><td><code>MACHINE_STATE</code></td></tr>
+        <tr><td class="n">2</td><td>Standby</td><td>OFF → STANDBY, or ON → STANDBY</td><td>OFF (no interlock, no calibration), ON</td><td><code>MACHINE_STATE</code></td></tr>
+        <tr><td class="n">3</td><td>On</td><td>STANDBY → ON. The voltage loop starts.</td><td>STANDBY</td><td><code>MACHINE_STATE</code>, <code>REGULATOR_STATE</code></td></tr>
+        <tr><td class="n">4</td><td>Soft interlock</td><td>Sets the software interlock → INTERLOCK</td><td>any</td><td><code>INTERLOCKS</code></td></tr>
+        <tr><td class="n">5</td><td>Reset</td><td>Clears INTERLOCKS and WARNINGS. INTERLOCK → OFF if the cause is gone.</td><td>any</td><td><code>MACHINE_STATE</code></td></tr>
+        <tr><td class="n">8</td><td>Load parameters</td><td>Loads the set in <code>PARAMS_SET</code> and makes it active</td><td>OFF, INTERLOCK</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
+        <tr><td class="n">9</td><td>Save parameters</td><td>Saves the live parameters into the set in <code>PARAMS_SET</code></td><td>any</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
+        <tr><td class="n">10</td><td>Calibrate ADC (chip)</td><td>Sets the AD7606C gain and offset trims from the reference</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
+        <tr><td class="n">11</td><td>Calibrate ADC (firmware)</td><td>Sets <code>ADC_OFFSET</code> and <code>ADC_GAIN</code> from the residual</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
+        <tr><td class="n">18</td><td>ADC configure</td><td>Programs the AD7606C and the input switches from the <code>AD7606_*</code> parameters</td><td>OFF, INTERLOCK</td><td><code>ADC_CONFIG_STATUS</code></td></tr>
+        <tr><td class="n">19</td><td>ADC defaults</td><td>Sets the <code>AD7606_*</code> parameters to the compiled defaults. The chip changes only at command 18.</td><td>any</td><td>—</td></tr>
+        <tr><td class="n">20</td><td>Firmware apply</td><td>Installs the staged image into the other bank, swaps, resets</td><td>OFF, INTERLOCK</td><td><code>FW_UPDATE_STATE</code></td></tr>
+        <tr><td class="n">21</td><td>Firmware rollback</td><td>Swaps back to the image in the other bank, resets</td><td>OFF, INTERLOCK</td><td><code>FW_LAST_RESULT</code></td></tr>
+        <tr><td class="n">255</td><td>Reset firmware</td><td>Restarts the controller at once</td><td>any</td><td>—</td></tr>
+        <tr><td class="n">6, 7, 12–17</td><td>Logger, remote/local, oscilloscope</td><td>Not available in this release. Refused with <code>SYS_COMMAND_ERROR</code>.</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="console">
+  <h2>Text console<small>The same commands on TCP port 2008 and on the USB serial port. Type <code>help</code> for the full list. Addresses are register or parameter numbers; the type is <code>i</code> (integer) or <code>f</code> (float).</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Control and data</h3>
+      <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
+        <tr><td><code>CONTROL</code></td><td>Make this interface the interface in control</td></tr>
+        <tr><td><code>SYS:COM n</code></td><td>Send system command n</td></tr>
+        <tr><td><code>REG:R a i|f</code></td><td>Read register a</td></tr>
+        <tr><td><code>REG:W a v i|f</code></td><td>Write register a (read/write registers only)</td></tr>
+        <tr><td><code>PAR:R a i|f</code></td><td>Read parameter word a</td></tr>
+        <tr><td><code>PAR:W a v i|f</code></td><td>Write parameter word a. Every value is checked.</td></tr>
+        <tr><td><code>STATE:GENERAL</code></td><td>The machine status as one hex number</td></tr>
+        <tr><td><code>ADC:R ch</code></td><td>Read one ADC channel</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Diagnostics and maintenance</h3>
+      <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
+        <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, lowest free main stack, allocation failures</td></tr>
+        <tr><td><code>task-stats</code></td><td>State, priority, free stack and CPU time of each task</td></tr>
+        <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 4-second ADC ring; freeze or resume the copy</td></tr>
+        <tr><td><code>SDRAM:TEST</code></td><td>Pattern test of the ADC ring area. Erases the stored history.</td></tr>
+        <tr><td><code>FW:STATUS</code></td><td>Update state, progress, error, active bank, versions</td></tr>
+        <tr><td><code>FW:APPLY</code> · <code>FW:ROLLBACK</code></td><td>The same as commands 20 and 21</td></tr>
+        <tr><td><code>FW:CRASH [seq|CLR]</code></td><td>List the crash records, show one, or erase the log</td></tr>
+        <tr><td><code>FW:RESET</code></td><td>Restart and load the parameters from flash</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="datastream">
+  <h2>Datastream: 8-byte binary packets<small>TCP port 2009 (high throughput) or UDP port 2011 (low latency). Little-endian. Each request gets one 8-byte reply. Up to 96 requests can go in one TCP write.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Request</h3>
+      <div class="pkt"><div>type<small>uint16</small></div><div>address<small>uint16</small></div><div>value<small>uint32 or float</small></div></div>
+      <div class="bytes"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      <h3>Reply</h3>
+      <div class="pkt"><div>status<small>int16</small></div><div>address<small>uint16</small></div><div>value<small>uint32 or float</small></div></div>
+      <p style="font-size:14px;color:var(--dim);margin:6px 0 0">A positive status repeats the request type (OK). A negative status is an error.</p>
+      <div class="copyrow" style="margin-top:12px"><button class="copy" data-for="ex3">Copy</button></div>
+<pre id="ex3">import socket, struct
+s = socket.create_connection(("10.1.22.208", 2009), 3)
+def tx(t, a, v=0):
+    s.sendall(struct.pack("&lt;HHI", t, a, v))
+    return struct.unpack("&lt;hHI", s.recv(8))
+tx(5, 0)                      # take control
+tx(0, 2); tx(0, 3)            # STANDBY, then ON
+st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Request types</h3>
+      <table class="stack"><thead><tr><th>Type</th><th>Request</th><th>Address</th><th>Value</th></tr></thead><tbody>
+        <tr><td class="n">0</td><td>System command</td><td>command number</td><td>—</td></tr>
+        <tr><td class="n">1</td><td>Read register</td><td>register no.</td><td>—</td></tr>
+        <tr><td class="n">2</td><td>Write register</td><td>register no.</td><td>new value</td></tr>
+        <tr><td class="n">3</td><td>Read parameter</td><td>parameter word</td><td>—</td></tr>
+        <tr><td class="n">4</td><td>Write parameter</td><td>parameter word</td><td>new value</td></tr>
+        <tr><td class="n">5</td><td>Take control</td><td>—</td><td>—</td></tr>
+      </tbody></table>
+      <h3>Error codes</h3>
+      <table class="stack"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+        <tr><td class="n">−1</td><td>Command refused (state, interlock, task not present)</td></tr>
+        <tr><td class="n">−2 · −3</td><td>Unknown type · wrong packet size</td></tr>
+        <tr><td class="n">−4</td><td>Address out of range</td></tr>
+        <tr><td class="n">−5</td><td>Read-only register. Often an old DSHub profile.</td></tr>
+        <tr><td class="n">−6</td><td>This interface is not in control</td></tr>
+        <tr><td class="n">−10</td><td>Value outside its permitted limits</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="registers">
+  <h2>Registers: 95 words<small>Numbers 0–78 are read-only status. Numbers 79–94 are read/write control. The numbers change when a register is added or removed: read them from <code>ds_sce2_cc_registers.h</code>, and import the DSHub profile again after each firmware change.</small></h2>
+  <div class="card" style="margin-bottom:18px">
+    <div style="display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:13px;font-weight:500">
+      <div style="width:83.2%;background:var(--band);color:var(--bandink);display:grid;place-items:center">0–78 read-only (79)</div>
+      <div style="width:16.8%;background:var(--acc);color:#fff;display:grid;place-items:center">79–94 RW</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Main read-only registers</h3>
+      <table class="stack"><thead><tr><th>No.</th><th>Register</th><th>Content</th></tr></thead><tbody>
+        <tr><td class="n">0</td><td><code>FIRMWARE_VERSION</code></td><td>float</td></tr>
+        <tr><td class="n">16–23</td><td><code>ADC[8]</code></td><td>calibrated channel voltages, V</td></tr>
+        <tr><td class="n">30 · 31</td><td><code>V_PS_MEAS</code> · <code>I_PS_MEAS</code></td><td>output voltage and current</td></tr>
+        <tr><td class="n">37 · 38</td><td><code>PWM_DUTY</code> · <code>PWM_FREQUENCY</code></td><td>applied duty, switching frequency</td></tr>
+        <tr><td class="n">39 · 40</td><td><code>ADC_FREQUENCY</code> · <code>REGULATION_FREQUENCY</code></td><td>Hz</td></tr>
+        <tr><td class="n">42</td><td><code>MODULATOR_UNDERRUNS</code></td><td>missed PWM periods; must stay 0</td></tr>
+        <tr><td class="n">52–59</td><td><code>ADC_RANGE_APPLIED[8]</code></td><td>range code in the chip</td></tr>
+        <tr><td class="n">61</td><td><code>ADC_CAL_STATUS</code></td><td>result of commands 10 and 11</td></tr>
+        <tr><td class="n">62–64</td><td><code>PARAMS_STORE_STATUS</code> · <code>_SET_ACTIVE</code> · <code>_SETS_VALID</code></td><td>parameter store</td></tr>
+        <tr><td class="n">68 · 69</td><td><code>ANA_GPIO_APPLIED</code> · <code>ADC_INPUT_SETTLING</code></td><td>ANA board lines; channels not valid now</td></tr>
+        <tr><td class="n">70–76</td><td><code>FW_UPDATE_*</code>, <code>FW_ACTIVE_BANK</code></td><td>firmware update</td></tr>
+        <tr><td class="n">77 · 78</td><td><code>CRASH_COUNT</code> · <code>CRASH_CAUSE</code></td><td>crash records</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Read/write registers</h3>
+      <table class="stack"><thead><tr><th>No.</th><th>Register</th><th>Use</th></tr></thead><tbody>
+        <tr><td class="n">79</td><td><code>V_PS_SETPOINT</code></td><td>output voltage setpoint, V</td></tr>
+        <tr><td class="n">80</td><td><code>DIG_OUTPUTS</code></td><td>digital outputs</td></tr>
+        <tr><td class="n">81–84</td><td><code>DAC_SETPOINT[4]</code></td><td>DAC outputs</td></tr>
+        <tr><td class="n">85–89</td><td><code>WAVEFORM_*</code></td><td>setpoint waveform: mode, amplitude, offset, frequency, phase</td></tr>
+        <tr><td class="n">90–93</td><td><code>OSCILLOSCOPE_TRIG_*</code></td><td>for the future capture</td></tr>
+        <tr><td class="n">94</td><td><code>PARAMS_SET</code></td><td>set (0–7) for commands 8 and 9</td></tr>
+      </tbody></table>
+      <p style="font-size:14px;color:var(--dim);margin:10px 0 0">The voltage loop has no enable register. Use the machine states (commands 2 and 3).</p>
+    </div>
+  </div>
+</section>
+
+<section id="parameters">
+  <h2>Parameters: 8 sets that survive a power loss<small>125 words, read and written with datastream types 3 and 4 or <code>PAR:R</code> / <code>PAR:W</code>. A change is in force in less than 0.5 s. It stays after a restart only after a Save.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Save a tune into a set</h3>
+      <ol class="steps">
+        <li><div>Write the parameters (for example <code>KP</code> 9, <code>KI</code> 10).</div></li>
+        <li><div>Write the set number (0–7) to register <code>PARAMS_SET</code> (94).</div></li>
+        <li><div>Send command 9. Read <code>PARAMS_STORE_STATUS</code> (62) for the result.</div></li>
+      </ol>
+      <h3>Load a set</h3>
+      <ol class="steps">
+        <li><div>Put the machine in OFF or INTERLOCK.</div></li>
+        <li><div>Write the set number to <code>PARAMS_SET</code> (94), then send command 8.</div></li>
+        <li><div>The set becomes active: <code>PARAMS_SET_ACTIVE</code> (63). The controller loads it at each boot.</div></li>
+      </ol>
+      <div class="warn"><b>CAUTION:</b> a Save overwrites the set. Check <code>PARAMS_SETS_VALID</code> (64) first: a set bit is 1 when the set holds data.</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Parameter groups</h3>
+      <table class="stack"><thead><tr><th>Words</th><th>Group</th><th>Examples</th></tr></thead><tbody>
+        <tr><td class="n">0–7</td><td>Supply limits and setpoints</td><td><code>V_PS_SETPOINT</code> (5): the start setpoint of the set</td></tr>
+        <tr><td class="n">8–11</td><td>Voltage loop</td><td><code>FEEDFORWARD_GAIN</code>, <code>KP</code>, <code>KI</code></td></tr>
+        <tr><td class="n">12–16</td><td>Interlocks</td><td>limits; <code>INTERLOCKS_MASK</code> (16)</td></tr>
+        <tr><td class="n">17–42</td><td>Channel mapping and ADC correction</td><td><code>ADC_AVERAGE_SAMPLES</code>, <code>ADC_OFFSET[8]</code>, <code>ADC_GAIN[8]</code></td></tr>
+        <tr><td class="n">43–66</td><td>Network</td><td><code>USES_DHCP</code>, <code>IP_ADDR</code>, <code>NET_MASK</code>, <code>MAC_ADDR</code></td></tr>
+        <tr><td class="n">67–76</td><td>Filter and timing</td><td><code>FILTER_COEFFS</code>, <code>PWM_PERIOD_COUNTS</code>, dividers</td></tr>
+        <tr><td class="n">77–123</td><td>AD7606C chip</td><td><code>AD7606_RANGE[8]</code>, OSR, trims, diagnostics</td></tr>
+        <tr><td class="n">124</td><td>Calibration</td><td><code>ADC_CAL_REFERENCE</code></td></tr>
+      </tbody></table>
+      <p style="font-size:14px;color:var(--dim);margin:10px 0 0">The PWM and ADC timing parameters (72–75) and the network parameters are applied at boot.</p>
+    </div>
+  </div>
+</section>
+
+<section id="adc">
+  <h2>ADC inputs: one code sets the range and the mode<small><code>AD7606_RANGE[ch]</code> (parameter words 77–84) selects the range. The firmware sets the ANA board input switch from the same code, so the range and the switch always agree.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Range codes</h3>
+      <div style="display:grid;gap:6px">
+        <div style="display:grid;grid-template-columns:3em 1fr;gap:8px;align-items:center"><b class="mono">0–4</b><div style="background:var(--band);color:var(--bandink);padding:6px 10px;border-radius:5px">Single ended: ±2.5 · ±5 · ±6.25 · ±10 · ±12.5 V</div></div>
+        <div style="display:grid;grid-template-columns:3em 1fr;gap:8px;align-items:center"><b class="mono">5–7</b><div style="background:var(--band);color:var(--bandink);padding:6px 10px;border-radius:5px">Single ended: 0–5 · 0–10 · 0–12.5 V</div></div>
+        <div style="display:grid;grid-template-columns:3em 1fr;gap:8px;align-items:center"><b class="mono">8–11</b><div style="background:var(--acc);color:#fff;padding:6px 10px;border-radius:5px">Differential: ±5 · ±10 · ±12.5 · ±20 V</div></div>
+      </div>
+      <p style="font-size:14px;color:var(--dim)">The default is 3 (±10 V single ended) on all channels.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Change a range</h3>
+      <ol class="steps">
+        <li><div>Put the machine in OFF or INTERLOCK.</div></li>
+        <li><div>Write the code to <code>AD7606_RANGE[ch]</code>.</div></li>
+        <li><div>Send command 18. Read <code>ADC_CONFIG_STATUS</code> (44) and <code>ADC_RANGE_APPLIED</code> (52–59).</div></li>
+        <li><div>Wait until the channel bit in <code>ADC_INPUT_SETTLING</code> (69) is 0. Then the reading is valid.</div></li>
+        <li><div>Send command 9 to keep the range after a restart.</div></li>
+      </ol>
+      <h3>Calibrate</h3>
+      <p style="margin:0">In OFF: send command 10 (chip trims), then command 11 (firmware correction). Each channel is calibrated in its own range. Read <code>ADC_CAL_STATUS</code> (61).</p>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <h2>Safety: the firmware sets, only the operator clears<small>An interlock stops the loop in the same 10 ms supervisor cycle. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Interlocks (<code>INTERLOCKS</code>, 8)</h3>
+      <p style="margin:0 0 8px">Power supply current and voltage, gun current and sparks, load resistance high and low, standby and trigger emission, power stage timeout, mains, and the software interlock (command 4). Enable each one with <code>INTERLOCKS_MASK</code> (parameter 16).</p>
+      <p style="margin:0;font-size:14px;color:var(--dim)">The external interlock and power stage fault inputs are checked when the CC board pins are assigned (not in this release). <code>V_PS_MEAS</code> is not updated while the loop is off (open item M7).</p>
+      <h3>Warnings (<code>WARNINGS</code>, 11)</h3>
+      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), DAC timeout, trigger problems.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">After a software failure</h3>
+      <ol class="steps">
+        <li><div><b>PWM off first.</b> The failed core turns TA1 and TA2 off with a direct register write.</div></li>
+        <li><div><b>Crash record.</b> Cause, core, task, file and line, PC and fault registers go into SRAM4.</div></li>
+        <li><div><b>Restart in OFF.</b> The supply does not start again without a command. After 3 crashes with no saved record, the controller stops in a safe state.</div></li>
+        <li><div><b>Report.</b> The record goes to the QSPI log (last 32–64). Read it with <code>FW:CRASH</code>, <code>CRASH_COUNT</code> (77) and warning bit 10.</div></li>
+      </ol>
+      <h3>Clear a fault</h3>
+      <p style="margin:0">Remove the cause. Send command 5 (Reset). The machine goes to OFF. Then start again with commands 2 and 3.</p>
+    </div>
+  </div>
+</section>
+
+<section id="update">
+  <h2>Firmware update over Ethernet<small>About 25 s from the start of the download to the new firmware. The new image goes into the flash bank that does not run, so a power cut at any step leaves a bootable image.</small></h2>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px">
+      <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>1 · Download</b><br><span style="font-size:14px;color:#aeb2b8">TCP 2025 → QSPI, CRC-32 checked</span></div>
+      <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>2 · Staged</b><br><span style="font-size:14px;color:#aeb2b8">nothing installed yet</span></div>
+      <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>3 · Apply (20)</b><br><span style="font-size:14px;color:#aeb2b8">copy, check, bank swap</span></div>
+      <div style="background:var(--acc);color:#fff;padding:12px;border-radius:6px"><b>4 · Installed</b><br><span style="font-size:14px">restart on the new image</span></div>
+    </div>
+    <div class="copyrow"><button class="copy" data-for="ex4">Copy</button></div>
+<pre id="ex4">python3 fw_update.py 10.1.22.208 image.fwu            # send and stage
+python3 fw_update.py 10.1.22.208 image.fwu --apply    # send and install
+python3 fw_update.py 10.1.22.208 --rollback           # back to the other bank</pre>
+    <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Install and rollback need the machine in OFF or INTERLOCK and the interface in control. Read <code>FW:STATUS</code> or <code>FW_UPDATE_STATE</code> (70).</p>
+  </div>
+</section>
+
+<section id="network">
+  <h2>Network services<small>Set the address with the network parameters (DHCP or fixed). Default test address: <code>10.1.22.208</code>.</small></h2>
+  <div class="card">
+    <div style="display:grid;gap:8px">
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2009</b><div style="background:var(--acc);color:#fff;padding:8px 12px;border-radius:5px">Datastream TCP: register and parameter access, up to 134 000 reads/s</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2011</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Datastream UDP: the same packets, low latency</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2008</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Text console (TCP)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2020</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Debug log (TCP, read only)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2025</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Firmware download (<code>fw_update.py</code>)</div></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:14px;color:var(--dim)">One client for each TCP service. A second client is refused within 50 ms. The stack recovers from a cable pull by itself. Tested: 30-minute stress test with 0 errors and 0 % ping loss.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">2df7854</span> · 2026-12-17. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('button.copy')) {
+    b.addEventListener('click', async () => {
+      const t = document.getElementById(b.dataset.for).textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select the text to copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>

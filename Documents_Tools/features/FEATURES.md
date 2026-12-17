@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `a62fbb7` + machine_task · **Date:** 2026-12-16
+**Firmware release:** master `2df7854` · **Date:** 2026-12-17
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -164,7 +164,7 @@ The firmware reports conditions that need the attention of the operator:
 | Firmware update | 2025 | Firmware download |
 
 ### Datastream register interface
-- A flat register table: 76 read-only status registers and 18 read/write control registers, read and written by index. No register copies a parameter.
+- A flat register table: 79 read-only status registers and 16 read/write control registers, read and written by index. No register copies a parameter.
 - **Up to 134 000 reads per second** with pipelined TCP requests: up to 96 requests in one write, and all replies in one TCP segment.
 - About 1 700 single reads per second, request by request.
 - Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream or USB). Write commands from the other interfaces are refused.

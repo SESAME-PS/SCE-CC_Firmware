@@ -20,6 +20,17 @@
 3. Use measured numbers from the specs. Do not claim more than the tests show.
 4. Change the release and the date at the top at each update.
 
+## Datasheet
+
+`Documents_Tools/datasheet/SCE-CC_datasheet.html` is the datasheet and operator reference of the firmware, in an infographic style. It shows the features, the options and how to use them. Keep it current at all times (user rule, 2026-12-17).
+
+1. When a spec adds, changes or removes a feature, a command, a console command, a register, a parameter, a state rule, a port or a procedure, update the datasheet in the same commit.
+2. Give the register and parameter numbers of the build. When a number moves, correct it in the datasheet.
+3. Show only what works on master. Use measured numbers from the specs.
+4. Change the master commit and the date in the header and the footer at each update.
+5. Write the text in ASD-STE100 Simplified Technical English. Do not write rig names.
+6. The orchestrator refreshes the published artifact copy at the merge.
+
 ## CM4 heap diagram
 
 Section 5 of `Documents_Tools/memory_map.html` shows how the CM4 FreeRTOS heap is used, and the stack of each task. Keep it current at all times.
