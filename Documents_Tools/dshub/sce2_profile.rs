@@ -42,17 +42,13 @@ fn meta(unit: &str, description: &str) -> Metadata {
     }
 }
 
+// Machine states (spec machine_task): STANDBY is ready with the loop off;
+// only ON runs the CM7 voltage loop.
 const MACHINE: &[(u32, &str, Role)] = &[
     (0, "OFF", Role::Idle),
-    (1, "RAMPING UP", Role::Info),
-    (2, "RAMPING DOWN", Role::Info),
-    (3, "STANDBY", Role::Ok),
-    (4, "TRIG ON", Role::Ok),
-    (5, "RESET", Role::Info),
-    (6, "LOCAL", Role::Warn),
-    (10, "TIMEOUT", Role::Error),
+    (3, "STANDBY", Role::Info),
+    (4, "ON", Role::Ok),
     (20, "INTERLOCK", Role::Error),
-    (999, "UNDEFINED", Role::Error),
 ];
 const PS: &[(u32, &str, Role)] = &[
     (0, "OFF", Role::Idle),
@@ -64,13 +60,10 @@ const PS: &[(u32, &str, Role)] = &[
     (20, "INTERLOCK", Role::Error),
     (999, "UNDEFINED", Role::Error),
 ];
+// What the CM7 voltage loop does (REGULATOR_STATE).
 const REGULATOR: &[(u32, &str, Role)] = &[
     (0, "OFF", Role::Idle),
-    (1, "RAMPING UP", Role::Info),
-    (2, "RAMPING DOWN", Role::Info),
-    (3, "STANDBY", Role::Ok),
-    (4, "TRIG ON", Role::Ok),
-    (999, "UNDEFINED", Role::Error),
+    (3, "ON", Role::Ok),
 ];
 const LOGGER: &[(u32, &str, Role)] = &[
     (0, "OFF", Role::Idle),
@@ -462,9 +455,6 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("FW_LAST_RESULT", states_meta("Result of the last install or rollback; IDLE = none since the record was made.", FW_STATE));
     put("CRASH_COUNT", meta("", "Records in the QSPI crash log: the sequence number of the newest one, the number of crashes since FW:CRASH CLR. FW:CRASH on the console shows them."));
     put("CRASH_CAUSE", states_meta("Cause of the newest crash record. A crash turns the PWM outputs off, writes the record and resets the board; it starts in OFF.", CRASH_CAUSE));
-    let mut loop_on = ranged(meta("", "Voltage loop on CM7. Off turns the buck outputs off. Boots Off; REGULATOR_STATE shows what CM7 is doing."), Some(0.), Some(1.));
-    loop_on.value_list = vl(&[(0, "Off"), (1, "On")]);
-    put("REGULATOR_ENABLE", loop_on);
     m
 }
 
@@ -551,19 +541,17 @@ fn commands() -> Vec<SysCommand> {
         critical,
     };
     vec![
-        c(1, "Off", "Ramp the supply down and switch it off.", false),
-        c(2, "Standby", "Switch the supply on and regulate in standby.", false),
-        c(3, "Trig on", "Regulate on the external timing trigger.", false),
-        c(4, "Soft interlock", "Raise the software interlock: the supply trips to INTERLOCK.", false),
-        c(5, "Reset", "Clear the interlock state and return to OFF.", false),
-        c(6, "Start logger", "Start the data logger.", false),
-        c(7, "Stop logger", "Stop the data logger.", false),
-        c(12, "Remote control", "Control the supply remotely. Only from OFF, INTERLOCK or LOCAL.", false),
-        c(13, "Local control", "Hand the supply to local control. Only from OFF or INTERLOCK.", false),
-        c(14, "Scope enable", "Switch the logger to oscilloscope mode.", false),
-        c(15, "Scope arm", "Arm the oscilloscope and wait for the trigger.", false),
-        c(16, "Scope stop", "Stop waiting for the oscilloscope trigger.", false),
-        c(17, "Scope disable", "Leave oscilloscope mode.", false),
+        c(1, "Off", "Stop the voltage loop and go to OFF. Only from STANDBY or ON.", false),
+        c(2, "Standby", "From OFF: go to STANDBY (ready, the voltage loop stays off); refused with an interlock or during a calibration. From ON: stop the voltage loop.", false),
+        c(3, "On", "Start the CM7 voltage loop. Only from STANDBY.", false),
+        c(4, "Soft interlock", "Raise the software interlock: the voltage loop stops at once and the machine goes to INTERLOCK.", false),
+        c(5, "Reset", "Operator Reset, in any state: clears INTERLOCKS and WARNINGS (nothing else clears them). From INTERLOCK the machine goes to OFF.", false),
+        c(6, "Start logger", "Refused: the logger task is not in this firmware.", false),
+        c(7, "Stop logger", "Refused: the logger task is not in this firmware.", false),
+        c(14, "Scope enable", "Refused: the logger task is not in this firmware.", false),
+        c(15, "Scope arm", "Refused: the logger task is not in this firmware.", false),
+        c(16, "Scope stop", "Refused: the logger task is not in this firmware.", false),
+        c(17, "Scope disable", "Refused: the logger task is not in this firmware.", false),
         c(9, "Save Parameters", "Save the live parameters, with the board name, into the selected parameter set. Any machine state.", false),
         c(8, "Load Parameters", "Load the selected parameter set and make it the active set, loaded at every boot. Only from OFF or INTERLOCK, not during a calibration. Gains, filter divider and interlock limits are in force at once; the voltage setpoint starts at the loaded value. Timing and network take effect after Reset firmware; AD7606C settings after ADC configure.", false),
         c(10, "ADC calibrate", "Measure every ADC channel on the calibration source and set the AD7606C offset and gain trims. Only with the supply OFF and the voltage loop off; the firmware ADC_OFFSET/ADC_GAIN are reset to 0/1, so run ADC fine calibrate afterwards.", false),
@@ -760,13 +748,13 @@ fn operator(p: &Profile) -> Vec<Widget> {
     );
     let status = column(vec![Block::fit(machine, left), tasks], GAP);
     let cw = inner(two_thirds) - left - GAP;
-    let h = (status.height - GAP * 3.) / 4.;
+    let h = (status.height - GAP * 2.) / 3.;
     let commands = column(
         vec![
             buttons(
                 vec![
                     button(2, "Standby", true, ButtonStyle::Action),
-                    button(3, "Trig on", true, ButtonStyle::Action),
+                    button(3, "On", true, ButtonStyle::Action),
                 ],
                 cw,
                 h,
@@ -775,14 +763,6 @@ fn operator(p: &Profile) -> Vec<Widget> {
                 vec![
                     button(1, "Off", false, ButtonStyle::Neutral),
                     button(5, "Reset", true, ButtonStyle::Action),
-                ],
-                cw,
-                h,
-            ),
-            buttons(
-                vec![
-                    button(12, "Remote", true, ButtonStyle::Neutral),
-                    button(13, "Local", true, ButtonStyle::Neutral),
                 ],
                 cw,
                 h,
@@ -889,9 +869,6 @@ fn operator(p: &Profile) -> Vec<Widget> {
     ]);
     alarm(&mut alarms, "MACHINE_STATE", "Machine", vec![
         t(Comparator::Eq, 20., Role::Error, "Interlock"),
-        t(Comparator::Eq, 10., Role::Error, "Timeout"),
-        t(Comparator::Eq, 999., Role::Error, "Undefined"),
-        t(Comparator::Eq, 6., Role::Warn, "Local"),
         t(Comparator::Ge, 0., Role::Ok, "Normal"),
     ]);
     alarm(&mut alarms, "PS_STATE", "Power supply", vec![
@@ -1013,8 +990,10 @@ fn regulation(p: &Profile) -> Vec<Widget> {
         ],
         side,
     );
-    let loop_switch = Block::fit(dropdown(p, "REGULATOR_ENABLE", "Voltage loop", &[(0, "Off"), (1, "On")]), side);
-    let side_col = group("Regulator", column(vec![loop_switch, terms, gains, rates], GAP));
+    // The machine state drives the loop (commands 2 and 3); REGULATOR_STATE
+    // shows what CM7 does.
+    let loop_state = Block::fit(state(p, "REGULATOR_STATE", "Voltage loop", REGULATOR), side);
+    let side_col = group("Regulator", column(vec![loop_state, terms, gains, rates], GAP));
 
     // Waveform generator across the bottom.
     let fifth = span(inner(WIDTH), 5, 1, GAP);

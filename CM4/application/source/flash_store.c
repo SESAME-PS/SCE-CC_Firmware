@@ -36,6 +36,7 @@
 #include "fw_image.h"
 #include "crash_log.h"
 #include "crash_record.h"
+#include "machine.h"
 
 #ifdef FLASH_STORE_CUT_TEST
 #include <stdio.h>
@@ -389,8 +390,7 @@ bool flash_store_request_load(ds_parameters_t *pars)
 
     // Only with the supply off or interlocked, and not during a calibration
     // (it owns the ADC parameters).
-    if (((REGS.byName.MACHINE_STATE != machine_state_OFF) &&
-         (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK)) ||
+    if (!machine_allows_config() ||
         adc_cal_is_running() || !try_claim())
     {
         return refuse(flash_store_status_REFUSED);

@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "73862b2 + rtos/task-stack-sizing (final build of the spec)"
-DATE = "2026-12-14"
+BUILD = "a62fbb7 + machine/machine-task (final build of the spec)"
+DATE = "2026-12-17"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -39,8 +39,8 @@ LISTEN_SOCKETS = 6       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (151080, "m")       # Free Heap, 53 s after boot (USB console)
-MIN_FREE_UNDER_LOAD = (123032, "m")  # Minimum Free Heap after REGRESSION N5 (USB console)
+FREE_AT_BOOT = (150544, "m")       # Free Heap, 55 s after boot (USB console), final build
+MIN_FREE_UNDER_LOAD = (120824, "m")  # Minimum Free Heap after REGRESSION N5 (USB console); measured with the Machine stack at 128 words (the final 96 gives 128 B more)
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -48,19 +48,20 @@ MIN_FREE_UNDER_LOAD = (123032, "m")  # Minimum Free Heap after REGRESSION N5 (US
 # group: "net" = FreeRTOS+TCP, driver, datastream; "app" = application; "rtos" = kernel
 TASKS = [
     ("IP-task",           "net",   224,  99,  57, "m"),
-    ("EMAC-task",         "net",   128,  59,  57, "m"),
+    ("EMAC-task",         "net",   128,  68,  57, "m"),
     ("[DS] TCP",          "net",   192, 117,  71, "m"),
     ("[DS] UDP",          "net",   192, 107,  55, "m"),
     ("[A] SDCard Logger", "app",   576, 152, 152, "m"),
-    ("[A] USB CLI",       "app",   320, 120,  85, "m"),
-    ("[A] Flash store",   "app",   192, 159,  57, "m"),
+    ("[A] USB CLI",       "app",   320, 250,  85, "m"),
+    ("[A] Flash store",   "app",   192, 118,  57, "m"),
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
-    ("[A] TCP CLI",       "app",   352, 259, 148, "m"),
+    ("[A] TCP CLI",       "app",   352, 259, 146, "m"),
     ("[A] FW Update",     "app",   128,  51,  35, "m"),
-    ("[A] USB Info",      "app",   384, 361, 160, "m"),
+    ("[A] USB Info",      "app",   384, 361, 162, "m"),
     ("[A] Log Dump",      "app",   224, 123,  73, "m"),
     ("[A] ADC Cal",       "app",   192, 161,  51, "m"),
-    ("[A] ANA Board",     "app",   160,  84,  57, "m"),
+    ("[A] ANA Board",     "app",   160,  82,  55, "m"),
+    ("[A] Machine",       "app",    96,  65,  59, "m"),
     ("[A] Supervisor",    "app",   128,  63,  57, "m"),
     ("[A] LED1",          "app",    64,  41,  41, "m"),
     ("[A] LED2",          "app",    64,  41,  41, "m"),

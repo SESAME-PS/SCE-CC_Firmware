@@ -1,0 +1,11 @@
+fault_a, tcp
+before: machine OFF, enable 1073741824, regulator 0, supervisor UNDEFINED, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 7
+command 1: no reply (timed out)
+Wait for the reboot, then run "mt_test.py state" and FW:CRASH on the console.
+state, tcp
+machine OFF, enable 1073741824, regulator 0, supervisor UNDEFINED, INTERLOCKS 0x0, WARNINGS 0x400, CRASH_COUNT 8
+FW:CRASH
+crash log: 8 records
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#7 CM4 ASSERT up=2406.881s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#8 CM4 ASSERT up=36.074s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1

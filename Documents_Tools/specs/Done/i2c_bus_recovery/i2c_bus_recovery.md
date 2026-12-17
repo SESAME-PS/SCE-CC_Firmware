@@ -197,3 +197,4 @@ Rig: the ANA board and the AD7606C fitted, ST-LINK V3. Before: master 8fc9dcf. A
 - The ANA Board task stack: 23 % free at REGRESSION N5 on master (machine_task.md section 1.1). This spec does not make the frame larger, but it does not fix the margin. A larger `ANA_BOARD_TASK_STACK_SIZE` (+32 words) is proposed to the orchestrator (`application_config.h` was held by another session). Done after the merge (2026-12-07): `ANA_BOARD_TASK_STACK_SIZE` is now 160 words.
 - A run-time FAILED_I2C at step 2 or 3 of command 10 restores the trims, but `ADC_OFFSET` / `ADC_GAIN` stay at 0 / 1 (as for the other failures before this spec). Step 1 fails before anything changes.
 
+**machine_task MB1 (2026-12-17):** pass. The I2C warning (bit 8) stays set after the fault clears, CM4 continues, and only the operator Reset clears it ([machine_task](../../machine_task/machine_task.md), 6.1).

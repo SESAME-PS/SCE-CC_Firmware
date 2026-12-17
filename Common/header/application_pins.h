@@ -28,6 +28,13 @@
 #define ADC_CS              LED_G_Pin // SPI0_CS3
 
 // Power Supply
+// The CC board pins of the PS and the external interlock are not assigned
+// yet: all of these are LED_G_Pin, which the LED task toggles. While this is
+// 0 the Supervisor does not read them and does not check the EXTERNAL and
+// PS fault interlocks (spec machine_task, MT4). Set it to 1 only with the
+// real pins below.
+#define PS_PINS_ASSIGNED   0
+
 #define PS_FLT_MON         LED_G_Pin // CC_IN_01
 #define PS_INTERLOCK_MON   LED_G_Pin // CC_IN_02
 #define PS_MAINS_MON       LED_G_Pin // CC_IN_03

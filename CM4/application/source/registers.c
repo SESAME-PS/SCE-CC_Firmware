@@ -266,7 +266,6 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.ADC_INPUT_SETTLING                 = 0;
 
     // The voltage loop starts off; the operator turns it on.
-    regList->byName.REGULATOR_ENABLE                   = 0;
     regList->byName.ADC_CAL_STATUS                     = 0;   // adc_cal_status_IDLE
     // What the parameter boot load did; runs after dsInitializeParameters().
     regList->byName.PARAMS_STORE_STATUS                = flash_store_boot_status();

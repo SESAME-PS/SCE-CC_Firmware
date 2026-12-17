@@ -1,0 +1,22 @@
+Final build (FAULT_TEST 0, Machine stack 96), 2026-12-17 08:38:34, about 55 s after the boot
+--- Free Heap: 				150544
+--- Minimum Free Heap: 			148992
+--- Minimum Free Network Buffers: 	47
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Minimum Free MSP [bytes]: 		660 of 1536
+IDLE           	R	0	51	13	62748.3         99%
+Tmr Svc        	B	10	60	14	75.6            <1%
+[DS] UDP       	B	6	107	18	0.1             <1%
+[DS] TCP       	B	6	117	17	0.1             <1%
+[A] Machine    	B	4	65	7	2.9             <1%
+[A] Supervisor 	B	7	63	6	99.1            <1%
+PASS Reset cleared INTERLOCKS and WARNINGS
+PASS command 12 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9
+PASS command 13 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9
+machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9
+after t3, mb4, and ON / Reset:
+[A] Machine    	B	4	59	7	3.2             <1%
+[A] Supervisor 	B	7	63	6	119.5           <1%
+machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9

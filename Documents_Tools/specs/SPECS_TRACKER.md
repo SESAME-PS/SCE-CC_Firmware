@@ -20,7 +20,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
 | [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Closed | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
-| [machine_task](machine_task/machine_task.md) | Draft | 2026-12-03 | — | — |
+| [machine_task](machine_task/machine_task.md) | Closed | 2026-12-03 | 2026-12-17 (MB4 with supply open) | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
 | [firmware_download](Done/firmware_download/firmware_download.md) | Done | 2026-12-04 | 2026-12-07 | Unused TCP download server removed (FD1 = A); binaries unchanged |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
@@ -28,18 +28,29 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
-| [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases open) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
+| [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases passed in machine_task, 2026-12-17) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
-| [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 open) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
+| [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 passed in machine_task, 2026-12-17) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
 | [cm7_hal_tick](cm7_hal_tick/cm7_hal_tick.md) | Draft | 2026-12-15 | — | — |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
-| [adc_input_range](Done/adc_input_range/adc_input_range.md) | Closed | 2026-12-16 | 2026-12-16 (T6 open) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
+| [adc_input_range](Done/adc_input_range/adc_input_range.md) | Closed | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 
 ## Finished specs
+
+### machine_task — Closed 2026-12-17
+
+- A minimal CM4 Machine task (OFF, STANDBY, ON, INTERLOCK; ON was TRIGON) and a guard on each task message. The Supervisor checks the interlocks from boot and stops the CM7 loop by itself. `REGULATOR_ENABLE` removed: the loop runs only in ON (commands 2, then 3). Register numbers: only `PARAMS_SET` moves, 95 → 94.
+- Benefits:
+  - No system command stops CM4 (before: commands 1–3, 5–7, 12–17 crashed the board; after: 0 crashes in 52 commands over 4 interfaces). Raw notifies to tasks that do not exist: 12 → 0 (`check_notify.py`).
+  - Interlocks work (before: not checked at all, the Supervisor stayed UNDEFINED). An interlock puts the machine in INTERLOCK in about 5 ms and stops the CM7 loop.
+  - The state gates work (before: `MACHINE_STATE` was always OFF): firmware install, Load, ADC configure and calibration are refused while the loop runs.
+  - The operator Reset works and is the only way to clear the latched warnings (MB1, MB2).
+  - Blocked tests MB1–MB6 of five specs ran and pass.
+- **Open:** MB4 with the supply on (the supply output stops). Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
 
 ### adc_input_range — Closed 2026-12-16
 - **Brief:** `AD7606_RANGE` (codes 0–7 single ended, 8–11 differential) is the one source: the ANA board task sets each input switch from it, in a safe sequence. No register can write the ANA board lines (`ANA_GPIO_OUTPUTS` removed). New RO register `ADC_INPUT_SETTLING`. No new parameter.
@@ -49,7 +60,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - Calibration of a differential channel: DONE, ADC7 5.047 V for 5.048 V (before: DONE_LIMITS, trims at their limits, +5.4 %).
   - The switch follows a range change within 6–9 ms, and the reading is marked not valid until it settles.
   - Cost: CM4 code +592 B, RAM +76 B; the RO registers after `ANA_GPIO_APPLIED` and the RW registers before `REGULATOR_ENABLE` move up by 1.
-- **Open:** T6 (a mode change while the regulator runs) is machine_task MB6. The ADC calibration task stack is at the 25 % limit (48 of 192 words free). Once `[DS] TCP` showed 35 of 192 words free (18 %), not reproduced (69–82 in all repeat tests).
+- **Open:** none for T6: machine_task MB6 passed (2026-12-17). The ADC calibration task stack is at the 25 % limit (48 of 192 words free). Once `[DS] TCP` showed 35 of 192 words free (18 %), not reproduced (69–82 in all repeat tests).
 
 ### failure_hooks — Closed 2026-12-15
 - **Brief:** asserts, stack overflow, the 4 CPU faults and `Error_Handler` on both cores, and failed create calls, run one fatal path: PWM outputs TA1/TA2 off, a 128 B record in SRAM4, then a reset (a halt with a debugger, or after 3 crashes with no copy). At boot the Flash store task copies the record to a QSPI log (newest 32–64). Malloc failures are counted and continue.
@@ -59,7 +70,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - Each crash is recorded with cause, core, task, file/line, PC and fault registers, and stays after a power loss (before: nothing). It already caught a master bug: a system command 1–7 crashes the board (machine_task fault A).
   - Malloc failures are counted with the task and size, WARNINGS bit 11 (before: silent).
   - Cost: CM4 code +6 KB, RAM +1.1 KB, CM7 code +1.3 KB, 1.25 KB of SRAM4, 8 KB of QSPI; 2 new RO registers (`CRASH_COUNT`, `CRASH_CAUSE`) move the RW registers by 2.
-- **Open:** the operator Reset part of T6 (machine_task MB2). Follow-ups: the CM7 HAL tick runs 3.75× too fast; the USB console can deadlock on the info page toggle (F-F); the 5 create calls in the datastream library are not checked.
+- **Open:** none for T6: machine_task MB2 passed (2026-12-17). Follow-ups: the CM7 HAL tick runs 3.75× too fast; the USB console can deadlock on the info page toggle (F-F); the 5 create calls in the datastream library are not checked.
 
 ### firmware_update — Closed 2026-12-13
 - **Brief:** update the CM4+CM7 firmware over TCP port 2025 (`Documents_Tools/fw_update/fw_update.py`): the image (header with CRC-32) is staged in the QSPI, copied into the inactive flash bank, checked, and started with a `SWAP_BANK` swap (commands 20 apply, 21 rollback; OFF or INTERLOCK only). One binary; no loader; no linker change.
@@ -68,7 +79,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - A reset at each of the 6 steps and two real power cuts (during the erase, before the swap) leave a bootable image every time; the running bank is never written.
   - Rollback is a swap back to the old image, with no copy; a failed copy or a bad image sets `FW_UPDATE_WARNING_BIT` and never swaps.
   - Cost: CM4 code +7 KB, static RAM +6 KB, heap −2.4 KB (one task, one listen socket); the RW register numbers moved up by 7 (7 new RO `FW_*` registers).
-- **Open:** the STATE refusal and the apply and rollback in INTERLOCK: test when the machine task exists (machine_task fault A: commands 1, 2, 3, 5 halt CM4 on master today). The first update erases the Portenta bootloader in bank 1 (it does not run with this boot address).
+- **Open:** the STATE and INTERLOCK cases passed in machine_task MB3 (2026-12-17). The first update erases the Portenta bootloader in bank 1 (it does not run with this boot address).
 
 ### task_stats_overflow — Done 2026-12-08
 - **Brief:** `task-stats` and `sys-stats` check the buffer length and cut with a `...` line; the USB and TCP console buffers and the info page buffer are 2 KB. Merge before or with `fw/firmware-update`.
@@ -84,7 +95,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - New registers `ANA_I2C_STATUS`, `_ERRORS`, `_RECOVERIES`, `ANA_GPIO_APPLIED` and `WARNINGS` bit 8 show the faults (master: `WARNINGS` 0).
   - A calibration on a stuck bus ends with FAILED_I2C in less than 0.5 s and keeps the trims (master: DONE_LIMITS, all trims −128).
   - After a board power loss, CM4 pulses ADC_RST and CM7 programs the AD7606C again (master: the chip stays at its power-on defaults).
-- **Open:** R8 in a running state (setup waits for OFF) is checked by code review only. The ANA Board task stack got +32 words after the merge (160 words; the N5 margin is calculated, not measured). The I2C warning latches (user rule); the operator Reset halts CM4 today (machine_task fault A, also on master).
+- **Open:** R8 in a running state (setup waits for OFF) is checked by code review only. The ANA Board task stack got +32 words after the merge (160 words; the N5 margin is calculated, not measured). The I2C warning latches (user rule); the operator Reset works since machine_task (MB1, 2026-12-17).
 
 ### parameter_sets_qspi — Done 2026-12-04
 - **Brief:** keep the parameters in the external QSPI flash, not in the internal code flash. The user can select, save and load parameter sets.
@@ -191,7 +202,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **misc_issues:** an open list of small issues (M1 AXI SRAM write lost at a reset, M2 `clean` leaves CM4 objects).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
-- **machine_task:** a CM4 machine task and system commands (fault A).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **link_loss_detection:** the board misses a cable pull shorter than about 15 s (PHY check time). Decide and measure a shorter check time.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

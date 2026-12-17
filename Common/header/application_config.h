@@ -78,6 +78,13 @@
 // use notifications for blocking messaging between tasks
 #define xTaskMessageWait(message)   xTaskNotifyWait( 0xffffffff, 0xffffffff, message, portMAX_DELAY)
 
+// Send a message to a task only if the task exists (spec machine_task, R1 and
+// R4). xTaskNotify() with a NULL handle fails configASSERT and stops CM4
+// (fault A). True when the task got the message; false for a NULL handle, or
+// when eSetValueWithoutOverwrite finds a message that is not read yet.
+#define app_notify(task, message, action) \
+    ( ((task) != NULL) && (xTaskNotify((task), (uint32_t)(message), (action)) == pdPASS) )
+
 // gpio_set_pin_level helper macro
 #define set_pin(port, pin, level)   HAL_GPIO_WritePin(port, pin, level)
 #define get_pin(port, pin)          HAL_GPIO_ReadPin(port, pin)
@@ -338,12 +345,11 @@
 /**************** State Machine **********************/
     // Task Priority
     #define MACHINE_TASK_PRIORITY       tskIDLE_PRIORITY + 4
-    // Task stack size
-    #define MACHINE_TASK_STACK_SIZE     2 * configMINIMAL_STACK_SIZE
+    // Task stack size, in words: 37 used at the worst measured case (stack
+    // run and N5, spec machine_task MB5); the task_stack_sizing rule gives 96
+    #define MACHINE_TASK_STACK_SIZE     ( 96 )
     // Task name
     #define MACHINE_TASK_NAME           "[A] Machine"
-    // Transient count
-    #define MACHINE_TRANSIENT_COUNT     10
     // number of bits to shift for general status register
     #define MACHINE_STATUS_BIT_SHIFT    0
     

@@ -1,0 +1,19 @@
+TCP CLI (port 2008):
+[cmd 1] OK Command error | machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 2] OK OK | machine STANDBY, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 3] OK OK | machine ON, enable 1, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 4] OK OK | machine INTERLOCK, enable 0, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 5] OK OK | machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 6] OK Command error | machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 7] OK Command error | machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 12] OK Command error | machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 13] OK Command error | machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 14] OK Command error | state, tcp
+[cmd 15] OK Command error | state, tcp
+[cmd 16] OK Command error | state, tcp
+[cmd 17] OK Command error | state, tcp
+Repeat of commands 14-17 (the state read above failed: the header changed during the run):
+[cmd 14] view a list of registered commands. Type quit to end a session. OK Command error | machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 15] view a list of registered commands. Type quit to end a session. OK Command error | machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 16] view a list of registered commands. Type quit to end a session. OK Command error | machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+[cmd 17] view a list of registered commands. Type quit to end a session. OK Command error | machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8

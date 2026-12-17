@@ -1,0 +1,14 @@
+USB console:
+OK SYS:COM 1 Command error  [cmd 1] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 2 OK  [cmd 2] machine STANDBY, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 3 OK  [cmd 3] machine ON, enable 1, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 4 OK  [cmd 4] machine INTERLOCK, enable 0, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 5 OK  [cmd 5] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 6 Command error  [cmd 6] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 7 Command error  [cmd 7] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 12 Command error  [cmd 12] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 13 Command error  [cmd 13] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 14 Command error  [cmd 14] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 15 Command error  [cmd 15] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 16 Command error  [cmd 16] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+OK SYS:COM 17 Command error  [cmd 17] machine OFF, enable 0, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8

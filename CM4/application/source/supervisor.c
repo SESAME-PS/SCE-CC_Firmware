@@ -97,6 +97,7 @@ void storeInterlockOrder(uint32_t interlock )
 
 static void readInputs(void)
 {    
+#if (PS_PINS_ASSIGNED == 1)
     // read inputs to register
 
     if (get_pin(LED_G_GPIO_Port, PS_FLT_MON))
@@ -124,6 +125,7 @@ static void readInputs(void)
         set_bit(REGS.byName.DIG_INPUTS,    VAC_INTERLOCK_BIT);
     else
         unset_bit(REGS.byName.DIG_INPUTS,  VAC_INTERLOCK_BIT);
+#endif
 }
 
 /*
@@ -180,7 +182,7 @@ static void readSharedData(void)
     }
     REGS.byName.ADC_CONFIG_COUNT  = SHARED.adc_config_count;
 
-    // What CM7's loop is actually doing, which can lag REGULATOR_ENABLE by one
+    // What CM7's loop is actually doing, which can lag the machine state by one
     // housekeeping pass and is paused during an ADC reconfigure.
     REGS.byName.REGULATOR_STATE = (SHARED.regulator_status != 0u) ? regulator_state_STANDBY
                                                                    : regulator_state_OFF;
@@ -203,8 +205,13 @@ static void writeSharedData(void)
 {
     // Voltage loop on/off. CM7 follows this at its 100 Hz housekeeping and
     // reports what it actually did in regulator_status.
-    // Never while a calibration has the inputs on the calibration source.
-    SHARED.regulator_enable   = ((REGS.byName.REGULATOR_ENABLE != 0u) && !adc_cal_is_running()) ? 1u : 0u;
+    // The loop runs only in the machine state ON (spec machine_task, MT3).
+    // Never while a calibration has the inputs on the calibration source, and
+    // never with an interlock: this stop does not wait for the Machine task
+    // (MT6).
+    SHARED.regulator_enable   = ((REGS.byName.MACHINE_STATE == machine_state_ON) &&
+                                 !adc_cal_is_running() &&
+                                 (REGS.byName.INTERLOCKS == NO_INTERLOCKS)) ? 1u : 0u;
 
     SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
     SHARED.kp                 = PARS.byName.KP;
@@ -252,6 +259,7 @@ static void checkInterlocks(void)
     if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) || 
          (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) )
     {
+#if (PS_PINS_ASSIGNED == 1)
         // external interlock
         if (!get_pin(LED_G_GPIO_Port, VAC_INTERLOCK))
         {
@@ -263,6 +271,7 @@ static void checkInterlocks(void)
         {    
             setInterlock(PS_PS_FAULT_INTERLOCK_BIT);
         }
+#endif
 
         // PS current interloick
         if (REGS.byName.I_PS_MEAS > PARS.byName.I_PS_INTERLOCK_VAL)
@@ -286,7 +295,9 @@ static void checkInterlocks(void)
         if ( (REGS.byName.INTERLOCKS) && (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) )
         {
             REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
-//            xTaskNotify(xCreatedMachineTask , machine_message_INTERLOCK  , eSetValueWithOverwrite);
+            // The Machine goes to INTERLOCK. writeSharedData() has already
+            // stopped the CM7 loop in this poll (MT6).
+            (void)app_notify(xCreatedMachineTask, machine_message_INTERLOCK, eSetValueWithOverwrite);
 
             // show Interlock on LED2
             task_app_led_set_delay(LED2_INDEX, LED_INTERLOCK_PERIOD_0_MS, LED_INTERLOCK_PERIOD_1_MS);
@@ -352,8 +363,9 @@ static void prvSupervisorTask( void *pvParameters )
     float   DAC_setpoint_previous[4];
     #endif
 
-    // initialize state to IDLE
-    REGS.byName.SUPERVISOR_STATE    = supervisor_state_UNDEFINED;
+    // ON from boot, so the interlocks are checked at once (spec machine_task,
+    // MT5). WARNINGS are not cleared: only the operator Reset clears them.
+    REGS.byName.SUPERVISOR_STATE    = supervisor_state_ON;
     REGS.byName.INTERLOCKS          = NO_INTERLOCKS;
 
     for( ;; )
@@ -402,7 +414,6 @@ static void prvSupervisorTask( void *pvParameters )
 
                 // sync with CM7 regulator over shared memory
                 readSharedData();   // CM7 telemetry  -> datastream registers
-                writeSharedData();  // setpoint/gains -> CM7 regulator
 
 //                REGS.byName.I_PS_MEAS    = read_I_ps();
 //                REGS.byName.V_PS_MEAS    = read_V_ps();
@@ -414,6 +425,10 @@ static void prvSupervisorTask( void *pvParameters )
                 readInputs();
                 
                 checkInterlocks();
+
+                // After the interlock check, so a new interlock stops the CM7
+                // loop in this poll, not 10 ms later.
+                writeSharedData();  // setpoint/gains -> CM7 regulator
 
                 break;
             default:

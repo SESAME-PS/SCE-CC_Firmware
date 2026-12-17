@@ -67,7 +67,18 @@ Scripts: `Done/failure_hooks/` (`con.py`, `dsreg.py`, `swdstate.sh`, `dbghold.sh
 | # | Check | Pass |
 |---|---|---|
 | F1 | `FAULT:TEST MALLOC` | `sys-stats` counts the failure with the task and the size; WARNINGS bit 11; the board continues |
-| F2 | `FAULT:TEST ASSERT`, `HARDFAULT`, `HARDFAULT7`, `ERROR`, `CREATE`, each with `REGULATOR_ENABLE` 1 | one record for each in `FW:CRASH` (cause, core, PC, file and line); the board restarts in OFF (HRTIM `OENR` 0x08); WARNINGS bit 10 |
+| F2 | `FAULT:TEST ASSERT`, `HARDFAULT`, `HARDFAULT7`, `ERROR`, `CREATE`, each in the machine state ON (commands 2, 3; `REGULATOR_ENABLE` before machine_task) | one record for each in `FW:CRASH` (cause, core, PC, file and line); the board restarts in OFF (HRTIM `OENR` 0x08); WARNINGS bit 10 |
 | F3 | `dbghold.sh CM4` and `CM7` (a debugger connected) during a fault | the core halts in the fatal path; `OENR` 0x08 |
 | F4 | A power cycle | the QSPI crash log is the same; no false record |
 
+
+## Machine states and system commands (machine task, supervisor, application commands)
+Scripts: `Done/machine_task/` (`check_notify.py`, `mt_test.py`, `mb_test.py`). Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
+
+| # | Check | Pass |
+|---|---|---|
+| S1 | `check_notify.py` (no board) | 0 raw notifies to a task that is not created |
+| S2 | `mt_test.py t1 tcp`, `mt_test.py t1 udp`; `SYS:COM 1`–`7`, `12`–`17` on the USB console and the TCP CLI | no crash; `CRASH_COUNT` does not change; the board answers after each command |
+| S3 | `mt_test.py t3` | all checks pass: OFF → STANDBY → ON → STANDBY → OFF; refusals; soft interlock → INTERLOCK and the loop off; Reset → OFF, `INTERLOCKS` and `WARNINGS` 0 |
+| S4 | `mb_test.py mb4` (a live interlock limit, not saved; the old value is written back) | the interlock bit and `FIRST_INTERLOCK`; INTERLOCK; `REGULATOR_STATE` 0 |
+| S5 | `mb_test.py mb6` and `mb_test.py mb3` | in ON: commands 8 and 18 refused, the ADC ranges unchanged; commands 20 and 21 refused with `FW_UPDATE_ERROR` 19 in STANDBY and ON |

@@ -162,10 +162,6 @@ typedef struct PACKED
     float           OSCILLOSCOPE_TRIG_LEVEL;    /* V */
     uint32_t        OSCILLOSCOPE_TRIG_DIR;
     uint32_t        OSCILLOSCOPE_TRIG_POS;    /* % */
-    /** Voltage loop on CM7: 0 = off (buck outputs off), 1 = regulating.
-     *  Boots at 0. CM7 follows it within 10 ms; REGULATOR_STATE shows what
-     *  CM7 is actually doing. */
-    uint32_t        REGULATOR_ENABLE;
     /** Parameter set that Save Parameters (9) and Load Parameters (8) act on,
      *  0..7. Selecting changes nothing else; boots at PARAMS_SET_ACTIVE. */
     uint32_t        PARAMS_SET;

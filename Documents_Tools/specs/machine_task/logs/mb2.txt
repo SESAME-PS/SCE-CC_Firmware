@@ -1,0 +1,24 @@
+MB2, test build FAULT_TEST 1 (branch + Machine stack 96), 2026-12-17 08:36:15, after a power-cycle
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/machine-task-5724b4/Documents_Tools/specs/machine_task/mt_test.py", line 91, in <module>
+    l = Link()
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/machine-task-5724b4/Documents_Tools/specs/machine_task/mt_test.py", line 46, in __init__
+    self.s = socket.create_connection((HOST, 2009), 3)
+             ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 874, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.14/socket.py", line 859, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+OSError: [Errno 113] No route to host
+start: 
+after ASSERT and the restart: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x400, CRASH_COUNT 9
+FAULT:TEST MALLOC
+MALLOC: 135 blocks of 1 KB, free heap 142216 -> 2896 -> 142216
+after MALLOC: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0xC00, CRASH_COUNT 9
+#8 CM4 ASSERT up=36.074s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#9 CM4 ASSERT up=77.561s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] USB CLI main.c:771 n=1
+command 5: status 0
+machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9
+after Reset: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 9
+crash log: 9 records

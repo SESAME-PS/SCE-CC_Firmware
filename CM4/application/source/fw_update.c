@@ -30,6 +30,7 @@
 #include "FreeRTOS_CLI.h"
 #include "ds_app_config.h"
 #include "crash_record.h"
+#include "machine.h"
 
 /* Longest wait for a client before the task loop runs again [ms]. */
 #define FW_UPDATE_POLL_MS   500u
@@ -552,8 +553,7 @@ static uint32_t inactive_index(void) { return 1u - active_index(); }
 
 static bool machine_allows(void)
 {
-    return (REGS.byName.MACHINE_STATE == machine_state_OFF) ||
-           (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK);
+    return machine_allows_config();   // OFF or INTERLOCK (machine.c)
 }
 
 /* Show the record in the registers. */

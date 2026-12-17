@@ -1,0 +1,5 @@
+dead   ps.c:132 -> xCreatedPsTask (runs only in a task that is not created)
+dead   regulator.c:64 -> xCreatedRegulatorTask (runs only in a task that is not created)
+created: xCreatedAdcCalTask, xCreatedAnaBoardTask, xCreatedAppLed1Task, xCreatedAppSDCardLoggerTask, xCreatedAppTCPCLITask, xCreatedAppTCPDebugCLITask, xCreatedAppUSBCLITask, xCreatedAppUSBInfoTask, xCreatedFlashStoreTask, xCreatedFwUpdateTask, xCreatedLogDumpTask, xCreatedMachineTask, xCreatedSupervisorTask
+not created: xCreatedLoggerTask, xCreatedPsTask, xCreatedRegulatorTask
+0 raw notify to a task that is not created

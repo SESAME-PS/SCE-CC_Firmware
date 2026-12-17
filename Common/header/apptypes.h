@@ -27,7 +27,7 @@ typedef enum
 {
     command_OFF                 =   1   ,
     command_STANDBY             =   2   ,
-    command_TRIGON              =   3   ,
+    command_ON                  =   3   ,   // STANDBY -> ON: the CM7 voltage loop runs (was TRIGON, from AGPS)
     command_INTERLOCK           =   4   ,
     command_RESET               =   5   ,
     command_START_LOGGER        =   6   ,
@@ -63,7 +63,7 @@ typedef enum
 typedef enum
 {
     machine_message_STANDBY     ,   // set PS ON
-    machine_message_TRIGON      ,   // set PS ON
+    machine_message_ON          ,   // STANDBY -> ON: the voltage loop runs
     machine_message_OFF         ,   // set PS OFF
     machine_message_REMOTE      ,   // set PS in remote mode
     machine_message_LOCAL       ,   // set PS in local mode
@@ -80,8 +80,8 @@ typedef enum
     machine_state_OFF               ,   // power supply is off
     machine_state_RAMPINGUP         ,   // AGPS is transitioning from OFF to STANDBY and has not reached desired AG Current
     machine_state_RAMPINGDN         ,   // AGPS is transitioning to OFF and has not reached desired AG Current
-    machine_state_STANDBY           ,   // Power Supply is in STANDBY mode
-    machine_state_TRIGON            ,   // AGPS has transitioned from STANDBY to TRIGON by recieving the trig on command
+    machine_state_STANDBY           ,   // ready: no interlock, the voltage loop is off; ON starts it
+    machine_state_ON                ,   // the CM7 voltage loop runs (was TRIGON, from AGPS; this is not a triggered system)
     machine_state_RESET             ,   // a transient state between states
     machine_state_LOCAL             ,   // AGPS power supplies are being controller locally
     machine_state_TIMEOUT   = 10    ,   // time-out event after state transition, it means one of the power supplies is not responding

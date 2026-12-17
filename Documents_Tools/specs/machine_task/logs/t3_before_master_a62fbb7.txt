@@ -1,0 +1,4 @@
+sys, tcp
+command 4: status 0
+machine OFF, enable 1073741824, regulator 0, supervisor UNDEFINED, INTERLOCKS 0x8000, WARNINGS 0x400, CRASH_COUNT 8
+machine OFF, enable 1073741824, regulator 0, supervisor UNDEFINED, INTERLOCKS 0x8000, WARNINGS 0x400, CRASH_COUNT 8

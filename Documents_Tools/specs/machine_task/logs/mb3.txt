@@ -1,0 +1,10 @@
+mb3: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8
+PASS in STANDBY
+PASS STANDBY: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS STANDBY: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in ON
+PASS ON: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS ON: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in INTERLOCK
+SKIP INTERLOCK apply: an image is staged (FW_UPDATE_STATE 1); it would install
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 8

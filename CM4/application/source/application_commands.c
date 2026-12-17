@@ -385,7 +385,6 @@ static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t 
 static bool adc_cal_allowed(void)
 {
     return (REGS.byName.MACHINE_STATE == machine_state_OFF) &&
-           (REGS.byName.REGULATOR_ENABLE == 0u) &&
            (SHARED.regulator_status == 0u) &&
            (SHARED.adc_config_request == SHARED.adc_config_handled);
 }
@@ -401,47 +400,67 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
     {
         switch ((sys_command_t)command)
         {
+            /* State commands (spec machine_task). machine_request() checks
+             * the rules of the Machine task (m_rules[] in machine.c, the one
+             * source of truth) and sends the message. A refused command, or a
+             * task that is not there (fault A), gives SYS_COMMAND_ERROR. */
             case command_STANDBY:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedMachineTask , machine_message_STANDBY   , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
-            case command_TRIGON:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedMachineTask , machine_message_TRIGON    , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
+            case command_ON:
             case command_OFF:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedMachineTask , machine_message_OFF       , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
+            {
+                const machine_message_t msg = ((sys_command_t)command == command_STANDBY) ? machine_message_STANDBY :
+                                              ((sys_command_t)command == command_ON)      ? machine_message_ON :
+                                                                                            machine_message_OFF;
+                if (machine_request(msg))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
+            }
             case command_INTERLOCK:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedSupervisorTask , supervisor_message_SOFT_INTERLOCK , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
+                // Soft interlock: the Supervisor sets the bit, stops the loop
+                // and sends INTERLOCK to the Machine.
+                if (app_notify(xCreatedSupervisorTask, supervisor_message_SOFT_INTERLOCK, eSetValueWithOverwrite))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
             case command_RESET:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedMachineTask , machine_message_RESET     , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
+                // Operator Reset, in any state: the only way to clear the
+                // latched WARNINGS and INTERLOCKS.
+                if (machine_request(machine_message_RESET))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
+            /* Logger commands: the Logger task is not created (the ADC store
+             * replaces it), so app_notify() refuses them. */
             case command_START_LOGGER:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedLoggerTask , logger_message_START   , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
+                if (app_notify(xCreatedLoggerTask, logger_message_START, eSetValueWithOverwrite))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
             case command_STOP_LOGGER:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedLoggerTask , logger_message_STOP    , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
+                if (app_notify(xCreatedLoggerTask, logger_message_STOP, eSetValueWithOverwrite))
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
             case command_SAVE_PARAMETERS:
                 // Into the selected set, any machine state. The reply means
@@ -494,65 +513,44 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
                 *reply = SYS_COMMAND_ERROR;
                 return false;
                 break;
+            /* Remote and local control need the PS pins, which are not
+             * assigned yet (spec machine_task, MT4): refused. */
             case command_CONTROL_REMOTE:
-                // Read the mode of operation and set power supply to that accordingly, Remote or local
-                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF)       || 
-                     (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) ||
-                     (REGS.byName.MACHINE_STATE == machine_state_LOCAL) )
-                {
-                    // Set the power supply to remote mode
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedMachineTask , machine_message_REMOTE, eSetValueWithOverwrite);
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                else
-                {
-                    *reply = SYS_COMMAND_ERROR;
-                    return false;
-                }
-                break;
             case command_CONTROL_LOCAL:
-                // Read the mode of operation and set power supply to that accordingly, Remote or local
-                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF)       || 
-                        (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
+                *reply = SYS_COMMAND_ERROR;
+                return false;
+                break;
+            /* Oscilloscope commands: the Logger task is not created, so
+             * app_notify() refuses them. */
+            case command_OSCILLOSCOPE_ENABLE:
+            case command_OSCILLOSCOPE_ARM:
+            case command_OSCILLOSCOPE_STOP:
+            case command_OSCILLOSCOPE_DISABLE:
+            {
+                logger_message_t msg = logger_message_OSCILLOSCOPE_ENABLE;
+
+                if ((sys_command_t)command == command_OSCILLOSCOPE_ARM)
                 {
-                    // Set the power supply to local mode
-                    // notify functions with overwrite, this way this notification has superiority over others
-                    xTaskNotify(xCreatedMachineTask , machine_message_LOCAL, eSetValueWithOverwrite);
+                    msg = logger_message_OSCILLOSCOPE_ARM;
+                }
+                else if ((sys_command_t)command == command_OSCILLOSCOPE_STOP)
+                {
+                    msg = logger_message_OSCILLOSCOPE_STOP;
+                }
+                else if ((sys_command_t)command == command_OSCILLOSCOPE_DISABLE)
+                {
+                    msg = logger_message_OSCILLOSCOPE_DISABLE;
+                }
+
+                if (app_notify(xCreatedLoggerTask, msg, eSetValueWithOverwrite))
+                {
                     *reply = SYS_COMMAND_OK;
                     return true;
                 }
-                else
-                {
-                    *reply = SYS_COMMAND_ERROR;
-                    return false;
-                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
                 break;
-            case command_OSCILLOSCOPE_ENABLE:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_ENABLE  , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
-            case command_OSCILLOSCOPE_ARM:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_ARM   , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
-            case command_OSCILLOSCOPE_STOP:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_STOP    , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
-            case command_OSCILLOSCOPE_DISABLE:
-                // notify functions with overwrite, this way this notification has superiority over others
-                xTaskNotify(xCreatedLoggerTask , logger_message_OSCILLOSCOPE_DISABLE    , eSetValueWithOverwrite);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
+            }
             case command_ADC_CONFIGURE:
                 // Reprogram the AD7606C from the AD7606_* parameters. Allowed
                 // only while the supply is off or interlocked, and refused while
@@ -563,8 +561,7 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
                 // its current configuration.
                 // Also refused while a calibration is running: it owns the
                 // trims and issues its own configure passes.
-                if ( ( (REGS.byName.MACHINE_STATE != machine_state_OFF) &&
-                       (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) ) ||
+                if ( !machine_allows_config() ||
                      adc_cal_is_running() ||
                      !ad7606c_request_configure(NULL) )
                 {

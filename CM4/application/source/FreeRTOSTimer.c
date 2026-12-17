@@ -172,7 +172,9 @@ static void prv1HzTimerCallback(TimerHandle_t xTimer)
 static void prv10HzTimerCallback(TimerHandle_t xTimer)
 {
     // notify functions without overwrite, this way the state machine has superiority over this notification
-	// xTaskNotify(xCreatedMachineTask     , machine_message_POLL  , eSetValueWithoutOverwrite);
+    // Machine poll: the backup check for a lost INTERLOCK event (spec machine_task, MT6).
+    (void)app_notify(xCreatedMachineTask, machine_message_POLL, eSetValueWithoutOverwrite);
+    // The PS task is not created (no PS pins yet).
     // xTaskNotify(xCreatedPsTask         , ps_message_POLL      , eSetValueWithoutOverwrite);
     // TODO: enable I2C temperature reading
     // trigTempReading();

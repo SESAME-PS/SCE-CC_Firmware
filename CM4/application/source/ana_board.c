@@ -23,6 +23,7 @@
 #include "adc_cal.h"
 #include "crash_record.h"
 #include "shared_data.h"
+#include "machine.h"
 
 /* TCA9555 command bytes. Writing two data bytes after an even command byte
  * fills the port 0 / port 1 pair in one transaction. */
@@ -649,8 +650,7 @@ static void prvAnaBoardTask(void *pvParameters)
         // (CM7 stops the voltage loop during a configure). The calibration
         // task sends it; it refuses while a calibration runs.
         if (m_task.adc_setup_pending && m_task.expander_ok &&
-            ((REGS.byName.MACHINE_STATE == machine_state_OFF) ||
-             (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK)))
+            machine_allows_config())
         {
             if (adc_cal_request_setup())
             {

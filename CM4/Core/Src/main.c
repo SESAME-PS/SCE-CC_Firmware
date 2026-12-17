@@ -560,6 +560,11 @@ int main(void)
 
   task_app_supervisor_create();
 
+  // State machine: OFF / STANDBY / ON / INTERLOCK, owns the CM7 loop
+  // request (spec machine_task). The PS, Logger and CM4 Regulator tasks are
+  // not created; app_notify() refuses their commands.
+  task_app_machine_create();
+
   // ANA board: I/O expander from the range codes and the calibration, TMP117 into ANA_TEMPERATURE
   task_app_ana_board_create();
 

@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `9d480a9` + adc_input_range · **Date:** 2026-12-16
+**Firmware release:** master `a62fbb7` + machine_task · **Date:** 2026-12-16
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -15,6 +15,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **8-channel, 48 kHz measurement.** Every ADC reading of the last 4 seconds is kept in memory.
 - **Configuration that stays.** 8 parameter sets in external flash, each with two copies. A power loss during a save loses no set.
 - **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
+- **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON, and an interlock stops it within one 10 ms supervisor cycle.
 - **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
 - **Strong, tested networking.** Six TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
@@ -38,6 +39,20 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - A configurable feedback filter (`FILTER_COEFFS`, `FEEDBACK_FILTER_DIVIDER`).
 - A voltage setpoint (`V_PS_SETPOINT`) that the operator changes at run time. Each parameter set holds its own start setpoint.
 - The regulator runs in the ADC interrupt on the Cortex-M7, with low and measured latency.
+
+### Machine states
+The machine state controls the voltage loop. The operator changes it with system commands, from any interface in control.
+
+| State | How to get there | Voltage loop |
+|---|---|---|
+| OFF | at start; command Off (1) from STANDBY or ON; Reset (5) from INTERLOCK | off |
+| STANDBY | command Standby (2) from OFF, only with no interlock and no calibration; or from ON | off (ready) |
+| ON | command On (3) from STANDBY | on |
+| INTERLOCK | any interlock, or the soft interlock (4) | off |
+
+- A command that the state does not permit is refused with an error. The device never stops on a command (before: a state command stopped the controller).
+- Firmware install, parameter load, ADC configure and ADC calibration are accepted only in OFF or INTERLOCK. Measured: they are refused while the loop runs, and the ADC ranges do not change.
+- `MACHINE_STATE` shows the state, and `REGULATOR_STATE` shows what the Cortex-M7 loop does.
 
 ### Analog outputs
 - Four DAC outputs, with read-back of each DAC through the ADC.
@@ -83,13 +98,13 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 ## 3. Protection and Diagnostics
 
 ### Interlocks
-The firmware stops the supply when an interlock trips. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
-- external interlock input;
+The firmware stops the voltage loop when an interlock trips, and the machine goes to INTERLOCK. Measured: the INTERLOCK state about 5 ms after a limit change, and the loop off within the next 10 ms supervisor cycle. The interlocks are checked from the start. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
+- external interlock input (checked when the CC board pins are assigned);
 - power supply current and voltage limits;
 - gun current and gun spark detection;
 - standby and trigger emission interlocks;
 - load resistance too high or too low;
-- power stage timeout and power stage fault;
+- power stage timeout and power stage fault (the fault input is checked when the CC board pins are assigned);
 - mains (VAC) interlock;
 - software interlock (on command).
 
@@ -195,7 +210,7 @@ The firmware reports conditions that need the attention of the operator:
 ## In Development
 
 These features are in the specifications, and they are not yet available in this release:
-- **Machine state control.** A dedicated machine task for the OFF, STANDBY, TRIGGER ON and RESET commands, and the operator Reset of latched warnings.
+- **Power supply control lines** (on/off, remote/local, external interlock and fault inputs) when the CC board pins are assigned.
 - **Oscilloscope and post-mortem capture** from the 4-second ADC store, with trigger, pre-trigger and post-trigger data.
 - **Continuous data streaming over UDP.**
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.

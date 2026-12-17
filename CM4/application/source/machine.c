@@ -1,43 +1,147 @@
 /*
  * machine.c
- * 
- * State machine task, this is responsible for all state trsnsitions in the system.
- * 
+ *
+ * State machine task. It owns MACHINE_STATE and, through it, the voltage loop
+ * on CM7 (spec machine_task, decisions MT1-MT6 of 2026-12-16).
+ *
+ * States: OFF, STANDBY, ON, INTERLOCK. There is no ramp state: the CM7 loop
+ * starts and stops at once. ON was TRIGON in AGPS; this is not a triggered
+ * system.
+ *
+ *   OFF       -> STANDBY    command 2, only with the Supervisor ON (no
+ *                           interlock) and no ADC calibration running
+ *   STANDBY   -> ON         command 3: the CM7 voltage loop starts
+ *   ON        -> STANDBY    command 2: the loop stops
+ *   STANDBY,
+ *   ON        -> OFF        command 1
+ *   any       -> INTERLOCK  an interlock (the Supervisor sends it; the 10 Hz
+ *                           poll also reads SUPERVISOR_STATE, so an event that
+ *                           a command overwrites is not lost)
+ *   INTERLOCK -> OFF        command 5 (operator Reset), when the Supervisor
+ *                           is ON again after its Reset
+ *
+ * One source of truth: the rule table m_rules[] below. machine_request()
+ * (the system commands) and the task both use machine_next_state(), so the
+ * reply to a command and the action of the task follow the same rules.
+ *
+ * The loop runs in ON only: the Supervisor starts it from MACHINE_STATE (MT3;
+ * the REGULATOR_ENABLE register is removed). REGULATOR_STATE shows what CM7
+ * does. The Supervisor also stops the loop by itself while INTERLOCKS is not
+ * 0 (MT6).
+ *
+ * The PS, Logger and CM4 Regulator tasks are not created: there are no PS
+ * pins yet, the ADC store replaces the logger, and the loop is on CM7.
+ *
  * Created: 2/17/2021 9:45:39 AM
  *  Author: Sofian.jafar
- */ 
-
-/* Standard includes. */
+ */
 
 #include "machine.h"
 
 #include <stdint.h>
-#include <string.h>
-#include <stdlib.h>
-
-/* FreeRTOS+CLI includes. */
-#include "FreeRTOS_CLI.h"
+#include <stdbool.h>
 
 /* app includes. */
 #include "application_config.h"
 
-#include "logger.h"
-#include "regulator.h"
 #include "supervisor.h"
-#include "ps.h"
+#include "adc_cal.h"
 #include "dsRegisters.h"
 #include "crash_record.h"
 
 // Task handle
 TaskHandle_t    xCreatedMachineTask;
 
-// variable to store the transient state of the task
-static machine_state_t          machine_transient_state;
+// How long the operator Reset waits for the Supervisor to leave INTERLOCK.
+// supervisorResetAction() takes about 50 ms.
+#define MACHINE_RESET_WAIT_MS       200u
+#define MACHINE_RESET_STEP_MS       10u
 
 /*
  * The task handling the State Machine task
  */
 static void prvMachineTask( void *pvParameters );
+
+/* ---- The rules: one source of truth for commands and task --------------- */
+
+/* The voltage loop may start: no interlock, and no ADC calibration (the
+ * calibration source replaces the feedback input). */
+static bool machine_ready_to_run(void)
+{
+    return (get_supervisor_state() == supervisor_state_ON) && !adc_cal_is_running();
+}
+
+/* One permitted state change. condition NULL = no extra condition. */
+typedef struct
+{
+    machine_state_t     from;
+    machine_message_t   message;
+    bool              (*condition)(void);
+    machine_state_t     to;
+} machine_rule_t;
+
+static const machine_rule_t m_rules[] =
+{
+    /* from                    message                    condition              to                    */
+    { machine_state_OFF,       machine_message_STANDBY,   machine_ready_to_run,  machine_state_STANDBY },
+    { machine_state_ON,        machine_message_STANDBY,   NULL,                  machine_state_STANDBY },
+    { machine_state_STANDBY,   machine_message_ON,        machine_ready_to_run,  machine_state_ON      },
+    { machine_state_STANDBY,   machine_message_OFF,       NULL,                  machine_state_OFF     },
+    { machine_state_ON,        machine_message_OFF,       NULL,                  machine_state_OFF     },
+};
+
+bool machine_next_state(machine_message_t message, machine_state_t *next)
+{
+    const machine_state_t now = REGS.byName.MACHINE_STATE;
+
+    switch (message)
+    {
+        case machine_message_INTERLOCK:
+            // From any state.
+            *next = machine_state_INTERLOCK;
+            return true;
+        case machine_message_RESET:
+            // The operator Reset, in any state: from INTERLOCK it ends in OFF
+            // (machine_reset() waits for the Supervisor); else the state stays.
+            *next = (now == machine_state_INTERLOCK) ? machine_state_OFF : now;
+            return true;
+        default:
+            break;
+    }
+
+    // The table: the first rule for this state and message decides.
+    for (uint32_t i = 0u; i < (sizeof(m_rules) / sizeof(m_rules[0])); i++)
+    {
+        const machine_rule_t *rule = &m_rules[i];
+
+        if ((rule->from == now) && (rule->message == message))
+        {
+            if ((rule->condition != NULL) && !rule->condition())
+            {
+                return false;
+            }
+            *next = rule->to;
+            return true;
+        }
+    }
+    return false;   // not in the table: refused (REMOTE and LOCAL need the PS pins)
+}
+
+bool machine_request(machine_message_t message)
+{
+    machine_state_t next;
+
+    // The task checks the rules again when it acts: the state can change in
+    // the few ms before it runs (for example an interlock).
+    return machine_next_state(message, &next) &&
+           app_notify(xCreatedMachineTask, message, eSetValueWithOverwrite);
+}
+
+bool machine_allows_config(void)
+{
+    return (REGS.byName.MACHINE_STATE == machine_state_OFF) ||
+           (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK);
+}
 
 void task_app_machine_create(void)
 {
@@ -48,212 +152,97 @@ void task_app_machine_create(void)
     }
 }
 
+/* Set the state. The Supervisor starts or stops the CM7 loop from it at its
+ * next 10 ms poll. */
+static void machine_set_state(machine_state_t state)
+{
+    REGS.byName.MACHINE_STATE = state;
+}
+
+/* The operator Reset. The Supervisor clears INTERLOCKS and WARNINGS (only
+ * this Reset clears them). From INTERLOCK, the machine goes to OFF when the
+ * Supervisor is ON again; if an interlock is still there, it stays in
+ * INTERLOCK. */
+static void machine_reset(void)
+{
+    // An INTERLOCK event that this Reset overwrote: go to INTERLOCK first, so
+    // the Reset ends in OFF and the loop does not start again by itself.
+    if (get_supervisor_state() == supervisor_state_INTERLOCK)
+    {
+        machine_set_state(machine_state_INTERLOCK);
+    }
+
+    (void)app_notify(xCreatedSupervisorTask, supervisor_message_RESET, eSetValueWithOverwrite);
+
+    if (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK)
+    {
+        return;
+    }
+
+    // Wait for the Supervisor to finish its Reset.
+    for (uint32_t waited = 0u; waited < MACHINE_RESET_WAIT_MS; waited += MACHINE_RESET_STEP_MS)
+    {
+        if (get_supervisor_state() == supervisor_state_ON)
+        {
+            machine_set_state(machine_state_OFF);
+            return;
+        }
+        vTaskDelay(pdMS_TO_TICKS(MACHINE_RESET_STEP_MS));
+    }
+}
+
 static void prvMachineTask( void *pvParameters )
 {
-    /* this is to get around compiler complaining about improper type of variable 
+    /* this is to get around compiler complaining about improper type of variable
      * complain from xTaskNotifyWait */
     union {
     uint32_t            xReceived_message;
     machine_message_t   Received_message;
     } message;
-    
-    // a counter for transient timeout
-    uint16_t            transient_counter = 0;
 
-    // initialize tasks
-    
-    // initialize state to OFF
-    REGS.byName.MACHINE_STATE      = machine_state_UNDEFINED;
-    machine_transient_state = machine_state_UNDEFINED;
+    ( void ) pvParameters;
 
-    REGS.byName.CONTROL_MODE       = control_mode_REMOTE;
-
-    // auto reset after half a second
-    vTaskDelay(portTICK_PERIOD_MS * 500);
-    xTaskNotify(xCreatedMachineTask  , machine_message_RESET   , eSetValueWithOverwrite);
-
+    // Boot in OFF with the loop off (MT5). No automatic Reset: the latched
+    // WARNINGS stay until the operator Reset.
+    REGS.byName.CONTROL_MODE = control_mode_REMOTE;
+    machine_set_state(machine_state_OFF);
 
     for( ;; )
     {
         // wait for a command message
         xTaskMessageWait(&(message.xReceived_message));
 
-        // if system is in local mode the only accepted commands are REMOTE and INTERLOCK
-        if ( (REGS.byName.CONTROL_MODE == control_mode_LOCAL) && 
-             ( !( (message.Received_message == machine_message_REMOTE) || 
-                  (message.Received_message == machine_message_INTERLOCK) || 
-                  (message.Received_message == machine_message_RESET) ||
-                  (message.Received_message == machine_message_POLL) ) ) )
-        {
-            continue;
-        }
-
         switch (message.Received_message)
         {
             case machine_message_OFF:
-                if ( (REGS.byName.MACHINE_STATE == machine_state_STANDBY) || (REGS.byName.MACHINE_STATE == machine_state_RAMPINGUP) || (REGS.byName.MACHINE_STATE == machine_state_TRIGON) )
-                {
-                    // here the regulator must ramp down the current then MACHINE will set power supplies off
-                    
-                    // notify functions with overwrite, this way the state machine has superiority over other notifications
-                    xTaskNotify(xCreatedRegulatorTask  , regulator_message_OFF    , eSetValueWithOverwrite);
-
-                    REGS.byName.MACHINE_STATE          = machine_state_RAMPINGDN;
-                    machine_transient_state     = REGS.byName.MACHINE_STATE;
-                }
-                break;
             case machine_message_STANDBY:
-                if (REGS.byName.MACHINE_STATE == machine_state_OFF)
-                {
-                    // here the regulator must ramp up the current
-                    
-                    // notify functions with overwrite, this way the state machine has superiority over other notifications
-                    xTaskNotify(xCreatedPsTask         , ps_message_ON            , eSetValueWithOverwrite);
-                    xTaskNotify(xCreatedRegulatorTask   , regulator_message_STANDBY , eSetValueWithOverwrite);
-                    xTaskNotify(xCreatedLoggerTask      , logger_message_START      , eSetValueWithOverwrite);
-                    
-                    REGS.byName.MACHINE_STATE          = machine_state_RAMPINGUP;
-                    machine_transient_state     = REGS.byName.MACHINE_STATE;
-                }
-                else if (REGS.byName.MACHINE_STATE == machine_state_TRIGON)
-                {
-                    // here the regulator swicthes state from TRIGON to STANDBY regualtion
-                    // notify regulator task
-                    xTaskNotify(xCreatedRegulatorTask   , regulator_message_STANDBY , eSetValueWithOverwrite);
+            case machine_message_ON:
+            {
+                // The same rules as the reply to the command (m_rules[]).
+                machine_state_t next;
 
-                    REGS.byName.MACHINE_STATE          = machine_state_STANDBY;
-                    machine_transient_state     = REGS.byName.MACHINE_STATE;
-                }
-                break;
-            case machine_message_TRIGON:
-                if (REGS.byName.MACHINE_STATE == machine_state_STANDBY)
+                if (machine_next_state(message.Received_message, &next))
                 {
-                    // here the regulator must ramp up the filament current and regulate the Gun current
-                    
-                    // notify functions with overwrite, this way the state machine has superiority over other notifications
-                    xTaskNotify(xCreatedRegulatorTask   , regulator_message_TRIGON , eSetValueWithOverwrite);
-                    
-                    REGS.byName.MACHINE_STATE          = machine_state_TRIGON;
-                    machine_transient_state     = REGS.byName.MACHINE_STATE;
+                    machine_set_state(next);
                 }
                 break;
+            }
             case machine_message_INTERLOCK:
-                // notify tasks
-                xTaskNotify(xCreatedPsTask         , ps_message_INTERLOCK        , eSetValueWithOverwrite);
-                xTaskNotify(xCreatedRegulatorTask   , regulator_message_INTERLOCK  , eSetValueWithOverwrite);
-                xTaskNotify(xCreatedLoggerTask      , logger_message_INTERLOCK     , eSetValueWithOverwrite);
-
-                REGS.byName.MACHINE_STATE              = machine_state_INTERLOCK;
-                machine_transient_state         = REGS.byName.MACHINE_STATE;
+                machine_set_state(machine_state_INTERLOCK);
                 break;
             case machine_message_RESET:
-                if ( (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) || 
-                     (REGS.byName.MACHINE_STATE == machine_state_UNDEFINED) || 
-                     (REGS.byName.MACHINE_STATE == machine_state_TIMEOUT)   ||
-                     (REGS.byName.MACHINE_STATE == machine_state_LOCAL) )
-                {
-                    /* if the system in local mode set it back to remote
-                     * the power supplies do not reset the FAULT line if they are in Local mode
-                     * and this allows the device to always go back to a known state of remote */
-                    if (REGS.byName.CONTROL_MODE == control_mode_LOCAL)
-                    {
-                        // notify functions with overwrite, this way the state machine has superiority over other notifications
-                        xTaskNotify(xCreatedPsTask , ps_message_REMOTE     , eSetValueWithOverwrite);
-                        
-                        REGS.byName.CONTROL_MODE = control_mode_REMOTE;
-                    }
-                    
-                    vTaskDelay(portTICK_RATE_MS * 20);
-
-                    /* Now process the RESET command */
-                    
-                    /* notify functions with overwrite, this way the state machine has superiority over other notifications */
-                    xTaskNotify(xCreatedPsTask         , ps_message_RESET         , eSetValueWithOverwrite);
-                    xTaskNotify(xCreatedSupervisorTask  , supervisor_message_RESET  , eSetValueWithOverwrite);
-                    xTaskNotify(xCreatedLoggerTask      , logger_message_RESET      , eSetValueWithOverwrite);
-                    xTaskNotify(xCreatedRegulatorTask   , regulator_message_RESET   , eSetValueWithOverwrite);
-
-                    REGS.byName.MACHINE_STATE          = machine_state_RESET;
-                    machine_transient_state     = machine_state_OFF;
-                    transient_counter           = 0;
-                }
-                else
-                {
-                    // This only sends a reset message to the supervisor to reset warnings
-                    xTaskNotify(xCreatedSupervisorTask  , supervisor_message_RESET  , eSetValueWithOverwrite);
-                }
-                break;
-            case machine_message_REMOTE:
-                if (REGS.byName.CONTROL_MODE == control_mode_LOCAL)
-                {
-                    // Simply reset the machine task as it sets the device back to remote if found in local mode.
-                    // notify functions with overwrite, this way the state machine has superiority over other notifications
-                    xTaskNotify(xCreatedMachineTask, machine_message_RESET, eSetValueWithOverwrite);
-                }
-                break;
-            case machine_message_LOCAL:
-                if ( (REGS.byName.MACHINE_STATE == machine_state_OFF) || (REGS.byName.MACHINE_STATE == machine_state_INTERLOCK) )
-                {
-                    // notify functions with overwrite, this way the state machine has superiority over other notifications
-                    xTaskNotify(xCreatedPsTask , ps_message_LOCAL     , eSetValueWithOverwrite);
-                    
-                    REGS.byName.MACHINE_STATE      = machine_state_LOCAL;
-                    machine_transient_state = REGS.byName.MACHINE_STATE;
-                    REGS.byName.CONTROL_MODE       = control_mode_LOCAL;
-                }
+                machine_reset();
                 break;
             case machine_message_POLL:
-                // read task status and process
-
-                if (REGS.byName.MACHINE_STATE != machine_transient_state)
+                // Backup for a lost INTERLOCK event (MT6).
+                if ( (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) &&
+                     (get_supervisor_state() == supervisor_state_INTERLOCK) )
                 {
-                    // check if power supply transitioned state within time limit
-                    if (transient_counter >= MACHINE_TRANSIENT_COUNT)
-                    {
-                        REGS.byName.MACHINE_STATE       = machine_state_TIMEOUT;
-                        machine_transient_state  = REGS.byName.MACHINE_STATE;
-                    }
-
-                    switch (machine_transient_state)
-                    {
-                        case machine_state_OFF:
-                        case machine_state_INTERLOCK:
-                            if ( (get_regulator_state() == regulator_state_OFF) &&
-                                 (get_ps_state()       == ps_state_OFF) )
-                            {
-                                REGS.byName.MACHINE_STATE = machine_transient_state;
-                            }
-                            break;
-                        default:
-                            break;
-                    }
-                    transient_counter++;
-                }
-
-                switch (REGS.byName.MACHINE_STATE)
-                {
-                    case machine_state_RAMPINGUP:
-                        if (get_regulator_state() == regulator_state_STANDBY)
-                        {
-                            REGS.byName.MACHINE_STATE      = machine_state_STANDBY;
-                            machine_transient_state = REGS.byName.MACHINE_STATE;
-                        }
-                        break;
-                    case machine_state_RAMPINGDN:
-                        if (get_regulator_state() == regulator_state_OFF)
-                        {
-                            REGS.byName.MACHINE_STATE      = machine_state_OFF;
-                            machine_transient_state = REGS.byName.MACHINE_STATE;
-
-                            // notify tasks to go to off state
-                            xTaskNotify(xCreatedPsTask  , ps_message_OFF   , eSetValueWithOverwrite);
-                        }
-                        break;
-                    default:
-                        break;
+                    machine_set_state(machine_state_INTERLOCK);
                 }
                 break;
             default:
+                // REMOTE and LOCAL need the PS pins: not used yet.
                 break;
         }
     }
@@ -272,29 +261,14 @@ const char * get_machine_state_string(void)
         case machine_state_OFF:
             return "OFF";
             break;
-        case machine_state_RAMPINGUP:
-            return "RAMPINGUP";
-            break;
-        case machine_state_RAMPINGDN:
-            return "RAMPINGDN";
-            break;
         case machine_state_STANDBY:
             return "STANDBY";
             break;
-        case machine_state_TRIGON:
-            return "TRIGON";
+        case machine_state_ON:
+            return "ON";
             break;
         case machine_state_INTERLOCK:
             return "INTERLOCK";
-            break;
-        case machine_state_RESET:
-            return "RESET";
-            break;
-        case machine_state_TIMEOUT:
-            return "TIMEOUT";
-            break;
-        case machine_state_UNDEFINED:
-            return "UNDEFINED";
             break;
         default:
             return "";

@@ -1,0 +1,4 @@
+Full build (all objects deleted by hand: make clean keeps the CM4 application objects, misc_issues M2), 2026-12-16
+Branch machine/machine-task: CM7 2 warnings, CM4 40
+Master a62fbb7 (fresh copy): CM7 2, CM4 40
+The CM4 warnings are in the same files with the same counts (diff of file lists: only the paths differ). No new warnings.
