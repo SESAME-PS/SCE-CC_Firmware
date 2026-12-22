@@ -75,11 +75,11 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">e91b3f9</span> · 2026-12-17</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">4e86d04</span> · 2026-12-22</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
-  <div class="diagram" role="img" aria-label="Block diagram: the operator talks to the Cortex-M4 over Ethernet and USB; the M4 shares data with the M7; the M7 drives the HRTIM PWM outputs and reads the 8-channel ADC; the ADC readings go into a 4-second SDRAM ring; parameters and crash records are in QSPI flash.">
+  <div class="diagram" role="img" aria-label="Block diagram: the operator talks to the Cortex-M4 over Ethernet and USB; the M4 shares data with the M7; the M7 drives the HRTIM PWM outputs and reads the 8-channel ADC; the ADC readings and the loop values go into a 2.5-second SDRAM ring; parameters and crash records are in QSPI flash.">
   <svg viewBox="0 0 1200 395" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa0a8"/></marker>
     <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker></defs>
@@ -134,7 +134,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <rect x="740" y="214" width="210" height="40" rx="6" fill="#3a3e44"/>
       <text x="845" y="239" text-anchor="middle" font-size="13">MDMA block copy</text>
       <rect x="740" y="296" width="210" height="34" rx="5" fill="#1b1d20" stroke="#4a4f56"/>
-      <text x="845" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">SDRAM: 4.0 s ADC ring</text>
+      <text x="845" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">SDRAM: 2.5 s ADC + loop ring</text>
       <line x1="845" y1="256" x2="845" y2="294" stroke="#9aa0a8" stroke-width="2" marker-end="url(#ar)"/>
       <!-- hardware -->
       <line x1="952" y1="184" x2="1040" y2="184" stroke="#ff4f00" stroke-width="3" marker-end="url(#ao)"/>
@@ -159,7 +159,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 
   <div class="figs">
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">48<em>kHz</em></b><span style="color:#aeb2b8">8 ADC channels, 18 bit, simultaneous</span></div>
-    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">4.0<em>s</em></b><span style="color:#aeb2b8">of every ADC reading kept in SDRAM</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">2.5<em>s</em></b><span style="color:#aeb2b8">of every ADC reading and the loop values kept in SDRAM</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">8<em>sets</em></b><span style="color:#aeb2b8">parameter sets, each with an A/B copy</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">25<em>s</em></b><span style="color:#aeb2b8">firmware update over Ethernet</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">134k<em>/s</em></b><span style="color:#aeb2b8">register reads with pipelined TCP</span></div>
@@ -169,7 +169,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
+  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#store">ADC store</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
 </nav>
 
 <main class="wrap">
@@ -329,8 +329,9 @@ python3 dsreg.py ctl sys:1</pre>
       <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
         <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, lowest free main stack, allocation failures</td></tr>
         <tr><td><code>task-stats</code></td><td>State, priority, free stack and CPU time of each task</td></tr>
-        <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 4-second ADC ring: blocks written and dropped, MDMA errors, bad headers and gaps, headers with the overrun flag, copy time. Freeze or resume the copy.</td></tr>
-        <tr><td><code>SDRAM:TEST</code></td><td>Pattern test of the ADC ring area. Erases the stored history.</td></tr>
+        <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 2.5-second ADC store: blocks written and dropped, MDMA errors, bad headers and gaps, copy time. Freeze or resume the copy.</td></tr>
+        <tr><td><code>ADC:STORE REG [n]</code></td><td>The same, then the newest <i>n</i> regulation samples (1–20, default 10): sample number, flags, Vin, Vout, setpoint and error in µV; P, I, feedforward and duty in millionths</td></tr>
+        <tr><td><code>SDRAM:TEST</code></td><td>Pattern test of the 7.5 MB store ring. Erases the stored history.</td></tr>
         <tr><td><code>FW:STATUS</code></td><td>Update state, progress, error, active bank, versions</td></tr>
         <tr><td><code>FW:APPLY</code> · <code>FW:ROLLBACK</code></td><td>The same as commands 20 and 21</td></tr>
         <tr><td><code>FW:CRASH [seq|CLR]</code></td><td>List the crash records, show one, or erase the log</td></tr>
@@ -486,6 +487,34 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
   </div>
 </section>
 
+<section id="store">
+  <h2>ADC store: the last 2.5 seconds, reading by reading<small>Each ADC reading and the voltage-loop values at that reading are one row in the external SDRAM. MDMA copies the rows in blocks, so the CPU does not wait.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">One row (64 bytes)</h3>
+      <table class="stack"><thead><tr><th>Words</th><th>Value</th></tr></thead><tbody>
+        <tr><td>0–7</td><td>ADC counts of the 8 channels (signed)</td></tr>
+        <tr><td>8–9</td><td>Vin and Vout at this reading: filtered and calibrated, V. New in each row</td></tr>
+        <tr><td>10</td><td>Setpoint, V. The error is setpoint − Vout of a regulation sample.</td></tr>
+        <tr><td>11–13</td><td>Proportional, integral and feedforward terms (duty)</td></tr>
+        <tr><td>14</td><td>Duty written to the PWM</td></tr>
+        <tr><td>15</td><td>Flags. Bit 0: regulation sample (the loop ran on this reading). Bit 1: loop on. Bit 2, 3: duty at its minimum, maximum. Bits 8–11: source of the setpoint (0 = <code>V_PS_SETPOINT</code>, 1–6 = <code>WAVEFORM_MODE</code>)</td></tr>
+      </tbody></table>
+      <p style="font-size:14px;color:var(--dim)">The loop runs every <code>REGULATION_FREQ_DIVIDER</code> readings. Between two regulation samples, words 10–14 stay the same. While the loop is off, they and the flags are 0.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Keep a capture</h3>
+      <ol class="steps">
+        <li><div>Send <code>ADC:STORE FREEZE</code>. The store keeps the 2.5 s before this moment. The voltage loop continues.</div></li>
+        <li><div>Read the capture.</div></li>
+        <li><div>Send <code>ADC:STORE REARM</code>.</div></li>
+      </ol>
+      <h3>Blocks</h3>
+      <p style="margin:0">The ring starts at <code>0xC0080000</code>: 480 slots of 16 KB. Each slot has a 64-byte header and 250 rows. The header gives the sequence number, the absolute number of its first reading, the sample rate and the count of dropped blocks. The layout is in <code>adc_store.h</code>.</p>
+    </div>
+  </div>
+</section>
+
 <section id="safety">
   <h2>Safety: the firmware sets, only the operator clears<small>An interlock stops the loop within 20 ms: the supervisor sets the stop in its 10 ms cycle, and CM7 applies it at its 10 ms housekeeping. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
   <div class="grid2">
@@ -570,7 +599,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">e91b3f9</span> · 2026-12-17. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">4e86d04</span> · 2026-12-22. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

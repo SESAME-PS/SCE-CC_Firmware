@@ -1,0 +1,3 @@
+SDRAM:TEST
+SDRAM ring 0xC0080000..0xC07FFFFF: PASS, 0 mismatches, 1854 ms
+

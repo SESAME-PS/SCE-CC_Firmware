@@ -1,0 +1,20 @@
+read in 35 s; files in logs/ring_m1_2026-12-20
+regulation ctrl: {'live_count': 3032501, 'live_pos': 185, 'write_slot': 43, 'blocks_written': 22315, 'blocks_dropped': 0, 'mdma_errors': 0, 'state': 2, 'copy_cycles_last': 14715, 'copy_cycles_max': 58503}
+ADC ctrl: state 2 blocks_written 11246 dropped 0 write_slot 494
+
+T4: 383 regulation headers (of 383 readable slots)
+    sequence gaps 0, first_sample steps not 126 x M: 0, overrun flags 0, record steps not M: 0
+    48258 records, M [1], history 1.005 s
+
+T2: 48258 ON records, 0 OFF records
+    duty = clamp(ff + p + i): 48258 exact, 48258 within 1 ULP, of 48258
+    kp = p / (ref - vout), 42445 records with |error| > 0.1 mV: min 0.2 max 0.2
+    OFF records with all loop terms 0: 0 of 0
+
+T5: ADC readings 2619750 .. 2811499 (191750 readings, 767 ADC headers, 1 runs)
+    vout at sample -1: 48063 records, max |diff| 570.655 uV, median 136.852 uV
+    vout at sample +0: 48063 records, max |diff| 0.000 uV, median 0.000 uV
+    vout at sample +1: 48063 records, max |diff| 570.655 uV, median 136.852 uV
+    vin at sample -1: 48063 records, max |diff| 32.902 uV, median 4.768 uV
+    vin at sample +0: 48063 records, max |diff| 0.000 uV, median 0.000 uV
+    vin at sample +1: 48063 records, max |diff| 32.902 uV, median 4.768 uV

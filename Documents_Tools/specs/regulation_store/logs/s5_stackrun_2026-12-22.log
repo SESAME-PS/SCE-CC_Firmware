@@ -1,0 +1,51 @@
+09:38:34 --- step S0
+09:38:38 stored S0: 20 tasks; below 25 %: none
+09:38:38 --- step T1
+09:38:38 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 86=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+09:38:42 stored T1: 20 tasks; below 25 %: none
+09:38:42 --- step T2a
+09:38:42 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 86=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+09:38:46 stored T2a: 20 tasks; below 25 %: none
+09:38:46 --- step T3a
+09:39:19 USB console: 5044 characters of reply
+09:39:31 stored T3a: 20 tasks; below 25 %: none
+09:39:31 --- step T3b
+09:39:59 TCP CLI: 4660 bytes of reply
+09:40:03 stored T3b: 20 tasks; below 25 %: none
+09:40:03 --- step T3c
+09:40:08 debug log: 0 bytes
+09:40:10 log dump 1: 294920 bytes
+09:40:12 log dump 2: 110598 bytes
+09:40:14 log dump 3: 131072 bytes
+09:40:16 log dump 4: 49152 bytes
+09:40:20 stored T3c: 20 tasks; below 25 %: none
+09:40:20 --- step T3e
+09:40:25 calibration 10: reply 0, ADC_CAL_STATUS 2
+09:40:26 calibration 11: reply 0, ADC_CAL_STATUS 2
+09:40:30 stored T3e: 20 tasks; below 25 %: {'[A] ADC Cal': 44}
+09:40:30 --- step T3h
+09:40:34 ADC:STORE: 803 characters
+09:40:54 SDRAM:TEST: SDRAM:TEST SDRAM ring 0xC0080000..0xC07FFFFF: PASS, 0 mismatches, 1854 ms
+09:40:58 stored T3h: 20 tasks; below 25 %: {'[A] ADC Cal': 44}
+# s5_stackrun_2026-12-22.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3e    T3h   worst  used  free%  by
+[A] SDCard Logg    576    152    152    152    152    152    152    152    152     152   424  26.4  S0
+[A] USB Info       384    361    361    361    147    147    147    147    147     147   237  38.3  T3a
+[A] TCP CLI        352    259    259    259    259    154    154    154    154     154   198  43.8  T3b
+[A] USB CLI        320    128    128    120    118    118    118    118    118     118   202  36.9  T3a
+IP-task            224     99     94     94     94     84     67     67     67      67   157  29.9  T3c
+[A] Log Dump       224    123    123    123    123    123     73     73     73      73   151  32.6  T3c
+[DS] UDP           192     89     89     55     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161     44     44      44   148  22.9  T3e LOW
+[DS] TCP           192    117     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] Flash store    192    116    116    116    116    116    116    116    116     116    76  60.4  S0
+[A] ANA Board      160     82     82     82     82     82     82     69     69      69    91  43.1  T3e
+EMAC-task          128     66     66     66     66     66     66     66     66      66    62  51.6  S0
+[A] FW Update      128     51     51     51     51     51     51     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     63     63     63     63     63     61     61     61      61    67  47.7  T3c
+Tmr Svc             96     60     60     60     60     60     60     60     60      60    36  62.5  S0
+IDLE                64     51     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65     65     65      65   -65     ?  S0

@@ -1,0 +1,12 @@
+Download verified successfully
+MACHINE_STATE          4
+V_PS_MEAS              1.00016
+MODULATOR_UNDERRUNS    0
+exp_branch: checks 1227114  underruns 0  surplus 0  timer at the check 1674..1754 of 2000
+  histogram, 16 parts of the PWM period: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1227094, 26, 0]
+Download verified successfully
+MACHINE_STATE          4
+V_PS_MEAS              0.999975
+MODULATOR_UNDERRUNS    0
+exp_master: checks 1227215  underruns 0  surplus 0  timer at the check 1670..1802 of 2000
+  histogram, 16 parts of the PWM period: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1227165, 56, 0]

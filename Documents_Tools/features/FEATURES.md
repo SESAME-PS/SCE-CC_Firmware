@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `2df7854` · **Date:** 2026-12-17
+**Firmware release:** master `4e86d04` · **Date:** 2026-12-22
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -12,7 +12,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 
 - **Dual-core design.** The Cortex-M7 core runs the power control in real time. The Cortex-M4 core runs the network, the parameters and the operator interfaces. Network load never disturbs the regulation.
 - **Fine PWM resolution.** A high-resolution timer and a duty modulator give a duty resolution finer than one timer tick.
-- **8-channel, 48 kHz measurement.** Every ADC reading of the last 4 seconds is kept in memory.
+- **8-channel, 48 kHz measurement.** Every ADC reading of the last 2.5 seconds is kept in memory, together with the values of the voltage loop.
 - **Configuration that stays.** 8 parameter sets in external flash, each with two copies. A power loss during a save loses no set.
 - **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
 - **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON, and an interlock stops it within one 10 ms supervisor cycle.
@@ -87,11 +87,14 @@ The machine state controls the voltage loop. The operator changes it with system
 - Configurable averaging of the live readings (`ADC_AVERAGE_SAMPLES`).
 
 ### ADC store in SDRAM
-- Every reading of all 8 channels goes into a 6 MB ring in the external SDRAM: the **last 4.0 seconds at 48 kHz**.
-- A DMA engine copies the readings in blocks of 250 samples. The block copy takes 62 µs of each 5.2 ms period, and the processor does not wait.
-- Each block has a header with a sequence number, the absolute sample number and a timestamp.
-- Tested: 0 blocks lost in 68 minutes of continuous operation.
-- The console command `ADC:STORE` shows the state of the store and checks its blocks.
+- Every reading of all 8 channels goes into a 7.5 MB ring in the external SDRAM: the **last 2.5 seconds at 48 kHz**.
+- **The voltage loop is in the same store.** Each reading has the values of the loop beside it: the filtered input and output voltages, the setpoint, the proportional, integral and feed-forward terms, and the duty. No time alignment is necessary.
+- **Flags in each reading** show if the loop ran on it, if the duty is at a limit, and where the setpoint came from: the fixed setpoint or a waveform.
+- A DMA engine copies the readings in blocks of 250 samples. The block copy takes about 120 µs of each 5.2 ms period, and the processor does not wait.
+- Each block has a header with a sequence number, the absolute sample number and the sample rate.
+- One command freezes the store, so a capture stays in memory for analysis.
+- Tested: 0 blocks lost in a 10-minute run of the voltage loop. The stored values agree bit for bit with the filter computed again from the ADC readings.
+- The console command `ADC:STORE` shows the state of the store and checks its blocks. `ADC:STORE REG` prints the newest regulation samples.
 
 ---
 
@@ -211,7 +214,7 @@ The firmware reports conditions that need the attention of the operator:
 
 These features are in the specifications, and they are not yet available in this release:
 - **Power supply control lines** (on/off, remote/local, external interlock and fault inputs) when the CC board pins are assigned.
-- **Oscilloscope and post-mortem capture** from the 4-second ADC store, with trigger, pre-trigger and post-trigger data.
+- **Oscilloscope and post-mortem capture** from the 2.5-second ADC store, with trigger, pre-trigger and post-trigger data.
 - **Continuous data streaming over UDP.**
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
 - **Faster cable-loss detection** (today about 15 s).

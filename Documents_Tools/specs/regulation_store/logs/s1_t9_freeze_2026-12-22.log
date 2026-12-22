@@ -1,0 +1,28 @@
+ADC:STORE
+state RUNNING  live_count 1877152  live_pos 151
+blocks written 6903  dropped 248  mdma errors 0  write_slot 183
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 437 us
+ADC:STORE FREEZE
+state FROZEN  live_count 1933791  live_pos 290
+blocks written 7129  dropped 248  mdma errors 0  write_slot 409
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 437 us
+
+ADC:STORE
+state FROZEN  live_count 3169984  live_pos 483
+blocks written 7129  dropped 248  mdma errors 0  write_slot 409
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 437 us
+ADC:STORE REARM
+state RUNNING  live_count 3226047  live_pos 46
+blocks written 7130  dropped 248  mdma errors 0  write_slot 410
+ring: 479 headers checked, 0 bad, 1 gaps
+block copy: last 120 us, max 437 us
+
+ADC:STORE
+state RUNNING  live_count 3420306  live_pos 305
+blocks written 7907  dropped 248  mdma errors 0  write_slot 227
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 437 us
+

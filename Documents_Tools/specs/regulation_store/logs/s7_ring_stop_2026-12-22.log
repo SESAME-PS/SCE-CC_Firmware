@@ -1,0 +1,18 @@
+read in 23 s; files in logs/ring_stop_2026-12-22
+ctrl: {'live_count': 2474276, 'live_pos': 275, 'write_slot': 339, 'blocks_written': 4659, 'blocks_dropped': 0, 'mdma_errors': 0, 'copy_last': 57976, 'copy_max': 57990, 'state': 2, 'freeze': 1}
+T4: 479 headers of 479, 119750 rows, 2.495 s
+  pass  sequence has no gap
+  pass  first_sample = sequence x 250
+  pass  one M in the capture: [2]
+  pass  the loop terms change only at a regulation sample or a stop
+T2: 22030 regulation samples, 75690 rows with the loop off, 1 changes
+  pass  duty = clamp(ff + p + i), exact in 22030
+  pass  one kp: 0.2 to 0.2
+  pass  duty limit flags: 0 at the minimum, 0 at the maximum
+        source of the setpoint: {0: 22030} (0 = V_PS_SETPOINT, 1..6 = waveform); setpoint 1.0000 to 1.0000 V
+  pass  a regulation sample only while the loop is on
+  pass  loop terms and flags are 0 while the loop is off
+T5: the filter computed again from the ADC counts
+  pass  vout: same row max 0.000 uV (114749 rows); -1 row median 4.641 uV, +1 row median 4.641 uV
+  pass  vin: same row max 0.000 uV (114749 rows); -1 row median 4.768 uV, +1 row median 4.768 uV
+ALL PASS

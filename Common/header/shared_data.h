@@ -54,7 +54,7 @@
 
 /* Fixed address and maximum size of the block (start of AXI_SHARED). The linker
  * scripts ASSERT the address; the size is checked below. */
-#define SHARED_DATA_BASE         0x2407B000u
+#define SHARED_DATA_BASE         0x24077000u
 #define SHARED_DATA_MAX_SIZE     0x00001000u /* 4 KB, up to ADC_STORE_AXI_BASE */
 
 /* Number of ADC channels the calibration arrays below cover. Kept as a literal

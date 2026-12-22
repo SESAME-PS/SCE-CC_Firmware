@@ -229,7 +229,7 @@ uint32_t waveform_next(waveform_t *wf, float *ref_out)
 
     *ref_out = cfg->offset + cfg->amplitude * waveform_shape(cfg->mode, wf->phase);
 
-    return 1u;
+    return cfg->mode;
 }
 
 float waveform_phase_degrees(const waveform_t *wf)

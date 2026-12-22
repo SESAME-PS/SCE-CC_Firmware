@@ -177,6 +177,13 @@ static volatile float m_ref_max = REGULATOR_WAVEFORM_REF_MAX_DEFAULT;
 static volatile uint32_t m_active_divider = REGULATION_DIVIDER_DEFAULT;
 static uint32_t          m_sample_count   = 0;
 
+// The newest loop values, for the ADC store. Used only in the ADC ISR.
+static loop_values_t     m_loop;
+
+// Source of the reference in force (ROW_REF_SOURCE_*): 0 = the static setpoint,
+// else the waveform shape. Set together with the reference.
+static uint32_t          m_ref_source;
+
 void Regulator_Init(void)
 {
     controller_init(&m_controller,
@@ -260,7 +267,8 @@ static biquad_corner_t Regulator_FilterCorner(void)
 static void Regulator_AdvanceSetpoint(void)
 {
     float wave_ref;
-    if (waveform_next(&m_waveform, &wave_ref))
+    m_ref_source = waveform_next(&m_waveform, &wave_ref);
+    if (m_ref_source != 0u)
     {
         controller_set_setpoint(&m_controller, fmaxf(0.0f, fminf(wave_ref, m_ref_max)));
     }
@@ -292,7 +300,7 @@ void Regulator_Enable(void)
     // previous iteration, so without this its first iteration would run on a
     // leftover setpoint and the whole waveform would shift one Ts late.
     // Calling the generator from thread context is safe only here: m_enabled is
-    // still 0, so Regulator_OnAdcSample() bails out and the ADC ISR cannot be
+    // still 0, so Regulator_OnAdcSample() does not run the loop and the ADC ISR cannot be
     // inside waveform_next() concurrently - which is why m_enabled is set below
     // this and not above it.
     Regulator_AdvanceSetpoint();
@@ -358,8 +366,9 @@ void Regulator_Update(void)
     // so a disabled loop records no invocations at all.
     ISR_PROFILE_SCOPE(profile);
 
-    float vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN)  * REGULATOR_VIN_SCALE;
-    float vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT) * REGULATOR_VOUT_SCALE;
+    // Measured by Regulator_OnAdcSample() for this ADC sample.
+    const float vin  = m_loop.vin;
+    const float vout = m_loop.vout;
 
     float duty = controller_update(&m_controller, vin, vout);
 
@@ -383,6 +392,17 @@ void Regulator_Update(void)
     // generator runs, CM4's static setpoint otherwise.
     SHARED.vout_setpoint_active = m_controller.vout_ref;
 
+    // The same values for the ADC store row (Regulator_OnAdcSample).
+    m_loop.vout_ref     = m_controller.vout_ref;
+    m_loop.proportional = m_controller.proportional;
+    m_loop.integrator   = m_controller.integrator;
+    m_loop.feedforward  = m_controller.feedforward;
+    m_loop.duty         = duty;
+    m_loop.flags        = ROW_FLAG_REGULATION | ROW_FLAG_LOOP_ON
+                        | ((duty <= m_controller.duty_min) ? ROW_FLAG_DUTY_MIN : 0u)
+                        | ((duty >= m_controller.duty_max) ? ROW_FLAG_DUTY_MAX : 0u)
+                        | (m_ref_source << ROW_REF_SOURCE_SHIFT);
+
     // LAST: generate the reference for the NEXT iteration, now that the actuator
     // has been updated and the telemetry is out. Keeping the generator here rather
     // than at the top of the loop takes it out of the ADC-to-duty path; the applied
@@ -395,22 +415,30 @@ void Regulator_Update(void)
     ISR_PROFILE_SCOPE_END(profile, g_prof_regulator);
 }
 
-void Regulator_OnAdcSample(void)
+void Regulator_OnAdcSample(volatile loop_values_t *out)
 {
-    if (!m_enabled)
-    {
-        m_sample_count = 0;
-        return;
-    }
+    // The filtered measurements of this sample, for the loop and for the ADC store.
+    m_loop.vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN)  * REGULATOR_VIN_SCALE;
+    m_loop.vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT) * REGULATOR_VOUT_SCALE;
+    m_loop.flags &= ~ROW_FLAG_REGULATION;
 
-    // Run one control-loop iteration every M ADC samples. M (m_active_divider) is
-    // maintained by Regulator_ApplyConfig() at 100 Hz - this ISR does no FP or
-    // shared-memory work, it only counts and dispatches.
+    // One control-loop iteration every M ADC samples. M (m_active_divider) is
+    // maintained by Regulator_ApplyConfig() at 100 Hz.
     if (++m_sample_count >= m_active_divider)
     {
         m_sample_count = 0;
-        Regulator_Update();
+        if (m_enabled)
+        {
+            Regulator_Update();
+        }
+        else
+        {
+            // Loop off: the loop terms and the flags are 0.
+            m_loop = (loop_values_t){ .vin = m_loop.vin, .vout = m_loop.vout };
+        }
     }
+
+    *out = m_loop;
 }
 
 void Regulator_ApplyConfig(void)

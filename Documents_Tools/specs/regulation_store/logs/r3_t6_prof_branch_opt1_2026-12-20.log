@@ -1,0 +1,7 @@
+dwt_ok [1] overhead_cycles [46]
+site                  count     mean     max elapsed_max
+sample_publish      6190204    155.1     185         185
+adc_filter          6192738    125.0     137         137
+regulator           2912850    504.4     523         611
+dma1_s0             6197877    962.2    1648        1735
+exti1               6200692    329.3     387         466

@@ -1,0 +1,16 @@
+read in 23 s; files in logs/ring_on_2026-12-22
+ctrl: {'live_count': 10821599, 'live_pos': 98, 'write_slot': 206, 'blocks_written': 37166, 'blocks_dropped': 248, 'mdma_errors': 0, 'copy_last': 57984, 'copy_max': 209806, 'state': 2, 'freeze': 1}
+T4: 479 headers of 479, 119750 rows, 2.495 s
+  pass  sequence has no gap
+  pass  first_sample = sequence x 250
+  pass  iteration counter steps by 1
+  pass  one M in the capture: [2]
+  pass  the values stay the same between two iterations
+T2: 59874 iterations with the loop on, 0 off, 0 changes
+  pass  duty = clamp(ff + p + i), exact in 59874
+  pass  one kp: 0.2 to 0.2
+  pass  loop terms are 0 while the loop is off
+T5: the filter computed again from the ADC counts
+  pass  vout: same row max 0.000 uV (57374 iterations); -1 row median 25.392 uV, +1 row median 25.392 uV
+  pass  vin: same row max 0.000 uV (57374 iterations); -1 row median 4.768 uV, +1 row median 4.768 uV
+ALL PASS

@@ -1,10 +1,10 @@
 /*
  * adc_store_cli.c
  *
- * Console commands for the ADC sample store (Common/header/adc_store.h).
+ * Console commands for the ADC store (Common/header/adc_store.h).
  *   ADC:STORE [FREEZE|REARM]   status and ring check; freeze or resume copying
- *   ADC:STORE OVERRUN          test only (ADC_STORE_TEST_OVERRUN): force one dropped block
- *   SDRAM:TEST                 pattern test of the 6 MB ring area (destructive)
+ *   ADC:STORE REG [n]          the same, then the newest n regulation samples (1..20, default 10)
+ *   SDRAM:TEST                 pattern test of the 7.5 MB ring (destructive)
  */
 
 #include "adc_store_cli.h"
@@ -12,6 +12,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "FreeRTOS.h"
@@ -19,197 +20,157 @@
 #include "FreeRTOS_CLI.h"
 
 #include "adc_store.h"
-#include "application_config.h"
 
-#define COMMAND_TIMEOUT_MS  100u    /* CM7 applies a command within one block (5 ms) */
+#define FREEZE_TIMEOUT_MS   100u    /* CM7 follows the freeze field within one block (5 ms) */
 #define CM7_CYCLES_PER_US   480u    /* CM7 core clock, MHz (copy times are CM7 cycles) */
+#define REG_MAX             20u     /* most samples that ADC:STORE REG prints */
+#define REG_DEFAULT         10u
+#define REG_LINES           3u      /* lines in one output part (the CLI buffer has 400 characters) */
 
-static const char *state_name(uint32_t state)
+/* Samples to print, newest first: a copy, because CM7 writes the rows again
+ * within 10 ms and the output takes several parts. */
+static struct { uint32_t sample; loop_values_t loop; } m_reg[REG_MAX];
+static uint32_t m_reg_count;        /* samples in m_reg */
+static uint32_t m_reg_next;         /* next one to print */
+
+/* Freeze or resume the store, and wait until CM7 follows. */
+static bool set_freeze(bool freeze)
 {
-    switch (state)
+    const uint32_t wanted = freeze ? adc_store_state_FROZEN : adc_store_state_RUNNING;
+
+    ADC_STORE.ctrl.freeze = freeze ? 1u : 0u;
+    for (uint32_t ms = 0u; (ms < FREEZE_TIMEOUT_MS) && (ADC_STORE.ctrl.state != wanted); ms++)
     {
-        case adc_store_state_STOPPED:   return "STOPPED";
-        case adc_store_state_RUNNING:   return "RUNNING";
-        case adc_store_state_FROZEN:    return "FROZEN";
-        case adc_store_state_ARMED:     return "ARMED";
-        case adc_store_state_TRIGGERED: return "TRIGGERED";
-        default:                        return "?";
-    }
-}
-
-static bool store_started(void)
-{
-    return ADC_STORE.ctrl.magic == ADC_STORE_CTRL_MAGIC;
-}
-
-/* Send a command to CM7 and wait until it has taken it (it clears the field). */
-static bool send_command(adc_store_command_t command)
-{
-    ADC_STORE.ctrl.command = command;
-    for (uint32_t ms = 0u; ms < COMMAND_TIMEOUT_MS; ms++)
-    {
-        if (ADC_STORE.ctrl.command == adc_store_command_NONE)
-        {
-            return true;
-        }
         vTaskDelay(pdMS_TO_TICKS(1));
     }
-    return false;
+    return ADC_STORE.ctrl.state == wanted;
 }
 
-/* Walk the written slots back from the newest: every header valid, sequences
- * strictly falling, first_sample = sequence x readings. Gaps (dropped or frozen
- * blocks) are counted, not failures. The slot at write_slot is being refilled,
- * so a full ring has ADC_STORE_SLOTS - 1 readable slots. */
-static void check_ring(uint32_t *checked, uint32_t *bad, uint32_t *gaps,
-                       uint32_t *flagged, uint32_t *overrun_newest)
+/* Walk the written slots back from the newest: every header valid and older than
+ * the one after it. Gaps (dropped or frozen blocks) are counted, not failures.
+ * The slot at write_slot may be mid-copy, so it is not checked. */
+static void check_ring(uint32_t *checked, uint32_t *bad, uint32_t *gaps)
 {
     const uint32_t written = ADC_STORE.ctrl.blocks_written;
-    const uint32_t count   = (written < ADC_STORE_SLOTS) ? written : (ADC_STORE_SLOTS - 1u);
     uint32_t slot          = ADC_STORE.ctrl.write_slot;
     uint32_t previous      = 0u;
 
-    *checked = 0u;
+    *checked = (written < ADC_STORE_SLOTS) ? written : (ADC_STORE_SLOTS - 1u);
     *bad     = 0u;
     *gaps    = 0u;
-    *flagged = 0u;
-    *overrun_newest = 0u;
 
-    for (uint32_t i = 0u; i < count; i++)
+    for (uint32_t i = 0u; i < *checked; i++)
     {
         slot = (slot == 0u) ? (ADC_STORE_SLOTS - 1u) : (slot - 1u);
-        volatile const adc_block_header_t *h = &ADC_STORE_RING[slot].header;
+        volatile const adc_block_header_t *h = &adc_store_slot(slot)->header;
         const uint32_t seq = h->sequence;
 
-        const bool valid = (h->magic == ADC_STORE_BLOCK_MAGIC) && (h->version == ADC_STORE_VERSION) &&
-                           (h->readings == ADC_STORE_READINGS) && (h->channels == ADC_STORE_CHANNELS) &&
-                           (h->first_sample == (uint64_t)seq * ADC_STORE_READINGS) &&
-                           ((i == 0u) || (seq < previous));
-        if (!valid)
+        if ((h->magic != ADC_STORE_BLOCK_MAGIC) ||
+            (h->first_sample != (uint64_t)seq * ADC_STORE_READINGS) ||
+            ((i > 0u) && (seq >= previous)))
         {
             (*bad)++;
         }
-        else
+        else if ((i > 0u) && (seq != previous - 1u))
         {
-            if ((i > 0u) && (seq != previous - 1u))
-            {
-                (*gaps)++;
-            }
-            // Headers that say blocks were dropped before them; the newest
-            // valid header gives the drop total CM7 saw at that block.
-            if (h->flags & ADC_BLOCK_FLAG_OVERRUN)
-            {
-                (*flagged)++;
-            }
-            if (i == 0u)
-            {
-                *overrun_newest = h->overrun_total;
-            }
+            (*gaps)++;
         }
         previous = seq;
-        (*checked)++;
     }
 }
 
-/* Newest slot against the ping-pong half it was copied from (half = sequence
- * parity). Valid only while running and while CM7 is filling the other half,
- * checked around it. Returns 1 match, 0 mismatch, -1 not comparable now,
- * -2 frozen (the ping-pong has moved on; nothing to compare). */
-static int compare_newest(void)
+/* Copy the newest n regulation samples into m_reg, or the newest n rows while the
+ * loop is off. The search starts one row back: the loop values of the newest row
+ * can be old. */
+static void copy_samples(uint32_t n)
 {
-    if (ADC_STORE.ctrl.state == adc_store_state_FROZEN)
-    {
-        return -2;
-    }
-    if (ADC_STORE.ctrl.blocks_written == 0u)
-    {
-        return -1;
-    }
-    const uint32_t slot = (ADC_STORE.ctrl.write_slot == 0u) ? (ADC_STORE_SLOTS - 1u) : (ADC_STORE.ctrl.write_slot - 1u);
-    volatile const adc_slot_t *s = &ADC_STORE_RING[slot];
-    const uint32_t half = s->header.sequence & 1u;
+    const uint32_t newest = ADC_STORE.ctrl.live_count - 1u;
+    const uint32_t pos    = ADC_STORE.ctrl.live_pos;
 
-    const uint32_t before = ADC_STORE.ctrl.live_count;
-    if ((ADC_STORE.ctrl.live_pos / ADC_STORE_READINGS) == half)
+    m_reg_count = 0u;
+    m_reg_next  = 0u;
+    for (uint32_t back = 1u; (back < ADC_STORE_READINGS) && (m_reg_count < n); back++)
     {
-        return -1;
-    }
-    bool same = true;
-    for (uint32_t r = 0u; same && (r < ADC_STORE_READINGS); r++)
-    {
-        for (uint32_t c = 0u; c < ADC_STORE_CHANNELS; c++)
+        volatile const adc_row_t *row = adc_live_row((pos + ADC_STORE_LIVE_ROWS - back) % ADC_STORE_LIVE_ROWS);
+        if ((row->loop.flags & (ROW_FLAG_REGULATION | ROW_FLAG_LOOP_ON)) != ROW_FLAG_LOOP_ON)
         {
-            if (s->data[r].ch[c] != ADC_STORE.pingpong[half][r].ch[c])
-            {
-                same = false;
-                break;
-            }
+            m_reg[m_reg_count].sample = newest - back;
+            m_reg[m_reg_count].loop   = row->loop;
+            m_reg_count++;
         }
     }
-    // CM7 may have come back round to this half while comparing.
-    if (((ADC_STORE.ctrl.live_count - before) >= ADC_STORE_READINGS) ||
-        ((ADC_STORE.ctrl.live_pos / ADC_STORE_READINGS) == half))
+}
+
+/* Volts to uV, duty to millionths. Integers, because float printf needs much stack. */
+static long micro(float x)
+{
+    return (long)((x * 1.0e6f) + ((x < 0.0f) ? -0.5f : 0.5f));
+}
+
+/* The next lines of the sample list. */
+static BaseType_t print_samples(char *out, size_t size)
+{
+    int used = (m_reg_next == 0u)
+        ? snprintf(out, size, "sample flags vin_uV vout_uV ref_uV err_uV p_ppm i_ppm ff_ppm duty_ppm\r\n") : 0;
+
+    for (uint32_t k = 0u; (k < REG_LINES) && (m_reg_next < m_reg_count); k++, m_reg_next++)
     {
-        return -1;
+        const loop_values_t *l = &m_reg[m_reg_next].loop;
+        used += snprintf(&out[used], size - (size_t)used, "%lu 0x%03lX %ld %ld %ld %ld %ld %ld %ld %ld\r\n",
+                         (unsigned long)m_reg[m_reg_next].sample, (unsigned long)l->flags, micro(l->vin), micro(l->vout),
+                         micro(l->vout_ref), micro(l->vout_ref - l->vout), micro(l->proportional),
+                         micro(l->integrator), micro(l->feedforward), micro(l->duty));
     }
-    return same ? 1 : 0;
+    return (m_reg_next < m_reg_count) ? pdTRUE : pdFALSE;
 }
 
 static BaseType_t prvAdcStoreCommand(char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString)
 {
-    BaseType_t len = 0;
+    static const char *const state_names[] = { "STOPPED", "RUNNING", "FROZEN" };
+    BaseType_t  len = 0;
     const char *arg = FreeRTOS_CLIGetParameter(pcCommandString, 1, &len);
+    uint32_t    checked, bad, gaps;
 
-    if (!store_started())
+    // The CLI calls again while the list is not complete.
+    if (m_reg_next < m_reg_count)
     {
-        snprintf(pcWriteBuffer, xWriteBufferLen, "ADC store not started\r\n");
-        return pdFALSE;
+        return print_samples(pcWriteBuffer, xWriteBufferLen);
     }
 
-    // Optional FREEZE / REARM first, then the status below.
-    if ((arg != NULL) && (strncmp(arg, "FREEZE", (size_t)len) == 0) && (len == 6))
+    if ((arg != NULL) && (len == 6) && (strncmp(arg, "FREEZE", 6) == 0))
     {
-        (void)send_command(adc_store_command_FREEZE);
+        (void)set_freeze(true);
     }
-    else if ((arg != NULL) && (strncmp(arg, "REARM", (size_t)len) == 0) && (len == 5))
+    else if ((arg != NULL) && (len == 5) && (strncmp(arg, "REARM", 5) == 0))
     {
-        (void)send_command(adc_store_command_REARM);
+        (void)set_freeze(false);
     }
-#if ADC_STORE_TEST_OVERRUN
-    else if ((arg != NULL) && (strncmp(arg, "OVERRUN", (size_t)len) == 0) && (len == 7))
+    else if ((arg != NULL) && (len == 3) && (strncmp(arg, "REG", 3) == 0))
     {
-        // Make the next copy long, then wait for the dropped block and the
-        // flagged header after it (about 15 ms).
-        (void)send_command(adc_store_command_TEST_OVERRUN);
-        vTaskDelay(pdMS_TO_TICKS(30));
+        const char *count = FreeRTOS_CLIGetParameter(pcCommandString, 2, &len);
+        const uint32_t n  = (count != NULL) ? strtoul(count, NULL, 10) : REG_DEFAULT;
+        copy_samples((n < REG_MAX) ? n : REG_MAX);
     }
-#endif
     else if (arg != NULL)
     {
-        snprintf(pcWriteBuffer, xWriteBufferLen, "Usage: ADC:STORE [FREEZE|REARM]\r\n");
+        snprintf(pcWriteBuffer, xWriteBufferLen, "Usage: ADC:STORE [FREEZE|REARM|REG [n]]\r\n");
         return pdFALSE;
     }
 
-    uint32_t checked, bad, gaps, flagged, overrun_newest;
-    check_ring(&checked, &bad, &gaps, &flagged, &overrun_newest);
-    const int newest = compare_newest();
-
+    check_ring(&checked, &bad, &gaps);
     snprintf(pcWriteBuffer, xWriteBufferLen,
              "state %s  live_count %lu  live_pos %lu\r\n"
              "blocks written %lu  dropped %lu  mdma errors %lu  write_slot %lu\r\n"
-             "ring: %lu headers checked, %lu bad, %lu gaps; newest slot vs ping-pong: %s\r\n"
-             "overrun: %lu flagged headers, newest overrun_total %lu\r\n"
+             "ring: %lu headers checked, %lu bad, %lu gaps\r\n"
              "block copy: last %lu us, max %lu us\r\n",
-             state_name(ADC_STORE.ctrl.state),
+             state_names[ADC_STORE.ctrl.state % 3u],
              (unsigned long)ADC_STORE.ctrl.live_count, (unsigned long)ADC_STORE.ctrl.live_pos,
              (unsigned long)ADC_STORE.ctrl.blocks_written, (unsigned long)ADC_STORE.ctrl.blocks_dropped,
              (unsigned long)ADC_STORE.ctrl.mdma_errors, (unsigned long)ADC_STORE.ctrl.write_slot,
              (unsigned long)checked, (unsigned long)bad, (unsigned long)gaps,
-             (newest == 1) ? "match" : (newest == 0) ? "MISMATCH" : (newest == -2) ? "frozen" : "busy, retry",
-             (unsigned long)flagged, (unsigned long)overrun_newest,
              (unsigned long)(ADC_STORE.ctrl.copy_cycles_last / CM7_CYCLES_PER_US),
              (unsigned long)(ADC_STORE.ctrl.copy_cycles_max / CM7_CYCLES_PER_US));
-    return pdFALSE;
+    return (m_reg_next < m_reg_count) ? pdTRUE : pdFALSE;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -234,10 +195,10 @@ static BaseType_t prvSdramTestCommand(char *pcWriteBuffer, size_t xWriteBufferLe
     static uint8_t     copy[1024];
 
     // Stop CM7 copying into the ring for the duration (and let a copy in flight finish).
-    const bool rearm = store_started() && (ADC_STORE.ctrl.state == adc_store_state_RUNNING);
+    const bool rearm = (ADC_STORE.ctrl.state == adc_store_state_RUNNING);
     if (rearm)
     {
-        if (!send_command(adc_store_command_FREEZE))
+        if (!set_freeze(true))
         {
             snprintf(pcWriteBuffer, xWriteBufferLen, "Refused: the ADC store did not freeze\r\n");
             return pdFALSE;
@@ -286,7 +247,7 @@ static BaseType_t prvSdramTestCommand(char *pcWriteBuffer, size_t xWriteBufferLe
 
     if (rearm)
     {
-        (void)send_command(adc_store_command_REARM);
+        (void)set_freeze(false);
     }
 
     snprintf(pcWriteBuffer, xWriteBufferLen,
@@ -300,7 +261,7 @@ static BaseType_t prvSdramTestCommand(char *pcWriteBuffer, size_t xWriteBufferLe
 static const CLI_Command_Definition_t AdcStoreCommand =
 {
     "ADC:STORE",
-    "\r\nADC:STORE [FREEZE|REARM] :\r\n ADC sample store status and ring check; optionally freeze or resume copying.\r\n",
+    "\r\nADC:STORE [FREEZE|REARM|REG [n]] :\r\n ADC store status and ring check; freeze or resume copying; REG prints the newest n regulation samples.\r\n",
     prvAdcStoreCommand,
     -1
 };
@@ -308,7 +269,7 @@ static const CLI_Command_Definition_t AdcStoreCommand =
 static const CLI_Command_Definition_t SdramTestCommand =
 {
     "SDRAM:TEST",
-    "\r\nSDRAM:TEST :\r\n Pattern-test the 6 MB ADC ring area of the SDRAM (destroys the stored history).\r\n",
+    "\r\nSDRAM:TEST :\r\n Pattern-test the 7.5 MB ADC store ring of the SDRAM (destroys the stored history).\r\n",
     prvSdramTestCommand,
     0
 };

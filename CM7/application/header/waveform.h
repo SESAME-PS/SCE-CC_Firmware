@@ -120,9 +120,9 @@ void waveform_publish(waveform_t *wf, const waveform_cfg_t *cfg);
  * configured starting phase. Call when regulation is (re-)enabled. */
 void waveform_restart(waveform_t *wf);
 
-/* Produces the next reference sample and advances the phase. Returns 0 and
- * leaves *ref_out untouched while the mode is OFF, so the caller keeps using
- * its own setpoint. ISR-safe: no division, no library math, no shared memory. */
+/* Produces the next reference sample and advances the phase. Returns the shape
+ * (waveform_mode_t). Returns 0 and leaves *ref_out untouched while the mode is
+ * OFF, so the caller keeps using its own setpoint. ISR-safe: no division, no library math, no shared memory. */
 uint32_t waveform_next(waveform_t *wf, float *ref_out);
 
 /* Current phase in degrees, [0, 360). For telemetry/debug only. */

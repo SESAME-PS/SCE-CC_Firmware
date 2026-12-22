@@ -1,0 +1,109 @@
+ADC:STORE REG 20
+state RUNNING  live_count 305345  live_pos 344
+blocks written 1221  dropped 0  mdma errors 0  write_slot 261
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+sample flags vin_uV vout_uV ref_uV err_uV p_ppm i_ppm ff_ppm duty_ppm
+305322 0x000 5996720 182 0 -182 0 0 0 0
+305321 0x000 5996707 179 0 -179 0 0 0 0
+305320 0x000 5996691 176 0 -176 0 0 0 0
+305319 0x000 5996680 173 0 -173 0 0 0 0
+305318 0x000 5996672 171 0 -171 0 0 0 0
+305317 0x000 5996661 169 0 -169 0 0 0 0
+305316 0x000 5996656 167 0 -167 0 0 0 0
+305315 0x000 5996662 164 0 -164 0 0 0 0
+305314 0x000 5996669 163 0 -163 0 0 0 0
+305313 0x000 5996670 163 0 -163 0 0 0 0
+305312 0x000 5996670 163 0 -163 0 0 0 0
+305311 0x000 5996672 163 0 -163 0 0 0 0
+305310 0x000 5996672 164 0 -164 0 0 0 0
+305309 0x000 5996673 166 0 -166 0 0 0 0
+305308 0x000 5996678 168 0 -168 0 0 0 0
+305307 0x000 5996680 168 0 -168 0 0 0 0
+305306 0x000 5996673 168 0 -168 0 0 0 0
+305305 0x000 5996671 169 0 -169 0 0 0 0
+305304 0x000 5996679 169 0 -169 0 0 0 0
+305303 0x000 5996687 168 0 -168 0 0 0 0
+ADC:STORE FREEZE
+state FROZEN  live_count 352287  live_pos 286
+blocks written 1408  dropped 0  mdma errors 0  write_slot 448
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+ADC:STORE REARM
+state RUNNING  live_count 398799  live_pos 298
+blocks written 1409  dropped 0  mdma errors 0  write_slot 449
+ring: 479 headers checked, 0 bad, 1 gaps
+block copy: last 120 us, max 120 us
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	118	5	3.7             <1%
+IDLE           	R	0	51	13	9676.2          98%
+Tmr Svc        	B	10	60	14	12.0            <1%
+EMAC-task      	B	12	74	15	0.5             <1%
+[A] ANA Board  	B	2	82	8	13.1            <1%
+[A] LED1       	B	12	41	2	0.0             <1%
+[A] FW Update  	B	1	51	11	0.2             <1%
+IP-task        	B	11	99	1	3.1             <1%
+[A] LED2       	B	12	41	3	0.0             <1%
+[DS] UDP       	B	6	107	18	0.0             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	118	10	4.0             <1%
+[A] TCP DEBUG C	B	8	35	20	0.0             <1%
+[DS] TCP       	B	6	117	17	0.0             <1%
+[A] TCP CLI    	B	5	259	16	0.0             <1%
+[A] Log Dump   	B	2	123	19	0.0             <1%
+[A] SDCard Logg	S	12	152	12	107.1           1%
+[A] Machine    	B	4	65	7	0.4             <1%
+[A] Supervisor 	B	7	63	6	15.7            <1%
+
+state RUNNING  live_count 499919  live_pos 418
+blocks written 1813  dropped 0  mdma errors 0  write_slot 373
+ring: 479 headers checked, 0 bad, 1 gaps
+block copy: last 120 us, max 120 us
+sample flags vin_uV vout_uV ref_uV err_uV p_ppm i_ppm ff_ppm duty_ppm
+499896 0x000 5996887 169 0 -169 0 0 0 0
+499895 0x000 5996891 167 0 -167 0 0 0 0
+499894 0x000 5996890 165 0 -165 0 0 0 0
+499893 0x000 5996891 164 0 -164 0 0 0 0
+499892 0x000 5996898 165 0 -165 0 0 0 0
+499891 0x000 5996901 166 0 -166 0 0 0 0
+499890 0x000 5996896 166 0 -166 0 0 0 0
+499889 0x000 5996896 165 0 -165 0 0 0 0
+499888 0x000 5996902 166 0 -166 0 0 0 0
+499887 0x000 5996903 168 0 -168 0 0 0 0
+499886 0x000 5996902 170 0 -170 0 0 0 0
+499885 0x000 5996904 172 0 -172 0 0 0 0
+499884 0x000 5996907 173 0 -173 0 0 0 0
+499883 0x000 5996906 174 0 -174 0 0 0 0
+499882 0x000 5996908 174 0 -174 0 0 0 0
+499881 0x000 5996916 177 0 -177 0 0 0 0
+499880 0x000 5996918 181 0 -181 0 0 0 0
+499879 0x000 5996916 183 0 -183 0 0 0 0
+499878 0x000 5996918 182 0 -182 0 0 0 0
+499877 0x000 5996926 182 0 -182 0 0 0 0
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	144	16	2.0             <1%
+IDLE           	R	0	51	13	12286.6         98%
+Tmr Svc        	B	10	60	14	15.3            <1%
+[A] ANA Board  	B	2	82	8	15.5            <1%
+EMAC-task      	B	12	74	15	0.9             <1%
+[A] LED2       	B	12	41	3	0.0             <1%
+[A] FW Update  	B	1	51	11	0.2             <1%
+[A] LED1       	B	12	41	2	0.0             <1%
+IP-task        	B	11	91	1	4.6             <1%
+[DS] UDP       	B	6	107	18	0.0             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	118	10	4.0             <1%
+[A] TCP DEBUG C	B	8	35	20	0.0             <1%
+[DS] TCP       	B	6	117	17	0.0             <1%
+[A] Log Dump   	B	2	123	19	0.0             <1%
+[A] SDCard Logg	S	12	152	12	107.1           <1%
+[A] USB CLI    	B	1	118	5	4.8             <1%
+[A] Machine    	B	4	65	7	0.6             <1%
+[A] Supervisor 	B	7	63	6	19.5            <1%
+

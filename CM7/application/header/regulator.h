@@ -30,6 +30,8 @@
 #ifndef REGULATOR_H_
 #define REGULATOR_H_
 
+#include "adc_store.h"
+
 /* Configures the controller gains/limits/setpoint. Call once, after PWM_Init(). */
 void Regulator_Init(void);
 
@@ -78,14 +80,15 @@ int  Regulator_IsEnabled(void);
  * result in SHARED.regulator_status. Thread context, housekeeping poll. */
 void Regulator_FollowEnable(void);
 
-/* Runs one iteration of the voltage loop and updates PWM1's duty cycle. Normally
- * driven by Regulator_OnAdcSample(); a no-op while disabled. */
+/* Runs one iteration of the voltage loop on the vin and vout that
+ * Regulator_OnAdcSample() measured, and updates PWM1's duty cycle. Called only by
+ * Regulator_OnAdcSample(); a no-op while disabled. */
 void Regulator_Update(void);
 
 /* Call once per completed ADC sample (from the ADC DMA-complete ISR). Counts
  * samples and runs Regulator_Update() every M samples, where M is maintained by
- * Regulator_ApplyConfig(). Does no floating-point or shared-memory work itself.
- * A no-op while disabled. */
-void Regulator_OnAdcSample(void);
+ * Regulator_ApplyConfig(). Measures vin and vout for each sample, also while
+ * disabled. Writes the loop values to *out (the ADC store row of this sample). */
+void Regulator_OnAdcSample(volatile loop_values_t *out);
 
 #endif /* REGULATOR_H_ */

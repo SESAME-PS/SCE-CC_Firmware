@@ -1,0 +1,16 @@
+ADC:STORE REG 4
+state RUNNING  live_count 817169  live_pos 168
+blocks written 3268  dropped 0  mdma errors 0  write_slot 388
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+sample flags vin_uV vout_uV ref_uV err_uV p_ppm i_ppm ff_ppm duty_ppm
+817146 0x003 5994825 1000113 1000000 -113 -23 1175 166811 167963
+817144 0x003 5994804 1000115 1000000 -115 -23 1175 166811 167963
+817142 0x003 5994792 1000122 1000000 -122 -24 1176 166811 167963
+817140 0x003 5994800 1000083 1000000 -83 -17 1176 166811 167971
+ADC:STORE FREEZE
+state FROZEN  live_count 864305  live_pos 304
+blocks written 3456  dropped 0  mdma errors 0  write_slot 96
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+

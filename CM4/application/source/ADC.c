@@ -34,10 +34,9 @@ volatile float    ADC_I_PS_scale, ADC_V_PS_scale;
 volatile float    ADC_I_GUN_scale;
 
 /* Live ADC history: the ADC store ping-pong (adc_store.h), read as one ring of
- * ADC_STORE_LIVE_ROWS readings. CM7 writes each row, then publishes live_pos. */
-#define LIVE_ROWS   ((volatile const adc_reading_t *)ADC_STORE.pingpong)
-
-/* Newest complete row. Clamped: CM4 may read before CM7 has started the store
+ * ADC_STORE_LIVE_ROWS readings with adc_live_row(). CM7 writes the counts of each
+ * row, then publishes live_pos.
+ * Newest complete row. Clamped: CM4 may read before CM7 has started the store
  * (the area is cleared at boot, so that reads as row 0, all zeros). */
 static uint32_t newest_row(void)
 {
@@ -105,7 +104,7 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     // (value_check.c keeps the count within 1..ADC_STORE_LIVE_ROWS).
     for (uint32_t i = 0; i < average_samples; i++)
     {
-        sum += (float)LIVE_ROWS[row].ch[channel];
+        sum += (float)adc_live_row(row)->ch[channel];
         row = (row == 0u) ? (ADC_STORE_LIVE_ROWS - 1u) : (row - 1u);
     }
     
@@ -176,9 +175,10 @@ void ADC_mean_counts(float *out, uint32_t windows)
 
         for (uint32_t row = 0; row < ADC_STORE_LIVE_ROWS; row++)
         {
+            volatile const adc_row_t *live = adc_live_row(row);
             for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
             {
-                total[ch] += LIVE_ROWS[row].ch[ch];
+                total[ch] += live->ch[ch];
             }
         }
     }

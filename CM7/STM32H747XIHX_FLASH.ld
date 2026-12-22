@@ -8,7 +8,7 @@
 **  Abstract    : Linker script for STM32H7 series
 **                  FLASH     = 768K  Memory is divided. Actual start is 0x08000000 and actual length is 2048K
 **                  CM4_FLASH = 128K  The second to last 128Kbytes are used to stor CM4 program 
-**                  RAM       = 4K    AXI SRAM 0x24000000 (CM7); AXI_FREE 488K after it; AXI_SHARED 20K at 0x2407B000
+**                  RAM       = 4K    AXI SRAM 0x24000000 (CM7); AXI_FREE 472K after it; AXI_SHARED 36K at 0x24077000
 **                  RAM_D3    = 64K   SRAM4 (D3): crash record of both cores (crash_record.h)
 **                  DTCMRAM   = 128K
 **                  ITCMRAM   = 64K
@@ -50,13 +50,13 @@ MEMORY
 {
   FLASH     (rx)  : ORIGIN = 0x08000000, LENGTH = 128K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   RAM         (xrw) : ORIGIN = 0x24000000, LENGTH = 4K   /* AXI SRAM, CM7: .ram_data (ADC_reading, the DMA1 target) */
-  AXI_FREE    (rw)  : ORIGIN = 0x24001000, LENGTH = 488K /* AXI SRAM, not used: kept free for the stream buffers (memory_layout.md) */
+  AXI_FREE    (rw)  : ORIGIN = 0x24001000, LENGTH = 472K /* AXI SRAM, not used: kept free for the stream buffers (memory_layout.md) */
   RAM_D3      (rw)  : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 (D3): crash record of both cores at the start (crash_record.h); the rest is not used */
   DTCMRAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
-  AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM4 (shared_data.h, adc_store.h) */
+  AXI_SHARED  (rw)  : ORIGIN = 0x24077000, LENGTH = 36K   /* SHARED registers (4K) + ADC store (32K), shared with CM4 (shared_data.h, adc_store.h) */
   ITCMRAM_ISR (xrw) : ORIGIN = 0x00000000, LENGTH = 1K    /* This is used for the interrupt vector table, to be copied by user*/
   ITCMRAM     (xrw) : ORIGIN = 0x00000000 + 1K, LENGTH = 64K - 1K /* all the ramaining code goes here */
-  SDRAM       (rw)  : ORIGIN = 0xC0100000, LENGTH = 1M     /* External SDRAM for CM7; CM4 has 0xC0000000 (1M), the ADC ring 0xC0200000 (6M), see adc_store.h */
+  /* External SDRAM: no general area for CM7. CM4 has 0xC0000000 (512K), the ADC store ring 0xC0080000 (7.5M), see adc_store.h */
 }
 
 /* Sections */
@@ -208,8 +208,8 @@ SECTIONS
   
   /* Cross-core shared 32-bit register block (see Common/header/shared_data.h).
      Fixed address at the start of AXI_SHARED, the same for both cores
-     (SHARED_DATA_BASE); the ADC store follows at 0x2407C000. */
-  .shared_data 0x2407B000 (NOLOAD):
+     (SHARED_DATA_BASE); the ADC store follows at 0x24078000. */
+  .shared_data 0x24077000 (NOLOAD):
   {
     . = ALIGN(32);
     PROVIDE_HIDDEN (__shared_data_start = .);
@@ -266,18 +266,9 @@ SECTIONS
     PROVIDE ( _end = . );
   } >DTCMRAM
 
-    /* External SDRAM */
-  .sdram (NOLOAD):
-  {
-    PROVIDE_HIDDEN (__sdram_start = .);
-    KEEP (*(SORT(.sdram.*)))
-    KEEP (*(.sdram*))
-    PROVIDE_HIDDEN (__sdram_end = .);
-  } >SDRAM
-
   /* ADC store: ping-pong and control area shared by both cores, at the same
    * address in both linker scripts (Common/header/adc_store.h). */
-  .adc_store 0x2407C000 (NOLOAD):
+  .adc_store 0x24078000 (NOLOAD):
   {
     KEEP (*(.adc_store))
   } >AXI_SHARED
@@ -285,6 +276,7 @@ SECTIONS
   /* Remove information from the compiler libraries */
   /DISCARD/ :
   {
+    *(.sdram .sdram.*)   /* CM7 has no SDRAM area: a reference to an object here stops the link */
     libc.a ( * )
     libm.a ( * )
     libgcc.a ( * )
@@ -294,11 +286,9 @@ SECTIONS
 }
 
 /* ADC store layout (Common/header/adc_store.h): the shared AXI block sits where
- * both cores expect it, and the general SDRAM area stays clear of the ADC ring
- * at 0xC0200000. */
-ASSERT(ADDR(.adc_store) == 0x2407C000, ".adc_store must be at ADC_STORE_AXI_BASE")
-ASSERT(ADDR(.shared_data) == 0x2407B000, ".shared_data must be at SHARED_DATA_BASE")
+ * both cores expect it. */
+ASSERT(ADDR(.adc_store) == 0x24078000, ".adc_store must be at ADC_STORE_AXI_BASE")
+ASSERT(ADDR(.shared_data) == 0x24077000, ".shared_data must be at SHARED_DATA_BASE")
 ASSERT(ADDR(.shared_data) + SIZEOF(.shared_data) <= ADDR(.adc_store), ".shared_data overlaps the ADC store")
 ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_SHARED), "RAM overlaps the shared AXI block")
 ASSERT(ORIGIN(RAM) + LENGTH(RAM) <= ORIGIN(AXI_FREE) && ORIGIN(AXI_FREE) + LENGTH(AXI_FREE) <= ORIGIN(AXI_SHARED), "AXI regions overlap")
-ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0200000, "general SDRAM overlaps the ADC ring")

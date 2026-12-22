@@ -1,0 +1,4 @@
+sample flags vin_uV vout_uV ref_uV err_uV p_ppm i_ppm ff_ppm duty_ppm
+498474 0x000 5996248 94 0 -94 0 0 0 0
+498473 0x000 5996236 92 0 -92 0 0 0 0
+

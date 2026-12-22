@@ -1,0 +1,7 @@
+Download verified successfully
+MACHINE_STATE          4
+V_PS_MEAS              0.9997
+# MODULATOR_UNDERRUNS  values [0]
+MODULATOR_UNDERRUNS    0
+exp_flags: checks 14490332  underruns 0  surplus 0  timer at the check 1674..1974 of 2000
+  histogram, 16 parts of the PWM period: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14489047, 1285, 5]

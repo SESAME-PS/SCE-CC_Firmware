@@ -1,0 +1,13 @@
+ADC:STORE REG 6
+state RUNNING  live_count 517552  live_pos 51
+blocks written 2070  dropped 0  mdma errors 0  write_slot 150
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+sample vin_uV vout_uV ref_uV err_uV p_ppm i_ppm ff_ppm duty_ppm
+517530 5996788 133 0 -133 0 0 0 0
+517528 5996773 139 0 -139 0 0 0 0
+517526 5996767 146 0 -146 0 0 0 0
+517524 5996771 154 0 -154 0 0 0 0
+517522 5996775 153 0 -153 0 0 0 0
+517520 5996772 146 0 -146 0 0 0 0
+

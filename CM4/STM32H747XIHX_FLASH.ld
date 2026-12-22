@@ -47,9 +47,9 @@ MEMORY
   FLASH     (rx)  : ORIGIN = 0x08100000, LENGTH = 1024K - 256K  /* Memory is divided. Actual start is 0x08000000 and actual length is 2048K */
   CM7_FLASH (rx)  : ORIGIN = 0x081C0000, LENGTH = 128K          /* The second to last 128Kbytes are used to store CM7 program */
   RAM       (xrw) : ORIGIN = 0x30000000, LENGTH = 288K          /* D2 SRAM1+2+3 (contiguous), CM4 only: local to CM4, DMA1, SDMMC2 and the Ethernet DMA */
-  AXI_SHARED  (rw)  : ORIGIN = 0x2407B000, LENGTH = 20K   /* SHARED registers (4K) + ADC store (16K), shared with CM7 (shared_data.h, adc_store.h) */
-  /* AXI SRAM 0x24000000-0x2407AFFF is not used by CM4: CM7 RAM (4K) and AXI_FREE (488K), see the CM7 script. */
-  SDRAM     (rw)  : ORIGIN = 0xC0000000, LENGTH = 1M            /* External SDRAM for CM4; CM7 has 0xC0100000 (1M), the ADC ring 0xC0200000 (6M), see adc_store.h */
+  AXI_SHARED  (rw)  : ORIGIN = 0x24077000, LENGTH = 36K   /* SHARED registers (4K) + ADC store (32K), shared with CM7 (shared_data.h, adc_store.h) */
+  /* AXI SRAM 0x24000000-0x24076FFF is not used by CM4: CM7 RAM (4K) and AXI_FREE (472K), see the CM7 script. */
+  SDRAM     (rw)  : ORIGIN = 0xC0000000, LENGTH = 512K          /* External SDRAM for CM4; the ADC store ring follows at 0xC0080000 (7.5M), see adc_store.h */
   RAM_D3      (rw)  : ORIGIN = 0x38000000, LENGTH = 64K    /* SRAM4 (D3): crash record of both cores at the start (crash_record.h); the rest is not used */
 }
 
@@ -153,8 +153,8 @@ SECTIONS
 
   /* Cross-core shared 32-bit register block (see Common/header/shared_data.h).
      Fixed address at the start of AXI_SHARED, the same for both cores
-     (SHARED_DATA_BASE); the ADC store follows at 0x2407C000. */
-  .shared_data 0x2407B000 (NOLOAD):
+     (SHARED_DATA_BASE); the ADC store follows at 0x24078000. */
+  .shared_data 0x24077000 (NOLOAD):
   {
     . = ALIGN(32);
     PROVIDE_HIDDEN (__shared_data_start = .);
@@ -213,7 +213,7 @@ SECTIONS
 
   /* ADC store: ping-pong and control area shared by both cores, at the same
    * address in both linker scripts (Common/header/adc_store.h). */
-  .adc_store 0x2407C000 (NOLOAD):
+  .adc_store 0x24078000 (NOLOAD):
   {
     KEEP (*(.adc_store))
   } >AXI_SHARED
@@ -241,9 +241,9 @@ ASSERT(ORIGIN(FLASH) + LENGTH(FLASH) <= ORIGIN(CM7_FLASH), "CM4 image overlaps t
 
 /* ADC store layout (Common/header/adc_store.h): the shared AXI block sits where
  * both cores expect it, and the general SDRAM area stays clear of the ADC ring
- * at 0xC0200000. */
-ASSERT(ADDR(.adc_store) == 0x2407C000, ".adc_store must be at ADC_STORE_AXI_BASE")
-ASSERT(ADDR(.shared_data) == 0x2407B000, ".shared_data must be at SHARED_DATA_BASE")
+ * at 0xC0080000. */
+ASSERT(ADDR(.adc_store) == 0x24078000, ".adc_store must be at ADC_STORE_AXI_BASE")
+ASSERT(ADDR(.shared_data) == 0x24077000, ".shared_data must be at SHARED_DATA_BASE")
 ASSERT(ADDR(.shared_data) + SIZEOF(.shared_data) <= ADDR(.adc_store), ".shared_data overlaps the ADC store")
 ASSERT(ORIGIN(RAM) == 0x30000000 && LENGTH(RAM) <= 288K, "CM4 RAM must stay inside D2 SRAM1-3 (0x30000000-0x30047FFF)")
-ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0200000, "general SDRAM overlaps the ADC ring")
+ASSERT(ORIGIN(SDRAM) + LENGTH(SDRAM) <= 0xC0080000, "general SDRAM overlaps the ADC ring")

@@ -1,0 +1,7 @@
+ADC:STORE
+state RUNNING  live_count 122866315  live_pos 314
+blocks written 491465  dropped 0  mdma errors 0  write_slot 713
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 283 us, max 283 us
+

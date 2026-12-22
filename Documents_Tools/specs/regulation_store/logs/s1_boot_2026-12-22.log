@@ -1,0 +1,9 @@
+MACHINE_STATE          0
+REGULATOR_STATE        0
+INTERLOCKS             0
+V_PS_MEAS              0
+V_DC_LINK              0
+ERROR                  0
+PWM_DUTY               0
+REGULATION_FREQUENCY   24000
+MODULATOR_UNDERRUNS    0

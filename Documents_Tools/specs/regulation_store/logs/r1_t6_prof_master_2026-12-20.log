@@ -1,0 +1,16 @@
+dwt_ok [1] overhead_cycles [46]
+site                  count     mean     max elapsed_max
+sample_publish      6596105    155.1     189         189
+adc_filter          6603205    125.0     153         153
+regulator           3105062    297.1     356         445
+dma1_s0             6621961    846.5    1292        1381
+exti1               6630303    327.8     386         465
+MACHINE_STATE          4
+REGULATOR_STATE        3
+INTERLOCKS             0
+V_PS_MEAS              0.999446
+V_DC_LINK              5.99188
+ERROR                  0.000554264
+PWM_DUTY               0.168636
+REGULATION_FREQUENCY   24000
+MODULATOR_UNDERRUNS    0

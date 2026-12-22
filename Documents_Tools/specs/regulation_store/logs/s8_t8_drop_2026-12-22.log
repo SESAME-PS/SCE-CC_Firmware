@@ -1,0 +1,10 @@
+before      : written 0x00000782 dropped 0x00000000
+busy forced : written 0x0000078F dropped 0x000000CC
+released    : written 0x00000866 dropped 0x000000D6
+1 s later   : written 0x00000937 dropped 0x000000D6
+ADC:STORE
+state RUNNING  live_count 664096  live_pos 95
+blocks written 2442  dropped 214  mdma errors 0  write_slot 42
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+

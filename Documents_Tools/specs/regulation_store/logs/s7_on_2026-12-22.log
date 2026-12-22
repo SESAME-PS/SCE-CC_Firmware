@@ -1,0 +1,13 @@
+ctl (5, 0, 0)
+V_PS_SETPOINT=1.0 (2, 79, 1065353216)
+sys:2 (0, 2, 0)
+sys:3 (0, 3, 0)
+MACHINE_STATE          4
+REGULATOR_STATE        3
+INTERLOCKS             0
+V_PS_MEAS              1.00014
+V_DC_LINK              5.99488
+ERROR                  -0.00014174
+PWM_DUTY               0.167933
+REGULATION_FREQUENCY   24000
+MODULATOR_UNDERRUNS    0
