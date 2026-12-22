@@ -4,7 +4,7 @@
 
 User request (2026-12-20): "store the regulation values (error, integrator output, proportional output, feedforward output and filtered measurements, etc.) into the external RAM along with the ADC values."
 
-Based on [adc_sdram_storage](../Done/adc_sdram_storage/adc_sdram_storage.md), which stored the ADC readings only.
+Based on [adc_sdram_storage](../adc_sdram_storage/adc_sdram_storage.md), which stored the ADC readings only.
 
 ## 1. Problems (master 4e86d04)
 The voltage loop runs in the ADC interrupt, every M readings. It wrote its values only to `SHARED`, as the newest value.
@@ -153,6 +153,7 @@ Build of this branch on master 4e86d04, 2026-12-22. Lists: Base, ADC, Memory lay
 | — | Host test of the waveform generator: 1 969 checks pass |
 
 ## 9. Open items
+- **The duty-maximum flag** (`ROW_FLAG_DUTY_MAX`) was not tested on the board: it needs about 5.7 V at the output (T12).
 - **REGRESSION A6** cannot run: there is no source on ADC7 (user decision 2026-12-17).
 - **T3d and T3g of `stackrun.py`** were not run: they write a parameter set and a firmware image, and this spec does not change that code.
 - **With a stream subscriber:** measure the block copy time again after udp_streaming is merged (request of the orchestrator).

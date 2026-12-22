@@ -4,7 +4,7 @@
  * Layout of the ADC store, shared by both cores: each ADC reading, with the
  * voltage-loop values at that reading.
  * Specs: Documents_Tools/specs/Done/adc_sdram_storage/adc_sdram_storage.md
- *        Documents_Tools/specs/regulation_store/regulation_store.md
+ *        Documents_Tools/specs/Done/regulation_store/regulation_store.md
  *
  *   AXI SRAM 0x24078000 (32 KB)   ping-pong of 2 blocks + control area
  *   SDRAM    0xC0000000 (512 KB)  CM4 general .sdram

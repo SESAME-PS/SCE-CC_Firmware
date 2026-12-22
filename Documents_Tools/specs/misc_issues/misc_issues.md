@@ -22,6 +22,8 @@ How to use this spec:
 | M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Open (safety: candidate to move to a spec) |
 | M8 | 2026-12-17 | `stackrun.py` has no stack size for `[A] Machine` | adc_sdram_storage merge check | Open |
 | M9 | 2026-12-17 | Board restart with no crash record | adc_sdram_storage merge check | Open |
+| M10 | 2026-12-20 | CM4 run-time counter (TIM2) runs 5.1 % fast | udp_streaming S2 rig test | Open |
+| M11 | 2026-12-22 | `MODULATOR_UNDERRUNS` counts false underruns when the ADC interrupt is late | regulation_store, udp_streaming F-S3 | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -87,3 +89,18 @@ How to use this spec:
 - **Risk:** if the cause is not the operator, a restart that the crash log does not record can occur. The possible causes include a power loss, a brown-out reset, the reset pin, or a watchdog that the crash path does not record.
 - **Proposed action:** read the RCC reset flags (`RCC_RSR`: pin, power-on, brown-out, independent watchdog, window watchdog, software) at each boot, and keep the last value in a register or in the crash log. Then a restart always shows its cause.
 - **Test:** before the action: a pin reset, a power cycle and a software reset give no different record (confirms). After the action: each of the three restarts shows its own cause.
+
+### M10 – CM4 run-time counter (TIM2) runs 5.1 % fast
+
+- **Facts:** during the udp_streaming S2 tests (2026-12-20), the "Time since startup" of `sys-stats` grew 551 s in 525 s of wall time (+4.95 %). The value comes from `fGetRunTimeCounterValueInSeconds()` (`CM4/Core/Src/tim.c`), which counts TIM2 interrupts as 100 µs each. TIM2 runs from the APB1 timer clock (240 MHz) with prescaler 225 and period 100 (`tim.c`, `MX_TIM2_Init`), so the interrupt rate is 240 MHz / (226 × 101) = 10 514 Hz, not 10 000 Hz: 5.1 % fast. The FreeRTOS tick and the ADC rate are correct (REGRESSION B6, the stream rate 47 999.5 Hz).
+- **Risk:** small. The uptime in `sys-stats`, `sdram_time_register` and any CM4 time that uses this counter are 5.1 % too large. The CPU percentages of `task-stats` are ratios, so they are correct.
+- **Proposed action:** set TIM2 to prescaler 239 and period 99 (240 MHz / (240 × 100) = 10 kHz) in the `.ioc` and in `tim.c`. Check which other code uses `ullFreeRTOSTimerCount` (for example the CM4 uptime in the crash record).
+- **Test:** before: read "Time since startup" twice with 300 s or more of host time between the reads; confirms if the rate is about 1.05. After: the rate is 1.000 ± 0.002.
+
+### M11 – `MODULATOR_UNDERRUNS` counts false underruns when the ADC interrupt is late
+
+- **Facts:** `PWM_CheckModulatorProgress()` (`CM7/application/source/pwm.c:234`) runs in the ADC interrupt and compares the PWM periods since the last check with N × M. At M = 2 it runs at timer count 1 670..1 802 of 2 000, only 200–330 counts (0.4–0.7 µs) before the PWM period boundary. If the interrupt starts a little later, one check sees one period less and the next check one period more. The check counts the deficit as an underrun and ignores the surplus. Source: regulation_store, 2026-12-22.
+- **Test (confirms):** an experiment build with a 290-cycle delay before the check gave 151 underruns and 148 surplus periods in 30 s; without the delay 0 and 0 (master and the regulation_store build, 50 s each). So no PWM period was lost. udp_streaming saw 0 → 10 149 underruns in 41 s with its stream on at M = 2: probably the same false count (to confirm in its T16, with the surplus counted).
+- **Risk:** the counter is the main health value of the modulator. False counts hide real underruns and give false alarms.
+- **Proposed action:** count the net deficit (expected − elapsed, summed) over many iterations, or check at a point far from the period boundary. Keep a separate count of the surplus for diagnostics.
+- **Test (after):** the experiment build with the 290-cycle delay gives a net deficit of 0 ± 1; a real lost period (forced) is still counted.

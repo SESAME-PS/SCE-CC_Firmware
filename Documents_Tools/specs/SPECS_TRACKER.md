@@ -38,17 +38,18 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [cm7_hal_tick](Done/cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
-| [regulation_store](regulation_store/regulation_store.md) | Done | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
+| [regulation_store](Done/regulation_store/regulation_store.md) | Closed | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
 
 ## Finished specs
 
-### regulation_store — Done 2026-12-22
+### regulation_store — Closed 2026-12-22
 - **Brief:** one row in SDRAM for each ADC reading: the 8 ADC counts, the values of the voltage loop at that reading, and flags. The history is 2.5 s (before: 4.0 s, ADC only).
 - **Benefits:**
   - Each regulation sample is recorded (before: a reader saw 1 in 252), at each M (tested at 1, 2 and 4).
   - Exact time alignment: the filter computed again from the ADC counts gives the stored values bit for bit, in 114 749 of 114 749 rows.
   - No mixed values (before: 9.1 % of the register sets). Flags show the regulation samples, the duty limits and the source of the setpoint.
   - Less code: `adc_store_cm7.c` 251 → 104 lines. The regulator takes 248 cycles (before 297); the whole ADC interrupt 91 cycles more.
+- **Open:** the duty-maximum flag is not tested on the board (needs about 5.7 V); REGRESSION A6 (no source on ADC7); the block copy time with a stream subscriber (after udp_streaming). Finding F1, false modulator underruns, is misc_issues M11.
 
 ### cm7_hal_tick — Done 2026-12-17
 - **Brief:** the CM7 HAL tick ran 3.75 times too fast. Cause: CM7 left its STOP wait early (`SEVONPEND` and the CM4 TIM4 interrupt) and ran `HAL_Init()` before CM4 set the PLL. Fix: CM7 waits for the HSEM 0 flag.
@@ -220,7 +221,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 
 ## Draft specs
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M9 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
+- **misc_issues:** an open list of small issues, M1–M11 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
