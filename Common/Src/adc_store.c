@@ -1,7 +1,7 @@
 /*
  * adc_store.c
  *
- * Single definition of the shared AXI block of the ADC store (ping-pong and
+ * Single definition of the shared AXI block of the ADC store (live ring and
  * control area). Compiled by both cores; both linker scripts place the
  * ".adc_store" section at ADC_STORE_AXI_BASE. See adc_store.h.
  */

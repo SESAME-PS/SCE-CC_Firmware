@@ -5,13 +5,17 @@
  * voltage-loop values at that reading.
  * Specs: Documents_Tools/specs/Done/adc_sdram_storage/adc_sdram_storage.md
  *        Documents_Tools/specs/Done/regulation_store/regulation_store.md
+ *        Documents_Tools/specs/udp_streaming/udp_streaming.md (D16: the live ring of 8 blocks)
  *
- *   AXI SRAM 0x24078000 (32 KB)   ping-pong of 2 blocks + control area
+ *   AXI SRAM 0x24060000 (128 KB)  live ring of 8 blocks + control area
  *   SDRAM    0xC0000000 (512 KB)  CM4 general .sdram
  *   SDRAM    0xC0080000 (7.5 MB)  ring of 480 slots, one block each (2.5 s at 48 kHz)
  *
- * A block is a header and 250 rows. CM7 fills one half of the ping-pong while
- * MDMA copies the other half, header included, into the next SDRAM slot.
+ * A block is a header and 250 rows. CM7 fills the blocks of the live ring in
+ * turn. When a block is full, MDMA copies it, header included, into the next
+ * SDRAM slot, while CM7 fills the next block of the live ring. A row stays in
+ * the live ring for ADC_STORE_LIVE_ROWS readings (41.7 ms at 48 kHz): the
+ * stream reads it there (adc_stream.c on CM4).
  *
  * Rules:
  *   - Publish data first, then a DMB, then the index; trust only published indices.
@@ -33,11 +37,16 @@
  * core's ADC code (this header stays free of application_config.h). */
 #define ADC_STORE_CHANNELS      8u
 #define ADC_STORE_READINGS      250u        /* rows in a block */
-#define ADC_STORE_LIVE_ROWS     (2u * ADC_STORE_READINGS)   /* rows in the ping-pong */
+#define ADC_STORE_LIVE_BLOCKS   8u          /* blocks in the live ring (AXI SRAM); the SDRAM ring has ADC_STORE_SLOTS */
+#define ADC_STORE_LIVE_ROWS     (ADC_STORE_LIVE_BLOCKS * ADC_STORE_READINGS)   /* rows in the live ring */
+/* Window of the CM4 live readers (REGS.ADC mean, calibration, ADC_AVERAGE_SAMPLES
+ * limit): 500 rows, as before the live ring had 8 blocks. The window stays far
+ * from the oldest rows, which CM7 writes again while a reader reads. */
+#define ADC_STORE_READER_ROWS   500u
 
 /* Fixed addresses, identical for both cores; the linker scripts assert them. */
-#define ADC_STORE_AXI_BASE      0x24078000u
-#define ADC_STORE_AXI_SIZE      0x00008000u /* 32 KB */
+#define ADC_STORE_AXI_BASE      0x24060000u
+#define ADC_STORE_AXI_SIZE      0x00020000u /* 128 KB */
 #define ADC_STORE_RING_BASE     0xC0080000u
 #define ADC_STORE_RING_SIZE     0x00780000u /* 7.5 MB */
 #define ADC_STORE_SLOT_SIZE     0x00004000u /* 16 KB */
@@ -102,7 +111,7 @@ typedef enum
     adc_store_state_dummy   = 0xFFFFFFFF
 } adc_store_state_t;
 
-/* Control area, after the ping-pong. */
+/* Control area, after the live ring. */
 typedef struct
 {
     uint32_t live_count;        /* CM7: readings since boot (wraps at 2^32) */
@@ -120,7 +129,7 @@ typedef struct
 /* Everything in the shared AXI region. */
 typedef struct
 {
-    adc_block_t      half[2];
+    adc_block_t      live[ADC_STORE_LIVE_BLOCKS];   /* the live ring; block b holds readings with (n / 250) % 8 == b */
     adc_store_ctrl_t ctrl;
 } adc_store_axi_t;
 
@@ -128,6 +137,7 @@ _Static_assert(sizeof(adc_row_t) == 64u, "a row is 16 words");
 _Static_assert(sizeof(adc_block_header_t) == 64u, "block header size");
 _Static_assert(sizeof(adc_block_t) <= ADC_STORE_SLOT_SIZE, "a block must fit in its slot");
 _Static_assert(sizeof(adc_store_axi_t) <= ADC_STORE_AXI_SIZE, "AXI region too small");
+_Static_assert(ADC_STORE_READER_ROWS + ADC_STORE_READINGS <= ADC_STORE_LIVE_ROWS, "reader window too close to the oldest rows");
 
 /* The shared AXI block (Common/Src/adc_store.c, section .adc_store). */
 extern volatile adc_store_axi_t ADC_STORE;
@@ -142,10 +152,10 @@ static inline volatile adc_block_t *adc_store_slot(uint32_t slot)
     return (volatile adc_block_t *)(ADC_STORE_RING_BASE + (slot * ADC_STORE_SLOT_SIZE));
 }
 
-/* A row of the ping-pong by its live position. */
+/* A row of the live ring by its live position (0..ADC_STORE_LIVE_ROWS-1). */
 static inline volatile adc_row_t *adc_live_row(uint32_t pos)
 {
-    return &ADC_STORE.half[pos / ADC_STORE_READINGS].row[pos % ADC_STORE_READINGS];
+    return &ADC_STORE.live[pos / ADC_STORE_READINGS].row[pos % ADC_STORE_READINGS];
 }
 
 #endif /* ADC_STORE_H_ */

@@ -1,0 +1,15 @@
+# S3: T3 (second host while a stream runs) and T8 (lease), 2026-12-20T14:51:50+03:00
+## T3: stream 20 s; a second address subscribes at 5 s and 10 s, and sends RENEW and UNSUBSCRIBE
+SUBSCRIBE: {"status": "FULL", "lease_ms": 0, "mask": 0, "decimation": 0, "mode": 0, "max_frames": 0}
+second host SUBSCRIBE: FULL
+second host RENEW:  NOT_SUBSCRIBED
+second host UNSUBSCRIBE: NOT_SUBSCRIBED
+STATUS from the second host: subscribed 1
+first host exit 0
+UNSUBSCRIBE: OK
+SUMMARY: {"packets": 21816, "frames": 959904, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 20.0, "index_span": 959904, "frame_rate_hz": 47995.2, "nominal_rate_hz": 48000.0} CLEAN
+## T8: subscribe with a lease of 1000 ms and send no RENEW
+SUBSCRIBE OK lease 1000
+packets 1090, last data packet at 0.999 s after SUBSCRIBE
+STATUS at 3 s: subscribed 0
+RENEW after the end: NOT_SUBSCRIBED

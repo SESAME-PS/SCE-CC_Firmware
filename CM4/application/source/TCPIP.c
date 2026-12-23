@@ -22,6 +22,8 @@
 #include "dsParameters.h"
 #include "dsTCP.h"
 #include "dsUDP.h"
+#include "dsStream.h"
+#include "adc_stream.h"
 
 #include "FreeRTOS_DHCP.h"
 #include "NetworkInterface.h"
@@ -206,6 +208,9 @@ uint32_t ulApplicationGetNextSequenceNumber( uint32_t ulSourceAddress,
             // create the datastream tasks
             dsTCPTaskCreate();
             dsUDPTaskCreate();
+            // the data stream: register the ADC source, then start the task
+            adc_stream_init();
+            dsStreamTaskCreate();
             
             task_app_log_dump_create();
 

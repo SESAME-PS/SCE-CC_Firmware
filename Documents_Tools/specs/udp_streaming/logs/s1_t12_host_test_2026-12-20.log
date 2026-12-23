@@ -1,0 +1,13 @@
+# T12 host unit test, 2026-12-20T10:38:37+03:00, branch ds/udp-streaming working tree (after the simplification A1-A6, B1, B2)
+## Before (3a3ec7f, v0.3.6.0): no stream code
+include/datastream.h include/dsCLI.h include/dsParameters.h include/dsRegisters.h include/dsTCP.h include/dsUDP.h include/ds_default_config.h include/ds_minimal_parameter_names.h include/ds_minimal_register_names.h include/ds_platforms.h include/ds_system_register_names.h src/datastream.c src/dsCLI.c src/dsParameters.c src/dsRegisters.c src/dsTCP.c src/dsUDP.c 
+## After, -O2:
+rm -f test_stream sim_board
+cc -DDS_STREAM_HOST_TEST -Imock -I../../include -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -g -o test_stream test_stream.c ../../src/dsStream.c
+./test_stream
+PASS: 355 checks, 0 failed
+## After, ASan + UBSan:
+rm -f test_stream sim_board
+cc -DDS_STREAM_HOST_TEST -Imock -I../../include -std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o test_stream test_stream.c ../../src/dsStream.c
+./test_stream
+PASS: 355 checks, 0 failed

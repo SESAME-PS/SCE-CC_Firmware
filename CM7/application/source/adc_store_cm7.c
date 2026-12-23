@@ -3,7 +3,7 @@
  *
  * CM7 side of the ADC store (layout and rules: Common/header/adc_store.h).
  *
- * The ADC ISR (priority 1) fills the ping-pong in AXI SRAM. When a half is full,
+ * The ADC ISR (priority 1) fills the live ring in AXI SRAM. When a block is full,
  * adc_store_block_full() writes its header and starts one MDMA copy into the
  * next SDRAM slot. MDMA_IRQHandler (priority 3) then publishes the slot.
  *
@@ -73,7 +73,7 @@ void adc_store_start(void)
     STORE.state = adc_store_state_RUNNING;
 }
 
-void adc_store_block_full(uint32_t half)
+void adc_store_block_full(uint32_t block)
 {
     // Every block takes a number, so a dropped or frozen block shows as a gap.
     const uint32_t sequence = m_sequence++;
@@ -93,20 +93,20 @@ void adc_store_block_full(uint32_t half)
         return;
     }
 
-    volatile adc_block_t *block = &ADC_STORE.half[half];
-    block->header.magic          = ADC_STORE_BLOCK_MAGIC;
-    block->header.sequence       = sequence;
-    block->header.first_sample   = (uint64_t)sequence * ADC_STORE_READINGS;
-    block->header.rate_hz        = SHARED.adc_frequency;
-    block->header.config_count   = SHARED.adc_config_count;
-    block->header.blocks_dropped = STORE.blocks_dropped;
+    volatile adc_block_t *blk = &ADC_STORE.live[block];
+    blk->header.magic          = ADC_STORE_BLOCK_MAGIC;
+    blk->header.sequence       = sequence;
+    blk->header.first_sample   = (uint64_t)sequence * ADC_STORE_READINGS;
+    blk->header.rate_hz        = SHARED.adc_frequency;
+    blk->header.config_count   = SHARED.adc_config_count;
+    blk->header.blocks_dropped = STORE.blocks_dropped;
     __DMB();                                            // the block is complete before MDMA reads it
 
     m_copy_busy  = true;
     m_copy_start = DWT->CYCCNT;
     MDMA_CH->CIFCR  = MDMA_CLEAR_ALL;
     MDMA_CH->CBNDTR = sizeof(adc_block_t);              // one block, no repeat
-    MDMA_CH->CSAR   = (uint32_t)block;
+    MDMA_CH->CSAR   = (uint32_t)blk;
     MDMA_CH->CDAR   = (uint32_t)adc_store_slot(STORE.write_slot);
     MDMA_CH->CCR   |= MDMA_CCR_TEIE | MDMA_CCR_CTCIE | MDMA_CCR_EN;
     MDMA_CH->CCR   |= MDMA_CCR_SWRQ;                    // software request: go

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests of the spec adc_input_range, on the datastream (TCP 2009).
+"""Tests of the spec adc_input_range, on the datastream (TCP 2009). Shared test for REGRESSION A2 and A6
+(moved from specs/Done/adc_input_range on 2026-12-23).
 
     t_range.py IP boot   T2: read after a power cycle, then clear ADC_CAL, then clear ADC7_SE
     t_range.py IP t1     T1: the level table of ADC_CAL, ADC_CAL_2V5_GND and ADC7_SE
@@ -16,7 +17,7 @@ that is REGS.ADC[6] and the expander bit ADC7_SE (bit 7). Machine state OFF.
 The register and parameter numbers come from the headers of this checkout:
 use the headers of the build that is on the board. Bit 0 (ADC_RST) is
 always written 0. Set 6 is the spare set: the script stops if it holds data.
-Output goes to the screen and to logs/<test>.txt.
+Output goes to the screen and to logs/<test>.txt of the current folder: run it from the spec folder.
 """
 
 import re
@@ -28,6 +29,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / "CM4").is_dir())
+# Records go into logs/ of the current folder: run the test from the spec folder.
+LOGS = Path.cwd() / "logs"
 CH = 6                      # REGS.ADC[6] = hardware ADC7
 SE_BIT = 1 << 7             # ANA_GPIO_ADC7_SE
 CAL_GND = 1 << 9            # ANA_GPIO_ADC_CAL_2V5_GND
@@ -236,7 +239,7 @@ def t_store(ds):
     if active == SPARE or valid & (1 << SPARE):
         out("STOP: set %d is the active set or holds data" % SPARE)
         return
-    (HERE / "logs" / "t4_active_set.txt").write_text("%d\n" % active)
+    (LOGS / "t4_active_set.txt").write_text("%d\n" % active)
     g = 0x05FE & ~SE_BIT
     ds.gpio(g)
     out("wrote ANA_GPIO_OUTPUTS=0x%04X (ADC7_SE cleared)" % g)
@@ -255,10 +258,10 @@ def t_store_after(ds):
     out(state(ds))
     out("PARAMS_SET_ACTIVE=%d" % ds.reg("PARAMS_SET_ACTIVE"))
     row("reading", ds.adc())
-    active = int((HERE / "logs" / "t4_active_set.txt").read_text())
+    active = int((LOGS / "t4_active_set.txt").read_text())
     out("load the old active set %d again: PARAMS_STORE_STATUS=%s" % (active, ds.store(8, active)))
     out("PARAMS_SET_ACTIVE=%d" % ds.reg("PARAMS_SET_ACTIVE"))
-    (HERE / "logs" / "t4_active_set.txt").unlink()
+    (LOGS / "t4_active_set.txt").unlink()
 
 
 def master(ds):
@@ -382,7 +385,7 @@ def a_store(ds):
     if active == SPARE:
         out("STOP: set %d is the active set" % SPARE)
         return
-    (HERE / "logs" / "t4_active_set.txt").write_text("%d %d\n" % (active, ds.par("AD7606_RANGE", CH)))
+    (LOGS / "t4_active_set.txt").write_text("%d %d\n" % (active, ds.par("AD7606_RANGE", CH)))
     change(ds, 3)
     out("save into set %d: PARAMS_STORE_STATUS=%s" % (SPARE, ds.store(9, SPARE)))
     out("load set %d:      PARAMS_STORE_STATUS=%s" % (SPARE, ds.store(8, SPARE)))
@@ -398,11 +401,11 @@ def a_store_after(ds):
     out(state(ds))
     out("PARAMS_SET_ACTIVE=%d AD7606_RANGE[%d]=%d" % (ds.reg("PARAMS_SET_ACTIVE"), CH, ds.par("AD7606_RANGE", CH)))
     row("reading", ds.adc())
-    active, code = (int(x) for x in (HERE / "logs" / "t4_active_set.txt").read_text().split())
+    active, code = (int(x) for x in (LOGS / "t4_active_set.txt").read_text().split())
     out("load the old active set %d again: PARAMS_STORE_STATUS=%s" % (active, ds.store(8, active)))
     change(ds, ds.par("AD7606_RANGE", CH))
     out("PARAMS_SET_ACTIVE=%d" % ds.reg("PARAMS_SET_ACTIVE"))
-    (HERE / "logs" / "t4_active_set.txt").unlink()
+    (LOGS / "t4_active_set.txt").unlink()
 
 
 def a_codes(ds):
@@ -433,8 +436,8 @@ def main():
            "a_t5": ("after_t5.txt", a_codes),
            "a_t7": ("after_t7.txt", lambda ds: t_cal(ds, int(sys.argv[3])))}
     name, fn = run[test]
-    (HERE / "logs").mkdir(exist_ok=True)
-    LOG = open(HERE / "logs" / name, "a")
+    (LOGS).mkdir(exist_ok=True)
+    LOG = open(LOGS / name, "a")
     out("=== %s %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), test))
     fn(Ds(ip))
 

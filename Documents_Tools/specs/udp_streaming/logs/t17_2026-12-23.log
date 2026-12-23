@@ -1,0 +1,52 @@
+# T17 investigation of the gaps and the ANA I2C errors (loop OFF; each run 180 s netstress, flood from 30 s), 2026-12-23T08:02:03+03:00
+## A: gap counters, 8 KB read buffer: t17a_CM4.hex, stream full, 2026-12-23T08:02:03+03:00
+Download verified successfully
+before: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+   184s heap 140664 min 122712 netbuf 48 min 39 fail 0 | {'tcp': 349248, 'udp_tx': 210720, 'udp_rx': 210720, 'bursts': 2195, 'full': 2195, 'udp_min': 96, 'conn': 18, 'err': 0}
+DONE {'tcp': 349248, 'udp_tx': 210720, 'udp_rx': 210720, 'bursts': 2195, 'full': 2195, 'udp_min': 96, 'conn': 18, 'err': 0}
+SUMMARY: {"packets": 363109, "frames": 7963326, "seq_lost": 0, "gap_frames": 916696, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 185.0, "index_span": 8880022, "frame_rate
+after: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+t17_blocks=34093 t17_late=21 t17_gaps=3935 t17_gap_rows=1024934 t17_delay_max=6 t17_reads_max=2 
+t17_delay[ms 0..15]: 28747 2754 900 762 557 326 47 0 0 0 0 0 0 0 0 0 
+
+## B1: gap counters, 16 KB read buffer (one read for each block): t17b1_CM4.hex, stream full, 2026-12-23T08:06:24+03:00
+Download verified successfully
+before: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+   184s heap 140664 min 115232 netbuf 48 min 33 fail 0 | {'tcp': 341280, 'udp_tx': 211584, 'udp_rx': 211584, 'bursts': 2204, 'full': 2204, 'udp_min': 96, 'conn': 18, 'err': 0}
+DONE {'tcp': 341280, 'udp_tx': 211584, 'udp_rx': 211584, 'bursts': 2204, 'full': 2204, 'udp_min': 96, 'conn': 18, 'err': 0}
+SUMMARY: {"packets": 366673, "frames": 8054502, "seq_lost": 0, "gap_frames": 825500, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 185.0, "index_span": 8880002, "frame_rate
+after: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+t17_blocks=33664 t17_late=5 t17_gaps=2620 t17_gap_rows=978750 t17_delay_max=6 t17_reads_max=1 
+t17_delay[ms 0..15]: 28477 2729 857 689 569 333 10 0 0 0 0 0 0 0 0 0 
+
+## C: D15 build, stream none: final2_CM4.hex, stream none, 2026-12-23T08:11:06+03:00
+Download verified successfully
+before: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+   184s heap 140664 min 120848 netbuf 48 min 37 fail 0 | {'tcp': 387936, 'udp_tx': 212928, 'udp_rx': 212928, 'bursts': 2218, 'full': 2218, 'udp_min': 96, 'conn': 18, 'err': 0}
+DONE {'tcp': 387936, 'udp_tx': 212928, 'udp_rx': 212928, 'bursts': 2218, 'full': 2218, 'udp_min': 96, 'conn': 18, 'err': 0}
+after: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+
+## C: D15 build, stream mean: final2_CM4.hex, stream mean, 2026-12-23T08:15:04+03:00
+Download verified successfully
+before: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+   184s heap 140664 min 120960 netbuf 48 min 38 fail 0 | {'tcp': 393696, 'udp_tx': 214560, 'udp_rx': 214560, 'bursts': 2235, 'full': 2235, 'udp_min': 96, 'conn': 18, 'err': 0}
+DONE {'tcp': 393696, 'udp_tx': 214560, 'udp_rx': 214560, 'bursts': 2235, 'full': 2235, 'udp_min': 96, 'conn': 18, 'err': 0}
+SUMMARY: {"packets": 14043, "frames": 160398, "seq_lost": 0, "gap_frames": 1080402, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 185.0, "index_span": 8880604, "frame_rate_
+after: r:1 (1, 1, 0) r:11 (1, 11, 256) r:66 (1, 66, 2) 
+
+## C: D15 build, stream full: final2_CM4.hex, stream full, 2026-12-23T08:19:01+03:00
+Download verified successfully
+before: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+   184s heap 136128 min 120832 netbuf 45 min 37 fail 0 | {'tcp': 357696, 'udp_tx': 214368, 'udp_rx': 214368, 'bursts': 2233, 'full': 2233, 'udp_min': 96, 'conn': 18, 'err': 0}
+DONE {'tcp': 357696, 'udp_tx': 214368, 'udp_rx': 214368, 'bursts': 2233, 'full': 2233, 'udp_min': 96, 'conn': 18, 'err': 0}
+SUMMARY: {"packets": 356724, "frames": 7822992, "seq_lost": 0, "gap_frames": 1057018, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 185.0, "index_span": 8880010, "frame_rat
+after: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+
+## D16: live ring, full stream: d16_CM4.hex, stream full, 2026-12-23T08:53:23+03:00
+Download verified successfully
+before: r:1 (1, 1, 0) r:11 (1, 11, 0) r:66 (1, 66, 0) 
+   184s heap 139152 min 122752 netbuf 47 min 38 fail 0 | {'tcp': 345792, 'udp_tx': 212928, 'udp_rx': 212928, 'bursts': 2218, 'full': 2218, 'udp_min': 96, 'conn': 18, 'err': 0}
+DONE {'tcp': 345792, 'udp_tx': 212928, 'udp_rx': 212928, 'bursts': 2218, 'full': 2218, 'udp_min': 96, 'conn': 18, 'err': 0}
+SUMMARY: {"packets": 403624, "frames": 8879728, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 185.0, "index_span": 8879728, "frame_rate_hz":
+after: r:1 (1, 1, 0) r:11 (1, 11, 256) r:66 (1, 66, 1) 
+

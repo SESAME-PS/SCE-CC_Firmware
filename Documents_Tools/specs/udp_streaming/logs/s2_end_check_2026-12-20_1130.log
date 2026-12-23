@@ -1,0 +1,34 @@
+# End of the S2 rig session, 2026-12-20T11:30:57+03:00
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140920
+--- Minimum Free Heap: 			133696
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 1106, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 685842, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		616 of 1536
+--- Time since startup [s]: 		874.7795
+ADC:STORE
+state RUNNING  live_count 39982169  live_pos 168
+blocks written 147747  dropped 0  mdma errors 0  write_slot 291
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 60 us, max 198 us
+FW:CRASH
+crash log: 10 records
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#3 CM4 HARDFAULT up=34.504s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#4 CM4 ASSERT up=3377.132s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#5 CM4 ASSERT up=49.226s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#6 CM4 HARDFAULT up=18.205s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=3
+#7 CM4 ASSERT up=2406.881s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#8 CM4 ASSERT up=36.074s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#9 CM4 ASSERT up=77.561s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] USB CLI main.c:771 n=1
+#10 CM7 MEMMANAGE up=26.154s pc=0x00001688 lr=0x0000168F cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+
+WARNINGS (register 11) at the end: 0

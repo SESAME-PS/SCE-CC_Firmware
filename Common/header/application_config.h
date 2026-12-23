@@ -377,7 +377,7 @@
     // Task name
     #define ADC_CAL_TASK_NAME               "[A] ADC Cal"
     // Slowest achieved ADC rate a calibration may run at. Each measurement waits
-    // whole ring refills (ADC_STORE_LIVE_ROWS samples), so at 100 Hz one ring is
+    // whole reader windows (ADC_STORE_READER_ROWS samples), so at 100 Hz one window is
     // 5 s and a calibration takes many minutes; below it, refuse.
     #define ADC_CAL_MIN_RATE_HZ             100.0f
 

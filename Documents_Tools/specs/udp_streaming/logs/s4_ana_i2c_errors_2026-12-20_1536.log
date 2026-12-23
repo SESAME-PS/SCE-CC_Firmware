@@ -1,0 +1,6 @@
+# ANA_I2C_ERRORS (register 66) with and without the stream, 2026-12-20T15:36:48+03:00. WARNINGS was 256 (ANA_I2C_WARNING_BIT) after N5 with the stream.
+start: r:66 (1, 66, 38)
+after 60 s, no stream: r:66 (1, 66, 38)
+SUMMARY: {"packets": 65455, "frames": 2880020, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880020, "frame_rate_hz": 47997.9, "nominal_rate_hz": 48000.0} CLEAN
+after 60 s, stream 8 ch 48 kHz: r:66 (1, 66, 38)
+after 60 s, no stream: r:66 (1, 66, 38)

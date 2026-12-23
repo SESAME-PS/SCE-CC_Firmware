@@ -1,0 +1,60 @@
+# After N5 with the stream, 2026-12-20T15:36:13+03:00
+{
+  "status": "OK",
+  "subscribed": 0,
+  "sources": [
+    {
+      "id": 1,
+      "state": "RUNNING",
+      "frames_read": 111557750,
+      "frames_gap": 0,
+      "packets_sent": 2313399,
+      "packets_dropped_tx": 0
+    }
+  ]
+}
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140920
+--- Minimum Free Heap: 			122712
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 4870367, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 11221395, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		660 of 1536
+--- Time since startup [s]: 		2870.1428
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	85	5	94.5            <1%
+IDLE           	R	0	51	13	1375531.6       47%
+[DS] Stream    	B	5	73	19	566591.0        19%
+Tmr Svc        	B	10	51	14	3503.9          <1%
+[A] FW Update  	B	1	45	11	80.3            <1%
+EMAC-task      	B	12	57	15	282376.3        9%
+[A] ANA Board  	B	2	55	8	2578.8          <1%
+IP-task        	B	11	57	1	532413.7        18%
+[DS] UDP       	B	6	89	18	11349.7         <1%
+[A] LED2       	B	12	41	3	5.0             <1%
+[A] LED1       	B	12	41	2	5.0             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	118	10	4.0             <1%
+[A] SDCard Logg	S	12	152	12	107.1           <1%
+[A] Log Dump   	B	2	123	20	14.0            <1%
+[A] TCP DEBUG C	B	8	35	21	8.7             <1%
+[A] TCP CLI    	B	5	129	16	248.7           <1%
+[DS] TCP       	B	6	105	17	91754.7         3%
+[A] Machine    	B	4	59	7	129.9           <1%
+[A] Supervisor 	B	7	57	6	4520.3          <1%
+ADC:STORE
+state RUNNING  live_count 131128020  live_pos 19
+blocks written 524512  dropped 0  mdma errors 0  write_slot 736
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 198 us, max 495 us
+
+r:11 (1, 11, 256)

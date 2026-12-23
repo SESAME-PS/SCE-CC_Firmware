@@ -1,0 +1,31 @@
+# S3 T9 part 2: TEMPORARY build with DS_STREAM_TX_RESERVE 47 (of 48 buffers), not committed, 2026-12-20T15:52:23+03:00
+100 packets transmitted, 100 received, 0% packet loss, time 20583ms
+rtt min/avg/max/mdev = 0.194/0.455/0.714/0.080 ms
+2000 single requests: 1730 reads/s
+96 requests: 0.8 ms, 123098 reads/s; gaps > 5 ms (reply index, ms): []
+## stream:
+t=   29 s  pkts/s  1091  frames/s   48004  lost pkts 2  gap frames 0  index errors 0
+UNSUBSCRIBE: OK
+SUMMARY: {"packets": 32726, "frames": 1439944, "seq_lost": 2, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 30.0, "index_span": 1440032, "frame_rate_hz": 47998.4, "nominal_rate_hz": 48000.0} LOSS
+## STATUS:
+{
+  "status": "OK",
+  "subscribed": 0,
+  "sources": [
+    {
+      "id": 1,
+      "state": "RUNNING",
+      "frames_read": 1440250,
+      "frames_gap": 0,
+      "packets_sent": 32730,
+      "packets_dropped_tx": 2
+    }
+  ]
+}
+--- Free Heap: 				140920
+--- Minimum Free Heap: 			132184
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Time since startup [s]: 		88.6958

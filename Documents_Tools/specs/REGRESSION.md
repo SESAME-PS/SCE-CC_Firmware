@@ -26,17 +26,28 @@ Scripts: `test_scripts/tcpsrv_test.py`, `test_scripts/tcptest.py`, `test_scripts
 | N5 | `netstress.py 1800 1530 --usb` (30 minutes) | no halt; 0 errors; ping loss below 1 %; minimum free heap at least 32 KB |
 | N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
 
+## Stream (datastream stream on UDP 2012, `adc_stream.c`; also for changes to the ADC store or the network)
+Scripts: `scripts/ds_stream.py` (the library client `tools/test_stream.py`), `specs/udp_streaming/t4_match.py`, `specs/udp_streaming/fs2_flood.sh`. Spec: `specs/udp_streaming/udp_streaming.md`.
+
+| # | Check | Pass |
+|---|---|---|
+| ST1 | `ds_stream.py IP stream 1 --seconds 600 --require-clean` (16 channels, full rate) | 0 lost packets, 0 gap frames, 0 index errors; about 48 000 frames/s |
+| ST2 | During ST1: `ds_stream.py IP probe 1` from a second address | FULL; the first stream continues with no loss |
+| ST3 | `ds_stream.py IP lease 1 1000` (a lease of 1 s and no RENEW) | PASS: the data stops within the lease + 1 s; `subscribed` 0 |
+| ST4 | N4 (`tcptest.py`) while ST1 runs; `t4_match.py 5` (stream against the SDRAM ring, freeze, rearm) | N4 within 10 % of the rates with no stream; T4 0 frames not equal; T11 exactly one gap |
+| ST5 | A5 with the stream (loop on, M = 2): `MODULATOR_UNDERRUNS` and the ANA I2C errors under `fs2_flood.sh` | `MODULATOR_UNDERRUNS` 0; `ANA_I2C_ERRORS` +0 with the stream |
+
 ## ADC and CM7 (ADC interrupt, regulator, filters, SDRAM store, MDMA)
 Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 
 | # | Check | Pass |
 |---|---|---|
 | A1 | `REGS.ADC` with the inputs as before | the same values as on master, within noise |
-| A2 | Calibration commands 10, then 11, with one channel in a single-ended code and one in a differential code (`t_range.py IP a_t7 CODE`) | both DONE; `ANA_GPIO_APPLIED` is the same before and after |
+| A2 | Calibration commands 10, then 11, with one channel in a single-ended code and one in a differential code (`test_scripts/t_range.py IP a_t7 CODE`, run from the spec folder) | both DONE; `ANA_GPIO_APPLIED` is the same before and after |
 | A3 | `ADC:STORE` after at least 10 minutes | RUNNING; 0 blocks dropped; 0 MDMA errors; headers continuous |
 | A4 | ISR profile (profiling build, `read_prof.py`) | the mean and the worst case of each site are not higher than on master |
 | A5 | Regulator on, at its normal rate, 10 minutes | the same behaviour as on master; no fault |
-| A6 | Input switches (ANA board): `Done/adc_input_range/t_range.py IP a_boot`, then `a_t3`. It needs a DC source on ADC7 as a differential input; it changes the code of ADC7 and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
+| A6 | Input switches (ANA board): `test_scripts/t_range.py IP a_boot`, then `a_t3`. It needs a DC source on ADC7 as a differential input; it changes the code of ADC7 and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
 ## Parameters (QSPI parameter sets, value checks)
 Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/p2.py` (P2), `scripts/dsreg.py`, `scripts/stats.py`, `scripts/con.py`.

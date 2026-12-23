@@ -1,0 +1,9 @@
+# S2b T12 host unit test, 2026-12-22T11:50:50+03:00
+rm -f test_stream sim_board
+cc -DDS_STREAM_HOST_TEST -Imock -I../../include -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -g -o test_stream test_stream.c ../../src/dsStream.c
+./test_stream
+PASS: 366 checks, 0 failed
+rm -f test_stream sim_board
+cc -DDS_STREAM_HOST_TEST -Imock -I../../include -std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o test_stream test_stream.c ../../src/dsStream.c
+./test_stream
+PASS: 366 checks, 0 failed

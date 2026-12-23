@@ -1,0 +1,8 @@
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,V_PS_MEAS,I_PS_MEAS,V_DC_LINK,ERROR,PWM_DUTY,ACTIVE_SETPOINT,MODULATOR_UNDERRUNS,ADC0,ADC1,ADC2,ADC3,ADC4,ADC5,ADC6,ADC7
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../Done/adc_sdram_storage/s2_read.py", line 25, in <module>
+    v = rd(idx[n]); vals.append(f'{struct.unpack("<f", struct.pack("<I", v))[0]:.5g}' if typ[n] == 'float' else str(v))
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../Done/adc_sdram_storage/s2_read.py", line 20, in rd
+    s.sendall(struct.pack('<HHI', 1, a, 0)); st, ad, v = struct.unpack('<hHI', s.recv(8)); return v
+                                                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+struct.error: unpack requires a buffer of 8 bytes

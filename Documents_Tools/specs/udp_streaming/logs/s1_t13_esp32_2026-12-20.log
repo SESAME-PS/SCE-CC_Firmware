@@ -1,0 +1,15 @@
+# T13 ESP32 compile check, ESP-IDF v5.5.2, project copy of ~/esp/projects/tcp_server (memory note esp32-library-build-check), 2026-12-20T10:42:53+03:00, after the simplification
+# ref = library 3a3ec7f (v0.3.6.0); off = branch ds/udp-streaming working tree, DS_STREAM_ENABLE 0; on = the same with DS_STREAM_ENABLE 1
+ref: exit 0 ; warnings in datastream: 0 ; dsStream objects: 0
+off: exit 0 ; warnings in datastream: 0 ; dsStream objects: 1
+on: exit 0 ; warnings in datastream: 0 ; dsStream objects: 1
+## off: dsStream.c.obj
+   text	   data	    bss	    dec	    hex	filename
+      0	      0	      0	      0	      0	/tmp/claude-1000/s/464134706693/scratchpad/esp_off/build/esp-idf/datastream/CMakeFiles/__idf_datastream.dir/src/dsStream.c.obj
+warnings that name dsStream: 0
+Project build complete. To flash, run:
+## on: dsStream.c.obj
+   text	   data	    bss	    dec	    hex	filename
+   4181	      0	  11828	  16009	   3e89	/tmp/claude-1000/s/464134706693/scratchpad/esp_on/build/esp-idf/datastream/CMakeFiles/__idf_datastream.dir/src/dsStream.c.obj
+warnings that name dsStream: 0
+Project build complete. To flash, run:

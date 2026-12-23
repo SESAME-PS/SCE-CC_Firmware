@@ -100,10 +100,11 @@ bool value_check_parameter(uint16_t address, uint32_t value)
         return value < ADC_CHANNELS;
     }
 
-    // read_ADC() divides by it and walks that many rows of the live ping-pong.
+    // read_ADC() divides by it and walks that many rows of the live ring
+    // (the reader window, ADC_STORE_READER_ROWS).
     if (address == PAR_WORD(ADC_AVERAGE_SAMPLES))
     {
-        return (value >= 1u) && (value <= ADC_STORE_LIVE_ROWS);
+        return (value >= 1u) && (value <= ADC_STORE_READER_ROWS);
     }
 
     return true;

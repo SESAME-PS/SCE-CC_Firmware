@@ -1,0 +1,3 @@
+# S2b ESP32 compile check (ESP-IDF v5.5.2), 2026-12-22T11:50:50+03:00: library 3a3ec7f + this branch (fast path, DS_STREAM_OPTIMIZE_O2). The size line failed (awk quoting in the script), the build results are valid.
+off: exit 0 ; warnings in datastream: 0 ; 
+on: exit 0 ; warnings in datastream: 0 ; 

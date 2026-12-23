@@ -1,0 +1,27 @@
+# End of the S1b fix rig session, 2026-12-22T12:44:52+03:00: normal image (S2b + ping-pong read, stack 320), switches 0
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				148864
+--- Minimum Free Heap: 			138232
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	41
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 246, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 284034, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		676 of 1536
+--- Time since startup [s]: 		223.7218
+ADC:STORE
+state RUNNING  live_count 10284019  live_pos 18
+blocks written 36193  dropped 0  mdma errors 0  write_slot 193
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+
+r:1 (1, 1, 0)
+r:3 (1, 3, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:42 (1, 42, 0)
+p:75 (3, 75, 2) 2.802596928649634e-45
+rf:79 (1, 79, 1073741824) 2.0

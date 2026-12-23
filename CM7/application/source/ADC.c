@@ -53,7 +53,7 @@ _Static_assert(ADC_CHANNELS == ADC_STORE_CHANNELS,
  *   read_ADC(), which only Regulator_OnAdcSample() calls, from that same
  *   handler. There is no
  *   second context, so there is nothing to order and nothing to protect - the
- *   cross-core publishing rule in adc_store.h is about the ping-pong, which CM4
+ *   cross-core publishing rule in adc_store.h is about the live ring, which CM4
  *   reads, and does not apply to these.
  *
  *   The one exception is ADC_PrimeFilters(), which runs in thread context from
@@ -121,9 +121,11 @@ uint32_t dummyData[8] __attribute__((section(".ram_data")));
 static float m_adc_gain[ADC_CHANNELS];
 static float m_adc_offset[ADC_CHANNELS];
 
-// Where the next reading goes in the ADC store ping-pong (adc_store.h), and the
-// readings since boot. Owned by the ADC ISR.
-static uint32_t m_half;
+// Where the next reading goes in the live ring of the ADC store (adc_store.h),
+// and the readings since boot. Owned by the ADC ISR. m_block advances after
+// every 250 readings, also for frozen and dropped blocks, so reading n is
+// always in block (n / 250) % ADC_STORE_LIVE_BLOCKS (the stream relies on it).
+static uint32_t m_block;
 static uint32_t m_row;
 static uint32_t m_live_count;
 
@@ -162,7 +164,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
 {
     // One reading has arrived in ADC_reading[]. The shared-memory part (decode
-    // into the ping-pong, publish) is profiled on its own as the publish site.
+    // into the live ring, publish) is profiled on its own as the publish site.
     ISR_PROFILE_SCOPE(publish_profile);
 
     // Decode each channel by its range: sign-extend two's complement for the
@@ -170,7 +172,7 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     // ones (branch-free, see m_sign_bit). Kept in locals: they feed the filters
     // below, so the row is never read back from shared memory.
     int32_t counts[ADC_CHANNELS];
-    volatile adc_row_t *row = &ADC_STORE.half[m_half].row[m_row];
+    volatile adc_row_t *row = &ADC_STORE.live[m_block].row[m_row];
 
     for (int16_t i = 0; i < ADC_CHANNELS; i++)
     {
@@ -185,7 +187,7 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     // The barrier is required - `volatile` orders the compiler, not the M7
     // store buffer.
     ADC_PUBLISH_DMB();
-    ADC_STORE.ctrl.live_pos   = (m_half * ADC_STORE_READINGS) + m_row;
+    ADC_STORE.ctrl.live_pos   = (m_block * ADC_STORE_READINGS) + m_row;
     ADC_STORE.ctrl.live_count = ++m_live_count;
 
     ISR_PROFILE_SCOPE_END(publish_profile, g_prof_sample_publish);
@@ -213,13 +215,13 @@ static void ADC_DMA_RX_Complete_Callback(DMA_HandleTypeDef *hdma)
     // It also puts the loop values into the row of this reading.
     Regulator_OnAdcSample(&row->loop);
 
-    // Advance. A full half goes to the store (MDMA copy to SDRAM) last, so the
-    // loop above is never delayed by it.
+    // Advance. A full block goes to the store (MDMA copy to SDRAM) last, so the
+    // loop above is never delayed by it. Then the next block of the live ring.
     if (++m_row == ADC_STORE_READINGS)
     {
-        adc_store_block_full(m_half);
+        adc_store_block_full(m_block);
         m_row   = 0u;
-        m_half ^= 1u;
+        m_block = (m_block + 1u == ADC_STORE_LIVE_BLOCKS) ? 0u : (m_block + 1u);
     }
 }
 
@@ -227,7 +229,7 @@ static void init_SPI_ADC(void)
 {    
     
     // Start the ADC store: control area and MDMA (adc_store_cm7.c).
-    m_half       = 0u;
+    m_block      = 0u;
     m_row        = 0u;
     m_live_count = 0u;
     adc_store_start();
@@ -516,7 +518,7 @@ void ADC_ServiceConfigRequest(void)
 
 int32_t read_ADC_raw_count(uint32_t channel)
 {
-    // Newest complete reading in the ping-pong.
+    // Newest complete reading in the live ring.
     return adc_live_row(ADC_STORE.ctrl.live_pos)->ch[channel];
 }
 

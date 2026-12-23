@@ -1,0 +1,22 @@
+# Merge check A5 + ST5: loop on (M = 2, 1.0 V live), 16-ch stream 300 s, s2_read 300 s, netstress 300 s with the flood from 60 s, 2026-12-22T15:59:17+03:00
+before: r:1 (1, 1, 0) r:3 (1, 3, 0) r:8 (1, 8, 0) r:11 (1, 11, 256) r:42 (1, 42, 0) r:66 (1, 66, 4) p:75 (3, 75, 2) 2.802596928649634e-45 rf:79 (1, 79, 1073741824) 2.0 
+ctl (5, 0, 0)
+w:79=1.0 (2, 79, 1065353216)
+sys:2 (0, 2, 0)
+ctl (5, 0, 0)
+sys:3 (0, 3, 0)
+loop on: r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) rf:30 (1, 30, 1065351678) 0.9999083280563354 r:42 (1, 42, 0) r:66 (1, 66, 4) 
+PING: 59794 packets transmitted, 59794 received, 0% packet loss, time 299001ms | rtt min/avg/max/mdev = 0.535/0.803/3.074/0.152 ms
+   321s heap 140664 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 0, 'udp_tx': 348960, 'udp_rx': 348960, 'bursts': 3635, 'full': 3635, 'udp_min': 96, 'conn': 573, 'err': 573}
+DONE {'tcp': 0, 'udp_tx': 348960, 'udp_rx': 348960, 'bursts': 3635, 'full': 3635, 'udp_min': 96, 'conn': 573, 'err': 573}
+## stream
+SUMMARY: {"packets": 654542, "frames": 14399924, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 300.0, "index_span": 14399924, "frame_rate_hz": 47999.7, "nominal_rate_hz": 48000.0} CLEAN
+loop end: r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) r:11 (1, 11, 256) r:42 (1, 42, 1031) r:66 (1, 66, 4) 
+ctl (5, 0, 0)
+sys:2 (0, 2, 0)
+ctl (5, 0, 0)
+sys:1 (0, 1, 0)
+ctl (5, 0, 0)
+w:79=2.0 (2, 79, 1073741824)
+after stop: r:1 (1, 1, 0) r:3 (1, 3, 0) r:8 (1, 8, 0) r:11 (1, 11, 256) r:42 (1, 42, 1031) r:66 (1, 66, 4) p:75 (3, 75, 2) 2.802596928649634e-45 rf:79 (1, 79, 1073741824) 2.0 
+DONE 2026-12-22T16:04:51+03:00

@@ -1,0 +1,28 @@
+# D16 build and M1, 2026-12-23T08:49:37+03:00: full builds, master 88e4c86 against the branch with D16
+## CM7 sections in AXI SRAM (0x24000000-0x2407FFFF): name, address, size
+### master
+.ram_data 0x24000000 0x00000040
+.shared_data 0x24077000 0x000001e0
+.adc_store 0x24078000 0x00007da8
+### branch
+.ram_data 0x24000000 0x00000040
+.shared_data 0x2405f000 0x000001e0
+.adc_store 0x24060000 0x0001f628
+## CM4 sections in AXI SRAM (0x24000000-0x2407FFFF): name, address, size
+### master
+.shared_data 0x24077000 0x000001e0
+.adc_store 0x24078000 0x00007da8
+### branch
+.shared_data 0x2405f000 0x000001e0
+.adc_store 0x24060000 0x0001f628
+## symbols ADC_STORE and SHARED (branch)
+CM7 24060000 0001f628 B ADC_STORE
+CM7 2405f000 000001d0 B SHARED
+CM4 24060000 0001f628 B ADC_STORE
+CM4 2405f000 000001d0 B SHARED
+## sizes
+  37324	    184	  40384	  77892	  13044	master/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 231028	    848	 279612	 511488	  7ce00	master/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+  35676	    184	 136360	 172220	  2a0bc	branch/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 233644	   1204	 387836	 622684	  9805c	branch/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+## Note: the 'master' sizes above are of the A4 profiling build (the last build of the master copy). Clean master sizes: logs/merge_check_b1_m1_2026-12-22.log (CM7 35 668 text, CM4 229 372 text). Branch with D16 against clean master: CM7 +8 B text; .bss +96 KB on both cores (the NOLOAD .adc_store section, 32 KB -> 128 KB). M1: only .shared_data and .adc_store in the moved area; ASSERTs pass (both links completed).

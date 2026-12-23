@@ -1,0 +1,18 @@
+# End of the S3/S4 rig session, 2026-12-22T08:57:36+03:00
+no reply to kind 5 from 10.1.22.208:2012
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../../scripts/con.py", line 17, in <module>
+    log = open(LOG, "a")
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/s/464134706693/scratchpad/tmp/sce_console.log'
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../../scripts/dsreg.py", line 77, in <module>
+    main(sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../../scripts/dsreg.py", line 55, in main
+    s = socket.create_connection((IP, 2009), 3)
+  File "/usr/lib/python3.14/socket.py", line 874, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.14/socket.py", line 859, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+OSError: [Errno 113] No route to host

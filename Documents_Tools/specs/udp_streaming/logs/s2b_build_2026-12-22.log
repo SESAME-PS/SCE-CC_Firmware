@@ -1,0 +1,18 @@
+# S2b build check, 2026-12-22T11:47:18+03:00. master = git archive 88e4c86 (+ datastream 3a3ec7f); branch = ds/udp-streaming working tree on 88e4c86. Full builds (all *.o deleted), Release_Combined, CM7 then CM4.
+master CM7 exit 0 warnings 2
+master CM4 exit 0 warnings 40
+branch CM7 exit 0 warnings 2
+branch CM4 exit 0 warnings 40
+CM7 warnings: identical lists
+CM4 warnings: identical lists
+## sizes
+  35668	    184	  39976	  75828	  12834	master/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 229372	    848	 279612	 509832	  7c788	master/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+  35668	    184	  39976	  75828	  12834	branch/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 233788	   1204	 291436	 526428	  8085c	branch/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+## CM4 end of .bss
+3003bb10 B _ebss
+3003eaa0 B _ebss
+## stream symbols
+0811f228 000001e0 t adc_read
+0811f458 00000054 T HSEM2_IRQHandler

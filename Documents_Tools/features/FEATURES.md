@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `6b8d171` · **Date:** 2026-12-22
+**Firmware release:** master `88e4c86` + udp_streaming (the merge commit is set at the merge) · **Date:** 2026-12-22
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -17,7 +17,8 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
 - **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON, and an interlock stops it within one 10 ms supervisor cycle.
 - **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
-- **Strong, tested networking.** Six TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
+- **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 2012 with no loss, and the regulation is not disturbed.
+- **Strong, tested networking.** Seven TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
 ---
 
@@ -162,6 +163,7 @@ The firmware reports conditions that need the attention of the operator:
 |---|---|---|
 | Datastream over TCP | 2009 | Register read and write, high throughput |
 | Datastream over UDP | 2011 | Register read and write, low latency |
+| Data stream over UDP | 2012 | Continuous ADC and voltage-loop data, 48 000 rows/s |
 | Command console over TCP | 2008 | Text commands and diagnostics |
 | Debug log over TCP | 2020 | Debug messages |
 | Firmware update | 2025 | Firmware download |
@@ -172,6 +174,15 @@ The firmware reports conditions that need the attention of the operator:
 - About 1 700 single reads per second, request by request.
 - Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream or USB). Write commands from the other interfaces are refused.
 - A second client is refused clearly within 50 ms, and a reconnect works on the first attempt.
+
+### Data stream (UDP 2012)
+- **Every reading, live.** One source with 16 channels: the 8 ADC channels (raw counts, with the scale and offset to volts) and the voltage-loop values of the same reading (input and output voltage, setpoint, proportional, integral and feedforward terms, duty, and the row flags).
+- **No loss at the full rate.** Tested: 16 channels at 48 kHz for 10 minutes, 1 309 101 packets and 28.8 million rows, 0 lost; the streamed rows are equal, bit for bit, to the ADC store.
+- **Choose what you need.** A channel mask, and a decimation of 1 to 32 767 that takes every Nth row or the mean of N rows.
+- **Exact time and loss detection.** Each packet has a sequence number, the absolute sample number of its first row, and the number of rows that the device could not send. The host builds the time axis from the sample number.
+- **Self-describing.** The host reads the channel names, units, types, scale and offset from the device; a range change or a calibration is marked in the data.
+- **Safe for the control.** One host at a time, with a lease of 2 s. The stream reads only the newest data from fast internal RAM and runs below the other tasks: no PWM period is lost and the ADC interrupt moves by at most 0.15 µs, also with the voltage loop on. The register link keeps its speed. A live window of 36 ms absorbs network load: under a UDP flood of 180 s, 0 rows were skipped. If the device is late by more than that, it skips rows to protect the control, and the host sees each skipped row. The stream continues while the ADC store is frozen.
+- **Host tool:** `ds_stream.py` (describe, status, stream with loss checks, CSV export in volts).
 
 ### USB console
 - A USB virtual serial port gives the same text commands as the TCP console, and a live information page.
@@ -215,7 +226,6 @@ The firmware reports conditions that need the attention of the operator:
 These features are in the specifications, and they are not yet available in this release:
 - **Power supply control lines** (on/off, remote/local, external interlock and fault inputs) when the CC board pins are assigned.
 - **Oscilloscope and post-mortem capture** from the 2.5-second ADC store, with trigger, pre-trigger and post-trigger data.
-- **Continuous data streaming over UDP.**
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
 - **Faster cable-loss detection** (today about 15 s).
 

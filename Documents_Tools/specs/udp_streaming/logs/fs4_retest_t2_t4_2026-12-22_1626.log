@@ -1,0 +1,26 @@
+# F-S4 retest (D15 build): T2 16 ch 120 s, t4_match.py, 2026-12-22T16:26:05+03:00
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../../scripts/ds_stream.py", line 28, in <module>
+    runpy.run_path(CLIENT, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/scripts/../../CM4/Middlewares/Third_Party/datastream/tools/test_stream.py", line 315, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/scripts/../../CM4/Middlewares/Third_Party/datastream/tools/test_stream.py", line 307, in main
+    return run_stream(c, args)
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/scripts/../../CM4/Middlewares/Third_Party/datastream/tools/test_stream.py", line 170, in run_stream
+    c.renew()
+    ~~~~~~~^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/scripts/../../CM4/Middlewares/Third_Party/datastream/tools/test_stream.py", line 118, in renew
+    self.sock.sendto(HDR.pack(MAGIC, VERSION, K_RENEW, 0), self.addr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 101] Network is unreachable
+t=  117 s  pkts/s     1  frames/s      22  lost pkts 0  gap frames 0  index errors 0
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/udp-streaming-a6c3a6/Documents_Tools/specs/udp_streaming/../../scripts/con.py", line 12, in <module>
+    fd = os.open(PORT, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+FileNotFoundError: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-STMicroelectronics_SCE2-bCC_235689BC5566-if00'
+DONE 2026-12-23T07:36:19+03:00

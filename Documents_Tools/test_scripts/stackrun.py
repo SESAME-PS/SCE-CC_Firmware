@@ -78,6 +78,7 @@ K2 = dict(MASTER, **{
     "[A] SDCard Logg": 576, "[A] USB CLI": 320, "[A] Flash store": 192,
     "[A] TCP DEBUG C": 128, "[A] TCP CLI": 352, "[A] FW Update": 128,
     "[A] Log Dump": 224, "Tmr Svc": 96,
+    "[DS] Stream": 320,              # spec udp_streaming (DS_STREAM_TASK_STACK_SIZE)
 })
 _name = CURRENT.read_text().strip() if CURRENT.exists() else "run"
 SIZES = dict(MASTER) if _name.startswith("k0_") else K2

@@ -33,9 +33,10 @@ _Static_assert(ADC_CHANNELS == ADC_STORE_CHANNELS, "ADC_STORE_CHANNELS must matc
 volatile float    ADC_I_PS_scale, ADC_V_PS_scale;
 volatile float    ADC_I_GUN_scale;
 
-/* Live ADC history: the ADC store ping-pong (adc_store.h), read as one ring of
- * ADC_STORE_LIVE_ROWS readings with adc_live_row(). CM7 writes the counts of each
- * row, then publishes live_pos.
+/* Live ADC history: the live ring of the ADC store (adc_store.h), ADC_STORE_LIVE_ROWS
+ * readings, read with adc_live_row(). CM7 writes the counts of each row, then
+ * publishes live_pos. These readers use only the newest ADC_STORE_READER_ROWS
+ * (500) readings, as before the ring had 8 blocks (spec udp_streaming, D16).
  * Newest complete row. Clamped: CM4 may read before CM7 has started the store
  * (the area is cleared at boot, so that reads as row 0, all zeros). */
 static uint32_t newest_row(void)
@@ -101,7 +102,7 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     uint32_t    row             = newest_row();
 
     // The newest `average_samples` readings, walking back round the ring
-    // (value_check.c keeps the count within 1..ADC_STORE_LIVE_ROWS).
+    // (value_check.c keeps the count within 1..ADC_STORE_READER_ROWS).
     for (uint32_t i = 0; i < average_samples; i++)
     {
         sum += (float)adc_live_row(row)->ch[channel];
@@ -135,37 +136,38 @@ bool ADC_rate_ok(void)
 
 uint32_t ADC_ring_ms(void)
 {
-    // Time for CM7 to refill the whole ring at the achieved sample rate. No
-    // clamp: a wait shorter than the real refill would mix stale samples into
-    // the next measurement. Callers check ADC_rate_ok() first; this only guards
+    // Time for CM7 to write a new reader window (ADC_STORE_READER_ROWS readings)
+    // at the achieved sample rate. No clamp: a wait shorter than that would mix
+    // stale samples into the next measurement. Callers check ADC_rate_ok() first; this only guards
     // the divide.
     float f_adc = SHARED.adc_frequency;
     if (f_adc < 1.0f)
     {
         f_adc = 1.0f;
     }
-    return (uint32_t)ceilf(1000.0f * (float)ADC_STORE_LIVE_ROWS / f_adc) + 2u;
+    return (uint32_t)ceilf(1000.0f * (float)ADC_STORE_READER_ROWS / f_adc) + 2u;
 }
 
 /*
- * Mean decoded count per channel over `windows` passes of the whole ring, one
- * ring time apart so no sample is counted twice. Sums in int64_t: exact, and
+ * Mean decoded count per channel over `windows` passes of the reader window
+ * (the newest ADC_STORE_READER_ROWS readings), one window time apart so no
+ * sample is counted twice. Sums in int64_t: exact, and
  * cheap on the CM4 - a 64-bit add is two instructions (ADDS/ADC) - whereas the
  * FPU is single precision only, and summing in double made every pass a burst
  * of software-emulated arithmetic. A decoded sample is at most 2^17 in
  * magnitude, so the sum cannot overflow before 2^46 samples, about 46 years of
- * windows at 48 kHz: no limit on the ring length or `windows` in practice.
- * CM7 keeps writing while the ring is read; a row from either side of the
- * write index is still a valid sample of the same input, which is all a mean
- * needs. Blocking: call from a task.
+ * windows at 48 kHz: no limit on the window or `windows` in practice.
+ * CM7 keeps writing while the window is read, but the window stays far from
+ * the oldest rows of the live ring, which CM7 writes next. Blocking: call
+ * from a task.
  */
 void ADC_mean_counts(float *out, uint32_t windows)
 {
     int64_t total[ADC_CHANNELS] = { 0 };
     const TickType_t gap = pdMS_TO_TICKS(ADC_ring_ms());
 
-    // One pass of the whole ring per window, a ring time apart (none before
-    // the first: the caller has already waited for fresh samples).
+    // One pass of the reader window per window, a window time apart (none
+    // before the first: the caller has already waited for fresh samples).
     for (uint32_t w = 0; w < windows; w++)
     {
         if (w > 0u)
@@ -173,19 +175,22 @@ void ADC_mean_counts(float *out, uint32_t windows)
             vTaskDelay(gap);
         }
 
-        for (uint32_t row = 0; row < ADC_STORE_LIVE_ROWS; row++)
+        // The newest ADC_STORE_READER_ROWS readings, walking back from the newest.
+        uint32_t row = newest_row();
+        for (uint32_t i = 0; i < ADC_STORE_READER_ROWS; i++)
         {
             volatile const adc_row_t *live = adc_live_row(row);
             for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
             {
                 total[ch] += live->ch[ch];
             }
+            row = (row == 0u) ? (ADC_STORE_LIVE_ROWS - 1u) : (row - 1u);
         }
     }
 
     // Divide in double: a total past 2^24 does not fit a float's mantissa.
     // Eight divides, so the software emulation costs nothing here.
-    const double n = (double)windows * (double)ADC_STORE_LIVE_ROWS;
+    const double n = (double)windows * (double)ADC_STORE_READER_ROWS;
     for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++)
     {
         out[ch] = (float)((double)total[ch] / n);

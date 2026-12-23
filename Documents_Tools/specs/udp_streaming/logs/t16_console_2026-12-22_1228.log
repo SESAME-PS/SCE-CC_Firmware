@@ -1,0 +1,53 @@
+# t16_run.sh 2026-12-22T12:28:31+03:00, 120 s for each case, ELF /tmp/claude-1000/s/464134706693/scratchpad/t16b_CM7.elf
+## loop start
+r:1 (1, 1, 0) r:3 (1, 3, 0) r:8 (1, 8, 0) p:75 (3, 75, 2) 2.802596928649634e-45 rf:79 (1, 79, 1073741824) 2.0 
+ctl (5, 0, 0)
+w:79=1.0 (2, 79, 1065353216)
+sys:2 (0, 2, 0)
+ctl (5, 0, 0)
+sys:3 (0, 3, 0)
+r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) rf:30 (1, 30, 1065348734) 0.9997328519821167 
+a-before t16 {"deficit": 0, "surplus": 0, "checks": 198185, "cnt_min": 1654, "cnt_max": 1730, "expected": 2019150, "elapsed": 2031420, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 204340, 0, 0], "net_lost": -12270, "rows_pingpong": 480250, "rows_sdram": 0}
+a-before regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+a-after t16 {"deficit": 0, "surplus": 0, "checks": 3093856, "cnt_min": 1654, "cnt_max": 1730, "expected": 30975110, "elapsed": 30987210, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3099961, 0, 0], "net_lost": -12100, "rows_pingpong": 480250, "rows_sdram": 0}
+a-after regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+b-before t16 {"deficit": 0, "surplus": 0, "checks": 3108208, "cnt_min": 1654, "cnt_max": 1730, "expected": 31120470, "elapsed": 31132290, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3114435, 0, 0], "net_lost": -11820, "rows_pingpong": 480250, "rows_sdram": 0}
+b-before regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+SUMMARY: {"packets": 9217, "frames": 120013, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 120.0, "index_span": 5760624, "frame_rate_hz": 48000.7, "nominal_rate_hz": 48000.0} CLEAN
+b-after t16 {"deficit": 0, "surplus": 0, "checks": 6006697, "cnt_min": 1654, "cnt_max": 1802, "expected": 60104840, "elapsed": 60117110, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6012989, 4, 0], "net_lost": -12270, "rows_pingpong": 6241000, "rows_sdram": 0}
+b-after regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+c-before t16 {"deficit": 0, "surplus": 0, "checks": 6021089, "cnt_min": 1654, "cnt_max": 1802, "expected": 60247900, "elapsed": 60259900, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6027213, 4, 0], "net_lost": -12000, "rows_pingpong": 6241000, "rows_sdram": 0}
+c-before regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+SUMMARY: {"packets": 261819, "frames": 5760018, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 120.0, "index_span": 5760018, "frame_rate_hz": 47999.9, "nominal_rate_hz": 48000.0} CLEAN
+c-after t16 {"deficit": 0, "surplus": 0, "checks": 8918043, "cnt_min": 1654, "cnt_max": 1802, "expected": 89217190, "elapsed": 89229920, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8924219, 5, 0], "net_lost": -12730, "rows_pingpong": 12001128, "rows_sdram": 0}
+c-after regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+SUMMARY: {"packets": 807, "frames": 96033, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 2.0, "index_span": 96033, "frame_rate_hz": 47940.9, "nominal_rate_hz": 48000.0} CLEAN
+loop values: stream mean VIN VOUT DUTY 5.99573 1.00000 0.16791
+loop values: registers V_DC_LINK V_PS_MEAS PWM_DUTY 5.995734691619873 0.9994977116584778 0.16800378262996674 
+d-before t16 {"deficit": 0, "surplus": 0, "checks": 8994040, "cnt_min": 1654, "cnt_max": 1802, "expected": 89977090, "elapsed": 89989190, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9000111, 6, 0], "net_lost": -12100, "rows_pingpong": 12097378, "rows_sdram": 0}
+d-before regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+   127s heap 136640 min 124736 netbuf 48 min 41 fail 0 | {'tcp': 290112, 'udp_tx': 5664, 'udp_rx': 5664, 'bursts': 59, 'full': 59, 'udp_min': 96, 'conn': 12, 'err': 0}
+DONE {'tcp': 290112, 'udp_tx': 5664, 'udp_rx': 5664, 'bursts': 59, 'full': 59, 'udp_min': 96, 'conn': 12, 'err': 0}
+d-after t16 {"deficit": 0, "surplus": 0, "checks": 12049308, "cnt_min": 1654, "cnt_max": 1802, "expected": 120529100, "elapsed": 120541280, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12055351, 9, 0], "net_lost": -12180, "rows_pingpong": 12097378, "rows_sdram": 0}
+d-after regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+## case e: M = 4 (live)
+ctl (5, 0, 0)
+wp:75=4 (4, 75, 4)
+p:75 (3, 75, 4) 5.605193857299268e-45
+e-before t16 {"deficit": 0, "surplus": 0, "checks": 12113103, "cnt_min": 1654, "cnt_max": 1802, "expected": 121168500, "elapsed": 121180730, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12119324, 9, 0], "net_lost": -12230, "rows_pingpong": 12097378, "rows_sdram": 0}
+e-before regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+SUMMARY: {"packets": 261819, "frames": 5760018, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 120.0, "index_span": 5760018, "frame_rate_hz": 47999.7, "nominal_rate_hz": 48000.0} CLEAN
+e-after t16 {"deficit": 0, "surplus": 0, "checks": 15010038, "cnt_min": 1654, "cnt_max": 1802, "expected": 150138320, "elapsed": 150150740, "hist": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15016276, 11, 0], "net_lost": -12420, "rows_pingpong": 17857506, "rows_sdram": 0}
+e-after regs r:42 (1, 42, 0) r:66 (1, 66, 0) r:1 (1, 1, 4) r:3 (1, 3, 3) r:8 (1, 8, 0) 
+ctl (5, 0, 0)
+wp:75=2 (4, 75, 2)
+p:75 (3, 75, 2) 2.802596928649634e-45
+## loop stop
+ctl (5, 0, 0)
+sys:2 (0, 2, 0)
+ctl (5, 0, 0)
+sys:1 (0, 1, 0)
+ctl (5, 0, 0)
+w:79=2.0 (2, 79, 1073741824)
+r:1 (1, 1, 0) r:3 (1, 3, 0) r:8 (1, 8, 0) r:11 (1, 11, 0) p:75 (3, 75, 2) 2.802596928649634e-45 rf:79 (1, 79, 1073741824) 2.0 r:42 (1, 42, 0) 
+log: logs/t16_2026-12-22_1228.log

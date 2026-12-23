@@ -8,6 +8,8 @@ Arguments, done in sequence:
   r:INDEX        read register INDEX; print the raw 32-bit word
   rf:INDEX       read register INDEX; also print the word as a float
   w:INDEX=VALUE  write register INDEX
+  p:INDEX        read parameter INDEX; print the raw word and the word as a float
+  wp:INDEX=VALUE write parameter INDEX (live only: a parameter set changes only with a Save)
   INDEX          the same as r:INDEX
 
 VALUE can be:
@@ -16,7 +18,7 @@ VALUE can be:
   a float        1.0, 2.5e-1     sent as a 32-bit IEEE float (it has "." or an exponent)
 
 The board IP is DS_BOARD_IP (default 10.1.22.208).
-Take the indices from ds_sce2_cc_registers.h: they move when a register is added.
+Take the indices from ds_sce2_cc_registers.h and ds_sce2_cc_parameters.h: they move when a field is added.
 Prints (status, address, value) for each request; status > 0 = OK, < 0 = error."""
 import socket, struct, sys
 
@@ -61,6 +63,12 @@ def main(args):
             print(arg, tx(0, int(arg[4:], 0), 0))
         elif arg == 'ctl':
             print(arg, tx(5, 0, 0))
+        elif arg.startswith('wp:'):
+            a, v = arg[3:].split('=')
+            print(arg, tx(4, int(a, 0), word(v)))
+        elif arg.startswith('p:'):
+            r = tx(3, int(arg[2:], 0), 0)
+            print(arg, r, as_float(r[2]) if isinstance(r, tuple) and r[0] > 0 else '')
         elif arg.startswith('w:'):
             a, v = arg[2:].split('=')
             print(arg, tx(2, int(a, 0), word(v)))

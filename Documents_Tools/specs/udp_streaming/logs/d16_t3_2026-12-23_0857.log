@@ -1,0 +1,9 @@
+# D16 test 3: T2 and T4/T11, 2026-12-23T08:57:58+03:00
+SUMMARY: {"packets": 261816, "frames": 5759952, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 120.0, "index_span": 5759952, "frame_rate_hz": 47998.4, 
+STATUS while frozen: {'status': 'OK', 'subscribed': 1, 'sources': [{'id': 1, 'state': 'RUNNING', 'frames_read': 15025308, 'frames_gap': 0, 'packets_sent': 682967, 'packets_dropped_tx': 0}]}
+SWD read: exit 0, 22.3 s
+STATUS after: {'status': 'OK', 'subscribed': 1, 'sources': [{'id': 1, 'state': 'RUNNING', 'frames_read': 16336620, 'frames_gap': 0, 'packets_sent': 742572, 'packets_dropped_tx': 0}]}
+T11: sequence lost 0, index errors 0, gaps [], packets with FROZEN flag 0
+T11: rows received while the store was frozen: 1120460
+T4: valid slots in the dump 480, frames compared 120000, not equal 0
+RESULT: T4 PASS, T11 PASS

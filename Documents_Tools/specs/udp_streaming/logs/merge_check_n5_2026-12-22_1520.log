@@ -1,0 +1,78 @@
+# Merge check N5 with a 16-ch stream, 2026-12-22T15:20:26+03:00
+  1790s heap ? min ? netbuf ? min ? fail ? | {'tcp': 3613632, 'udp_tx': 443089, 'udp_rx': 443040, 'bursts': 4615, 'full': 4615, 'udp_min': 96, 'conn': 179, 'err': 0}
+PING: 357621 packets transmitted, 357621 received, 0% packet loss, time 1799004ms | rtt min/avg/max/mdev = 0.533/0.817/3.600/0.150 ms
+  1813s heap 139152 min 119336 netbuf 47 min 36 fail 0 | {'tcp': 3633504, 'udp_tx': 457824, 'udp_rx': 457824, 'bursts': 4769, 'full': 4769, 'udp_min': 96, 'conn': 180, 'err': 0}
+DONE {'tcp': 3633504, 'udp_tx': 457824, 'udp_rx': 457824, 'bursts': 4769, 'full': 4769, 'udp_min': 96, 'conn': 180, 'err': 0}
+## stream
+SUMMARY: {"packets": 3992705, "frames": 87839510, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1830.0, "index_span": 87839510, "frame_rate_hz": 47999.7, "nominal_rate_hz": 48000.0} CLEAN
+## after N5
+15:51:00 stored N5: 21 tasks; below 25 %: none
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3e    T3h     N5   worst  used  free%  by
+[A] SDCard Logg    576    152    152    152    152    152    152    152    152    152     152   424  26.4  S0
+[A] USB Info       384    361    361    361    139    139    139    139    139    139     139   245  36.2  T3a
+[A] TCP CLI        352    259    259    259    259    146    146    146    146    146     146   206  41.5  T3b
+[A] USB CLI        320    122    116    116    116    116    116    116    116     85      85   235  26.6  N5
+[DS] Stream        320    257    257    257    257    257    257    257    257    119     119   201  37.2  N5
+IP-task            224     99     80     80     80     80     79     79     79     57      57   167  25.4  N5
+[A] Log Dump       224    123    123    123    123    123     73     73     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161     49     49     49      49   143  25.5  T3e
+[A] Flash store    192    118    118    118    118    118    118    118    118    118     118    74  61.5  S0
+[DS] TCP           192    117     71     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160     82     82     82     65     65     65     65     65     55      55   105  34.4  N5
+EMAC-task          128     59     59     59     59     59     59     59     59     57      57    71  44.5  N5
+[A] FW Update      128     51     51     51     51     51     51     51     51     45      45    83  35.2  N5
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     63     63     63     63     63     63     63     63     57      57    71  44.5  N5
+Tmr Svc             96     60     60     60     60     60     53     53     53     51      51    45  53.1  N5
+IDLE                64     51     51     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65     65     65     59      59   -59     ?  N5
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140664
+--- Minimum Free Heap: 			119336
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	36
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 4453418, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 12079179, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		676 of 1536
+--- Time since startup [s]: 		2284.8052
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	85	5	2010.5          <1%
+IDLE           	R	0	51	13	1148386.8       50%
+[DS] Stream    	B	1	119	19	221572.9        9%
+Tmr Svc        	B	10	51	14	2773.9          <1%
+[A] ANA Board  	B	2	55	8	1965.4          <1%
+EMAC-task      	B	12	57	15	284028.6        12%
+[A] FW Update  	B	1	45	11	65.0            <1%
+IP-task        	B	11	57	1	524539.6        22%
+[A] LED1       	B	12	41	2	4.5             <1%
+[A] LED2       	B	12	41	3	3.7             <1%
+[DS] UDP       	B	6	55	18	11484.9         <1%
+[A] Flash store	B	1	118	10	4.0             <1%
+[A] SDCard Logg	S	12	152	12	107.1           <1%
+[A] USB Info   	S	1	139	4	13.7            <1%
+[A] TCP CLI    	B	5	146	16	13.7            <1%
+[A] TCP DEBUG C	B	8	35	21	1.7             <1%
+[A] Log Dump   	B	2	73	20	564.9           <1%
+[A] ADC Cal    	B	3	49	9	143.9           <1%
+[DS] TCP       	B	6	71	17	84487.1         3%
+[A] Machine    	B	4	59	7	94.2            <1%
+[A] Supervisor 	B	7	57	6	3720.6          <1%
+ADC:STORE
+state RUNNING  live_count 104405797  live_pos 296
+blocks written 416906  dropped 0  mdma errors 0  write_slot 266
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 809 us
+
+r:11 (1, 11, 256)
+r:66 (1, 66, 4)
+r:77 (1, 77, 10)
+DONE 2026-12-22T15:51:03+03:00

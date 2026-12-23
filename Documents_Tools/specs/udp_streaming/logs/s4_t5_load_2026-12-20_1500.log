@@ -1,0 +1,36 @@
+# S4 T5: CPU load from task-stats (difference over about 60 s), 2026-12-20T15:00:44+03:00
+## no subscriber, 30 s (sum of task times 35332 ms)
+  IDLE              99.52 %   stack free 51 words
+  [A] Supervisor     0.15 %   stack free 57 words
+  Tmr Svc            0.12 %   stack free 51 words
+  [A] ANA Board      0.11 %   stack free 57 words
+  [DS] Stream        0.07 %   stack free 73 words
+  [A] USB CLI        0.01 %   stack free 116 words
+  ADC:STORE block copy last 60 us, max since boot 333 us
+SUMMARY: {"packets": 65455, "frames": 2880020, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880020, "frame_rate_hz": 47997.4, "nominal_rate_hz": 48000.0} CLEAN
+## PICK 1, 8 ch (full rate) (sum of task times 66971 ms)
+  IDLE              73.47 %   stack free 51 words
+  [DS] Stream       22.06 %   stack free 73 words
+  IP-task            2.47 %   stack free 57 words
+  EMAC-task          1.60 %   stack free 59 words
+  [A] Supervisor     0.16 %   stack free 57 words
+  Tmr Svc            0.12 %   stack free 51 words
+  ADC:STORE block copy last 286 us, max since boot 333 us
+SUMMARY: {"packets": 3841, "frames": 60015, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880720, "frame_rate_hz": 48000.5, "nominal_rate_hz": 48000.0} CLEAN
+## MEAN 48, 8 ch (1 kHz) (sum of task times 66985 ms)
+  IDLE              80.35 %   stack free 51 words
+  [DS] Stream       19.00 %   stack free 73 words
+  [A] Supervisor     0.15 %   stack free 57 words
+  IP-task            0.15 %   stack free 57 words
+  Tmr Svc            0.12 %   stack free 51 words
+  [A] ANA Board      0.11 %   stack free 57 words
+  ADC:STORE block copy last 60 us, max since boot 333 us
+SUMMARY: {"packets": 16090, "frames": 2880110, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880110, "frame_rate_hz": 47999.1, "nominal_rate_hz": 48000.0} CLEAN
+## PICK 1, 2 ch (sum of task times 66979 ms)
+  IDLE              82.82 %   stack free 51 words
+  [DS] Stream       15.77 %   stack free 73 words
+  IP-task            0.61 %   stack free 57 words
+  EMAC-task          0.41 %   stack free 59 words
+  [A] Supervisor     0.15 %   stack free 57 words
+  Tmr Svc            0.12 %   stack free 51 words
+  ADC:STORE block copy last 299 us, max since boot 333 us

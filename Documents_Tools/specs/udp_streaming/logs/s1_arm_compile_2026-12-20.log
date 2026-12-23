@@ -1,0 +1,13 @@
+# dsStream.c compile for CM4 (arm-none-eabi-gcc 14.3, -Wall -Wextra -Wpedantic), 2026-12-20T10:38:39+03:00, after the simplification
+## -O0, DS_STREAM_ENABLE 1
+warnings: 0
+   4972	      0	  11824	  16796	   419c	/tmp/claude-1000/s/464134706693/scratchpad/armcfg/dsStream_1.o
+## -O0, DS_STREAM_ENABLE 0
+warnings: 0
+      0	      0	      0	      0	      0	/tmp/claude-1000/s/464134706693/scratchpad/armcfg/dsStream_0.o
+## -O2, DS_STREAM_ENABLE 1
+warnings: 0
+   3232	      0	  11820	  15052	   3acc	/tmp/claude-1000/s/464134706693/scratchpad/armcfg/dsStream_1.o
+## -O2, DS_STREAM_ENABLE 0
+warnings: 0
+      0	      0	      0	      0	      0	/tmp/claude-1000/s/464134706693/scratchpad/armcfg/dsStream_0.o

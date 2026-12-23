@@ -1,0 +1,17 @@
+# Merge check step 1: B6, N1-N3, ST1 with N4/ST2/ST3, 2026-12-22T14:49:43+03:00
+## B6
+CM7 uwTick: +121151 ms in 121.15 s of host time: rate 1.0000
+CM4 uwTick: +121136 ms in 121.14 s of host time: rate 1.0000
+T1 ratio CM7/CM4 = 1.0001 -> PASS (1.000 +/- 0.001)
+## N1
+14:51:46 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+14:52:06 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 201 ms
+14:52:11 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+## N2
+14:52:16 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+## N3
+14:52:56 task-stats: 20 runs, output lengths [1120], last line b'[A] Supervisor \tB\t7\t57\t6\t471.8           <1%'
+14:53:16 sys-stats: 20 runs, output lengths [559], last line b'--- Time since startup [s]: \t\t317.1956'
+## (session ended here once; continued 2026-12-22T14:54:50+03:00)
+14:55:08 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+state RUNNING  live_count 19918288  live_pos 287

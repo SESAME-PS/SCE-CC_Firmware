@@ -1,0 +1,57 @@
+--- a/CM4/application/source/adc_stream.c
++++ b/CM4/application/source/adc_stream.c
+@@ -76,6 +76,19 @@
+ /* Diagnostics (read over SWD): rows given to the stream. */
+ volatile uint32_t adc_stream_rows;
+ 
++/* T17 TEST BUILD (spec udp_streaming, investigation of the gaps). Never commit:
++ * the patch is Documents_Tools/specs/udp_streaming/t17_gap_counters.patch. Read over SWD:
++ *   t17_blocks        blocks read (first read of each block)
++ *   t17_late          reads refused because the half was no longer stable (the task was late)
++ *   t17_gaps          reads that skipped rows (start > index), t17_gap_rows the rows skipped
++ *   t17_delay[16]     ticks (ms) from the HSEM interrupt to the first read of the block, bins of 1 ms (15 = 15 ms or more)
++ *   t17_delay_max     the longest delay, ms
++ *   t17_reads_max     the most reads for one block */
++volatile uint32_t t17_blocks, t17_late, t17_gaps, t17_gap_rows, t17_delay[16], t17_delay_max, t17_reads_max;
++static volatile TickType_t t17_hsem_tick;
++static uint64_t t17_last_block = ~0ull;
++static uint32_t t17_reads;
++
+ /* ADC scale and offset from the live values of read_ADC():
+  * volts = (counts * volts_per_lsb - ADC_OFFSET) * ADC_GAIN. Also the rate and
+  * the state of the store. A change is marked in the next data packet. */
+@@ -145,10 +158,26 @@
+ 
+     update_descriptor((ds_stream_source_t *)ctx);
+     b = stable_half(&first_sample);
++    if ((b == NULL) && (ADC_STORE.ctrl.state == (uint32_t)adc_store_state_RUNNING))
++    {
++        t17_late++;
++    }
+     if ((b == NULL) || (index >= first_sample + ADC_STORE_READINGS))
+     {
+         return 0u;                          /* no new complete block yet */
+     }
++    if (first_sample != t17_last_block)
++    {
++        const TickType_t d = xTaskGetTickCount() - t17_hsem_tick;
++        t17_last_block = first_sample;
++        t17_blocks++;
++        t17_delay[(d < 15u) ? d : 15u]++;
++        if (d > t17_delay_max) { t17_delay_max = d; }
++        if (t17_reads > t17_reads_max) { t17_reads_max = t17_reads; }
++        t17_reads = 0u;
++    }
++    t17_reads++;
++    if (index < first_sample) { t17_gaps++; t17_gap_rows += (uint32_t)(first_sample - index); }
+     start = (index > first_sample) ? index : first_sample;
+     off = (uint32_t)(start - first_sample);
+     take = ADC_STORE_READINGS - off;
+@@ -191,6 +220,7 @@
+     BaseType_t woken = pdFALSE;
+ 
+     HSEM->C2ICR = mask;
++    t17_hsem_tick = xTaskGetTickCountFromISR();
+     if (((mask & HSEM_ADC_MASK) != 0u) && dsStreamIsActive(m_handle))
+     {
+         dsStreamDataReadyFromISR(&woken);

@@ -1,0 +1,23 @@
+# A5 stopped by the user (the ADC store changes), 2026-12-22T09:05:14+03:00
+ctl (5, 0, 0)
+sys:2 (0, 2, 0)
+r:1 (1, 1, 3)
+r:3 (1, 3, 0)
+ctl (5, 0, 0)
+sys:1 (0, 1, 0)
+ctl (5, 0, 0)
+w:79=2.0 (2, 79, 1073741824)
+r:1 (1, 1, 0)
+r:3 (1, 3, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+rf:30 (1, 30, 1065352294) 0.9999450445175171
+r:42 (1, 42, 10149)
+rf:79 (1, 79, 1073741824) 2.0
+ADC:STORE
+state RUNNING  live_count 7056994  live_pos 493
+blocks written 28227  dropped 0  mdma errors 0  write_slot 579
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: match
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 60 us, max 280 us
+

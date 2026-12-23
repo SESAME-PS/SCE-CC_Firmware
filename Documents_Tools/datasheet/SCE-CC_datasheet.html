@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">6b8d171</span> · 2026-12-22</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">88e4c86</span> + udp_streaming · 2026-12-22</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -97,7 +97,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <!-- links -->
       <line x1="212" y1="150" x2="318" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="265" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">Ethernet</text>
-      <text x="265" y="172" text-anchor="middle" font-size="12" fill="#8d929a">2008 2009 2011</text>
+      <text x="265" y="172" text-anchor="middle" font-size="12" fill="#8d929a">2008 2009 2011 2012</text>
       <text x="265" y="188" text-anchor="middle" font-size="12" fill="#8d929a">2020 2025</text>
       <line x1="212" y1="250" x2="318" y2="250" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="265" y="240" text-anchor="middle" font-size="13" fill="#c7cad0">USB</text>
@@ -169,7 +169,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#store">ADC store</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
+  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#store">ADC store</a><a href="#stream">Data stream</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
 </nav>
 
 <main class="wrap">
@@ -374,7 +374,8 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <h3>Error codes</h3>
       <table class="stack"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
         <tr><td class="n">−1</td><td>Command refused (state, interlock, task not present)</td></tr>
-        <tr><td class="n">−2 · −3</td><td>Unknown type · wrong packet size</td></tr>
+        <tr><td class="n">−2</td><td>Unknown request type</td></tr>
+        <tr><td class="n">−3</td><td>Wrong packet size</td></tr>
         <tr><td class="n">−4</td><td>Address out of range</td></tr>
         <tr><td class="n">−5</td><td>Read-only register. Often an old DSHub profile.</td></tr>
         <tr><td class="n">−6</td><td>This interface is not in control</td></tr>
@@ -515,6 +516,45 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
   </div>
 </section>
 
+<section id="stream">
+  <h2>Data stream: every row, live, on UDP 2012<small>The host receives each row of the ADC store as it comes: 48 000 rows each second, 16 channels. One host at a time. The stream only reads: it needs no control, and it does not disturb the voltage loop.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Source 1 "ADC": 16 channels (one row)</h3>
+      <table class="stack"><thead><tr><th>Channel</th><th>Name</th><th>Type</th><th>Value</th></tr></thead><tbody>
+        <tr><td>0–7</td><td>ADC0–ADC7</td><td>I32</td><td>raw counts; volts = counts × scale + offset (scale and offset from DESCRIBE, with the range and the calibration)</td></tr>
+        <tr><td>8–9</td><td>VIN, VOUT</td><td>F32</td><td>V, new in each row</td></tr>
+        <tr><td>10</td><td>VOUT_REF</td><td>F32</td><td>setpoint, V</td></tr>
+        <tr><td>11–13</td><td>P, I, FF</td><td>F32</td><td>duty terms</td></tr>
+        <tr><td>14</td><td>DUTY</td><td>F32</td><td>duty written to the PWM</td></tr>
+        <tr><td>15</td><td>FLAGS</td><td>U32</td><td>row flags, as in the ADC store</td></tr>
+      </tbody></table>
+      <h3>Choose the data</h3>
+      <ul style="margin:0;padding-left:1.2em">
+        <li><b>Channel mask:</b> any of the 16 channels.</li>
+        <li><b>Decimation N</b> (1–32 767): every Nth row (PICK), or the mean of N rows (MEAN: I32 and F32 channels become F32; FLAGS keeps the last row).</li>
+        <li><b>Rate:</b> 16 channels at full rate: about 2 180 packets/s, 25 Mbit/s. 8 channels: about 1 090 packets/s.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Receive a stream</h3>
+      <ol class="steps">
+        <li><div>Read the description: <code>ds_stream.py 10.1.22.208 describe 1</code></div></li>
+        <li><div>Stream and check: <code>ds_stream.py 10.1.22.208 stream 1 --seconds 60 --require-clean</code></div></li>
+        <li><div>Record in volts: add <code>--mask 0x0300 --decimation 48 --mode mean --csv vout.csv --eng</code> (VIN and VOUT at 1 kHz).</div></li>
+      </ol>
+      <h3>Rules</h3>
+      <ul style="margin:0;padding-left:1.2em">
+        <li><b>One host:</b> another host gets <code>FULL</code>. The host renews its lease (2 s) every lease / 3; with no renew the stream stops by itself.</li>
+        <li><b>Loss is visible:</b> each packet has a sequence number, the sample number of its first row and the rows lost before it (<code>gap_frames</code>). The stream continues while the ADC store is frozen.</li>
+        <li><b>Safe for the control:</b> the stream task has priority 1 and reads only the live ring in AXI SRAM (the newest 36 ms), never the SDRAM. Tested with the loop on: no PWM period lost; the ADC interrupt moves by at most 0.15 µs; the register link keeps its speed. If the task is late by more than 36 ms, the stream skips rows to protect the control: the host sees them in <code>gap_frames</code> (0 in a UDP flood test of 180 s).</li>
+        <li><b>Tested:</b> 16 channels for 10 minutes, 28.8 million rows, 0 lost; the rows equal the ADC store bit for bit.</li>
+      </ul>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--dim)">Protocol (DESCRIBE, SUBSCRIBE, RENEW, UNSUBSCRIBE, STATUS, data packets): <code>docs/stream-protocol.md</code> in the datastream library.</p>
+    </div>
+  </div>
+</section>
+
 <section id="safety">
   <h2>Safety: the firmware sets, only the operator clears<small>An interlock stops the loop within 20 ms: the supervisor sets the stop in its 10 ms cycle, and CM7 applies it at its 10 ms housekeeping. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
   <div class="grid2">
@@ -588,6 +628,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
     <div style="display:grid;gap:8px">
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2009</b><div style="background:var(--acc);color:#fff;padding:8px 12px;border-radius:5px">Datastream TCP: register and parameter access, up to 134 000 reads/s</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2011</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Datastream UDP: the same packets, low latency</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2012</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Data stream (UDP): every ADC row and the loop values, 48 000 rows/s (<code>ds_stream.py</code>)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2008</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Text console (TCP)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2020</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Debug log (TCP, read only)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2025</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Firmware download (<code>fw_update.py</code>)</div></div>
@@ -599,7 +640,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">6b8d171</span> · 2026-12-22. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">88e4c86</span> + udp_streaming · 2026-12-22. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

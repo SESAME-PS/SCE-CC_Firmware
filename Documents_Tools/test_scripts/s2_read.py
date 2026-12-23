@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """s2_read.py [SECONDS] [RATE] : read the S2 regulation registers over datastream TCP and print one CSV line for each sample.
-Register numbers come from ds_sce2_cc_registers.h by name."""
+Register numbers come from ds_sce2_cc_registers.h by name. Shared test for REGRESSION A5
+(moved from specs/Done/adc_sdram_storage on 2026-12-23)."""
 import re, socket, struct, sys, time, os, subprocess
 TOP = subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
 HDR = os.path.join(TOP, 'CM4/application/header/ds_sce2_cc_registers.h')
@@ -16,8 +17,16 @@ NAMES = ['MACHINE_STATE', 'REGULATOR_STATE', 'INTERLOCKS', 'V_PS_MEAS', 'I_PS_ME
          'PWM_DUTY', 'ACTIVE_SETPOINT', 'MODULATOR_UNDERRUNS'] + [f'ADC{k}' for k in range(8)]
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 0; rate = float(sys.argv[2]) if len(sys.argv) > 2 else 5
 s = socket.create_connection(('10.1.22.208', 2009), 3)
+def recv_n(s, n):
+    """Read exactly n bytes: one recv() can return less (TCP)."""
+    b = b''
+    while len(b) < n:
+        d = s.recv(n - len(b))
+        if not d: raise ConnectionError('connection closed')
+        b += d
+    return b
 def rd(a):
-    s.sendall(struct.pack('<HHI', 1, a, 0)); st, ad, v = struct.unpack('<hHI', s.recv(8)); return v
+    s.sendall(struct.pack('<HHI', 1, a, 0)); st, ad, v = struct.unpack('<hHI', recv_n(s, 8)); return v
 print('t,' + ','.join(NAMES)); t0 = time.time()
 while True:
     vals = []

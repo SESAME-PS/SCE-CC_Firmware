@@ -14,10 +14,24 @@ These scripts are the shared tools of the project. Operators use them, and each 
 
 | Script | Use |
 |---|---|
-| `dsreg.py [udp] ARG ...` | Datastream: `ctl` take control, `sys:N` system command, `r:I` / `rf:I` read a register (raw / float), `w:I=V` write (V: integer, `0x` hex, or float such as `1.0`) |
+| `dsreg.py [udp] ARG ...` | Datastream: `ctl` take control, `sys:N` system command, `r:I` / `rf:I` read a register (raw / float), `w:I=V` write (V: integer, `0x` hex, or float such as `1.0`); `p:I` read and `wp:I=V` write a parameter (live, no Save) |
 | `con.py [-t S] [LINE ...]` | USB console: send lines, print the reply; log in `$TMPDIR/sce_console.log` |
 | `quiet.sh` | Stop the 1 s info page of the USB console |
 | `stats.py [CMD ...]` | TCP console (port 2008); default `sys-stats` and `task-stats` |
+| `ds_stream.py BOARD CMD ...` | Data stream (UDP 2012): `describe [SRC]`, `status`, `probe SRC`, `lease SRC [MS]`, `stream SRC [--mask M] [--decimation N] [--mode pick\|mean] [--seconds S] [--csv F [--eng]] [--require-clean]`. Runs the client of the datastream library (`tools/test_stream.py`) |
+
+## Test dashboard
+
+`testdash.py LOGDIR [PORT]` is the local test dashboard of all specs (user rule, 2026-12-23). Start it from the spec folder before the rig tests, and open `http://127.0.0.1:8765` in the browser pane:
+
+```bash
+TMPDIR=$TMPDIR setsid nohup python3 ../../scripts/testdash.py logs 8765 >/dev/null 2>&1 &
+```
+
+- **Step line:** write one line for each test step into `logs/dash_status.txt`. The dashboard shows the last line.
+- **Rig flag:** the board is polled (TCP console `sys-stats` and `task-stats` every 10 s) only while the step line contains `[rig]`. Write `[rig]` when the orchestrator gives you the rig. Remove it, or stop the dashboard, when you release the rig.
+- **Quiet flag:** add `[nopoll]` for measurements that must be quiet (ISR profile, heap baseline). The poll also pauses during a flash, `netstress.py`, `stackrun.py` and `pset.py`.
+- **Shown:** board uptime (it restarts after a flash or a ping loss of 3 s or more), the System and Tasks tables (free stack against the sizes in `heap_section.py`), charts of ping, heap, network buffers and stream rows and gaps, the newest logs and the live `$TMPDIR/*.out` output.
 
 ## Firmware
 

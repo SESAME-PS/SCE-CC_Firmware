@@ -1,0 +1,14 @@
+# S2 build check, 2026-12-20T11:14:13+03:00. master = git archive 4e86d04 (+ datastream 3a3ec7f) in a scratch folder; branch = ds/udp-streaming working tree. Full builds (all *.o deleted), Release_Combined, CM7 then CM4.
+master CM7 exit 0 warnings 2
+master CM4 exit 0 warnings 40
+branch CM7 exit 0 warnings 2
+branch CM4 exit 0 warnings 40
+## warning lists (file:message, line numbers removed): diff master vs branch
+CM4: identical
+CM7: identical
+## sizes
+  36044	    184	  24072	  60300	   eb8c	master/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 229484	    848	 262844	 493176	  78678	master/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+  36044	    184	  24072	  60300	   eb8c	branch/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 233468	   1044	 274668	 509180	  7c4fc	branch/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+## CM4 D2 RAM end of .bss: master 0x3003b838, branch 0x3003e728 (+ 0x800 heap/stack section; RAM ends 0x30048000)

@@ -1,0 +1,45 @@
+# sys-stats and task-stats about 5 min into T2 (1 subscriber, 8 ch, 48 kHz), 2026-12-20T11:22:12+03:00
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				149120
+--- Minimum Free Heap: 			144536
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 399, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 282572, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		616 of 1536
+--- Time since startup [s]: 		323.4997
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	114	5	0.6             <1%
+IDLE           	R	0	51	13	247483.8        76%
+Tmr Svc        	B	10	51	14	395.9           <1%
+[DS] Stream    	B	5	73	19	63993.8         19%
+[A] ANA Board  	B	2	57	8	356.9           <1%
+EMAC-task      	B	12	59	15	4627.4          1%
+[A] FW Update  	B	1	51	11	8.7             <1%
+IP-task        	B	11	99	1	7171.2          2%
+[A] LED1       	B	12	41	2	0.7             <1%
+[A] LED2       	B	12	41	3	0.5             <1%
+[DS] UDP       	B	6	106	18	0.5             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	118	10	4.0             <1%
+[A] TCP DEBUG C	B	8	35	21	0.0             <1%
+[DS] TCP       	B	6	117	17	0.0             <1%
+[A] TCP CLI    	B	5	259	16	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] SDCard Logg	S	12	152	12	106.2           <1%
+[A] Machine    	B	4	65	7	14.1            <1%
+[A] Supervisor 	B	7	57	6	506.3           <1%
+ADC:STORE
+state RUNNING  live_count 14868590  live_pos 89
+blocks written 59474  dropped 0  mdma errors 0  write_slot 338
+ring: 767 headers checked, 0 bad, 0 gaps; newest slot vs ping-pong: busy, retry
+overrun: 0 flagged headers, newest overrun_total 0
+block copy: last 198 us, max 198 us
+

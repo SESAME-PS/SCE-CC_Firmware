@@ -1,0 +1,57 @@
+# Merge check B1 and M1, 2026-12-22T14:47:24+03:00. master = git archive 88e4c86 (+ datastream 3a3ec7f); branch = ds/udp-streaming working tree on 88e4c86. Full builds (all *.o deleted), Release_Combined, CM7 then CM4.
+master CM7 exit 0 warnings 2
+master CM4 exit 0 warnings 40
+branch CM7 exit 0 warnings 2
+branch CM4 exit 0 warnings 40
+CM7: warning lists identical
+CM4: warning lists identical
+## sizes (text data bss)
+  35668	    184	  39976	  75828	  12834	master/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 229372	    848	 279612	 509832	  7c788	master/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+  35668	    184	  39976	  75828	  12834	branch/CM7/Release_Combined/SCE-CC_Firmware_CM7.elf
+ 234004	   1204	 291444	 526652	  8093c	branch/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+## M1: output sections (name, address) of master and branch
+### CM7
+no section moved
+### CM4
+3,6c3,6
+< .rodata 0812b660
+< .ARM 0812f3e8
+< .init_array 0812f3f0
+< .fini_array 0812f3f4
+---
+> .rodata 0812c7f8
+> .ARM 08130600
+> .init_array 08130608
+> .fini_array 0813060c
+8c8
+< .ethernet_data 30000360
+---
+> .ethernet_data 300004c0
+11,12c11,12
+< .bss 300005a0
+< ._user_heap_stack 3003bb10
+---
+> .bss 30000700
+> ._user_heap_stack 3003eaa8
+## M1: section sizes CM4 (master / branch)
+.text 0x0002b3c0 -> 0x0002c558
+.rodata 0x00003d88 -> 0x00003e08
+.data 0x00000350 -> 0x000004b4
+.bss 0x0003b570 -> 0x0003e3a8
+.debug_info 0x000c2c3e -> 0x000c7b14
+.debug_abbrev 0x00019201 -> 0x00019d9b
+.debug_aranges 0x00005210 -> 0x000052f8
+.debug_rnglists 0x00004b74 -> 0x00004ed9
+.debug_macro 0x00072c01 -> 0x00073b9c
+.debug_line 0x000bdba0 -> 0x000ccae9
+.debug_str 0x001e2180 -> 0x001e357f
+.debug_frame 0x0000fe88 -> 0x000101b0
+.debug_loclists 0x0003d335 -> 0x0003edc4
+.debug_line_str 0x00000073 -> 0x000000b6
+## M1: linker ASSERTs: both links completed (an ASSERT failure stops the link)
+/tmp/claude-1000/s/464134706693/scratchpad/build_branch_CM4.log:0
+/tmp/claude-1000/s/464134706693/scratchpad/build_branch_CM7.log:0
+## CM4 D2 end of .bss
+3003bb10 B _ebss
+3003eaa8 B _ebss

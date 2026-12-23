@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "a62fbb7 + machine/machine-task (final build of the spec)"
-DATE = "2026-12-17"
+BUILD = "88e4c86 + udp_streaming (final build of the spec, stream task [DS] Stream; N5 with a 16-channel stream)"
+DATE = "2026-12-22"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -35,12 +35,12 @@ RX_BUFFERS = 16          # ETH_RX_DESC_CNT: the driver keeps one buffer in each 
 RX_BUFFER = 1536 + HDR   # ETH_RX_BUF_SIZE (BufferAllocation_2 adds ipBUFFER_PADDING inside it)
 IP_EVENTS = 69           # ipconfigEVENT_QUEUE_LENGTH
 IP_EVENT = 8             # sizeof(IPStackEvent_t)
-LISTEN_SOCKETS = 6       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update
+LISTEN_SOCKETS = 7       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update, [DS] Stream (UDP 2012)
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (150544, "m")       # Free Heap, 55 s after boot (USB console), final build
-MIN_FREE_UNDER_LOAD = (120824, "m")  # Minimum Free Heap after REGRESSION N5 (USB console); measured with the Machine stack at 128 words (the final 96 gives 128 B more)
+FREE_AT_BOOT = (148976, "m")       # Free Heap, 52 s after boot (USB console), udp_streaming final build, merge check 2026-12-22
+MIN_FREE_UNDER_LOAD = (119336, "m")  # Minimum Free Heap after REGRESSION N5 with a 16-channel stream subscriber (USB console), same build
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -48,18 +48,19 @@ MIN_FREE_UNDER_LOAD = (120824, "m")  # Minimum Free Heap after REGRESSION N5 (US
 # group: "net" = FreeRTOS+TCP, driver, datastream; "app" = application; "rtos" = kernel
 TASKS = [
     ("IP-task",           "net",   224,  99,  57, "m"),
-    ("EMAC-task",         "net",   128,  68,  57, "m"),
+    ("EMAC-task",         "net",   128,  59,  57, "m"),
     ("[DS] TCP",          "net",   192, 117,  71, "m"),
     ("[DS] UDP",          "net",   192, 107,  55, "m"),
+    ("[DS] Stream",       "net",   320, 257, 119, "m"),   # udp_streaming
     ("[A] SDCard Logger", "app",   576, 152, 152, "m"),
-    ("[A] USB CLI",       "app",   320, 250,  85, "m"),
-    ("[A] Flash store",   "app",   192, 118,  57, "m"),
+    ("[A] USB CLI",       "app",   320, 122,  85, "m"),
+    ("[A] Flash store",   "app",   192, 118, 118, "m"),
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
     ("[A] TCP CLI",       "app",   352, 259, 146, "m"),
-    ("[A] FW Update",     "app",   128,  51,  35, "m"),
-    ("[A] USB Info",      "app",   384, 361, 162, "m"),
+    ("[A] FW Update",     "app",   128,  51,  45, "m"),
+    ("[A] USB Info",      "app",   384, 361, 139, "m"),
     ("[A] Log Dump",      "app",   224, 123,  73, "m"),
-    ("[A] ADC Cal",       "app",   192, 161,  51, "m"),
+    ("[A] ADC Cal",       "app",   192, 161,  49, "m"),
     ("[A] ANA Board",     "app",   160,  82,  55, "m"),
     ("[A] Machine",       "app",    96,  65,  59, "m"),
     ("[A] Supervisor",    "app",   128,  63,  57, "m"),

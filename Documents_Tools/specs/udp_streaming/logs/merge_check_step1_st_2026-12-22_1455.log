@@ -1,0 +1,19 @@
+# Merge check step 1: ST1 (600 s, 16 ch) with N4 and ST2, then ST3, ST4 (t4_match), 2026-12-22T14:55:26+03:00
+## N4
+{'ok': 200}
+96 requests: 0.7 ms, 131974 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.0 ms, 98400 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1689 reads/s
+## ST2
+SUBSCRIBE: {"status": "FULL", "lease_ms": 0, "mask": 0, "decimation": 0, "mode": 0, "max_frames": 0}
+## ST1
+SUMMARY: {"packets": 1309080, "frames": 28799760, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 600.0, "index_span": 28799760, "frame_rate_hz": 47999.6, "nominal_rate_hz": 48000.0} CLEAN
+## ST3
+LEASE: 133 packets, last at 0.993 s, subscribed after 0 PASS
+## ST4: t4_match.py
+SWD read: exit 0, 22.7 s
+T11: sequence lost 0, index errors 0, gaps [(26.27, 1236000)], packets with FROZEN flag 1
+T11: gap of 1236000 frames = 4944 blocks (25.750 s at 48 kHz)
+T4: valid slots in the dump 480, frames compared 120000, not equal 0
+RESULT: T4 PASS, T11 PASS
+DONE 2026-12-22T15:06:06+03:00

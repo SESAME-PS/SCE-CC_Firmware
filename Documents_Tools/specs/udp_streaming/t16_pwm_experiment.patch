@@ -1,0 +1,42 @@
+diff --git a/CM7/application/source/pwm.c b/CM7/application/source/pwm.c
+index 780be5d..5ed78d7 100644
+--- a/CM7/application/source/pwm.c
++++ b/CM7/application/source/pwm.c
+@@ -231,8 +231,20 @@ void PWM_ResetModulator(void)
+   __HAL_HRTIM_TIMER_ENABLE_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
+ }
+ 
++/* T16 EXPERIMENT (spec udp_streaming, target S1b). Never commit: the patch is
++ * Documents_Tools/specs/udp_streaming/t16_pwm_experiment.patch. Read over SWD:
++ *   t16_deficit, t16_surplus    sum of (expected - elapsed) / (elapsed - expected)
++ *   t16_expected, t16_elapsed   sums over all checked iterations (net lost = expected - elapsed)
++ *   t16_cnt_min, t16_cnt_max    HRTIM PWM timer count at the check (period 2000 counts)
++ *   t16_hist[16]                checks for each 125 counts of that timer count */
++volatile uint32_t t16_deficit, t16_surplus, t16_checks;
++volatile uint64_t t16_expected, t16_elapsed;
++volatile uint32_t t16_cnt_min = 0xFFFFFFFFu, t16_cnt_max;
++volatile uint32_t t16_hist[16];
++
+ uint32_t PWM_CheckModulatorProgress(uint32_t regulation_divider)
+ {
++  const uint32_t t16_cnt = hhrtim.Instance->sTimerxRegs[PWM_TIMER].CNTxR;
+   uint32_t now     = m_periods_serviced;      // single atomic read
+   uint32_t elapsed = now - m_periods_previous; // wrap-safe
+   m_periods_previous = now;
+@@ -261,6 +273,16 @@ uint32_t PWM_CheckModulatorProgress(uint32_t regulation_divider)
+   // sample, M samples per iteration.
+   uint32_t expected = m_adc_divider * regulation_divider;
+ 
++  // T16 EXPERIMENT: both directions, the sums, and the timer count at the check.
++  if (elapsed > expected) { t16_surplus += (elapsed - expected); }
++  if (elapsed < expected) { t16_deficit += (expected - elapsed); }
++  t16_expected += expected;
++  t16_elapsed  += elapsed;
++  t16_checks++;
++  if (t16_cnt < t16_cnt_min) { t16_cnt_min = t16_cnt; }
++  if (t16_cnt > t16_cnt_max) { t16_cnt_max = t16_cnt; }
++  t16_hist[(t16_cnt / 125u) & 15u]++;
++
+   if (elapsed < expected)
+   {
+     m_underruns += (expected - elapsed);

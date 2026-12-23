@@ -1,0 +1,14 @@
+# S4 T5: CPU load from task-stats (difference over about 60 s), 2026-12-20T14:56:28+03:00
+## idle reference (no subscriber, 30 s)
+Traceback (most recent call last):
+  File "<stdin>", line 11, in <module>
+KeyError: 'IDLE'
+SUMMARY: {"packets": 65455, "frames": 2880020, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880020, "frame_rate_hz": 47999.4, "nominal_rate_hz": 48000.0} CLEAN
+## PICK 1, 8 ch (full rate): interval 60116 ms (sum of task times 0 ms)
+  ADC:STORE block copy (last, max) us: [('60', '278')]
+SUMMARY: {"packets": 3841, "frames": 60015, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880720, "frame_rate_hz": 48000.2, "nominal_rate_hz": 48000.0} CLEAN
+## MEAN 48, 8 ch (1 kHz): interval 60145 ms (sum of task times 0 ms)
+  ADC:STORE block copy (last, max) us: [('333', '333')]
+SUMMARY: {"packets": 16090, "frames": 2880110, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880110, "frame_rate_hz": 47998.0, "nominal_rate_hz": 48000.0} CLEAN
+## PICK 1, 2 ch: interval 60129 ms (sum of task times 0 ms)
+  ADC:STORE block copy (last, max) us: [('114', '333')]

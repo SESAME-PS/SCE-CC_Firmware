@@ -1,0 +1,27 @@
+# S4 T7: REGRESSION N1-N4 without and with the stream, 2026-12-20T14:52:29+03:00
+## A. no subscriber
+14:52:30 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+14:52:50 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 201 ms
+14:52:55 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 60 ms
+14:52:59 port 2008: after 200 synabort connects, a normal connect gives: ok (2 ms)
+14:53:40 task-stats: 20 runs, output lengths [1118], last line b'[A] Supervisor \tB\t7\t63\t6\t286.4           <1%'
+14:54:00 sys-stats: 20 runs, output lengths [560], last line b'--- Time since startup [s]: \t\t205.2661'
+14:54:18 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+{'ok': 200}
+96 requests: 1.0 ms, 93727 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 1.1 ms, 89738 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1671 reads/s
+## B. with 1 subscriber, 8 ch at 48 kHz
+14:54:23 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 2 ms
+14:54:43 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 201 ms
+14:54:48 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+14:54:53 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+14:55:33 task-stats: 20 runs, output lengths [1117, 1118], last line b'[A] Supervisor \tB\t7\t57\t6\t470.5           <1%'
+14:55:53 sys-stats: 20 runs, output lengths [561], last line b'--- Time since startup [s]: \t\t324.2335'
+14:56:11 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+{'ok': 200}
+96 requests: 0.8 ms, 120844 reads/s; gaps > 5 ms (reply index, ms): []
+96 requests: 0.7 ms, 132234 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1671 reads/s
+## stream during B:
+SUMMARY: {"packets": 123323, "frames": 5426212, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 113.1, "index_span": 5426212, "frame_rate_hz": 47993.2, "nominal_rate_hz": 48000.0} CLEAN

@@ -1,0 +1,31 @@
+# Merge check N6: netstress.py 150 (no flood) --usb; the user pulls the cable for about 20 s from about 20 s, 2026-12-22T15:53:05+03:00
+PING: 50 packets transmitted, 0 received, +1 errors, 100% packet loss, time 502ms
+    23s heap 136560 min 119336 netbuf 48 min 36 fail 0 | {'tcp': 672, 'udp_tx': 1071, 'udp_rx': 96, 'bursts': 11, 'full': 1, 'udp_min': 0, 'conn': 1, 'err': 19}
+PING: 48 packets transmitted, 0 received, +1 errors, 100% packet loss, time 482ms
+PING: 106 packets transmitted, 0 received, +1 errors, 100% packet loss, time 1076ms
+    46s heap 136560 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 672, 'udp_tx': 2127, 'udp_rx': 496, 'bursts': 22, 'full': 5, 'udp_min': 0, 'conn': 21, 'err': 54}
+    69s heap 136560 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 34176, 'udp_tx': 3183, 'udp_rx': 1552, 'bursts': 33, 'full': 16, 'udp_min': 0, 'conn': 40, 'err': 71}
+    92s heap 136560 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 88896, 'udp_tx': 4335, 'udp_rx': 2704, 'bursts': 45, 'full': 28, 'udp_min': 0, 'conn': 42, 'err': 71}
+   115s heap 136560 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 143136, 'udp_tx': 5391, 'udp_rx': 3760, 'bursts': 56, 'full': 39, 'udp_min': 0, 'conn': 44, 'err': 71}
+   138s heap 136560 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 196992, 'udp_tx': 6447, 'udp_rx': 4816, 'bursts': 67, 'full': 50, 'udp_min': 0, 'conn': 47, 'err': 71}
+PING: 23412 packets transmitted, 22827 received, 2.49872% packet loss, time 123000ms | rtt min/avg/max/mdev = 0.538/0.952/2042.051/19.064 ms, pipe 2
+   161s heap 140664 min 61152 netbuf 48 min 0 fail 42 | {'tcp': 228768, 'udp_tx': 7023, 'udp_rx': 5392, 'bursts': 73, 'full': 56, 'udp_min': 0, 'conn': 48, 'err': 71}
+DONE {'tcp': 228768, 'udp_tx': 7023, 'udp_rx': 5392, 'bursts': 73, 'full': 56, 'udp_min': 0, 'conn': 48, 'err': 71}
+## after
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140664
+--- Minimum Free Heap: 			61152
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	0
+--- Network Buffer Failures: 		42
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 4710834, lost 51 (no buffer 42, queue 0, missed 9), RBU 1
+--- Network TX: frames 12565293, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 2
+--- Minimum Free MSP [bytes]: 		676 of 1536
+--- Time since startup [s]: 		2590.7637
+
+20 packets transmitted, 20 received, 0% packet loss, time 3948ms
+rtt min/avg/max/mdev = 0.270/0.452/0.648/0.097 ms
+DONE 2026-12-22T15:55:58+03:00

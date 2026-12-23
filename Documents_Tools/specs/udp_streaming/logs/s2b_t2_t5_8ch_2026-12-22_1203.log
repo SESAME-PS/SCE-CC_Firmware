@@ -1,0 +1,10 @@
+# S2b: 8 ch (ADC only, mask 0xFF) 60 s with the CPU load, 2026-12-22T12:03:02+03:00
+SUMMARY: {"packets": 65455, "frames": 2880020, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 60.0, "index_span": 2880020, "frame_rate_hz": 47999.4, "nominal_rate_hz": 48000.0} CLEAN
+## 8 ch PICK 1 (normal path), 60 s (sum of task times 66964 ms)
+  IDLE              66.53 %   stack free 51 words
+  [DS] Stream       28.55 %   stack free 55 words
+  IP-task            2.87 %   stack free 99 words
+  EMAC-task          1.65 %   stack free 59 words
+  [A] Supervisor     0.16 %   stack free 57 words
+  Tmr Svc            0.12 %   stack free 51 words
+  ADC:STORE block copy last 120 us, max since boot 120 us

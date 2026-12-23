@@ -1,0 +1,20 @@
+# S1 loopback test: tools/test_stream.py against tests/host/sim_board (same core, real UDP on 127.0.0.1), 2026-12-20T10:38:58+03:00, after the simplification
+## 1. describe 1
+SIM 8 48000.0 ['I32', 'I32', 'I32', 'I32', 'I32', 'I32', 'I32', 'I32']
+## 2. stream 10 s, all channels, CSV; a second host probes after 3 s (expect FULL)
+SUBSCRIBE: {"status": "FULL", "lease_ms": 0, "mask": 0, "decimation": 0, "mode": 0, "max_frames": 0}
+status: subscribed 1
+exit 0
+UNSUBSCRIBE: OK
+SUMMARY: {"packets": 10924, "frames": 480656, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 10.0, "index_span": 480656, "frame_rate_hz": 48045.4, "nominal_rate_hz": 48000.0} CLEAN
+## 3. CSV values: channel c of frame i = i*8 + c - 100000
+frames 480656 bad 0
+## 4. stream 10 s, no CSV
+SUMMARY: {"packets": 10909, "frames": 479996, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 10.0, "index_span": 479996, "frame_rate_hz": 47996.9, "nominal_rate_hz": 48000.0} CLEAN
+## 5. MEAN, decimation 48, channels 0 and 7, 3 s (frame rate 1000 Hz)
+SUMMARY: {"packets": 258, "frames": 3004, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 3.0, "index_span": 144192, "frame_rate_hz": 47994.7, "nominal_rate_hz": 48000.0} CLEAN
+mean frames 3004 bad 0 (float32 rounding allowed)
+## 6. Lease: subscribe with a lease of 500 ms and no renew
+subscribe OK
+subscribed at 0.2 s: 1
+subscribed at 0.9 s: 0

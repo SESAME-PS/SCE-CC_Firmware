@@ -1,0 +1,24 @@
+# F-S4 retest part 2 (D15 build), 2026-12-23T07:39:21+03:00
+state RUNNING  live_count 8777586  live_pos 85
+blocks written 35110  dropped 0  mdma errors 0  write_slot 70
+r:1 (1, 1, 0) r:3 (1, 3, 0) r:11 (1, 11, 0) r:42 (1, 42, 0) r:66 (1, 66, 0) p:75 (3, 75, 2) 2.802596928649634e-45 rf:79 (1, 79, 1073741824) 2.0 
+r:77 (1, 77, 10) FW:CRASH
+crash log: 10 records
+#1 CM4 ASSERT up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+D15 symbol adc_stream_rows in final2 ELF: 1; in the board flash: compare the image
+Error: Wrong verify command use: it must be performed just after write command or write 32-bit command
+## flash the D15 image again (it verifies), 2026-12-23T07:39:50+03:00
+Download verified successfully
+## T2 16 ch 120 s
+SUMMARY: {"packets": 261828, "frames": 5760216, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 120.0, "index_span": 5760216, "frame_rate_hz": 48001.7, 
+## T4/T11
+STATUS while frozen: {'status': 'OK', 'subscribed': 1, 'sources': [{'id': 1, 'state': 'FROZEN', 'frames_read': 6024500, 'frames_gap': 0, 'packets_sent': 273841, 'packets_dropped_tx': 0}]}
+SWD read: exit 0, 22.3 s
+STATUS after: {'status': 'OK', 'subscribed': 1, 'sources': [{'id': 1, 'state': 'RUNNING', 'frames_read': 6242250, 'frames_gap': 1216500, 'packets_sent': 283738, 'packets_dropped_tx': 0}]}
+T11: sequence lost 0, index errors 0, gaps [(25.85, 1216500)], packets with FROZEN flag 1
+T11: gap of 1216500 frames = 4866 blocks (25.344 s at 48 kHz)
+T4: valid slots in the dump 480, frames compared 120000, not equal 0
+RESULT: T4 PASS, T11 PASS
+state RUNNING  live_count 9842320  live_pos 319
+r:1 (1, 1, 0) r:11 (1, 11, 0) p:75 (3, 75, 2) 2.802596928649634e-45 rf:79 (1, 79, 1073741824) 2.0 
+DONE 2026-12-23T07:43:26+03:00

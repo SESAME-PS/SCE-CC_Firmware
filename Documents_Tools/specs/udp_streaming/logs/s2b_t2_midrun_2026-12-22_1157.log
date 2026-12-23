@@ -1,0 +1,52 @@
+# S2b T2 mid-run: task-stats difference over 60 s (16 ch, PICK 1, fast path, O2), 2026-12-22T11:58:26+03:00
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				149120
+--- Minimum Free Heap: 			141496
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	43
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 535, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 750944, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		660 of 1536
+--- Time since startup [s]: 		432.5426
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	128	5	5.5             <1%
+IDLE           	R	0	51	13	302303.0        69%
+Tmr Svc        	B	10	51	14	528.3           <1%
+[DS] Stream    	B	5	55	19	98703.7         22%
+[A] ANA Board  	B	2	57	8	477.4           <1%
+EMAC-task      	B	12	59	15	12372.9         2%
+[A] FW Update  	B	1	51	11	10.5            <1%
+IP-task        	B	11	99	1	18485.0         4%
+[A] LED1       	B	12	41	2	0.8             <1%
+[A] LED2       	B	12	41	3	0.6             <1%
+[DS] UDP       	B	6	107	18	0.9             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	118	10	4.0             <1%
+[A] TCP DEBUG C	B	8	35	21	0.0             <1%
+[DS] TCP       	B	6	117	17	0.0             <1%
+[A] TCP CLI    	B	5	259	16	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] SDCard Logg	S	12	152	12	107.1           <1%
+[A] Machine    	B	4	65	7	19.1            <1%
+[A] Supervisor 	B	7	57	6	695.9           <1%
+ADC:STORE
+state RUNNING  live_count 19846480  live_pos 479
+blocks written 79385  dropped 0  mdma errors 0  write_slot 185
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 120 us
+
+## 16 ch PICK 1, 60 s (sum of task times 68009 ms)
+  IDLE              63.89 %   stack free 51 words
+  [DS] Stream       27.20 %   stack free 55 words
+  IP-task            5.10 %   stack free 99 words
+  EMAC-task          3.41 %   stack free 59 words
+  [A] Supervisor     0.16 %   stack free 57 words
+  Tmr Svc            0.12 %   stack free 51 words
+  ADC:STORE block copy last 120 us, max since boot 120 us

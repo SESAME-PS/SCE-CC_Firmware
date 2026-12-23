@@ -1,0 +1,11 @@
+# netstress.py 300 30 --usb (flood from 30 s) without and with the stream; ANA_I2C_ERRORS (register 66), 2026-12-20T15:39:59+03:00
+A start: r:66 (1, 66, 38)
+PING: 59790 packets transmitted, 59790 received, 0% packet loss, time 298997ms | rtt min/avg/max/mdev = 0.538/0.779/1.247/0.117 ms
+   321s heap 140920 min 119656 netbuf 48 min 36 fail 0 | {'tcp': 706944, 'udp_tx': 388512, 'udp_rx': 388512, 'bursts': 4047, 'full': 4047, 'udp_min': 96, 'conn': 30, 'err': 0}
+DONE {'tcp': 706944, 'udp_tx': 388512, 'udp_rx': 388512, 'bursts': 4047, 'full': 4047, 'udp_min': 96, 'conn': 30, 'err': 0}
+A after flood, no stream: r:66 (1, 66, 40)
+PING: 59788 packets transmitted, 59788 received, 0% packet loss, time 298998ms | rtt min/avg/max/mdev = 0.538/0.789/1.211/0.121 ms
+   321s heap 140920 min 119656 netbuf 48 min 36 fail 0 | {'tcp': 670752, 'udp_tx': 388224, 'udp_rx': 388224, 'bursts': 4044, 'full': 4044, 'udp_min': 96, 'conn': 30, 'err': 0}
+DONE {'tcp': 670752, 'udp_tx': 388224, 'udp_rx': 388224, 'bursts': 4044, 'full': 4044, 'udp_min': 96, 'conn': 30, 'err': 0}
+SUMMARY: {"packets": 338177, "frames": 14879788, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 310.0, "index_span": 14879788, "frame_rate_hz": 47999.0, "nominal_rate_hz": 48000.0} CLEAN
+B after flood, with stream: r:66 (1, 66, 73)
