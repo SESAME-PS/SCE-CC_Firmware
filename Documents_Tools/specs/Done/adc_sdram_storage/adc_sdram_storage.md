@@ -2,6 +2,8 @@
 
 **Status:** Done 2026-12-17. All targets S0–S5 pass. The storage code is on `master` (commits 59cb497, 4a6db52, 655054e, 9b353ef). The finish work (S3 forced-overrun test, S2 regulation check, merge check) is on branch `adc/sdram-storage-finish`.
 
+**Script move (2026-12-23):** `s2_read.py` of this spec moved to `Documents_Tools/test_scripts/` (spec udp_streaming). Run the copy there; it writes its records into `logs/` of the current folder. The logs in this folder were made with the old copy.
+
 ## Rig results 2026-12-03
 | Check | Result |
 |---|---|

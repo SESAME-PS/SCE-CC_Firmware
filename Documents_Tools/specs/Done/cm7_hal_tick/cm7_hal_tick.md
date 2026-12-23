@@ -2,6 +2,8 @@
 
 **Status:** Done 2026-12-17 (branch `cm7/hal-tick`). K0–K3 pass. CT1 = (d): CM7 waits for the HSEM 0 release before `HAL_Init()`.
 
+**Script move (2026-12-23):** `t_range.py` (from `Done/adc_input_range`) and `s2_read.py` (from `Done/adc_sdram_storage`) moved to `Documents_Tools/test_scripts/` (spec udp_streaming). Run the copy there; it writes its records into `logs/` of the current folder. The logs in this folder were made with the old copy.
+
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first).
 
 ## 1. Problem

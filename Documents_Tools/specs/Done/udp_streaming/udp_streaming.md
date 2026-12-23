@@ -2,6 +2,8 @@
 
 **Status:** Active. First version approved 2026-12-02 (S0). Revised 2026-12-20 for the SDRAM ADC store; the user approved decisions D0–D13 and the plan on 2026-12-20. S1–S7 are open.
 
+**Script move (2026-12-23, at the merge):** `t4_match.py` (ST4) and `fs2_flood.sh` (ST5) moved to `Documents_Tools/test_scripts/`. Run them from a spec folder; they write into `logs/` of the current folder. The logs in this folder were made with the old copies.
+
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass, and write the date and the commit next to it. Each finding has a test before the change and the same test after the change; record both results here. Logs go into `logs/` of this folder.
 
 ## 1. Context

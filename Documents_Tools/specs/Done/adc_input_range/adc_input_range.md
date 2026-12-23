@@ -2,6 +2,8 @@
 
 **Status:** done 2026-12-17. R0–R5 are done. T6 passed in machine_task MB6 (2026-12-17). The `[DS] TCP` stack reading of 35 words free and the ADC Cal stack margin are misc_issues M3 and M4.
 
+**Script move (2026-12-23):** `t_range.py` of this spec moved to `Documents_Tools/test_scripts/` (spec udp_streaming). Run the copy there; it writes its records into `logs/` of the current folder. The logs in this folder were made with the old copy.
+
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first). Ask the user for the decisions **one at a time**, after the tests of R0, each with the test results that apply to it.
 
 ## 1. Problem

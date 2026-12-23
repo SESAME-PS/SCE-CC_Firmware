@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
+ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 ELF = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "CM7/Release_Combined/SCE-CC_Firmware_CM7.elf")
 
 

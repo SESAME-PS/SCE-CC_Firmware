@@ -7,7 +7,7 @@ cd "$(dirname "$0")" || exit 1
 LABEL=$1; HEX=$2; ELF=$3; ST=$4
 export TMPDIR=${TMPDIR:-/tmp}
 L=logs/t17_$(date +%F).log
-R=../../scripts/dsreg.py
+R=../../../scripts/dsreg.py
 CLI=${STM32_PROG:-$(ls /opt/stm32cubeprog/bin/STM32_Programmer_CLI /opt/st/stm32cubeide_*/plugins/*cubeprogrammer.linux64*/tools/bin/STM32_Programmer_CLI 2>/dev/null | head -1)}
 NM=$(ls /opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3*/tools/bin/arm-none-eabi-nm | head -1)
 counters() {
@@ -21,13 +21,13 @@ counters() {
   echo
 }
 { echo "## $LABEL: $(basename "$HEX"), stream $ST, $(date -Is)"
-  bash ../../scripts/flash_stlink.sh "$HEX" 2>&1 | tail -1; sleep 45
+  bash ../../../scripts/flash_stlink.sh "$HEX" 2>&1 | tail -1; sleep 45
   echo "before: $(python3 $R r:1 r:11 r:66 | tr '\n' ' ')"
   case $ST in
-    full) python3 ../../scripts/ds_stream.py 10.1.22.208 stream 1 --seconds 185 > $TMPDIR/t17s.out 2>&1 & ;;
-    mean) python3 ../../scripts/ds_stream.py 10.1.22.208 stream 1 --decimation 48 --mode mean --seconds 185 > $TMPDIR/t17s.out 2>&1 & ;;
+    full) python3 ../../../scripts/ds_stream.py 10.1.22.208 stream 1 --seconds 185 > $TMPDIR/t17s.out 2>&1 & ;;
+    mean) python3 ../../../scripts/ds_stream.py 10.1.22.208 stream 1 --decimation 48 --mode mean --seconds 185 > $TMPDIR/t17s.out 2>&1 & ;;
   esac
-  sleep 2; python3 ../../test_scripts/netstress.py 180 30 --usb 2>&1 | tee $TMPDIR/netstress.out | tail -2; wait
+  sleep 2; python3 ../../../test_scripts/netstress.py 180 30 --usb 2>&1 | tee $TMPDIR/netstress.out | tail -2; wait
   [ "$ST" != none ] && tail -1 $TMPDIR/t17s.out | cut -c1-220
   echo "after: $(python3 $R r:1 r:11 r:66 | tr '\n' ' ')"
   counters

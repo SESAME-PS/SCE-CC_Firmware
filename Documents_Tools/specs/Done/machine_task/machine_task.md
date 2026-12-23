@@ -2,6 +2,8 @@
 
 **Status:** draft 2026-12-03. Closed 2026-12-17, branch `machine/machine-task`. All targets pass; open: MB4 with the supply on. Decisions MT1–MT7 recorded 2026-12-16, MT8 2026-12-17 (section 4). Plan approved by the user 2026-12-16.
 
+**Script move (2026-12-23):** `t_range.py` (from `Done/adc_input_range`) moved to `Documents_Tools/test_scripts/` (spec udp_streaming). Run the copy there; it writes its records into `logs/` of the current folder. The logs in this folder were made with the old copy.
+
 This spec covers two CM4 task faults found in the memory layout work: the machine task (fault A, sections 1–3) and the low task stack margins (section 1.1).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.

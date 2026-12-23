@@ -17,7 +17,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_interface](Done/network_interface/network_interface.md) | Done | 2026-12-04 | 2026-12-05 | FreeRTOS+TCP V4.4.2; 13 driver defects fixed |
 | [dump_cable_stall](Done/dump_cable_stall/dump_cable_stall.md) | Done | 2026-12-05 | 2026-12-05 | No 60 s TCP stall after a cable pull during a log dump; dumps 8–68 × faster |
 | [adc_sdram_storage](Done/adc_sdram_storage/adc_sdram_storage.md) | Done | 2026-12-02 | 2026-12-17 | Every ADC reading kept for 4.0 s in SDRAM; 0 drops; regulation unchanged |
-| [udp_streaming](udp_streaming/udp_streaming.md) | Active | 2026-12-02 | — | — |
+| [udp_streaming](Done/udp_streaming/udp_streaming.md) | Closed | 2026-12-02 | 2026-12-23 | 16 channels (ADC + loop values) streamed at 48 kHz on UDP 2012 with 0 loss; the control loop is not disturbed |
 | [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Closed | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
 | [machine_task](Done/machine_task/machine_task.md) | Closed | 2026-12-03 | 2026-12-17 (MB4 with supply open) | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
@@ -197,8 +197,14 @@ One line for each spec, then a short record. Read the spec itself for the detail
   - Other ports send data at once after the cable comes back; the dumps are 8–68 × faster with the same bytes.
 - **Follow-ups:** datastream reply batching; the 15 s link check; `logger_buff` is never written (the dumps send zeros).
 
-### udp_streaming — Active
-- **Brief:** continuous data streaming over UDP with the datastream library. S0 is done. Revised 2026-12-20 for the SDRAM ADC store (decisions D0–D11 by the user): UDP port 2012, 1 subscriber, the stream task reads the SDRAM ring (HSEM 2 wake), raw I32 ADC at 48 kHz, PICK or MEAN decimation, priority 5 with a reserve of 16 network buffers. Regulation source after regulation_store; the DSHub receiver is a separate spec. S1 done 2026-12-20: library v0.4.0.0, simplified (D11) to 788 lines (host test 355 checks, ESP32 and CM4 compile with 0 warnings, 0 loss at 48 kHz × 8 ch over a socket on the PC). S2 done 2026-12-20 on the rig: 600 s at 8 ch × 48 kHz with 0 loss; the stream equals the SDRAM ring bit for bit; a freeze gives exactly one gap. S3/S4 tests 2026-12-20/22 pass except A5, which the user stopped (the ADC store changes to one store). Open: F-S2 (ANA I2C errors under a flood with the stream), modulator underruns and stream loss during A5. S2b done 2026-12-22 on master 88e4c86: one 16-channel source from the 64 B rows, 0 loss in 600 s, equal to the ring. T16: no PWM period lost (false underruns, M11), but the CM4 SDRAM reads delayed the ADC interrupt by up to about 1.3 µs. Fix: the stream reads the newest block from the AXI ping-pong; after it 0 false underruns and the ADC interrupt only 0.15 µs later. F-S2 fixed with stream priority 1 (I2C errors under a flood +33 → 0). Merge check 2026-12-22 passed except ST5 (gaps); D15 then D16 (2026-12-23): a live ring of 8 blocks in AXI SRAM. Flood gaps 12 % → 0; T4 bit-exact; A2, A4 and A5 equal to master. Library committed in the submodule (42e4912). Open: O7 decision, the commit.
+### udp_streaming — Closed 2026-12-23
+- **Brief:** a data stream in the datastream library (v0.4.0.0, protocol v1, UDP 2012, one subscriber with a lease, PICK or MEAN decimation). The SCE source sends each row of the ADC store: 8 ADC counts, 7 loop values and the flags, at 48 kHz. The stream reads the live ring of 8 blocks in AXI SRAM (D16).
+- **Benefits:**
+  - Every ADC reading and every loop value can be seen live on a host (before: about 1 600 register reads/s, 1 iteration in 252). 16 channels for 600 s: 0 lost packets; the stream equals the SDRAM ring bit for bit.
+  - The control loop is not disturbed: ADC interrupt 872.0 against 871.6 cycles on master, 0 underruns, regulation 1.00000 V ± 0.4 mV with the stream and a flood.
+  - Gaps under a UDP flood 12 % → 0 (live ring of 8 blocks); ANA I2C errors under a flood +33 → about 0 (stream priority 1).
+  - Found and recorded: false modulator underruns (M11), the slow SDRAM read path, and a client and a test dashboard for all specs.
+- **Open:** O7, ANA I2C errors +0 to +4 under heavy load (mostly also on master, misc M5/M6); REGRESSION A6 (no source on ADC7); the DSHub receiver (planned in the DSHub repository).
 
 ### register_parameter_duplicates — Done 2026-12-13
 - **Brief:** remove the registers that copied a parameter (14 found). Removed 13 (interlock limits and mask, gains, filter divider, 4 unused); `V_PS_SETPOINT` stays the live setpoint and is copied at each Load.

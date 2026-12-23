@@ -27,7 +27,7 @@ Scripts: `test_scripts/tcpsrv_test.py`, `test_scripts/tcptest.py`, `test_scripts
 | N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
 
 ## Stream (datastream stream on UDP 2012, `adc_stream.c`; also for changes to the ADC store or the network)
-Scripts: `scripts/ds_stream.py` (the library client `tools/test_stream.py`), `specs/udp_streaming/t4_match.py`, `specs/udp_streaming/fs2_flood.sh`. Spec: `specs/udp_streaming/udp_streaming.md`.
+Scripts: `scripts/ds_stream.py` (the library client `tools/test_stream.py`), `test_scripts/t4_match.py`, `test_scripts/fs2_flood.sh`. Spec: `specs/Done/udp_streaming/udp_streaming.md`.
 
 | # | Check | Pass |
 |---|---|---|

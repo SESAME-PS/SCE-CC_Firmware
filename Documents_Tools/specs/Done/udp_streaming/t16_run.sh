@@ -10,9 +10,9 @@
 # Environment: T16_ELF = the CM7 ELF of the experiment build (default: CM7/Release_Combined).
 cd "$(dirname "$0")" || exit 1
 S=${1:-120}
-ELF=${T16_ELF:-../../../CM7/Release_Combined/SCE-CC_Firmware_CM7.elf}
-T=../../../CM4/Middlewares/Third_Party/datastream/tools/test_stream.py
-R=../../scripts/dsreg.py
+ELF=${T16_ELF:-../../../../CM7/Release_Combined/SCE-CC_Firmware_CM7.elf}
+T=../../../../CM4/Middlewares/Third_Party/datastream/tools/test_stream.py
+R=../../../scripts/dsreg.py
 L=logs/t16_$(date +%F_%H%M).log
 say() { echo "$*" | tee -a "$L"; }
 snap() { say "$1 t16 $(python3 t16_read.py "$ELF")"; say "$1 regs $(python3 $R r:42 r:66 r:1 r:3 r:8 | tr '\n' ' ')"; }
@@ -39,7 +39,7 @@ r=list(csv.reader(open('${TMPDIR:-/tmp}/t16_loop.csv')))[1:]
 print(' '.join('%.5f'%s.mean(float(x[c]) for x in r) for c in (1,2,3)))")"
 say "loop values: registers V_DC_LINK V_PS_MEAS PWM_DUTY $(python3 $R rf:32 rf:30 rf:37 | awk '{print $NF}' | tr '\n' ' ')"
 
-snap "d-before"; python3 ../../test_scripts/netstress.py "$S" 100000 2>&1 | tail -2 | tee -a "$L"; snap "d-after"
+snap "d-before"; python3 ../../../test_scripts/netstress.py "$S" 100000 2>&1 | tail -2 | tee -a "$L"; snap "d-after"
 
 say "## case e: M = 4 (live)"
 python3 $R ctl wp:75=4 p:75 | tee -a "$L"; sleep 2

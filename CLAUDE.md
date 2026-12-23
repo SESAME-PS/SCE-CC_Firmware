@@ -54,6 +54,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 3. Confirm each finding with a test before the fix. Run the same test after the fix. Record both results in the spec.
 4. Keep the scripts and `logs/` in the spec folder. Update the spec tracker.
    **Shared scripts:** use the tools in `Documents_Tools/scripts/` and the tests in `Documents_Tools/test_scripts/` first. Do not write a new script for a job that one of them does. If a spec needs more, improve the shared script there, keep its old use working, and update its `README.md`. Put only scripts for one spec in the spec folder. Run the shared tests from the spec folder, so that the records go into its `logs/` (user rule, 2026-12-17).
+   **Scripts from a Done spec:** never run a script from a `specs/Done/` folder, because it writes its records there. To use one, move it with `git mv` into `Documents_Tools/test_scripts/`, make it write its records into `logs/` of the current folder, update `REGRESSION.md` and the `README.md`, and run it from there. The other Done scripts stay as the record of their logs (user rule, 2026-12-23).
    **Test dashboard:** during rig tests, run `Documents_Tools/scripts/testdash.py` and write each step into `logs/dash_status.txt`. Put `[rig]` in the step line only while you hold the rig (user rule, 2026-12-23).
 5. Ask the user before your commit. Make one commit for the finished spec, on your branch (O2).
 6. **Do not merge into master. Do not push.** Only the orchestrator merges and pushes (O4).

@@ -11,7 +11,7 @@ Steps:
      T11 (D16, live ring): the stream continues while the store is frozen: no
      gap at all, and rows arrive during the freeze. (Before D16: exactly one gap.)
 
-Usage: t4_match.py [RUN_SECONDS]   (run it from this folder; the log goes to logs/)
+Usage: t4_match.py [RUN_SECONDS]   (run it from the spec folder; the log and the dump go to logs/ there)
 Environment: DS_BOARD_IP (10.1.22.208), STM32_PROG, DS_CONSOLE (for con.py).
 """
 import datetime
@@ -24,7 +24,7 @@ import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
+ROOT = os.path.abspath(os.path.join(HERE, "../.."))
 sys.path.insert(0, os.path.join(ROOT, "CM4/Middlewares/Third_Party/datastream/tools"))
 import test_stream as ts  # noqa: E402
 
@@ -33,7 +33,8 @@ RING_BASE, SLOTS, SLOT, READINGS = 0xC0080000, 480, 16384, 250   # adc_store.h (
 ROW = 64                                                          # 8 ADC counts + 8 loop words = one frame
 BLOCK_MAGIC = 0x32434441                                          # "ADC2"
 SLOT_HDR = struct.Struct("<IIQfII36s")                            # magic, sequence, first_sample, rate, config, dropped
-LOG = os.path.join(HERE, "logs", "t4_t11_%s.log" % datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S"))
+os.makedirs("logs", exist_ok=True)
+LOG = os.path.join(os.getcwd(), "logs", "t4_t11_%s.log" % datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S"))
 out = open(LOG, "w")
 
 
@@ -104,7 +105,7 @@ def main():
     say("STATUS while frozen:", q.status())
 
     # The ring over SWD while the store is frozen.
-    dump = os.path.join(HERE, "logs", "ring_dump.bin")
+    dump = os.path.join(os.getcwd(), "logs", "ring_dump.bin")
     t0 = time.monotonic()
     r = subprocess.run([prog_cli(), "-c", "port=SWD", "mode=HOTPLUG", "ap=0", "-u", hex(RING_BASE),
                         hex(SLOTS * SLOT), dump], capture_output=True, text=True, timeout=600)
