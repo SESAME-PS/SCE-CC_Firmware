@@ -39,6 +39,8 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 | [regulation_store](Done/regulation_store/regulation_store.md) | Closed | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
+| [rtc_enable](rtc_enable/rtc_enable.md) | Draft | 2026-12-23 | — | — |
+| [rtc_timestamps](rtc_timestamps/rtc_timestamps.md) | Draft | 2026-12-23 | — | — |
 
 ## Finished specs
 
@@ -226,6 +228,8 @@ One line for each spec, then a short record. Read the spec itself for the detail
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Draft specs
+- **rtc_enable:** start the RTC of the STM32H747 (LSE if the board has it), keep the time through resets and updates, set and read it in UTC.
+- **rtc_timestamps:** use the RTC time in the crash records, the SD card, the logs, the event records and the ADC store. Starts after rtc_enable.
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M11 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
