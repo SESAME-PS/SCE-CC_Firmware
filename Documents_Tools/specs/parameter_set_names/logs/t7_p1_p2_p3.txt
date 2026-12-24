@@ -1,0 +1,42 @@
+Thu Dec 24 11:30:31 PM +03 2026
+OK
+OK
+8.500000e+00
+OK
+OK
+2
+OK
+OK
+7
+8.500000e+00
+OK
+OK
+2
+8.750000e+00
+OK
+OK
+7
+8.500000e+00
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     1234567890123456789012345678901
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+# p2 2026-12-24 23:30:56 ip 10.1.22.208; WAVEFORM_AMPLITUDE = register 94
+PASS  par 12 = NaN refused               reply -10; value 8.5 (was 8.5)
+PASS  reg 94 = inf refused               reply -10; value 0.0 (was 0.0)
+PASS  write RO FIRMWARE_VERSION          reply -5; 1036831949 -> 1036831949
+PASS  write RO INTERLOCKS                reply -5; 0 -> 0
+PASS  write RO ANA_I2C_STATUS            reply -5; 1 -> 1
+PASS  write RO ANA_GPIO_APPLIED          reply -5; 4294967295 -> 4294967295
+PASS  write RO FW_UPDATE_STATE           reply -5; 4 -> 4
+PASS  write RO FW_LAST_RESULT            reply -5; 4 -> 4
+PASS  reg 94 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)
+--- 10.1.22.208 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 5060ms
+rtt min/avg/max/mdev = 0.315/0.498/0.662/0.082 ms

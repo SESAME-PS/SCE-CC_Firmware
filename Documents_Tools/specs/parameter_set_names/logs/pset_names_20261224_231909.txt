@@ -1,0 +1,16 @@
+## cut:3:rename
+PASS  rename, reset at 1 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 4 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 8 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 12 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 16 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 20 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 23 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 26 ms: the old set, name 'Low ripple test'
+PASS  rename, reset at 28 ms: the new set, name 'Cut 8 at 28 ms'
+PASS  rename, reset at 30 ms: the new set, name 'Cut 9 at 30 ms'
+PASS  rename, reset at 32 ms: the new set, name 'Cut 10 at 32 ms'
+PASS  rename, reset at 40 ms: the new set, name 'Cut 11 at 40 ms'
+results: {'old': 8, 'new': 4} | cut armed 0 ms, last save/load 0 ms
+PASS  the reset times cover the write (old and new sets seen)
+0 checks failed

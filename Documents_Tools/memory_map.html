@@ -267,7 +267,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="342" y="492">.data · ETH descriptors · .bss · main stack (1.5 KB)</text>
       <text class="t-s" x="342" y="507">.bss holds the 200 KB FreeRTOS heap (tasks,</text>
       <text class="t-s" x="342" y="521">sockets, packet buffers): <tspan class="t-fr">≈145 KB free</tspan></text>
-      <text class="t-fr" x="342" y="541">35 KB free between .bss and the main stack</text>
+      <text class="t-fr" x="342" y="541">34 KB free between .bss and the main stack</text>
       <rect class="box b-dma" x="330" y="564" width="300" height="56"/>
       <text class="t" x="342" y="584"><tspan font-weight="600">SPI2</tspan> → AD7606C (8 ch, 18-bit)</text>
       <text class="t-s" x="342" y="600">one 8-word read per conversion, 48 kHz</text>
@@ -400,7 +400,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td>SHARED</td><td class="addr">0x2405_F000</td><td class="size">4 KB</td><td class="free">3.5 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (480 B): setpoints, gains, ADC config, measured values; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
       <tr><td>ADC store</td><td class="addr">0x2406_0000</td><td class="size">128 KB</td><td class="free">2.5 KB</td><td><span class="tag shared">shared</span></td><td>live ring of 8 blocks, 41.7 ms (64 B header + 250 rows of 64 B: 8 ADC counts, 8 words of loop values) + control area (40 B). The data stream reads it; the CM4 live readers use the newest 500 rows (spec udp_streaming, D16)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
       <tr class="group"><td colspan="7">D2 / D3 SRAM</td></tr>
-      <tr><td>CM4 RAM (SRAM1–3)</td><td class="addr">0x3000_0000</td><td class="size">288 KB</td><td class="free">34.9 KB</td><td><span class="tag cm4">CM4</span></td><td>.data (1 196 B), Ethernet DMA descriptors (576 B), .bss (249.8 KB, incl. the 200 KB FreeRTOS heap and 11.6 KB of the data stream: its 8 KB read buffer, the packet and reply buffers that holds the network packet buffers; ≈145 KB of the heap free at run time), main stack 1.5 KB at the top (0x3004_7A00–0x3004_7FFF)</td><td>CM4, SDMMC2, Ethernet DMA</td></tr>
+      <tr><td>CM4 RAM (SRAM1–3)</td><td class="addr">0x3000_0000</td><td class="size">288 KB</td><td class="free">34.0 KB</td><td><span class="tag cm4">CM4</span></td><td>.data (1 196 B), Ethernet DMA descriptors (576 B), .bss (250.7 KB, incl. the 200 KB FreeRTOS heap and 11.6 KB of the data stream: its 8 KB read buffer, the packet and reply buffers that holds the network packet buffers; ≈145 KB of the heap free at run time), main stack 1.5 KB at the top (0x3004_7A00–0x3004_7FFF)</td><td>CM4, SDMMC2, Ethernet DMA</td></tr>
       <tr><td>SRAM4 (D3)</td><td class="addr">0x3800_0000</td><td class="size">64 KB</td><td class="free">62.75 KB</td><td><span class="tag shared">shared</span></td><td><code>.crash_record</code> (NOLOAD, 1.25 KB, <code>crash_record.h</code>): the crash record slot of CM4 (0x3800_0000) and of CM7 (0x3800_0080), 128 B each, and the fault stack of CM4 (0x3800_0100–0x3800_02FF) and of CM7 (0x3800_0300–0x3800_04FF), 512 B each. A reset does not clear it. Same address on both cores, ASSERTed; the CM7 MPU leaves it in the default map. Rest not used</td><td>each core writes its own slot and stack in its fault path; CM4 reads both at boot</td></tr>
       <tr class="group"><td colspan="7">External SDRAM (FMC, 16-bit at 120 MHz, 8 MB)</td></tr>
       <tr><td>CM4 SDRAM</td><td class="addr">0xC000_0000</td><td class="size">512 KB</td><td class="free">512 KB</td><td><span class="tag cm4">CM4</span></td><td><code>.sdram</code>: sdram_time_register (4 B)</td><td>CM4</td></tr>
@@ -413,7 +413,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td>Free</td><td class="addr">0x30_2000</td><td class="size">56 KB</td><td class="free">56 KB</td><td><span class="tag free">free</span></td><td>—</td><td>—</td></tr>
       <tr><td>Crash log</td><td class="addr">0x31_0000</td><td class="size">8 KB</td><td class="free">0 (ring)</td><td><span class="tag cm4">CM4</span></td><td>2 sectors of 4 KB used as a ring of 128 B crash records (sequence number, CRC): the newest 32 to 64 records (<code>crash_record.h</code>). Written only at boot, from the SRAM4 records</td><td>CM4 flash-store task only</td></tr>
       <tr><td>Free</td><td class="addr">0x31_2000</td><td class="size">≈ 11 MB</td><td class="free">≈ 11 MB</td><td><span class="tag free">free</span></td><td>old Arduino partitions, unused by this firmware</td><td>—</td></tr>
-      <tr><td>Parameter store</td><td class="addr">0xE0_0000</td><td class="size">1 MB</td><td class="free">≈ 950 KB</td><td><span class="tag cm4">CM4</span></td><td>system record pair (active set, board name) + 8 parameter-set pairs, each an A/B pair of 4 KB sectors (72 KB used)</td><td>CM4 flash-store task only</td></tr>
+      <tr><td>Parameter store</td><td class="addr">0xE0_0000</td><td class="size">1 MB</td><td class="free">≈ 950 KB</td><td><span class="tag cm4">CM4</span></td><td>system record pair (active set, board name) + 8 parameter-set pairs (parameters and the set name), each an A/B pair of 4 KB sectors (72 KB used)</td><td>CM4 flash-store task only</td></tr>
       <tr><td>Free</td><td class="addr">0xF0_0000</td><td class="size">1 MB</td><td class="free">1 MB</td><td><span class="tag free">free</span></td><td>includes the self-test sectors at the end of the store region</td><td>—</td></tr>
     </tbody>
   </table>
@@ -471,7 +471,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t" x="220.8" y="238" text-anchor="middle">Used under the highest load: 85 688 B (42 %) · calculated</text>
 </svg>
     </div>
-    <figcaption>Heap use with build 9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build) (2026-12-24). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 7 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 112 B (116.3 KB) free.</figcaption>
+    <figcaption>Heap use with build 9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build; Flash store on the parameter_set_names build) (2026-12-24). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 7 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 112 B (116.3 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -539,11 +539,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="203">27 %</text>
 <text class="t" x="20" y="227">[A] Flash store</text>
 <rect class="box b-free" x="190" y="215" width="151.6" height="16" />
-<rect class="box b-cm4" x="190" y="215" width="58.4" height="16" />
+<rect class="box b-cm4" x="190" y="215" width="108.2" height="16" />
 <line class="lim" x1="303.7" y1="213" x2="303.7" y2="233" />
 <text class="t-m" x="347.6" y="227">192</text>
-<text class="t-m" x="740" y="227">118 → 118</text>
-<text class="t-fr" x="900" y="227">61 %</text>
+<text class="t-m" x="740" y="227">117 → 55</text>
+<text class="t-fr" x="900" y="227">29 %</text>
 <text class="t" x="20" y="251">[A] TCP DEBUG CLI</text>
 <rect class="box b-free" x="190" y="239" width="101.1" height="16" />
 <rect class="box b-cm4" x="190" y="239" width="73.4" height="16" />

@@ -1,0 +1,4 @@
+FAIL  layout change after 1 saves: newest set lost at 50 of 51 cut points
+PASS  layout change after 2 saves: newest set lost at 0 of 51 cut points
+FAIL  layout change after 3 saves: newest set lost at 50 of 51 cut points
+2 checks failed

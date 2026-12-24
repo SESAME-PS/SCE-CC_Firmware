@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `f66c3b7` · **Date:** 2026-12-24
+**Firmware release:** master `f66c3b7` · **Date:** 2026-12-25
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -152,6 +152,8 @@ The firmware reports conditions that need the attention of the operator:
 ## 4. Configuration, Parameters and Clock
 
 - **8 parameter sets** in the external QSPI flash. The operator selects, saves and loads a set with one command.
+- **A name for each set.** The operator gives a stored set a name of up to 31 characters, for example "Low ripple test". The console commands `PARS:LIST` and `PARS:NAME` show and change the names on USB and TCP. The set and its name are written together, so a reset during the write never mixes them.
+- **Sets stay through firmware changes.** A set that has fewer parameters than the firmware still loads, and the new parameters get their defaults.
 - **Power-loss safe.** Each set has two copies (A/B). A power loss during a save never destroys a set.
 - If a stored set is damaged, the firmware uses the good copy and sets a warning.
 - No writes to the internal code flash, so a save never stops the code.

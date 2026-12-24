@@ -1,0 +1,9 @@
+pair 0 (system): scan result 0, end 0x00E02000, not-FF bytes 136, CRC 0x119E0D8F
+pair 1 (set 1): scan result 0, end 0x00E04000, not-FF bytes 1078, CRC 0xAEA953DE
+pair 2 (set 2): scan result 0, end 0x00E06000, not-FF bytes 0, CRC 0xB4293435
+pair 3 (set 3): scan result 0, end 0x00E08000, not-FF bytes 0, CRC 0xB4293435
+pair 4 (set 4): scan result 0, end 0x00E0A000, not-FF bytes 0, CRC 0xB4293435
+pair 5 (set 5): scan result 0, end 0x00E0C000, not-FF bytes 0, CRC 0xB4293435
+pair 6 (set 6): scan result 0, end 0x00E0E000, not-FF bytes 0, CRC 0xB4293435
+pair 7 (set 7): scan result 0, end 0x00E10000, not-FF bytes 539, CRC 0x7747D2A2
+pair 8 (set 8): scan result 0, end 0x00E12000, not-FF bytes 1078, CRC 0x113886C5

@@ -1,0 +1,55 @@
+Fri Dec 25 12:02:43 AM +03 2026
+## names:3
+PASS  not in control: 'Not in Control'
+PASS  32 characters: 'Error: a name has at most 31 printable ASCII characters. Nothing is written.'
+PASS  no quotes: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  one quote: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  no text: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  set 0: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  set 9: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  31 characters: 'Set 3: name stored'
+PASS  empty text removes the name: 'Set 3: name stored'
+PASS  short name: 'Set 3: name stored'
+PASS  the same name again: 'Set 3: the name is the same, nothing is written'
+PASS  old name back: 'Set 3: name stored'
+## empty:4
+PASS  empty set 4: 'Set 4: Error: the set is empty, save it first'
+0 checks failed
+OK
+
+Set 3: name stored
+
+## cut:3:rename
+PASS  rename, reset at 1 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 4 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 8 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 12 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 16 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 20 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 23 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 26 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 28 ms: the old set, name 'Before the cut'
+PASS  rename, reset at 30 ms: the new set, name 'Cut 9 at 30 ms'
+PASS  rename, reset at 32 ms: the new set, name 'Cut 10 at 32 ms'
+PASS  rename, reset at 40 ms: the new set, name 'Cut 11 at 40 ms'
+results: {'old': 9, 'new': 3} | cut armed 0 ms, last save/load 0 ms
+PASS  the reset times cover the write (old and new sets seen)
+0 checks failed
+## cut:3:save
+PASS  save, reset at 1 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 4 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 8 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 12 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 16 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 20 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 23 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 26 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 28 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 30 ms: the new set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 32 ms: the new set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 40 ms: the new set, name 'Cut 11 at 40 ms'
+results: {'old': 9, 'new': 3} | cut armed 0 ms, last save/load 0 ms
+PASS  the reset times cover the write (old and new sets seen)
+0 checks failed
+set 3: ('Cut 11 at 40 ms', 33, 0, 'values == set 8 record:', False)
+cut armed 0 ms, last save/load 0 ms

@@ -23,7 +23,8 @@ Automatic steps:
   T3a  USB console: each command with good and bad arguments, and the info page
   T3b  TCP CLI 2008: the same commands
   T3c  debug log 2020 (connect) and log dump 2011 (dumps 1-4)
-  T3d  parameter Save and Load (system commands 9 and 8) over datastream
+  T3d  parameter Save and Load (system commands 9 and 8) over datastream.
+       CAUTION: it saves into the set of PARAMS_SET. Select a free set first.
   T3e  ADC calibration: system commands 10 and 11 (refused if the conditions are not met)
   T3g  firmware download on 2025: a bad image (wrong magic), then a good image. No apply.
   T3h  ADC:STORE FREEZE / REARM and SDRAM:TEST on the USB console
@@ -296,6 +297,7 @@ def console_lines():
     ds.close()
     return [
         "help", "task-stats", "sys-stats", "ip-config", "net-stats", "NET:STAT",
+        "PARS:LIST", 'PARS:NAME 9 "x"', 'PARS:NAME 1 "' + "x" * 32 + '"',
         "STATE:GENERAL", "STATE:GENERAL:S", "FW:STATUS", "ADC:STORE",
         "ADC:R 1", "ADC:R 8", "ADC:R 0", "ADC:R 99",
         "REG:R 0 i", f"REG:R {reg} f", "REG:R 9999 i", "REG:R 1",

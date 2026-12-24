@@ -1,0 +1,44 @@
+00:01:17 stored N5: 21 tasks; below 25 %: none
+# t7_stack.csv
+task              size     S0    T3d     T1    T2a    T3a    T3b    T3c   NAME    T3h     N5   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    361    154    154    154    154    154    154     154   230  40.1  T3a
+[A] TCP CLI        352    259    259    259    259    259    136    136    136    136    136     136   216  38.6  T3b
+[A] USB CLI        320    242    128    116    116    116    116    116    116    116     85      85   235  26.6  N5
+[DS] Stream        320    257    257    257    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     99     84     84     84     84     81     76     76     76     57      57   167  25.4  N5
+[A] Log Dump       224    123    123    123    123    123    123     73     73     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107    104     55     55     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161    161    161    161     161    31  83.9  S0
+[A] Flash store    192    117     64     64     64     64     64     64     55     55     55      55   137  28.6  NAME
+[DS] TCP           192    105    105     71     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160    104    104    104    104    104    104    104    104    104     95      95    65  59.4  N5
+[A] FW Update      128     51     51     51     51     51     51     51     51     51     45      45    83  35.2  N5
+EMAC-task          128     59     59     59     59     59     59     59     59     59     57      57    71  44.5  N5
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     63     63     63     63     63     63     57     57     57     57      57    71  44.5  T3c
+Tmr Svc             96     56     56     56     56     56     56     56     56     56     47      47    49  49.0  N5
+IDLE                64     51     51     51     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65     65     65     65     59      59   -59     ?  N5
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140376
+--- Minimum Free Heap: 			123792
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	39
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 5256519, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 9690721, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		620 of 1536
+--- Time since startup [s]: 		2126.3716
+
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+

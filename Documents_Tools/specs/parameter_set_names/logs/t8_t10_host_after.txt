@@ -1,0 +1,29 @@
+PASS  layout change after 1 saves: newest set lost at 0 of 51 cut points
+PASS  layout change after 2 saves: newest set lost at 0 of 51 cut points
+PASS  layout change after 3 saves: newest set lost at 0 of 51 cut points
+PASS  a shorter set loads; the new parameters keep the defaults
+PASS  a longer set is not ours
+PASS  another layout version is not ours
+PASS  a fixed layout does not take a shorter record
+PASS  an old set has no name
+PASS  no name: the name block stays erased
+PASS  save with a name of 31 characters
+PASS  name and values read back
+PASS  same values and name: nothing written
+PASS  32 characters: refused
+PASS  the set did not change
+PASS  rename
+PASS  new name, same values
+PASS  a rename keeps the save time
+PASS  same name again: nothing written
+PASS  an empty name removes the name
+PASS  rename of a shorter set: the earlier firmware still reads it
+PASS  rename of an empty set: refused
+PASS  damaged name block: values valid, no name
+PASS  save with a name after 1 saves: 54 cut points, 54 old set with old name, 0 mixed or lost
+PASS  rename after 1 saves: 54 cut points, 54 old set with old name, 0 mixed or lost
+PASS  save with a name after 2 saves: 54 cut points, 54 old set with old name, 0 mixed or lost
+PASS  rename after 2 saves: 54 cut points, 54 old set with old name, 0 mixed or lost
+PASS  save with a name after 3 saves: 54 cut points, 54 old set with old name, 0 mixed or lost
+PASS  rename after 3 saves: 54 cut points, 54 old set with old name, 0 mixed or lost
+0 checks failed

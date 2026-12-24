@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build)"
+BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build; Flash store on the parameter_set_names build)"
 DATE = "2026-12-24"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
@@ -54,7 +54,7 @@ TASKS = [
     ("[DS] Stream",       "net",   320, 257, 119, "m"),   # udp_streaming
     ("[A] SDCard Logger", "app",   608, 168, 168, "c"),   # rtc_timestamps F4: 576 -> 608; boot 168 measured (stackrun.py, USB console, 2026-12-24), N5 calculated (no SD card: the load does not change it)
     ("[A] USB CLI",       "app",   320, 122,  85, "m"),
-    ("[A] Flash store",   "app",   192, 118, 118, "m"),
+    ("[A] Flash store",   "app",   192, 117,  55, "m"),   # parameter_set_names: Save and rename; stackrun.py and N5, 2026-12-24
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
     ("[A] TCP CLI",       "app",   352, 259, 129, "m"),   # interlock_print: STATE:GENERAL:S; stackrun.py and N5, 2026-12-24
     ("[A] FW Update",     "app",   128,  51,  45, "m"),

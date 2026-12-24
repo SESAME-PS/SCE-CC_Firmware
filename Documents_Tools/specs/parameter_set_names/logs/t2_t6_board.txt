@@ -1,0 +1,75 @@
+Thu Dec 24 11:18:45 PM +03 2026
+set 3: ('', 5, 0, 'values == set 8 record:', True)
+cut armed 0 ms, last save/load 29 ms
+CONTROL
+OK
+PARS:NAME 3 "Low ripple test"
+Set 3: name stored
+PARS:LIST
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     Low ripple test  [selected]
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]
+
+PARAMS_STORE_STATUS and PARAMS_SAVE_TIME after the rename:
+r:62 (1, 62, 2)
+r:83 (1, 83, 1798099690)
+set 3: ('Low ripple test', 6, 0, 'values == set 8 record:', True)
+cut armed 0 ms, last save/load 29 ms
+--- reboot (command 255)
+ctl (5, 0, 0)
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/parameter-set-names-a9c335/Documents_Tools/specs/parameter_set_names/../../scripts/dsreg.py", line 85, in <module>
+    main(sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/parameter-set-names-a9c335/Documents_Tools/specs/parameter_set_names/../../scripts/dsreg.py", line 63, in main
+    print(arg, tx(0, int(arg[4:], 0), 0))
+               ~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/parameter-set-names-a9c335/Documents_Tools/specs/parameter_set_names/../../scripts/dsreg.py", line 60, in tx
+    return struct.unpack('<hHI', s.recv(8))
+                                 ~~~~~~^^^
+TimeoutError: timed out
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     Low ripple test
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+
+set 3: ('Low ripple test', 6, 0, 'values == set 8 record:', True)
+cut armed 0 ms, last save/load 0 ms
+r:62 (1, 62, 4)
+r:63 (1, 63, 7)
+r:83 (1, 83, 1798099690)
+--- load set 3 (command 8), compare the live parameters
+ctl (5, 0, 0)
+w:102=2 (2, 102, 2)
+sys:8 (0, 8, 0)
+r:62 (1, 62, 4)
+r:63 (1, 63, 2)
+live after load of set 3 == record: True
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     Low ripple test  [active]  [selected]
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)
+
+--- load set 8 again
+ctl (5, 0, 0)
+w:102=7 (2, 102, 7)
+sys:8 (0, 8, 0)
+r:62 (1, 62, 4)
+r:63 (1, 63, 7)
+r:102 (1, 102, 7)

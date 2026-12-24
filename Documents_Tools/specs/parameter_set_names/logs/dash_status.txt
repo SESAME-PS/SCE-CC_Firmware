@@ -1,0 +1,23 @@
+[rig] N0: read the start record on master
+N0 done, wait for the user (no rig access)
+[rig] flash the test build
+[rig][nopoll] raw dump of all sets
+[rig] T1 T5 T6: names of set 3
+[rig] T2 T6: rename over USB, reboot, load
+[rig][nopoll] T3: reset during rename
+[rig][nopoll] T3: reset during save
+[rig] T9: flash master (rollback)
+[rig] T9/T4: flash the normal new build
+[rig][nopoll] T7: worst-case stack run
+[rig][nopoll] T7: P1-P3
+[rig] flash the corrected build
+[rig][nopoll] T7: worst-case stack run, corrected build
+[rig][nopoll] T7: P1-P3, corrected build
+[rig][nopoll] T7: N5, 30 minutes (start 23:31)
+[rig] N5 finished
+[rig][nopoll] T3, T5 with the corrected test build
+wait for the user: J-Link terms window (no rig access)
+[rig][nopoll] T3, T5 with the corrected test build
+[rig] restore: erase set 3, compare, master
+wait for the power cycle by the user (no rig access)
+rig released, master 71b86c7a on the board

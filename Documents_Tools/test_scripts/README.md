@@ -14,6 +14,8 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `udpburst.py` | N | UDP request bursts on port 2011 |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
 | `pset.py save\|load [SET]` | P1, P3 | Parameter Save and Load with an empty set (default 7) |
+| `pset_names.py STEP ...` | P4 | Names of the parameter sets: `list`, `names:SET`, `empty:SET`; with a test build also `dump`, `compare` (raw copies) and `cut:SET:rename\|save` (reset during a write) (records in `logs/`) |
+| `ab_host_test.sh [before [COMMIT]]` | P5 | Host test of `ab_record.c` with a simulated flash and a power cut at each step (no rig); `before` tests an earlier version |
 | `cm7tick.sh [SECONDS]` | B6 | CM7/CM4 HAL tick ratio over SWD, no halt (ratio 1.000 ± 0.001); `PROBE=jlink` for the J-Link |
 | `t4_match.py [RUN_SECONDS]` | ST4 | The stream against the SDRAM ring, bit for bit, with a freeze and a rearm (records and the dump in `logs/`) |
 | `fs2_flood.sh` | ST5 | ANA I2C errors and the stream under a UDP flood (`netstress.py`); log in `logs/` |

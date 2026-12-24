@@ -1,0 +1,51 @@
+Fri Dec 25 12:05:19 AM +03 2026
+ctl (5, 0, 0)
+r:63 (1, 63, 7)
+r:102 (1, 102, 7)
+OK
+erase set 3: 0
+## compare
+set 1: seq 2 layout 0x101F4 time 0 name '' crc 0xA1D98788
+set 2: empty
+set 3: empty
+set 4: empty
+set 5: empty
+set 6: empty
+set 7: seq 1 layout 0x101F4 time 0 name '' crc 0x5E11892F
+set 8: seq 4838 layout 0x101F4 time 1798099690 name '' crc 0xA1D98788
+PASS  set 1: the same values, name, time
+PASS  set 2: the same values, name, time
+PASS  set 3: the same values, name, time
+PASS  set 4: the same values, name, time
+PASS  set 5: the same values, name, time
+PASS  set 6: the same values, name, time
+PASS  set 7: the same values, name, time
+PASS  set 8: the same values, name, time
+0 checks failed
+OTHER pair 0 (system) 136, CRC 0xB899B230
+SAME  pair 1 (set 1) 1078, CRC 0xAEA953DE
+SAME  pair 2 (set 2) 0, CRC 0xB4293435
+SAME  pair 3 (set 3) 0, CRC 0xB4293435
+SAME  pair 4 (set 4) 0, CRC 0xB4293435
+SAME  pair 5 (set 5) 0, CRC 0xB4293435
+SAME  pair 6 (set 6) 0, CRC 0xB4293435
+SAME  pair 7 (set 7) 539, CRC 0x7747D2A2
+SAME  pair 8 (set 8) 1078, CRC 0x113886C5
+=== master 71b86c7a on the board, after the restore
+{"MACHINE_STATE": 0, "REGULATOR_STATE": 0, "INTERLOCKS": 0, "WARNINGS": 256, "PARAMS_STORE_STATUS": 4, "PARAMS_SET_ACTIVE": 7, "PARAMS_SETS_VALID": 193, "PARAMS_SET": 7, "PARAMS_SAVE_TIME": 1798099690, "FW_ACTIVE_BANK": 2, "FW_UPDATE_STATE": 4, "CRASH_COUNT": 4, "CRASH_CAUSE": 4, "RTC_TIME": 0, "RTC_STATUS": 3}
+125 live parameters (with the IP settings) == start record: True
+registers that differ: {}
+discovery reply == start record: True 'SCE2-CC'
+=== after the power cycle by the user, 2026-12-25 00:06:27
+5 packets transmitted, 5 received, 0% packet loss, time 830ms
+{"MACHINE_STATE": 0, "REGULATOR_STATE": 0, "INTERLOCKS": 0, "WARNINGS": 256, "PARAMS_STORE_STATUS": 4, "PARAMS_SET_ACTIVE": 7, "PARAMS_SETS_VALID": 193, "PARAMS_SET": 7, "PARAMS_SAVE_TIME": 1798099690, "FW_ACTIVE_BANK": 2, "FW_UPDATE_STATE": 4, "CRASH_COUNT": 4, "CRASH_CAUSE": 4, "RTC_TIME": 0, "RTC_STATUS": 3}
+125 live parameters == start record: True
+registers that differ: {}
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Time since startup [s]: 		10.9922
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+Command not recognised.  Enter 'help' to view a list of available commands.

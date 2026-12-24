@@ -17,6 +17,8 @@
 #define AB_MAGIC_COMMIT     0x54494D43u     /* "CMIT" in memory order */
 #define AB_FORMAT           1u
 #define AB_PAYLOAD_OFFSET   0x020u
+#define AB_MAGIC_TAG        0x47415453u     /* "STAG" in memory order */
+#define AB_TAG_OFFSET       0xFC0u
 #define AB_COMMIT_OFFSET    0xFF0u
 
 /* Start of a copy. */
@@ -42,11 +44,30 @@ typedef struct
     uint32_t crc_inv;       /* ~crc, so all-0 or all-1 bits never pass */
 } ab_commit_t;
 
+/* The tag area, written before the commit. */
+typedef struct
+{
+    uint32_t magic;                 /* AB_MAGIC_TAG */
+    char     text[AB_TAG_BYTES];    /* ends with a NUL; the rest is 0 */
+    uint32_t crc;                   /* CRC-32 of magic + text */
+    uint32_t crc_inv;               /* ~crc */
+    uint32_t reserved;              /* 0; fills the space before the commit */
+} ab_tag_t;
+
+_Static_assert(sizeof(ab_tag_t) == AB_COMMIT_OFFSET - AB_TAG_OFFSET, "the tag must fill the space before the commit");
+_Static_assert(AB_PAYLOAD_OFFSET + AB_MAX_PAYLOAD == AB_TAG_OFFSET, "the payload must end before the tag");
 _Static_assert(sizeof(ab_header_t) == AB_PAYLOAD_OFFSET, "header must fill the space before the payload");
 _Static_assert(sizeof(ab_commit_t) == MX25L_SECTOR_SIZE - AB_COMMIT_OFFSET, "commit must end the sector");
 _Static_assert((AB_COMMIT_OFFSET % MX25L_PAGE_SIZE) + sizeof(ab_commit_t) <= MX25L_PAGE_SIZE, "commit must be one page program");
 
-static uint8_t m_chunk[MX25L_PAGE_SIZE];   /* scratch for streamed reads */
+static uint8_t  m_chunk[MX25L_PAGE_SIZE];  /* scratch for streamed reads */
+/* Work records of a write. They are static to keep them off the small stack of the
+ * Flash store task. Only one task at a time uses this file (m_chunk has the same rule). */
+static ab_tag_t    m_tag;                  /* the tag */
+static char        m_old_tag[AB_TAG_BYTES]; /* the text in the newest copy */
+static ab_scan_t   m_scan;                 /* the state of the pair before the write */
+static ab_header_t m_head;                 /* the header of the new copy */
+static ab_commit_t m_commit;               /* the commit record of the new copy */
 
 /* ------------------------------------------------------------------------ */
 
@@ -98,10 +119,22 @@ static ab_result_t compare_flash(uint32_t addr, const void *data, uint32_t len)
     return AB_OK;
 }
 
+/* True if a record with this layout and length belongs to the pair: the same
+ * layout, or a shorter one of the same version if the pair permits it. */
+static bool layout_ours(const ab_pair_t *pair, uint32_t layout_id, uint32_t length)
+{
+    if (layout_id == pair->layout_id)
+    {
+        return true;
+    }
+    return pair->layout_grows && ((layout_id >> 16) == (pair->layout_id >> 16)) &&
+           ((layout_id & 0xFFFFu) == length) && (length < (pair->layout_id & 0xFFFFu));
+}
+
 /* Classify one copy. Integrity is checked before identity, so only an intact
  * record can be FOREIGN. */
 static ab_result_t scan_copy(const ab_pair_t *pair, uint32_t addr, ab_copy_state_t *state,
-                             uint32_t *sequence, uint32_t *length, uint32_t *write_time)
+                             uint32_t *sequence, uint32_t *length, uint32_t *layout_id, uint32_t *write_time)
 {
     ab_header_t h;
     ab_commit_t c;
@@ -145,7 +178,7 @@ static ab_result_t scan_copy(const ab_pair_t *pair, uint32_t addr, ab_copy_state
     }
 
     // Intact; ours only if kind, layout and index match.
-    if ((h.kind != pair->kind) || (h.layout_id != pair->layout_id) || (h.index != pair->index))
+    if ((h.kind != pair->kind) || !layout_ours(pair, h.layout_id, h.length) || (h.index != pair->index))
     {
         *state = AB_COPY_FOREIGN;
         return AB_OK;
@@ -154,6 +187,7 @@ static ab_result_t scan_copy(const ab_pair_t *pair, uint32_t addr, ab_copy_state
     *state    = AB_COPY_VALID;
     *sequence   = h.sequence;
     *length     = h.length;
+    *layout_id  = h.layout_id;
     *write_time = h.write_time;
     return AB_OK;
 }
@@ -166,7 +200,7 @@ ab_result_t ab_scan(const ab_pair_t *pair, ab_scan_t *scan)
     for (int32_t i = 0; i < 2; i++)
     {
         const ab_result_t r = scan_copy(pair, pair->addr[i], &scan->state[i], &scan->sequence[i], &scan->length[i],
-                                        &scan->write_time[i]);
+                                        &scan->layout_id[i], &scan->write_time[i]);
         if (r != AB_OK)
         {
             return r;
@@ -195,26 +229,48 @@ ab_result_t ab_read(const ab_pair_t *pair, const ab_scan_t *scan, int32_t copy, 
          ? AB_OK : AB_ERR_FLASH;
 }
 
-ab_result_t ab_write(const ab_pair_t *pair, const void *payload, uint32_t length)
+static uint32_t tag_crc(void)
 {
-    ab_scan_t scan;
-    ab_result_t r;
+    return ~crc_update(0xFFFFFFFFu, (const uint8_t *)&m_tag, offsetof(ab_tag_t, crc));
+}
 
-    if (length > AB_MAX_PAYLOAD)
+ab_result_t ab_read_tag(const ab_pair_t *pair, const ab_scan_t *scan, int32_t copy, char tag[AB_TAG_BYTES])
+{
+    tag[0] = '\0';
+    if ((copy != 0 && copy != 1) || (scan->state[copy] != AB_COPY_VALID))
     {
         return AB_ERR_ARG;
     }
-    if ((r = ab_scan(pair, &scan)) != AB_OK)
+    if (mx25l_read(pair->addr[copy] + AB_TAG_OFFSET, &m_tag, sizeof(m_tag)) != MX25L_OK)
+    {
+        return AB_ERR_FLASH;
+    }
+    // Erased (no tag, or written by firmware without tags) or damaged: "".
+    if ((m_tag.magic == AB_MAGIC_TAG) && (m_tag.crc_inv == ~m_tag.crc) && (m_tag.crc == tag_crc()))
+    {
+        memcpy(tag, m_tag.text, AB_TAG_BYTES);
+        tag[AB_TAG_BYTES - 1u] = '\0';
+    }
+    return AB_OK;
+}
+
+/* Write a new newest copy. `scan` is the present state of the pair. */
+static ab_result_t write_copy(const ab_pair_t *pair, const ab_scan_t *scan, const void *payload, uint32_t length,
+                              uint32_t layout_id, uint32_t write_time, const char *tag)
+{
+    const int32_t newest = scan->newest;
+    ab_result_t r;
+    m_old_tag[0] = '\0';
+
+    if ((newest != AB_NONE) && ((r = ab_read_tag(pair, scan, newest, m_old_tag)) != AB_OK))
     {
         return r;
     }
 
-    const int32_t newest = scan.newest;
-
-    // Skip only if the newest copy already holds the payload and the other
+    // Skip only if the newest copy already holds the payload and the tag, and the other
     // copy is a valid fallback; a damaged pair is always rewritten.
-    if ((newest != AB_NONE) && (scan.state[ab_other(newest)] == AB_COPY_VALID) &&
-        (scan.length[newest] == length) &&
+    if ((newest != AB_NONE) && (scan->state[ab_other(newest)] == AB_COPY_VALID) &&
+        (scan->length[newest] == length) && (scan->layout_id[newest] == layout_id) && (strcmp(m_old_tag, tag) == 0) &&
         (compare_flash(pair->addr[newest] + AB_PAYLOAD_OFFSET, payload, length) == AB_OK))
     {
         return AB_UNCHANGED;
@@ -224,23 +280,22 @@ ab_result_t ab_write(const ab_pair_t *pair, const void *payload, uint32_t length
     const int32_t  target = (newest == AB_NONE) ? 0 : ab_other(newest);
     const uint32_t addr   = pair->addr[target];
 
-    ab_header_t h = { 0 };
-    h.magic     = AB_MAGIC_HEADER;
-    h.format    = AB_FORMAT;
-    h.kind      = pair->kind;
-    h.layout_id = pair->layout_id;
-    h.sequence  = (newest == AB_NONE) ? 1u : scan.sequence[newest] + 1u;
-    h.length    = length;
-    h.index     = pair->index;
+    memset(&m_head, 0, sizeof(m_head));
+    m_head.magic     = AB_MAGIC_HEADER;
+    m_head.format    = AB_FORMAT;
+    m_head.kind      = pair->kind;
+    m_head.layout_id = layout_id;
+    m_head.sequence  = (newest == AB_NONE) ? 1u : scan->sequence[newest] + 1u;
+    m_head.length    = length;
+    m_head.index     = pair->index;
     // The write time (spec rtc_timestamps): the CRC covers it. Old copies have
     // 0 here (the field was reserved), so they read as "not known".
-    h.write_time = rtc_time_now_s();
+    m_head.write_time = write_time;
 
-    ab_commit_t c;
-    c.magic    = AB_MAGIC_COMMIT;
-    c.sequence = h.sequence;
-    c.crc      = ~crc_update(crc_update(0xFFFFFFFFu, (const uint8_t *)&h, sizeof(h)), (const uint8_t *)payload, length);
-    c.crc_inv  = ~c.crc;
+    m_commit.magic    = AB_MAGIC_COMMIT;
+    m_commit.sequence = m_head.sequence;
+    m_commit.crc      = ~crc_update(crc_update(0xFFFFFFFFu, (const uint8_t *)&m_head, sizeof(m_head)), (const uint8_t *)payload, length);
+    m_commit.crc_inv  = ~m_commit.crc;
 
     // 1. Erase and verify: a sector cut mid-erase may be only partly erased.
     if (mx25l_erase_sector(addr) != MX25L_OK)
@@ -253,23 +308,77 @@ ab_result_t ab_write(const ab_pair_t *pair, const void *payload, uint32_t length
     }
 
     // 2. Header and payload, verified.
-    if ((mx25l_program(addr, &h, sizeof(h)) != MX25L_OK) ||
+    if ((mx25l_program(addr, &m_head, sizeof(m_head)) != MX25L_OK) ||
         (mx25l_program(addr + AB_PAYLOAD_OFFSET, payload, length) != MX25L_OK))
     {
         return AB_ERR_FLASH;
     }
-    if (((r = compare_flash(addr, &h, sizeof(h))) != AB_OK) ||
+    if (((r = compare_flash(addr, &m_head, sizeof(m_head))) != AB_OK) ||
         ((r = compare_flash(addr + AB_PAYLOAD_OFFSET, payload, length)) != AB_OK))
     {
         return r;
     }
 
-    // 3. Commit last; until then this copy is TORN and the other one is used.
-    if (mx25l_program(addr + AB_COMMIT_OFFSET, &c, sizeof(c)) != MX25L_OK)
+    // 3. The tag, if there is one, verified.
+    if (tag[0] != '\0')
+    {
+        memset(&m_tag, 0, sizeof(m_tag));
+        m_tag.magic = AB_MAGIC_TAG;
+        strncpy(m_tag.text, tag, AB_TAG_BYTES - 1u);
+        m_tag.crc     = tag_crc();
+        m_tag.crc_inv = ~m_tag.crc;
+        if (mx25l_program(addr + AB_TAG_OFFSET, &m_tag, sizeof(m_tag)) != MX25L_OK)
+        {
+            return AB_ERR_FLASH;
+        }
+        if ((r = compare_flash(addr + AB_TAG_OFFSET, &m_tag, sizeof(m_tag))) != AB_OK)
+        {
+            return r;
+        }
+    }
+
+    // 4. Commit last; until then this copy is TORN and the other one is used.
+    if (mx25l_program(addr + AB_COMMIT_OFFSET, &m_commit, sizeof(m_commit)) != MX25L_OK)
     {
         return AB_ERR_FLASH;
     }
-    return compare_flash(addr + AB_COMMIT_OFFSET, &c, sizeof(c));
+    return compare_flash(addr + AB_COMMIT_OFFSET, &m_commit, sizeof(m_commit));
+}
+
+ab_result_t ab_write_tag(const ab_pair_t *pair, const void *payload, uint32_t length, const char *tag)
+{
+    if ((length > AB_MAX_PAYLOAD) || (strlen(tag) >= AB_TAG_BYTES))
+    {
+        return AB_ERR_ARG;
+    }
+    const ab_result_t r = ab_scan(pair, &m_scan);
+    return (r != AB_OK) ? r : write_copy(pair, &m_scan, payload, length, pair->layout_id, rtc_time_now_s(), tag);
+}
+
+ab_result_t ab_write(const ab_pair_t *pair, const void *payload, uint32_t length)
+{
+    return ab_write_tag(pair, payload, length, "");
+}
+
+ab_result_t ab_retag(const ab_pair_t *pair, void *buf, uint32_t max, const char *tag)
+{
+    ab_result_t r;
+
+    if (strlen(tag) >= AB_TAG_BYTES)
+    {
+        return AB_ERR_ARG;
+    }
+    if ((r = ab_scan(pair, &m_scan)) != AB_OK)
+    {
+        return r;
+    }
+    // No valid copy: ab_read() refuses AB_NONE with AB_ERR_ARG.
+    const int32_t n = m_scan.newest;
+    if ((r = ab_read(pair, &m_scan, n, buf, max)) != AB_OK)
+    {
+        return r;
+    }
+    return write_copy(pair, &m_scan, buf, m_scan.length[n], m_scan.layout_id[n], m_scan.write_time[n], tag);
 }
 
 /* ------------------------------------------------------------------------ */

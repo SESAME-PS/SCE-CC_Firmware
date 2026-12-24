@@ -1,0 +1,16 @@
+## cut:3:save
+PASS  save, reset at 1 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 4 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 8 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 12 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 16 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 20 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 23 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 26 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 28 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 30 ms: the new set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 32 ms: the old set, name 'Cut 11 at 40 ms'
+PASS  save, reset at 40 ms: the new set, name 'Cut 11 at 40 ms'
+results: {'old': 10, 'new': 2} | cut armed 0 ms, last save/load 0 ms
+PASS  the reset times cover the write (old and new sets seen)
+0 checks failed

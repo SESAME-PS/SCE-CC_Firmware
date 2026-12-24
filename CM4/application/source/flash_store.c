@@ -5,7 +5,8 @@
  *
  * Map (offsets from FLASH_STORE_QSPI_BASE; each entry is an A/B pair, ab_record.c):
  *   0x0000             system record: active set + board name
- *   0x2000 + k*0x2000  set k: a ds_parameters_t snapshot
+ *   0x2000 + k*0x2000  set k: a ds_parameters_t snapshot, with the set name in
+ *                      the tag of the record (spec parameter_set_names)
  *
  * Boot loads the active set. At run time the store task saves the live
  * parameters into the selected set (PARAMS_SET), or loads the selected set,
@@ -65,6 +66,8 @@ typedef struct
     char     board_name[FS_NAME_BYTES]; /* datastream board name; "" = keep the compiled default */
 } fs_system_t;
 
+_Static_assert(FLASH_STORE_NAME_BYTES == AB_TAG_BYTES, "the set name is the record tag");
+_Static_assert(DS_PARAMETERS_T_SIZE <= 0xFFFFu, "the layout word holds the size in 16 bits");
 _Static_assert(sizeof(fs_system_t) <= AB_MAX_PAYLOAD, "system record too big for a sector");
 _Static_assert(DS_PARAMETERS_T_SIZE <= AB_MAX_PAYLOAD, "parameters too big for a sector");
 _Static_assert(sizeof(fw_record_t) <= AB_MAX_PAYLOAD, "update record too big for a sector");
@@ -90,6 +93,8 @@ static uint32_t             m_sets_valid;           /* PARAMS_SETS_VALID: bit k 
 static char                 m_name[FS_NAME_BYTES];  /* board name in the system record */
 static bool                 m_have_name;
 static ds_parameters_t      m_candidate;            /* set read from flash, or a save snapshot */
+static ds_parameters_t      m_defaults;             /* boot defaults: the values that a shorter (earlier) set does not hold */
+static char                 m_set_name[FLASH_STORE_SET_COUNT][FLASH_STORE_NAME_BYTES];  /* names of the stored sets, "" = no name */
 static uint32_t             m_candidate_time;       /* write time of the copy in m_candidate, 0 = not known */
 static uint32_t             m_active_time;          /* PARAMS_SAVE_TIME: write time of the active set */
 static uint32_t             m_fw_record_time;       /* FW_UPDATE_TIME: write time of the update record */
@@ -99,15 +104,38 @@ static uint32_t             m_fw_record_time;       /* FW_UPDATE_TIME: write tim
 static ab_pair_t system_pair(void)
 {
     const ab_pair_t p = { { FLASH_STORE_QSPI_BASE, FLASH_STORE_QSPI_BASE + MX25L_SECTOR_SIZE },
-                          FS_KIND_SYSTEM, FLASH_STORE_SYSTEM_LAYOUT, 0u };
+                          FS_KIND_SYSTEM, FLASH_STORE_SYSTEM_LAYOUT, 0u, false };
     return p;
 }
 
 static ab_pair_t set_pair(uint32_t k)
 {
     const uint32_t a = FLASH_STORE_QSPI_BASE + FS_PAIR_BYTES * (1u + k);
-    const ab_pair_t p = { { a, a + MX25L_SECTOR_SIZE }, FS_KIND_SET, FS_SET_LAYOUT, k };
+    const ab_pair_t p = { { a, a + MX25L_SECTOR_SIZE }, FS_KIND_SET, FS_SET_LAYOUT, k, true };
     return p;
+}
+
+/* Name of set k from the newest valid copy into m_set_name. On a flash error
+ * the known name stays. */
+static void read_set_name(uint32_t k, const ab_pair_t *pair, const ab_scan_t *scan)
+{
+    char name[FLASH_STORE_NAME_BYTES] = "";
+
+    if ((scan->newest != AB_NONE) && (ab_read_tag(pair, scan, scan->newest, name) != AB_OK))
+    {
+        return;
+    }
+    // Boot: no other task reads the names. A critical section before the
+    // scheduler starts would leave the interrupts masked.
+    if (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED)
+    {
+        memcpy(m_set_name[k], name, sizeof(name));
+        return;
+    }
+    // Atomic, because the consoles read the names.
+    taskENTER_CRITICAL();
+    memcpy(m_set_name[k], name, sizeof(name));
+    taskEXIT_CRITICAL();
 }
 
 /* Read set k's newest valid copy into m_candidate. */
@@ -128,6 +156,8 @@ static set_load_t load_set(uint32_t k)
     {
         return damaged ? SET_DAMAGED : SET_EMPTY;
     }
+    // A set of earlier firmware can hold fewer parameters: the rest are defaults.
+    memcpy(&m_candidate, &m_defaults, sizeof(m_candidate));
     if (ab_read(&pair, &scan, scan.newest, &m_candidate, sizeof(m_candidate)) != AB_OK)
     {
         return SET_FLASH_ERROR;
@@ -195,6 +225,7 @@ void flash_store_boot_load(ds_parameters_t *pars)
     m_active_set = 0u;
     m_sets_valid = 0u;
     m_have_name  = false;
+    memcpy(&m_defaults, pars, sizeof(m_defaults));
 
     if (mx25l_status() != MX25L_OK)
     {
@@ -207,7 +238,8 @@ void flash_store_boot_load(ds_parameters_t *pars)
     // other reads: the active set may still load.
     uint32_t fault = read_system() ? 0u : PARAMS_STORE_FAULT_WARNING_BIT;
 
-    // PARAMS_SETS_VALID: every set scanned; one that fails to read stays clear.
+    // PARAMS_SETS_VALID and the names: every set scanned; one that fails to
+    // read stays clear.
     for (uint32_t k = 0u; k < FLASH_STORE_SET_COUNT; k++)
     {
         const ab_pair_t pair = set_pair(k);
@@ -219,6 +251,7 @@ void flash_store_boot_load(ds_parameters_t *pars)
         else if (scan.newest != AB_NONE)
         {
             m_sets_valid |= (1u << k);
+            read_set_name(k, &pair, &scan);
         }
     }
 
@@ -432,11 +465,26 @@ bool flash_store_request_load(ds_parameters_t *pars)
     return true;
 }
 
-/* Snapshot into set k, then the board name if it changed. */
+/* Read the name of set k again from the flash. */
+static void refresh_set_name(uint32_t k)
+{
+    const ab_pair_t pair = set_pair(k);
+    ab_scan_t scan;
+
+    if (ab_scan(&pair, &scan) == AB_OK)
+    {
+        read_set_name(k, &pair, &scan);
+    }
+}
+
+/* Snapshot into set k with its present name, then the board name if it changed. */
 static flash_store_status_t do_save(uint32_t k)
 {
-    const ab_pair_t   pair = set_pair(k);
-    const ab_result_t r    = ab_write(&pair, &m_candidate, sizeof(m_candidate));
+    const ab_pair_t pair = set_pair(k);
+
+    // Again from the flash: the read at boot can have failed.
+    refresh_set_name(k);
+    const ab_result_t r = ab_write_tag(&pair, &m_candidate, sizeof(m_candidate), m_set_name[k]);
 
     if ((r != AB_OK) && (r != AB_UNCHANGED))
     {
@@ -464,6 +512,20 @@ static flash_store_status_t do_save(uint32_t k)
     }
 
     return ((r == AB_UNCHANGED) && !name_changed) ? flash_store_status_UNCHANGED : flash_store_status_SAVED;
+}
+
+/* Give set k a new name. Its parameters and its save time do not change. */
+static flash_store_status_t do_rename(uint32_t k, const char *name)
+{
+    const ab_pair_t   pair = set_pair(k);
+    const ab_result_t r    = ab_retag(&pair, &m_candidate, sizeof(m_candidate), name);
+
+    // Read back in each case: after an error the old copy and its name are in use.
+    refresh_set_name(k);
+    // AB_ERR_ARG: the set is empty, so there is nothing to name.
+    return (r == AB_OK)        ? flash_store_status_SAVED :
+           (r == AB_UNCHANGED) ? flash_store_status_UNCHANGED :
+           (r == AB_ERR_ARG)   ? flash_store_status_REFUSED : flash_store_status_FAILED;
 }
 
 /* Set k into the parameters; it becomes the active set. */
@@ -522,6 +584,7 @@ typedef enum
     FW_OP_RECORD_READ,
     FW_OP_CRASH_READ,           /* crash log record at ring index `offset` (crash_log.h) */
     FW_OP_CRASH_CLEAR,          /* erase the crash log */
+    FW_OP_RENAME,               /* name `src` for set `offset`; the store status goes to `dst` */
 #ifdef FW_STAGE_TEST
     FW_OP_READ_RAW,             /* test build: read any chip address (offset = address) */
 #endif
@@ -544,7 +607,7 @@ static uint8_t           m_fw_chunk[MX25L_PAGE_SIZE];   /* read-back buffer */
 
 static ab_pair_t fw_record_pair(void)
 {
-    const ab_pair_t p = { { FW_QSPI_RECORD_A, FW_QSPI_RECORD_B }, FS_KIND_FW, FW_RECORD_LAYOUT, 0u };
+    const ab_pair_t p = { { FW_QSPI_RECORD_A, FW_QSPI_RECORD_B }, FS_KIND_FW, FW_RECORD_LAYOUT, 0u, false };
     return p;
 }
 
@@ -602,6 +665,42 @@ static fw_store_result_t fw_do_record_read(fw_record_t *rec)
     return (ab_read(&pair, &scan, scan.newest, rec, sizeof(*rec)) == AB_OK) ? fw_store_OK : fw_store_FLASH_ERROR;
 }
 
+#ifdef FLASH_STORE_CUT_TEST
+/* T7 test build only: reset the MCU a set time after the next save, load or
+ * rename starts, to cut it at that point. The chip reset in mx25l_init() then stops
+ * an erase or program that is still running, as a power cut would. */
+static TimerHandle_t     m_cut_timer;       /* one-shot; its callback resets the MCU */
+static volatile uint32_t m_cut_ms;          /* armed delay in ms; 0 = not armed */
+static volatile uint32_t m_cut_last_ms;     /* duration of the last save, load or rename, ms */
+
+static void cut_reset(TimerHandle_t timer)
+{
+    (void)timer;
+    NVIC_SystemReset();
+}
+
+/* Start the armed cut, if there is one. The timer task has a higher priority
+ * than this task, so the reset comes on time while the flash work runs. */
+static void cut_start(void)
+{
+    const uint32_t ms = m_cut_ms;
+
+    if (ms == 0u)
+    {
+        return;
+    }
+    m_cut_ms = 0u;
+    if (m_cut_timer == NULL)
+    {
+        m_cut_timer = xTimerCreate("cut", pdMS_TO_TICKS(ms), pdFALSE, NULL, cut_reset);
+    }
+    if (m_cut_timer != NULL)
+    {
+        (void)xTimerChangePeriod(m_cut_timer, pdMS_TO_TICKS(ms), 0);   // also starts it
+    }
+}
+#endif
+
 /* Run the pending request in the store task. */
 static void fw_do_request(void)
 {
@@ -638,6 +737,22 @@ static void fw_do_request(void)
         case FW_OP_CRASH_CLEAR:
             m_fw_req.result = crash_log_erase() ? fw_store_OK : fw_store_FLASH_ERROR;
             break;
+        case FW_OP_RENAME:
+        {
+            // The caller has the claim (m_busy), so m_candidate is free here.
+#ifdef FLASH_STORE_CUT_TEST
+            cut_start();
+            const TickType_t cut_t0 = xTaskGetTickCount();
+#endif
+            const flash_store_status_t status = do_rename(m_fw_req.offset, (const char *)m_fw_req.src);
+#ifdef FLASH_STORE_CUT_TEST
+            m_cut_last_ms = (uint32_t)(xTaskGetTickCount() - cut_t0);
+#endif
+            *(flash_store_status_t *)m_fw_req.dst = status;
+            finish(status);     // shows the status and releases the claim
+            m_fw_req.result = fw_store_OK;
+            break;
+        }
 #ifdef FW_STAGE_TEST
         case FW_OP_READ_RAW:
             m_fw_req.result = (mx25l_read(m_fw_req.offset, m_fw_req.dst, m_fw_req.len) == MX25L_OK) ?
@@ -673,6 +788,51 @@ static fw_store_result_t fw_request(fw_op_t op, uint32_t offset, const void *src
 
     (void)xSemaphoreGive(m_fw_lock);
     return result;
+}
+
+bool flash_store_name_ok(const char *name)
+{
+    uint32_t n = 0u;
+
+    // Printable ASCII only, and space for the end byte.
+    for (; name[n] != '\0'; n++)
+    {
+        if ((n >= FLASH_STORE_NAME_BYTES - 1u) || (name[n] < ' ') || (name[n] > '~'))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+flash_store_status_t flash_store_rename(uint32_t set, const char *name)
+{
+    flash_store_status_t status = flash_store_status_FAILED;
+
+    if (mx25l_status() != MX25L_OK)
+    {
+        return flash_store_status_OFFLINE;
+    }
+    if (!flash_store_select(set) || !flash_store_name_ok(name))
+    {
+        return flash_store_status_REFUSED;
+    }
+    // A Save or a Load is in progress: it uses m_candidate.
+    if (!try_claim())
+    {
+        return flash_store_status_BUSY;
+    }
+    REGS.byName.PARAMS_STORE_STATUS = flash_store_status_BUSY;
+    // Waits for the store task, which releases the claim.
+    (void)fw_request(FW_OP_RENAME, set, name, &status, 0u);
+    return status;
+}
+
+void flash_store_set_name(uint32_t set, char name[FLASH_STORE_NAME_BYTES])
+{
+    taskENTER_CRITICAL();
+    memcpy(name, m_set_name[set], FLASH_STORE_NAME_BYTES);
+    taskEXIT_CRITICAL();
 }
 
 fw_store_result_t flash_store_fw_stage(uint32_t offset, const void *data, uint32_t len)
@@ -727,40 +887,6 @@ fw_store_result_t flash_store_fw_record_read(fw_record_t *record)
 }
 
 #ifdef FLASH_STORE_CUT_TEST
-/* T7 test build only: reset the MCU a set time after the next save or load
- * starts, to cut it at that point. The chip reset in mx25l_init() then stops
- * an erase or program that is still running, as a power cut would. */
-static TimerHandle_t     m_cut_timer;       /* one-shot; its callback resets the MCU */
-static volatile uint32_t m_cut_ms;          /* armed delay in ms; 0 = not armed */
-static volatile uint32_t m_cut_last_ms;     /* duration of the last save or load, ms */
-
-static void cut_reset(TimerHandle_t timer)
-{
-    (void)timer;
-    NVIC_SystemReset();
-}
-
-/* Start the armed cut, if there is one. The timer task has a higher priority
- * than this task, so the reset comes on time while the flash work runs. */
-static void cut_start(void)
-{
-    const uint32_t ms = m_cut_ms;
-
-    if (ms == 0u)
-    {
-        return;
-    }
-    m_cut_ms = 0u;
-    if (m_cut_timer == NULL)
-    {
-        m_cut_timer = xTimerCreate("cut", pdMS_TO_TICKS(ms), pdFALSE, NULL, cut_reset);
-    }
-    if (m_cut_timer != NULL)
-    {
-        (void)xTimerChangePeriod(m_cut_timer, pdMS_TO_TICKS(ms), 0);   // also starts it
-    }
-}
-
 /* CLI "CUT:ARM ms" arms a cut (0 disarms); "CUT:ARM" alone only reports. */
 static BaseType_t prvCutCommand(char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString)
 {

@@ -1,8 +1,8 @@
 /*
  * parameters.c
  *
- * Parameter defaults, the PAR:R / PAR:W CLI commands, and the datastream
- * flash hooks, which hand over to flash_store.c.
+ * Parameter defaults, the PAR:R / PAR:W and PARS:LIST / PARS:NAME CLI
+ * commands, and the datastream flash hooks, which hand over to flash_store.c.
  *
  * Created: 2/7/2021 3:29:12 PM
  *  Author: Sofian.jafar
@@ -10,6 +10,7 @@
 
 #include "parameters.h"
 #include "dsParameters.h"
+#include "dsRegisters.h"
 
 /* FreeRTOS includes. */
 #include "FreeRTOS.h"
@@ -63,6 +64,12 @@ static BaseType_t  prvwrite_Parameter( char *pcWriteBuffer, size_t xWriteBufferL
  */
 static BaseType_t  prvread_Parameter( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
 
+/*
+ * Implement the commands for the names of the parameter sets.
+ */
+static BaseType_t  prvSetList_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+static BaseType_t  prvSetName_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+
 /*************************************
         CLI commands structures
  ************************************/
@@ -82,6 +89,25 @@ static const   CLI_Command_Definition_t readParameter =
     "\r\nPAR:R <ADDRESS> <DataType:i,f> :\r\n Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.\r\n",
     prvread_Parameter, /* The function to run. */
     2 /* one parameter expected. */
+};
+
+/* "PARS:LIST": the parameter sets with their names. The sets are 1 to 8 as in
+DSHub; the register PARAMS_SET counts 0 to 7 (decision SN7). */
+static const   CLI_Command_Definition_t listSets =
+{
+    "PARS:LIST",
+    "\r\nPARS:LIST :\r\n List the parameter sets 1 to 8: stored or empty, name, active set, selected set. The register PARAMS_SET is the set number minus 1.\r\n",
+    prvSetList_Command,
+    0
+};
+
+/* "PARS:NAME <SET> "<TEXT>"": give a stored set a name. */
+static const   CLI_Command_Definition_t nameSet =
+{
+    "PARS:NAME",
+    "\r\nPARS:NAME <SET 1-8> \"<TEXT>\" :\r\n Name a stored parameter set (at most 31 characters, \"\" removes the name). The parameters do not change. The interface in control only.\r\n",
+    prvSetName_Command,
+    -1 /* the text can contain spaces: the function checks the parameters. */
 };
 
 
@@ -230,11 +256,101 @@ static BaseType_t  prvread_Parameter( char *pcWriteBuffer, size_t xWriteBufferLe
     return pdFALSE;
 }
 
+static BaseType_t prvSetList_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    ( void ) pcCommandString;
+    char            name[FLASH_STORE_NAME_BYTES];
+    const uint32_t  valid    = REGS.byName.PARAMS_SETS_VALID;
+    size_t          used     = (size_t) snprintf( pcWriteBuffer, xWriteBufferLen, "Set  Stored  Name\r\n" );
+
+    /* One line for each set. The active set is the one that boot loads. */
+    for ( uint32_t k = 0; ( k < FLASH_STORE_SET_COUNT ) && ( used < xWriteBufferLen ); k++ )
+    {
+        const bool stored = ( valid & ( 1u << k ) ) != 0;
+        flash_store_set_name( k, name );
+        used += (size_t) snprintf( pcWriteBuffer + used, xWriteBufferLen - used, "%3lu  %-6s  %s%s%s\r\n",
+                                   (unsigned long)( k + 1 ), stored ? "yes" : "empty",
+                                   !stored ? "-" : ( name[0] != '\0' ) ? name : "(no name)",
+                                   ( k == REGS.byName.PARAMS_SET_ACTIVE ) ? "  [active]" : "",
+                                   ( k == REGS.byName.PARAMS_SET ) ? "  [selected]" : "" );
+    }
+    return pdFALSE;
+}
+
+static BaseType_t prvSetName_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    BaseType_t      xParameterStringLength;
+    char            name[FLASH_STORE_NAME_BYTES];
+    const char      *pcSet = FreeRTOS_CLIGetParameter( pcCommandString, 1, &xParameterStringLength );
+    const char      *pcResult;
+
+    if ( !dsCheckTaskWritePermission() )
+    {
+        strcpy( pcWriteBuffer, CONTROL_INTERFACE_ERROR.string );
+        return pdFALSE;
+    }
+
+    /* The text is between the first quote after the set number and the last
+    quote of the line, so it can hold spaces and quotes. */
+    const char *pcFirst = NULL, *pcLast = NULL, *pcEnd = NULL;
+    if ( pcSet != NULL )
+    {
+        pcFirst = pcSet + xParameterStringLength;
+        while ( *pcFirst == ' ' )
+        {
+            pcFirst++;
+        }
+        pcLast = strrchr( pcFirst, '"' );
+        /* Only spaces can come after the last quote. */
+        pcEnd = ( pcLast != NULL ) ? pcLast + 1 : pcFirst;
+        while ( *pcEnd == ' ' )
+        {
+            pcEnd++;
+        }
+    }
+    if ( ( pcSet == NULL ) || ( xParameterStringLength != 1 ) ||
+         ( pcSet[0] < '1' ) || ( pcSet[0] >= (char)( '1' + FLASH_STORE_SET_COUNT ) ) ||
+         ( *pcFirst != '"' ) || ( pcLast == pcFirst ) || ( *pcEnd != '\0' ) )
+    {
+        snprintf( pcWriteBuffer, xWriteBufferLen, "Error: use PARS:NAME <SET 1-8> \"<TEXT>\"\r\n" );
+        return pdFALSE;
+    }
+
+    const uint32_t  k      = (uint32_t)( pcSet[0] - '1' );
+    const size_t    length = (size_t)( pcLast - pcFirst ) - 1u;
+    if ( length < sizeof( name ) )
+    {
+        memcpy( name, pcFirst + 1, length );
+        name[length] = '\0';
+    }
+    if ( ( length >= sizeof( name ) ) || !flash_store_name_ok( name ) )
+    {
+        snprintf( pcWriteBuffer, xWriteBufferLen, "Error: a name has at most %u printable ASCII characters. Nothing is written.\r\n",
+                  (unsigned)( sizeof( name ) - 1u ) );
+        return pdFALSE;
+    }
+
+    /* This waits for the write (less than 1 s). */
+    switch ( flash_store_rename( k, name ) )
+    {
+        case flash_store_status_SAVED:      pcResult = "name stored";                               break;
+        case flash_store_status_UNCHANGED:  pcResult = "the name is the same, nothing is written";  break;
+        case flash_store_status_REFUSED:    pcResult = "Error: the set is empty, save it first";    break;
+        case flash_store_status_BUSY:       pcResult = "Error: the parameter store is busy";        break;
+        case flash_store_status_OFFLINE:    pcResult = "Error: the QSPI flash is offline";          break;
+        default:                            pcResult = "Error: the flash write failed";             break;
+    }
+    snprintf( pcWriteBuffer, xWriteBufferLen, "Set %lu: %s\r\n", (unsigned long)( k + 1 ), pcResult );
+    return pdFALSE;
+}
+
 void vRegisterParameters_CLICommands( void )
 {
     /* Register all the command line commands defined immediately above. */
     FreeRTOS_CLIRegisterCommand( &writeParameter );
     FreeRTOS_CLIRegisterCommand( &readParameter );
+    FreeRTOS_CLIRegisterCommand( &listSets );
+    FreeRTOS_CLIRegisterCommand( &nameSet );
 }
 
 void dsInitializeParameters(ds_parameters_t * parList)

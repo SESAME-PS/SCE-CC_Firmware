@@ -1,7 +1,7 @@
 /*
  * flash_store.h
  *
- * Parameter sets and the board name in the QSPI flash.
+ * Parameter sets with their names, and the board name, in the QSPI flash.
  * Spec: Documents_Tools/specs/Done/parameter_sets_qspi/parameter_sets_qspi.md
  *
  * Outcomes show in PARAMS_STORE_STATUS (flash_store_status_t) and in the
@@ -21,6 +21,8 @@
 #include "dsParameters.h"
 #include "fw_image.h"
 #include "crash_record.h"
+
+#define FLASH_STORE_NAME_BYTES  32u     /* name of a set: 31 characters and the end byte */
 
 extern TaskHandle_t xCreatedFlashStoreTask;
 
@@ -56,6 +58,23 @@ bool flash_store_request_load(ds_parameters_t *pars);
 
 /* True if PARAMS_SET may select `set`. Selecting has no other effect. */
 bool flash_store_select(uint32_t set);
+
+/* Names of the parameter sets (spec parameter_set_names). A Save keeps the
+ * name of its set. `set` is 0..FLASH_STORE_SET_COUNT-1; the consoles and DSHub
+ * show 1..8. */
+
+/* True if `name` is a permitted name: at most 31 printable ASCII characters. */
+bool flash_store_name_ok(const char *name);
+
+/* Give a stored set a new name ("" removes it). The parameters and the save
+ * time of the set do not change. Any machine state. Waits for the write; task
+ * context only, never from the store task. The caller checks the control.
+ * SAVED, UNCHANGED, REFUSED (empty set, bad set number or name), BUSY (a save
+ * or a load is in progress), FAILED or OFFLINE. */
+flash_store_status_t flash_store_rename(uint32_t set, const char *name);
+
+/* Copy the name of a set, "" if it has none. */
+void flash_store_set_name(uint32_t set, char name[FLASH_STORE_NAME_BYTES]);
 
 /* Board name from the system record, or NULL if none is stored. */
 const char *flash_store_board_name(void);

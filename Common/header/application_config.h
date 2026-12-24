@@ -142,10 +142,13 @@
 /************************
  **** FLASH Settings ****
  ************************/
-// Layout of the stored parameters (flash_store.c). Bump whenever
-// ds_sce2_cc_parameters.h changes - fields added, removed, reordered or retyped:
-// a stored record whose layout does not match is ignored and the device boots
-// on defaults (with PARAMS_DEFAULTS_WARNING_BIT set).
+// Layout of the stored parameters (flash_store.c).
+// ADD NEW PARAMETERS ONLY AT THE END of ds_sce2_cc_parameters.h, and do not
+// change this number: the stored sets still load, and the new parameters get
+// their defaults (spec parameter_set_names, SN6).
+// Bump it when fields are removed, reordered or retyped: a stored record of
+// another version is ignored and the device boots on defaults (with
+// PARAMS_DEFAULTS_WARNING_BIT set). All stored sets then read as empty.
 #define PARAMETERS_LAYOUT_VERSION       1u
 
 // Region of the QSPI flash (byte offsets in the chip) reserved for the
@@ -158,7 +161,7 @@
 
 // T7 robustness test builds only (parameter_sets_qspi spec). Keep both off in
 // a normal build. The rig scripts are in the spec folder.
-// #define FLASH_STORE_CUT_TEST            // CLI "CUT:ARM ms": reset the MCU ms after the next save or load starts
+// #define FLASH_STORE_CUT_TEST            // CLI "CUT:ARM ms": reset the MCU ms after the next save, load or rename starts
 // #define MX25L_FORCE_OFFLINE          // treat the QSPI chip as absent (boot on defaults, OFFLINE)
 
 // Network driver test builds only (network_interface spec, section 6). Keep

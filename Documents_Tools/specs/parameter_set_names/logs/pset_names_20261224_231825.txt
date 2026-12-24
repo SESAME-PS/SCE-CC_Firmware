@@ -1,0 +1,14 @@
+## names:3
+PASS  not in control: 'Not in Control'
+PASS  32 characters: 'Error: a name has at most 31 printable ASCII characters. Nothing is written.'
+PASS  no quotes: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  one quote: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  no text: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  set 0: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  set 9: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  31 characters: 'Set 3: name stored'
+PASS  empty text removes the name: 'Set 3: name stored'
+PASS  short name: 'Set 3: name stored'
+PASS  the same name again: 'Set 3: the name is the same, nothing is written'
+PASS  old name back: 'Set 3: name stored'
+0 checks failed

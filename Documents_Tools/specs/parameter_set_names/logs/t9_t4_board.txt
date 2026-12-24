@@ -1,0 +1,60 @@
+Thu Dec 24 11:21:24 PM +03 2026
+OK
+
+Set 3: name stored
+
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     Rollback test
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+
+set 3: ('Rollback test', 13, 0, 'values == set 8 record:', False)
+cut armed 0 ms, last save/load 30 ms
+=== master 71b86c7a on the board
+Command not recognised.  Enter 'help' to view a list of available commands.
+
+r:62 (1, 62, 4)
+r:63 (1, 63, 7)
+r:64 (1, 64, 197)
+p:11 (3, 11, 0) 0.0
+--- load set 3 with master
+ctl (5, 0, 0)
+w:102=2 (2, 102, 2)
+sys:8 (0, 8, 0)
+r:62 (1, 62, 4)
+r:63 (1, 63, 2)
+p:11 (3, 11, 927552412) 1.2000000424450263e-05
+p:9 (3, 9, 1058640652) 0.5999000072479248
+p:10 (3, 10, 1101004800) 20.0
+p:44 (3, 44, 10) 1.401298464324817e-44
+p:47 (3, 47, 208) 2.9147008057956195e-43
+--- load set 8 with master
+ctl (5, 0, 0)
+w:102=7 (2, 102, 7)
+sys:8 (0, 8, 0)
+r:62 (1, 62, 4)
+r:63 (1, 63, 7)
+p:11 (3, 11, 0) 0.0
+=== new build f6f2c681 on the board
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     Rollback test
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+
+Command not recognised.  Enter 'help' to view a list of available commands.
+
+
+r:62 (1, 62, 4)
+r:63 (1, 63, 7)
+{"MACHINE_STATE": 0, "REGULATOR_STATE": 0, "INTERLOCKS": 0, "WARNINGS": 256, "PARAMS_STORE_STATUS": 4, "PARAMS_SET_ACTIVE": 7, "PARAMS_SETS_VALID": 197, "PARAMS_SET": 7, "PARAMS_SAVE_TIME": 1798099690, "FW_ACTIVE_BANK": 2, "FW_UPDATE_STATE": 4, "CRASH_COUNT": 4, "CRASH_CAUSE": 4, "RTC_TIME": 0, "RTC_STATUS": 3}
+live (set 8 stored by master) == record: True

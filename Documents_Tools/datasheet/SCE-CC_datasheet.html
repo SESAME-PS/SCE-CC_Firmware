@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">f66c3b7</span> · 2026-12-24</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">f66c3b7</span> · 2026-12-25</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -160,7 +160,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
   <div class="figs">
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">48<em>kHz</em></b><span style="color:#aeb2b8">8 ADC channels, 18 bit, simultaneous</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">2.5<em>s</em></b><span style="color:#aeb2b8">of every ADC reading and the loop values kept in SDRAM</span></div>
-    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">8<em>sets</em></b><span style="color:#aeb2b8">parameter sets, each with an A/B copy</span></div>
+    <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">8<em>sets</em></b><span style="color:#aeb2b8">parameter sets with names, each with an A/B copy</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">25<em>s</em></b><span style="color:#aeb2b8">firmware update over Ethernet</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#fff">134k<em>/s</em></b><span style="color:#aeb2b8">register reads with pipelined TCP</span></div>
     <div class="fig" style="background:#1d1f22;border-color:#33363b"><b style="color:#ff4f00">≈5<em>ms</em></b><span style="color:#aeb2b8">from an interlock to the INTERLOCK state</span></div>
@@ -314,6 +314,8 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td><code>REG:W a v i|f</code></td><td>Write register a (read/write registers only)</td></tr>
         <tr><td><code>PAR:R a i|f</code></td><td>Read parameter word a</td></tr>
         <tr><td><code>PAR:W a v i|f</code></td><td>Write parameter word a. Every value is checked.</td></tr>
+        <tr><td><code>PARS:LIST</code></td><td>List the parameter sets 1 to 8: stored or empty, name, active set, selected set</td></tr>
+        <tr><td><code>PARS:NAME n "text"</code></td><td>Give the stored set n (1–8) a name of at most 31 characters. <code>""</code> removes the name.</td></tr>
         <tr><td><code>STATE:GENERAL</code></td><td>The status in one line, for a script: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then <code>INTERLOCKS</code>, <code>WARNINGS</code>, <code>FIRST_INTERLOCK</code> and <code>SECOND_INTERLOCK</code> (hex)</td></tr>
         <tr><td><code>STATE:GENERAL:S</code></td><td>The status as text: the task states, the active interlocks and warnings by name, the first and second interlock with their UTC times (see "Safety")</td></tr>
         <tr><td><code>ADC:R ch</code></td><td>Read one ADC channel</td></tr>
@@ -452,6 +454,13 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <li><div>The set becomes active: <code>PARAMS_SET_ACTIVE</code> (63). The controller loads it at each boot.</div></li>
       </ol>
       <div class="warn"><b>CAUTION:</b> a Save overwrites the set. Check <code>PARAMS_SETS_VALID</code> (64) first: a set bit is 1 when the set holds data.</div>
+      <h3>Name a set</h3>
+      <ol class="steps">
+        <li><div>On a text console, send <code>CONTROL</code>.</div></li>
+        <li><div>Send <code>PARS:NAME 3 "Low ripple test"</code>. The set must hold data.</div></li>
+        <li><div>Send <code>PARS:LIST</code> to see the names of all sets.</div></li>
+      </ol>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">The text consoles and DSHub count the sets from 1 to 8. The register <code>PARAMS_SET</code> counts from 0 to 7 (set 3 = 2). A name change does not change the parameters or <code>PARAMS_SAVE_TIME</code>. A Save keeps the name of the set. The names are not in the registers, so DSHub does not show them.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Parameter groups</h3>
@@ -718,7 +727,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">f66c3b7</span> · 2026-12-24. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">f66c3b7</span> · 2026-12-25. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

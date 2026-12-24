@@ -1,0 +1,133 @@
+23:22:37 --- step S0
+23:22:41 stored S0: 21 tasks; below 25 %: none
+23:22:41 --- step T1
+23:22:41 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+23:22:45 stored T1: 21 tasks; below 25 %: none
+23:22:45 --- step T2a
+23:22:45 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+23:22:48 stored T2a: 21 tasks; below 25 %: none
+23:22:48 --- step T3a
+23:23:25 USB console: 6252 characters of reply
+23:23:36 stored T3a: 21 tasks; below 25 %: none
+23:23:36 --- step T3b
+23:24:07 TCP CLI: 5824 bytes of reply
+23:24:11 stored T3b: 21 tasks; below 25 %: none
+23:24:11 --- step T3c
+23:24:16 debug log: 0 bytes
+23:24:18 log dump 1: 294920 bytes
+23:24:20 log dump 2: 110598 bytes
+23:24:22 log dump 3: 131072 bytes
+23:24:24 log dump 4: 49152 bytes
+23:24:28 stored T3c: 21 tasks; below 25 %: none
+# t7_stack.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    140    140    140     140   244  36.5  T3a
+[A] TCP CLI        352    229    229    229    229    136    136     136   216  38.6  T3b
+[A] USB CLI        320    250    132    103    103    103    103     103   217  32.2  T2a
+[DS] Stream        320    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     80     80     80     80     80     79      79   145  35.3  T3c
+[A] Log Dump       224    123    123    123    123    123     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161     161    31  83.9  S0
+[A] Flash store    192    109    109    109    109    109    109     109    83  56.8  S0
+[DS] TCP           192    105     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160    104    104    104    104    104    104     104    56  65.0  S0
+EMAC-task          128     59     59     59     59     59     59      59    69  46.1  S0
+[A] FW Update      128     51     51     51     51     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     61     61     61     61     61     61      61    67  47.7  S0
+Tmr Svc             96     56     56     56     56     56     56      56    40  58.3  S0
+IDLE                64     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65      65   -65     ?  S0
+ctl (5, 0, 0)
+w:102=2 (2, 102, 2)
+r:102 (1, 102, 2)
+23:24:28 --- step T3d
+23:24:28 save: reply 0, PARAMS_STORE_STATUS 2
+23:24:29 load: reply 0, PARAMS_STORE_STATUS 4
+23:24:32 stored T3d: 21 tasks; below 25 %: {'[A] Flash store': 34}
+# t7_stack.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3d   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    140    140    140    140     140   244  36.5  T3a
+[A] TCP CLI        352    229    229    229    229    136    136    136     136   216  38.6  T3b
+[A] USB CLI        320    250    132    103    103    103    103    103     103   217  32.2  T2a
+[DS] Stream        320    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     80     80     80     80     80     79     79      79   145  35.3  T3c
+[A] Log Dump       224    123    123    123    123    123     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161     161    31  83.9  S0
+[A] Flash store    192    109    109    109    109    109    109     34      34   158  17.7  T3d LOW
+[DS] TCP           192    105     71     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160    104    104    104    104    104    104    104     104    56  65.0  S0
+EMAC-task          128     59     59     59     59     59     59     59      59    69  46.1  S0
+[A] FW Update      128     51     51     51     51     51     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     61     61     61     61     61     61     61      61    67  47.7  S0
+Tmr Svc             96     56     56     56     56     56     56     56      56    40  58.3  S0
+IDLE                64     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65     65      65   -65     ?  S0
+CONTROL
+OK
+PARS:NAME 3 "1234567890123456789012345678901"
+Set 3: name stored
+PARS:NAME 3 ""
+Set 3: name stored
+PARS:LIST
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     (no name)  [active]  [selected]
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)
+
+OK
+
+Set 3: name stored
+
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  yes     1234567890123456789012345678901  [active]  [selected]
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)
+
+23:24:45 stored NAME: 21 tasks; below 25 %: {'[A] Flash store': 29}
+23:24:45 --- step T3h
+23:24:49 ADC:STORE: 726 characters
+23:25:09 SDRAM:TEST: SDRAM:TEST Refused: the ADC store did not freeze
+23:25:13 stored T3h: 21 tasks; below 25 %: {'[A] Flash store': 29}
+# t7_stack.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3d   NAME    T3h   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    140    140    140    140    140    140     140   244  36.5  T3a
+[A] TCP CLI        352    229    229    229    229    136    136    136    136    136     136   216  38.6  T3b
+[A] USB CLI        320    250    132    103    103    103    103    103    103    103     103   217  32.2  T2a
+[DS] Stream        320    257    257    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     80     80     80     80     80     79     79     79     79      79   145  35.3  T3c
+[A] Log Dump       224    123    123    123    123    123     73     73     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161    161    161     161    31  83.9  S0
+[A] Flash store    192    109    109    109    109    109    109     34     29     29      29   163  15.1  NAME LOW
+[DS] TCP           192    105     71     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160    104    104    104    104    104    104    104    104    104     104    56  65.0  S0
+EMAC-task          128     59     59     59     59     59     59     59     59     59      59    69  46.1  S0
+[A] FW Update      128     51     51     51     51     51     51     51     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     61     61     61     61     61     61     61     61     61      61    67  47.7  S0
+Tmr Svc             96     56     56     56     56     56     56     56     56     56      56    40  58.3  S0
+IDLE                64     51     51     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65     65     65     65      65   -65     ?  S0

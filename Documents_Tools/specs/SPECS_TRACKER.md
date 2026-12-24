@@ -32,7 +32,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
-| [parameter_set_names](parameter_set_names/parameter_set_names.md) | Draft | 2026-12-13 | — | — |
+| [parameter_set_names](parameter_set_names/parameter_set_names.md) | Closed | 2026-12-13 | 2026-12-25 | A name for each stored parameter set, on USB and TCP; stored sets still load when the firmware gets new parameters |
 | [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 passed in machine_task, 2026-12-17) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
 | [cm7_hal_tick](Done/cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
@@ -125,6 +125,15 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Remaining tests:** `stackrun.py` T3d/T3g; REGRESSION A6 (cannot run now: no source on ADC7).
 
 ## Finished specs
+
+### parameter_set_names — Closed 2026-12-25
+- **Brief:** a text name of up to 31 characters for each of the 8 parameter sets, stored with its set. The consoles show and change it (`PARS:LIST`, `PARS:NAME`).
+- **Benefits:**
+  - The operator sees what each set is for: names of sets 0 → 8, the same list on USB and TCP.
+  - The name and its set are one write: 24 resets during a write on the board, 0 sets lost or mixed.
+  - New parameters no longer make the stored sets unreadable: newest set lost at 50 of 51 cut points → 0 of 51 (host test).
+  - The earlier firmware still loads a named set. Heap the same; +2.5 KB flash, +0.9 KB static RAM.
+- **Open:** a real power cut during a write (only MCU resets on the board); T1, T2, T4, T6 and T9 not repeated after the stack correction; Load of sets 1 and 7; rename of a set with a real save time on the board; `stackrun.py` T3e and T3g, and B6; the new profile not opened in DSHub.
 
 ### interlock_print — Closed 2026-12-24
 - **Brief:** the interlocks and warnings by name on the USB info page and in `STATE:GENERAL` / `STATE:GENERAL:S` (USB and TCP CLI).
@@ -292,7 +301,6 @@ None.
 - **interlock_review:** analyse all fault conditions, then add, change or remove interlocks and warnings (a missing ANA board and an I2C fault with no recovery become interlocks; only 2 of the 11 interlocks can trip today). Safety. Starts after interlock_print.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M20 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
-- **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

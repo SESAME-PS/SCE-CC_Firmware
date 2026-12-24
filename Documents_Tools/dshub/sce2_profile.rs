@@ -439,7 +439,7 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     applied.value_list = vl(ADC_RANGES);
     put("ADC_RANGE_APPLIED", applied);
     put("ADC_CONFIG_COUNT", meta("", "Completed AD7606C configuration passes since boot; increments on every configure, successful or not."));
-    put("PARAMS_STORE_STATUS", states_meta("Parameter sets in the QSPI flash. SAVED / UNCHANGED: the last Save Parameters was stored (or matched both stored copies). LOADED: the active set was loaded, at boot or by Load Parameters. RESTORED: the set's newest copy was damaged or rejected and its older good copy was loaded. DEFAULTS: at boot the active set was empty or unusable, or MEMORY_RESET was held. REFUSED: busy, wrong machine state for a load, or an empty set. FAILED: a flash write or read failed; the stored copies are intact. OFFLINE: the QSPI flash did not start.", PARAMS_STORE));
+    put("PARAMS_STORE_STATUS", states_meta("Parameter sets in the QSPI flash. SAVED / UNCHANGED: the last Save Parameters or set name (console command PARS:NAME) was stored (or matched both stored copies). LOADED: the active set was loaded, at boot or by Load Parameters. RESTORED: the set's newest copy was damaged or rejected and its older good copy was loaded. DEFAULTS: at boot the active set was empty or unusable, or MEMORY_RESET was held. REFUSED: busy, wrong machine state for a load, or an empty set. FAILED: a flash write or read failed; the stored copies are intact. OFFLINE: the QSPI flash did not start.", PARAMS_STORE));
     let mut active = meta("", "The active parameter set: the last one loaded with Load Parameters, and the one loaded at boot.");
     active.value_list = vl(PARAM_SETS);
     put("PARAMS_SET_ACTIVE", active);
@@ -1405,7 +1405,8 @@ fn configuration(p: &Profile) -> Vec<Widget> {
                           Parameters stores them, with the board name, in the selected set. \
                           Load Parameters (OFF or INTERLOCK) loads the selected set into the \
                           parameters and makes it the active set, loaded at every boot. \
-                          Selecting alone changes nothing. Gains, filter divider and interlock \
+                          Selecting alone changes nothing. The names of the sets are on the text consoles \
+                          (PARS:LIST, PARS:NAME). Gains, filter divider and interlock \
                           limits are in force at once; the voltage setpoint starts at the loaded \
                           value. Timing, channel and network parameters take effect after Reset \
                           firmware; AD7606C settings after ADC configure."),
