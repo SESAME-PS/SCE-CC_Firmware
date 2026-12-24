@@ -39,7 +39,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 | [regulation_store](Done/regulation_store/regulation_store.md) | Closed | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
-| [rtc_enable](rtc_enable/rtc_enable.md) | Closed | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; T4 (VBAT) open |
+| [rtc_enable](Done/rtc_enable/rtc_enable.md) | Closed | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; T4 (VBAT) open |
 | [rtc_timestamps](rtc_timestamps/rtc_timestamps.md) | Draft | 2026-12-23 | — | — |
 
 ## Finished specs
@@ -49,7 +49,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - RTC rate: no RTC → **+4.8 ppm** against the HSE over 41 min.
 - Time through a pin reset, command 255, `FW:RESET` and a firmware update with a bank swap: changed by **≤ 3 ms**.
 - A failed LSE no longer stops the boot (the CubeMX code would call `Error_Handler` and reset in a loop): the board runs on and `RTC_STATUS` shows it (F3 fixed a hang of the wait).
-- Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc item).
+- Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
 - Open: T4, the time through a power cut with a supply on VBAT (no battery on the test board).
 
 ### regulation_store — Closed 2026-12-22
@@ -238,7 +238,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 ## Draft specs
 - **rtc_timestamps:** use the RTC time in the crash records, the SD card, the logs, the event records and the ADC store. Starts after rtc_enable.
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M11 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
+- **misc_issues:** an open list of small issues, M1–M12 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.

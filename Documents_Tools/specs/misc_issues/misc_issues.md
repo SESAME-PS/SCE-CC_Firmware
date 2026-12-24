@@ -24,6 +24,7 @@ How to use this spec:
 | M9 | 2026-12-17 | Board restart with no crash record | adc_sdram_storage merge check | Open |
 | M10 | 2026-12-20 | CM4 run-time counter (TIM2) runs 5.1 % fast | udp_streaming S2 rig test | Open |
 | M11 | 2026-12-22 | `MODULATOR_UNDERRUNS` counts false underruns when the ADC interrupt is late | regulation_store, udp_streaming F-S3 | Open |
+| M12 | 2026-12-24 | A full CubeMX generation of master breaks the build | rtc_enable F1 | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -104,3 +105,10 @@ How to use this spec:
 - **Risk:** the counter is the main health value of the modulator. False counts hide real underruns and give false alarms.
 - **Proposed action:** count the net deficit (expected − elapsed, summed) over many iterations, or check at a point far from the period boundary. Keep a separate count of the surplus for diagnostics.
 - **Test (after):** the experiment build with the 290-cycle delay gives a net deficit of 0 ± 1; a real lost period (forced) is still counted.
+
+### M12 – A full CubeMX generation of master breaks the build
+
+- **Facts:** in the spec rtc_enable (2026-12-23), a full CubeMX generation of master removed the CM4 `SystemClock_Config()` (a copy by hand outside the user code sections) and the `HAL_Delay()` calls of the CM4 `main()`. It also changed `eth.c`, `spi.c`, `hrtim.c`, `ffconf.h`, `syscall.c`, the CM7 `main.h` and `gpio.c` and `ETH_*_DESC_CNT`, and it wrote CRLF line ends. The build failed. rtc_enable applied only the RTC and LSE part (`Done/rtc_enable/logs/cubemx_rtc_generation.patch`, `cubemx_lse_bypass.patch`). Source: `Done/rtc_enable/rtc_enable.md`, F1.
+- **Risk:** each later `.ioc` change needs a manual merge of the generated code. A person who accepts the full generation loses code that the firmware needs (for example the CM4 clock set-up, which CM7 waits for).
+- **Proposed action:** move each change by hand into the USER CODE sections, or into application files, so that a generation keeps it. Make the `.ioc` agree with the code (for example `ETH_*_DESC_CNT`). Record the generator settings (line ends, CubeMX and package versions).
+- **Test:** before: a full generation of master into a scratch copy, then `build.sh clean`: the build fails, or `git diff` shows the changes above (confirms). After: the same generation gives no code change except line ends, and the build passes with the same warnings.

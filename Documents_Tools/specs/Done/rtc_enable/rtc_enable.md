@@ -168,5 +168,5 @@ The tracker, `FEATURES.md`, the datasheet (registers 79, 80 and 97, the moved nu
 - **OI2 – T4 not run:** the time through a power cut with a supply on VBAT. The test board has no battery. VBAT measured 3.09 V on USB power (PMIC VSNVS). Run T4 on a board with a battery or a coin cell on LICELL.
 - **OI3 – Work-rig checks not run:** REGRESSION A1, A4, A5 (need the ANA board), `stackrun.py` (B3) and C1 on the USB console (need the USB console), and RT1/RT2 on the second work board (an earlier firmware left its LSE in crystal mode: the boot reset of the backup domain must correct it).
 - **OI4 – First work board: no clock on PC14** (hardware, F2). Y1 is missing, defective, or not connected. On that board `RTC_STATUS` shows the LSE failure and the board runs without the RTC.
-- **OI5 – F1:** a full CubeMX generation of master breaks the build (it removes the CM4 `SystemClock_Config()` and other changes by hand). Candidate misc_issues item.
+- **OI5 – F1:** a full CubeMX generation of master breaks the build (it removes the CM4 `SystemClock_Config()` and other changes by hand). Now misc_issues M12.
 - **OI6 – F4:** an SWD debugger adds counts to the RTC. No firmware change; REGRESSION RT4 has the caution.
