@@ -19,7 +19,7 @@ How to use this spec:
 | M4 | 2026-12-16 | `[A] ADC Cal` stack is below the 25 % limit | adc_input_range, adc_sdram_storage | Open |
 | M5 | 2026-12-16 | ANA board I2C errors during wiring changes | adc_input_range | Open |
 | M6 | 2026-12-17 | WARNINGS bit 8 (ANA I2C) set during the stack run and N5 | machine_task F12 | Open |
-| M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Open (safety: candidate to move to a spec) |
+| M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Done in interlock_review (2026-12-25) |
 | M8 | 2026-12-17 | `stackrun.py` has no stack size for `[A] Machine` | adc_sdram_storage merge check | Open |
 | M9 | 2026-12-17 | Board restart with no crash record | adc_sdram_storage merge check | Open |
 | M10 | 2026-12-20 | CM4 run-time counter (TIM2) runs 5.1 % fast | udp_streaming S2 rig test | Open |
@@ -81,6 +81,7 @@ How to use this spec:
 
 ### M7 – `V_PS_MEAS` is old while the CM7 loop is off
 
+- **Done:** interlock_review (`903b73b`): CM7 publishes both values for each ADC sample, in all states. Before: 8 V in OFF gave no interlock. After: interlock 2.
 - **Facts:** CM7 writes `vout_measured` only in `Regulator_Update()`, which runs only while the loop is on (`CM7/application/source/regulator.c`). With the loop off, `V_PS_MEAS` keeps its last value: with no supply it read exactly 2.000 V. The Supervisor compares this value with the V_PS interlock limit. Source: `Pending/machine_task/machine_task.md`, F13.
 - **Risk (safety):** in OFF and STANDBY, an overvoltage on the output is not seen by the V_PS interlock. An old high value can also hold an interlock after the cause is gone.
 - **Proposed action:** CM7 publishes `vin_measured` and `vout_measured` from each ADC sample (or at its 100 Hz housekeeping) also when the loop is off. Check the same for `I_PS_MEAS`. Because this touches safety, the misc_issues rules say to move it to a spec of its own; the user decides.

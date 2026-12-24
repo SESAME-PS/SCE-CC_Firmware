@@ -1,6 +1,6 @@
 # Spec: review of the interlocks and the warnings (what to add, what to remove)
 
-**Status:** V0 to V6 are implemented and tested as far as possible without the ANA board (2026-12-25). Branch `safety/interlock-review`, not merged. Decisions IR1–IR14 are in section 3.4. The open tests are in section 7.11; the user decides: Closed or Pending. The spec `interlock_print` is merged (`057652c`). It added the table of bit names (`interlock_text.c`) that this spec changes.
+**Status:** Pending (decision of the user, 2026-12-25). V0 to V6 are implemented, tested as far as possible without the ANA board, and merged (`903b73b`, 2026-12-25). Decisions IR1–IR14 are in section 3.4. The open tests are in section 7.11. The spec `interlock_print` is merged (`057652c`). It added the table of bit names (`interlock_text.c`) that this spec changes.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. **The first target is an analysis with no code change.** When the spec starts, the spec session checks the facts below on the latest master and completes the analysis. Then it presents the final list of interlocks and warnings, its plan and the decisions to the user, and waits for approval. The lists in section 3 are proposals, not decisions.
 
@@ -388,6 +388,7 @@ Release build eb03eca2, no ANA board. The test code is not in the firmware: it i
 - **T11, evidence for each bit.** Caused in this spec: interlocks 1, 2, 15 to 25; warnings 6, 8, 13 to 17. Caused in earlier specs, code not changed here: warnings 5 and 7 (parameter_sets_qspi), 9 (firmware_update T9), 10 and 11 (failure_hooks). Interlocks 0 and 13 are reserved. Open: warning 12.
 - **Finding in the test, corrected:** the first run of `ilk_test.py time` gave 10 ms for a halted core. While a core is halted, the J-Link gives cached RAM values, so a counter in RAM is not a clock. The script now uses the sub-second counter of the RTC.
 - **Result:** 13 of the 15 interlocks can trip now. Before this spec, 2 of 11 could.
+- **One FAIL in the log of the Save test, a script error:** the first compare after the restart (`mb_test_save_20261225_015020.txt`) did not load set 2. Set 8 was active, so the script compared the wrong set. The second run loaded set 2: 132 values equal (`mb_test_save_20261225_015110.txt`).
 - Records: `v6_*.txt`, `v6_stack.csv`, `mb_test_*_20261225_01*`, `mb_test_prof_20261225_020656.txt`.
 - Board at the end: master b3a8284a in bank 2, OFF, 125 parameters equal, the same 4 crash records. Bank 1 contains the V4 build. Set 2 contains 132 words: master reads it as empty.
 

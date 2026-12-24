@@ -43,7 +43,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [rtc_timestamps](Pending/rtc_timestamps/rtc_timestamps.md) | Pending | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; SD card and ADC anchor tests open |
 | [interlock_print](Done/interlock_print/interlock_print.md) | Closed | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
 | [ps_commands](ps_commands/ps_commands.md) | Draft | 2026-12-24 | — | — |
-| [interlock_review](interlock_review/interlock_review.md) | Active | 2026-12-24 | — | — |
+| [interlock_review](Pending/interlock_review/interlock_review.md) | Pending | 2026-12-24 | 2026-12-25 | 13 of 15 interlocks can trip (before: 2 of 11); outputs off about 0.1 s after a core stops |
 | [power_stage_protection](power_stage_protection/power_stage_protection.md) | Draft | 2026-12-24 | — | — |
 | [core_supervision](core_supervision/core_supervision.md) | Draft | 2026-12-24 | — | — |
 | [network_identity](network_identity/network_identity.md) | Draft | 2026-12-24 | — | — |
@@ -53,6 +53,17 @@ One line for each spec, then a short record. Read the spec itself for the detail
 ## Pending specs
 
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
+
+### interlock_review — Pending, merged 2026-12-25
+- **Brief:** a review of all fault conditions. New interlocks for the ANA board, the ADC, the DC link, the temperature, a stopped core and the default parameters; dead bits removed.
+- **Benefits:**
+  - Interlocks that can trip: 2 of 11 → 13 of 15.
+  - ADC readings stop in ON: the outputs stayed on → outputs off, interlock.
+  - A core stops in ON: the outputs stayed on → outputs off in 90 to 109 ms.
+  - `V_PS_MEAS` and `V_DC_LINK` are live in all states: an over-voltage in OFF trips, and the Reset works after it is gone.
+  - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
+- **Remaining tests:** ANA board (cable or power loss, I2C faults, limits with real signals, ADC configuration and calibration, A1, A2, A4, A5); an SD card fault; a lost V_PS signal with a safe load; P3, P4 names and `stackrun.py` T3d (more Saves). List: section 7.11 of the spec.
+- **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
 ### link_loss_detection — Pending, merged 2026-12-24
 The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and it does not cut a good link again.
@@ -91,7 +102,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - The state gates work (before: `MACHINE_STATE` was always OFF): firmware install, Load, ADC configure and calibration are refused while the loop runs.
   - The operator Reset works and is the only way to clear the latched warnings (MB1, MB2).
   - Blocked tests MB1–MB6 of five specs ran and pass.
-- **Open:** MB4 with the supply on (the supply output stops). Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
+- **Open:** MB4 with the supply on (the supply output stops). Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety; corrected in interlock_review); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
 - **Remaining tests:** MB4 with the supply on (the supply output stops).
 
 ### i2c_bus_recovery — Pending, merged 2026-12-06
@@ -288,17 +299,18 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
-- **interlock_review:** analyse all fault conditions, then add, change or remove interlocks and warnings (a missing ANA board and an I2C fault with no recovery become interlocks; only 2 of the 11 interlocks can trip today). Safety. V0 to V6 are built and tested without the ANA board: 13 of 15 interlocks can trip now, and the outputs go off about 0.1 s after a core stops. Tests with the ANA board, an SD card and a load are open.
+
+None.
 
 ## Draft specs
 - **power_stage_protection:** the dead time of the PWM outputs is 0, no hardware fault input is used, and a fixed setpoint has no upper limit. Safety; the user gives the hardware values.
-- **core_supervision:** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update. Safety. Starts after interlock_review.
+- **core_supervision:** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update. Safety. Can start now: interlock_review is in master.
 - **network_identity:** all boards have the same default MAC address, DHCP is offered but not built in, and the write control stays when its client leaves.
 - **network_recovery:** faster return of UDP and TCP after a link loss, the buffers during a long loss, a test with a network switch.
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M21 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
+- **misc_issues:** an open list of small issues, M1–M21 (for example M4 the ADC Cal stack below 25 %).
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

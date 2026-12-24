@@ -8,7 +8,7 @@ Run it from the spec folder. Records: logs/mb_test_prof_<date>.txt."""
 import glob, re, subprocess, sys, tempfile, time
 from pathlib import Path
 elf = sys.argv[1]
-T = Path(__file__).resolve().parents[2]
+T = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(T / "test_scripts"))
 sys.argv = ["mb_test.py", "prof"]
 import mb_test as mb                  # noqa: E402
