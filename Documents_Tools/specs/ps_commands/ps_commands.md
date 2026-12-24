@@ -63,7 +63,7 @@ How to use this spec: implement one target at a time. Tick a target only when it
 
 `CM4/application/source/application_commands.c`, `CM4/application/source/registers.c` (PC6), a new CM4 file for the commands if the session proposes one (add it to the generated makefiles in `CM4/Release_Combined` and tell the orchestrator), `Common/header/apptypes.h` only if PC4 (b), `ps.c` and `application_pins.h` only if PC1 (b), a test script in `Documents_Tools/test_scripts/`, the records of C4. Spec-only scripts and `logs/` in this folder.
 
-**Other specs:** the draft spec `interlock_print` changes `STATE:GENERAL` and `STATE:GENERAL:S` in `application_commands.c`. The orchestrator repairs a conflict at the rebase.
+**Other specs:** the spec `interlock_print` (merged, `057652c`) changed `STATE:GENERAL` and `STATE:GENERAL:S` in `application_commands.c`. The orchestrator repairs a conflict at the rebase.
 
 ## 7. Results
 

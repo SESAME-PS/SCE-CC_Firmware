@@ -41,7 +41,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [regulation_store](Pending/regulation_store/regulation_store.md) | Pending | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
 | [rtc_enable](Pending/rtc_enable/rtc_enable.md) | Pending | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; T4 (VBAT) open |
 | [rtc_timestamps](Pending/rtc_timestamps/rtc_timestamps.md) | Pending | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; SD card and ADC anchor tests open |
-| [interlock_print](interlock_print/interlock_print.md) | Active | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
+| [interlock_print](Done/interlock_print/interlock_print.md) | Closed | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
 | [ps_commands](ps_commands/ps_commands.md) | Draft | 2026-12-24 | — | — |
 | [interlock_review](interlock_review/interlock_review.md) | Draft | 2026-12-24 | — | — |
 
@@ -56,7 +56,7 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - Interlock, Save and update times: none → registers within 1 s; the Save and update times survive a reboot (stored in the A/B header, no layout change).
   - Debug log lines: no time → ISO UTC with ms.
   - Findings fixed: a false ADC anchor without readings (F1); a float in the timer task took Tmr Svc to 7 of 96 words free (F2; now 40, 35 after N5); the update record at the boot had no time (F3); the debug log time took the SD logger stack to 23.6 % free (F4; stack 576 → 608 words, now 27.6 %); a wait for the RTC lock could delay the interlock stop (F5; now a lock-free read).
-- **Remaining tests:** T2, T3 (no SD card), T6 anchor (needs the ANA board), the second interlock time on the board, `stackrun.py` T3d/T3e/T3g, REGRESSION A1/A4/A5.
+- **Remaining tests:** T2, T3 (no SD card), T6 anchor (needs the ANA board), `stackrun.py` T3d/T3e/T3g, REGRESSION A1/A4/A5.
 
 ### rtc_enable — Pending, merged 2026-12-24
 The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LSE in bypass mode) and gives the UTC time: registers `RTC_TIME`, `RTC_STATUS`, `RTC_SET_TIME`, command 22, console `RTC:GET` and `RTC:SET`. One time function `rtc_time_get()` for the spec rtc_timestamps.
@@ -109,6 +109,15 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Remaining tests:** `stackrun.py` T3d/T3g; REGRESSION A6 (cannot run now: no source on ADC7).
 
 ## Finished specs
+
+### interlock_print — Closed 2026-12-24
+- **Brief:** the interlocks and warnings by name on the USB info page and in `STATE:GENERAL` / `STATE:GENERAL:S` (USB and TCP CLI).
+- **Benefits:**
+  - The operator reads names, not bits: `Interlocks: 32772` → "V_PS over-voltage" and "Soft interlock", the same names as in DSHub.
+  - The first and second interlock with their UTC times, and the interlocks that the mask disables: none → on the info page and in `STATE:GENERAL:S`.
+  - State commands with interlocks and warnings: 0 → 2, with the same text on USB and TCP. One name table in the firmware, checked by a script.
+  - No stack or RAM change (+1.6 KB flash); all stacks at least 25 % free after N5. `SECOND_INTERLOCK_TIME` tested on the board (rtc_timestamps OI4).
+- **Open:** `stackrun.py` T3d, T3e and T3g not run (the new code does not run in them); interlocks other than the soft and the V_PS interlock did not trip on the board (interlock_review T11).
 
 ### cm7_hal_tick — Done 2026-12-17
 - **Brief:** the CM7 HAL tick ran 3.75 times too fast. Cause: CM7 left its STOP wait early (`SEVONPEND` and the CM4 TIM4 interrupt) and ran `HAL_Init()` before CM4 set the PLL. Fix: CM7 waits for the HSEM 0 flag.
@@ -227,8 +236,6 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Cost:** CM4 +152 B code, +2 KB static RAM.
 - **Note:** a last fix from the user review (a system command must run when the client is gone) is checked by code review only, not on the rig (user decision).
 
-## Active specs
-
 ### dump_cable_stall — Done 2026-12-05
 - **Brief:** find and fix the 60 s stop of all TCP data after a cable pull during a log dump.
 - **Benefits:**
@@ -256,12 +263,8 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
-- **interlock_print:** finished 2026-12-24, waits for the merge. The interlocks and warnings by name on the USB info page and in `STATE:GENERAL` / `STATE:GENERAL:S` (USB and TCP CLI).
-  - The operator reads names, not bits: `Interlocks: 32772` → "V_PS over-voltage" and "Soft interlock", the same names as in DSHub.
-  - The first and second interlock with their UTC times, and the interlocks that the mask disables: none → on the info page and in `STATE:GENERAL:S`.
-  - State commands with interlocks and warnings: 0 → 2, with the same text on USB and TCP. One name table in the firmware, checked by a script.
-  - No stack or RAM change (+1.6 KB flash); all stacks at least 25 % free after N5. `SECOND_INTERLOCK_TIME` tested on the board (rtc_timestamps OI4).
-  - Remaining tests: `stackrun.py` T3d, T3e and T3g (see the spec).
+
+None.
 
 ## Draft specs
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.

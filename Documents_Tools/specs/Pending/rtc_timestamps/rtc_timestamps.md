@@ -1,6 +1,6 @@
 # Spec: use the RTC time in the firmware
 
-**Status:** Pending (merged 2026-12-24; tests remain, see Open items). S0–S2e and S3 done on a board without the ANA board; T2, T3 (SD card), T6 (ADC anchor), and the second interlock time are open (see Open items). Decisions TS1–TS7 approved by the user on 2026-12-24. Branch `rtc/timestamps`. It uses the RTC of the spec `rtc_enable` (merged 2026-12-24, master 9d2c0e0).
+**Status:** Pending (merged 2026-12-24; tests remain, see Open items). S0–S2e and S3 done on a board without the ANA board; T2, T3 (SD card) and T6 (ADC anchor) are open (see Open items); the second interlock time passed in interlock_print. Decisions TS1–TS7 approved by the user on 2026-12-24. Branch `rtc/timestamps`. It uses the RTC of the spec `rtc_enable` (merged 2026-12-24, master 9d2c0e0).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first).
 
@@ -61,7 +61,7 @@ How to use this spec: implement one target at a time. Tick a target only when it
 - [x] **S2a – Crash records** (TS5): the time word in `SHARED`, the record fields, `FW:CRASH` and the boot line. *Accept:* T1, T7. (2026-12-24, PASS)
 - [x] **S2b – Debug log and USB screen.** *Accept:* T4, T7. (2026-12-24, PASS; the USB page read 2026-12-24, OI3)
 - [x] **S2c – Save and update times** (A/B header, `PARAMS_SAVE_TIME`, `FW_UPDATE_TIME`, `FW:STATUS`). *Accept:* T5, T7. (2026-12-24, PASS; F3)
-- [x] **S2d – Interlock times.** *Accept:* T9, T7. (2026-12-24, first interlock PASS; second: OI4)
+- [x] **S2d – Interlock times.** *Accept:* T9, T7. (2026-12-24, first interlock PASS; second PASS in interlock_print, OI4)
 - [ ] **S2e – ADC anchor.** *Accept:* T6, T7. (2026-12-24: code done, F1 and F2 fixed, T7 PASS; T6 open, OI2)
 - [ ] **S2f – SD card** (`get_fattime()`, the logger). *Accept:* T2, T3, T7. (2026-12-24: code done; T2, T3 open, OI1)
 - [x] **S3 – Records.** (2026-12-24) The tracker, `FEATURES.md`, the datasheet (the new registers, the moved numbers, the log and record formats), the DSHub profile builder, REGRESSION, the heap diagram if a stack changes. *Accept:* T8.
@@ -88,7 +88,7 @@ Test board: Portenta H7 without the ANA board, no battery, no SD card, J-Link; 2
 | T5 update | `FW:STATUS` with no time | `fw_update.py --apply` (bank 1 → 2): `FW_UPDATE_TIME` 0 → 08:03:10Z = the INSTALLED write at the boot after the swap (boot at about 08:03:10Z). After command 255: the same. **PASS** | `t5_update_after.txt` |
 | T6 ADC anchor | no register (master 85, 86 are RW) | not run: the ADC does not convert on this board (`live_count` 0). The anchor reads 0 (finding F1). Open item OI2 | `rtc_stamps_20261224_110138.txt` |
 | T7 not set | — | after a power cut (no battery) and after `RTC_BKP0R` = 0 over SWD: `RTC_STATUS` 0x3, `RTC_TIME`, interlock and anchor times 0; debug log `+5.000s SD card not detected ...`; `FW:STATUS` "last step time not known". The stored Save and update times stay (they are times of past events). **PASS**. USB info page (OI3, 2026-12-24): "UTC time: not set" after a power cut, and `2026-12-24T11:40:22Z` (one line each second) after `RTC:SET` on the USB console. **PASS** | `t7_not_set_after.txt`, `t7_bkp0r_swd.txt`, `oi3_usb_info_not_set.txt`, `oi3_usb_info_set.txt` |
-| T9 interlocks | command 4: `FIRST_INTERLOCK` 0x8000, no time register (master 81 is `V_PS_SETPOINT`) | `FIRST_INTERLOCK_TIME` 08:00:42Z at host 08:00:42.84; the same after 1 s; command 5 clears both times. **PASS**; again PASS after the F5 fix (build 8d18b477). `SECOND_INTERLOCK_TIME` needs a second interlock source: not on this board (OI4) | `t9_before.txt`, `t9_after.txt` |
+| T9 interlocks | command 4: `FIRST_INTERLOCK` 0x8000, no time register (master 81 is `V_PS_SETPOINT`) | `FIRST_INTERLOCK_TIME` 08:00:42Z at host 08:00:42.84; the same after 1 s; command 5 clears both times. **PASS**; again PASS after the F5 fix (build 8d18b477). `SECOND_INTERLOCK_TIME`: PASS later, in interlock_print (OI4) | `t9_before.txt`, `t9_after.txt` |
 
 ### Findings
 
@@ -133,5 +133,5 @@ Logs `t8_*.txt`, `rtc_resets_*.txt`.
 - **OI1 – T2, T3 (SD card) not run:** the test board has no SD card. Run them on a board with an SD card.
 - **OI2 – T6 (ADC anchor) not run:** the ADC does not convert without the ANA board. Run `rtc_stamps.py anchor:20` on a board with the ANA board.
 - **OI3 – USB console checks:** done 2026-12-24. The info page line (T7) and C1 pass. B3 `stackrun.py` found F4, fixed and tested (PASS). T3d, T3e and T3g of `stackrun.py` were not run (no Save, no flash in this run).
-- **OI4 – `SECOND_INTERLOCK_TIME` not tested on the board:** it needs two different interlock sources; the test board has only the soft interlock (command 4). The code is the same as for the first interlock. Test on a board with the ANA board (for example the soft interlock and an over-voltage interlock).
+- **OI4 – `SECOND_INTERLOCK_TIME`: closed, PASS on 2026-12-24** in the spec [interlock_print](../../Done/interlock_print/interlock_print.md): the soft interlock, then the V_PS interlock from a live limit; −0.091 s from the host; command 5 clears both times.
 - **OI5 – REGRESSION A1, A4, A5 not run:** they need the ANA board.

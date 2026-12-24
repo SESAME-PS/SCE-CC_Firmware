@@ -1,6 +1,6 @@
 # Spec: review of the interlocks and the warnings (what to add, what to remove)
 
-**Status:** draft 2026-12-24. Decisions IR1–IR10 are open. No target has started. **Starts after the spec `interlock_print` is merged:** it adds the table of bit names that this spec changes.
+**Status:** draft 2026-12-24. Decisions IR1–IR10 are open. No target has started. The spec `interlock_print` is merged (`057652c`). It added the table of bit names (`interlock_text.c`) that this spec changes.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. **The first target is an analysis with no code change.** When the spec starts, the spec session checks the facts below on the latest master and completes the analysis. Then it presents the final list of interlocks and warnings, its plan and the decisions to the user, and waits for approval. The lists in section 3 are proposals, not decisions.
 

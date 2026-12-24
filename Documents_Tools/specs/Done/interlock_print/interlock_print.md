@@ -1,6 +1,6 @@
 # Spec: interlocks and warnings by name on the console and the CLI
 
-**Status:** Active since 2026-12-24. The user made the decisions IP1–IP5 and approved the plan on 2026-12-24.
+**Status:** Closed by the user on 2026-12-24, with the remaining tests of section 7 left open. Merged as `057652c`. The user made the decisions IP1–IP5 and approved the plan on 2026-12-24.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change.
 
@@ -91,7 +91,7 @@ The V_PS interlock came from a live write of `V_PS_INTERLOCK_VAL` (6.0 V → −
 
 **Remaining tests**
 - `stackrun.py` T3d (Save and Load), T3e (ADC calibration) and T3g (firmware download) were not run: no Save was approved, there is no ANA board for the calibration, and a download was not in the plan. The changed code does not run in these steps.
-- Interlocks other than the soft and the V_PS interlock did not trip on the board (no source). The host test and T3 check their names.
+- Interlocks other than the soft and the V_PS interlock did not trip on the board (no source). The host test and T3 check their names. The test T11 of the spec `interlock_review` causes each interlock that stays.
 
 **Findings**
 - **F1 – Not confirmed: damaged lines on the info page.** `_os_show_statistics()` writes the UTC time line into the buffer that the USB driver possibly still sends. On master, 0 of 46 pages had a lost or double line. No change. (The same case for the `Warnings` line is gone, because the new text uses the other buffer.)
