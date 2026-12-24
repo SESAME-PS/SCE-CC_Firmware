@@ -1,0 +1,79 @@
+# Spec: SD card logger (real data and safe error handling, or removal)
+
+**Status:** draft 2026-12-24. Decisions SD1–SD7 are open. No target has started.
+
+How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change. **Decision SD1 comes first: if the user selects the removal, only the target S6 applies.**
+
+## 1. Problem
+
+Found in the code review of 2026-12-24. All facts are from reading the code of master 2b8aca2. No test with an SD card was done: no card was available (see also `rtc_timestamps` T2 and T3).
+
+- **F1: the logger writes no data.** Each 2 s it writes the time and the fixed text "new log entry data..." (`generateLogEntry()`, `CM4/application/source/sdcard_logger.c:60`).
+- **F2: the header line is from another product.** It names freezer temperatures, refrigerant pressures and a defrost heater, in Japanese (`headerString`, `sdcard_logger.c:25`).
+- **F3: an error stops nothing.** `open_file()` and `write_line_to_file()` try again for ever. The task has the highest priority (`configMAX_PRIORITIES - 1`, `application_config.h:421`), above the Supervisor. A card that fails or is removed can take CPU time and fill the debug log. The wait of 100 ticks after each close limits the rate. `interlock_review` (IR12) gives the task a lower priority.
+- **F4: a card that is inserted later is not used.** With no card 5 s after the boot, the task suspends itself for ever. The two timers continue to notify it each 2 s and each 2 h.
+- **F5: a new file gets its first line two times.** `sdcard_logger_message_new_file` has no `break` after its first line, and the next case writes a line again (the comment calls the missing `break` intended).
+- **F6: no space check.** Nothing checks the free space of the card or deletes old files.
+- **F7: cost today.** The task holds a stack of 608 words (2432 bytes), also with no card.
+- **Goal:** the SD card gives useful records of the operation with no risk for the control, or the firmware does not contain the logger.
+
+## 2. Requirements (if the logger stays)
+
+| ID | Requirement |
+|---|---|
+| R1 | Each line contains the UTC time and the real values of SD2. The header names each column with its unit, in English and ASCII. |
+| R2 | A missing, full, slow, damaged or removed card never delays the Supervisor, the Machine task, the network or a parameter Save. |
+| R3 | After an error, the logger tries again a limited number of times with a growing wait. Then it reports the error one time and stops until a card is inserted. |
+| R4 | A card that is inserted during operation is used in less than 10 s. A card can be removed after a stop command with no lost line. |
+| R5 | A power loss loses at most the lines of the last sync time (SD4), and the file system stays readable. |
+| R6 | The logger keeps a minimum of free space (SD5). |
+| R7 | The operator can read the state of the logger: off, no card, running, error, full. |
+| R8 | An interlock writes a line at once, with the names of the interlocks. |
+
+## 3. Decisions (open)
+
+| ID | Subject | Options |
+|---|---|---|
+| SD1 | Keep the logger? | (a) **Keep it and make it useful, if the hardware of the product has an SD card socket** (recommended only in this case). (b) Remove the task and its timers: frees at least 2.4 KB of heap. FatFs also goes if the file commands of the CLI (`filemanager.c`) go too. (c) Keep the code, but do not create the task without a build switch. |
+| SD2 | Columns | (a) **Machine state, interlocks, warnings, setpoint, V_PS, I_PS, V_DC_LINK, duty, temperature** (recommended start list). (b) The user gives a list. (c) The registers that a parameter selects. |
+| SD3 | Interval | (a) **A parameter, default 2 s; 0 turns the logger off** (recommended; it changes the stored layout). (b) Fixed 2 s. |
+| SD4 | Sync | (a) **Each 10 s and at each interlock** (recommended: fewer writes to the card). (b) After each line, as today. |
+| SD5 | Full card | (a) **Delete the oldest log file of this logger** (recommended). (b) Stop and report. The logger never deletes other files. |
+| SD6 | New file | (a) **Each day at 00:00 UTC and at each boot** (recommended). (b) Each 2 h, as today. |
+| SD7 | Reading the files | (a) **Remove the card and read it on a computer** (recommended). (b) Also over the network: a separate spec. |
+
+## 4. Tests
+
+All tests need a board with an SD card socket and a FAT32 card.
+
+| ID | Test | Confirms the problem if | Passes after the fix if |
+|---|---|---|---|
+| T1 | Run for 10 minutes, read the card on a computer | "new log entry data..." and the old header | the real values; they agree with `dsreg.py` at the same time |
+| T2 | Boot with no card, then insert one | no file | a file with lines in 10 s |
+| T3 | Remove the card during a write; insert it again | error loop in the debug log; CPU time of the task | one error report, then R3 and R4; the 100 Hz Supervisor rate does not change |
+| T4 | A card with write protection, a full card, a card with no file system | — | the state of R7; no loop |
+| T5 | Cut the power 20 times during the log | — | the file system is readable; at most the time of SD4 is lost |
+| T6 | A soft interlock during the log | no line at the interlock | a line with the name and the time |
+| T7 | N5 and a Save of a set with the logger on | — | 0 errors; the stack keeps at least 25 % free |
+| T8 | T2 and T3 of `rtc_timestamps` (file names, FAT dates) | — | pass; record the result in that spec |
+| T9 | REGRESSION Base, Machine states, Parameters, RTC | — | pass |
+
+## 5. Targets
+
+- [ ] **S0 – Confirm.** Check the facts on the latest master. Ask the user for SD1 and for a board with a card. Run T1–T4 on master.
+- [ ] **S1 – Plan and decisions** SD1–SD7, with the user.
+- [ ] **S2 – Error handling and card detection.** *Accept:* T2, T3, T4.
+- [ ] **S3 – Data, header and files.** *Accept:* T1, T5, T6, T8.
+- [ ] **S4 – State for the operator** (R7). *Accept:* T4.
+- [ ] **S5 – Records.** Tracker, `FEATURES.md`, the datasheet, `REGRESSION.md`, the heap diagram. *Accept:* T7, T9.
+- [ ] **S6 – Removal** (only for SD1 b). Remove the task and the timers, and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` (its T2 and T3 no longer apply). *Accept:* a clean build, T9, and the heap gain is measured.
+
+## 6. Files
+
+`CM4/application/source/sdcard_logger.c`, `CM4/application/header/sdcard_logger.h`, `CM4/application/source/FreeRTOSTimer.c`, `filemanager.c`, `registers.c` (R7), `Common/header/application_config.h`, `CM4/FATFS/`, `CM4/Core/Src/main.c`, `Documents_Tools/heap_diagram/heap_section.py`, the records of S5.
+
+**Other specs:** `interlock_review` changes the priority of the task (IR12): start after its merge. `log_dump_source` is about the log dumps on the TCP CLI, not about the SD card.
+
+## 7. Results
+
+(The spec session writes the before/after results, the findings and the open items here.)

@@ -25,6 +25,14 @@ How to use this spec:
 | M10 | 2026-12-20 | CM4 run-time counter (TIM2) runs 5.1 % fast | udp_streaming S2 rig test | Open |
 | M11 | 2026-12-22 | `MODULATOR_UNDERRUNS` counts false underruns when the ADC interrupt is late | regulation_store, udp_streaming F-S3 | Open |
 | M12 | 2026-12-24 | A full CubeMX generation of master breaks the build | rtc_enable F1 | Open |
+| M13 | 2026-12-24 | `build_flash_jlink.sh` prints "flash done" when nothing was written | link_loss_detection OI4 | Open |
+| M14 | 2026-12-24 | A J-Link session that ends without `exit` leaves the CM4 halted | link_loss_detection | Open |
+| M15 | 2026-12-24 | A Save and command 19 are accepted during an ADC calibration | code review | Open |
+| M16 | 2026-12-24 | `ADC:R` refuses channel 0 and accepts channel 8 | code review | Open |
+| M17 | 2026-12-24 | The stream reading index is wrong after a pause of more than 24.8 hours | code review | Open |
+| M18 | 2026-12-24 | Old text: comments, `FEATURES.md`, REGRESSION numbers, script notes | code review, link_loss_detection | Open |
+| M19 | 2026-12-24 | Unused tasks and 14 `.bak` files in git | code review | Open |
+| M20 | 2026-12-24 | A new worktree cannot build at once | link_loss_detection | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -112,3 +120,64 @@ How to use this spec:
 - **Risk:** each later `.ioc` change needs a manual merge of the generated code. A person who accepts the full generation loses code that the firmware needs (for example the CM4 clock set-up, which CM7 waits for).
 - **Proposed action:** move each change by hand into the USER CODE sections, or into application files, so that a generation keeps it. Make the `.ioc` agree with the code (for example `ETH_*_DESC_CNT`). Record the generator settings (line ends, CubeMX and package versions).
 - **Test:** before: a full generation of master into a scratch copy, then `build.sh clean`: the build fails, or `git diff` shows the changes above (confirms). After: the same generation gives no code change except line ends, and the build passes with the same warnings.
+
+### M13 – `build_flash_jlink.sh` prints "flash done" when nothing was written
+
+- **Facts:** the script prints "flash done" always. It does not check the result of `loadfile` and does not compare the flash with the hex file (`Documents_Tools/scripts/build_flash_jlink.sh:10-14`). In link_loss_detection (2026-12-24), one flash of about 39 wrote nothing, and one more probably did the same. Both came a few seconds after another flash. That spec used its own script, which hid the J-Link output. Source: `Pending/link_loss_detection/link_loss_detection.md`, OI4.
+- **Risk:** a test runs on the wrong build, and its result is wrong.
+- **Proposed action:** compare the flash with the hex file after each flash, and stop with an error if they differ. Print the J-Link error lines. `parameter_set_names` has a script that does this comparison: move its method into the shared script. Check `flash_stlink.sh` in the same way.
+- **Test:** before: run the script with a hex file that cannot be written (for example with the J-Link disconnected): it prints "flash done" (confirms). After: an error and a return code that is not 0; a good flash passes 20 of 20 times, also two flashes with no pause.
+
+### M14 – A J-Link session that ends without `exit` leaves the CM4 halted
+
+- **Facts:** when `JLinkExe` only loses its input, it leaves the core halted. `linkloss.py` sends `exit` in all cases. `rtc_rate.py` sends it only at its normal end (`test_scripts/rtc_rate.py:72`), so an error or Ctrl-C before that can halt the CM4. The other scripts were not checked in full.
+- **Risk:** the CM4 stops while the CM7 can continue with the outputs on. The fault looks like a firmware fault.
+- **Proposed action:** send `exit` in each end path (`atexit`), or use one shared J-Link module for all scripts.
+- **Test:** before: stop `rtc_rate.py` with Ctrl-C, then ping the board (confirms if it does not answer). After: the board answers.
+
+### M15 – A Save and command 19 are accepted during an ADC calibration
+
+- **Facts:** `flash_store_request_save()` (`flash_store.c:385`) does not check `adc_cal_is_running()`. A Load does (`flash_store.c:420`). During a chip calibration, the parameters hold trial values of the gain and offset trims (`adc_cal.c:261-497`). Command 19 (`application_commands.c:576`) writes the ADC defaults into the parameters in each state, also during a calibration.
+- **Risk:** a Save in this time stores trial trims in a parameter set. After the next Load, the ADC readings, and so the regulated voltage, have an error.
+- **Proposed action:** refuse the Save and command 19 while a calibration runs, with the same reply as the Load.
+- **Test:** before: start command 10, then send a Save to an empty set: it is accepted (confirms). After: refused; the Save is accepted after the end of the calibration. The user must approve the Save.
+
+### M16 – `ADC:R` refuses channel 0 and accepts channel 8
+
+- **Facts:** the command checks `(channel == 0) || (channel > ADC_CHANNELS)` (`application_commands.c:278`) and gives the number to `read_ADC()`, which counts from 0 (the value check permits 0 to 7). So channel 0 cannot be read, `ADC:R 1` reads the second channel, and channel 8 reads the memory after the 8 channels of the row.
+- **Risk:** the operator reads the wrong channel.
+- **Proposed action:** the user decides if the command counts from 0 (as the parameters) or from 1 (as the ADC pins V1 to V8). Correct the check, the index and the help text.
+- **Test:** `ADC:R` 0 to 9, compared with the `ADC` registers. Before: 0 refused, 8 accepted, the others moved by one (confirms). After: 8 correct channels, the others refused.
+
+### M17 – The stream reading index is wrong after a pause of more than 24.8 hours
+
+- **Facts:** `live_count64()` (`adc_stream.c:117`) finds a wrap of the 32-bit reading counter only when the stream task calls it. The counter wraps after 24.8 h at 48 kHz. If no stream or DESCRIBE runs for longer than one wrap, a wrap can be missed. The comment in the code says that this "only shifts the index of a new stream". The review did not prove that all readers of the index accept the shift.
+- **Risk:** small, but the shift can select wrong rows of the store.
+- **Proposed action:** call the function at a regular time (for example at the 100 Hz supervision), or let CM7 publish a 64-bit count.
+- **Test:** test build with a start value of the counter near 2^32: let it wrap two times with no stream, then start a stream and run `t4_match.py`. Confirms if the index or the rows are wrong. After: they are correct.
+
+### M18 – Old text: comments, `FEATURES.md`, REGRESSION numbers, script notes
+
+- **Facts:**
+  - Comments give the old rates 7.5 kHz and 1.875 kHz; the defaults are 48 kHz and 12 kHz (`isr_profile.h:76-100`, `biquad.h:18-199`, `biquad.c:27`, `timebase_config.h:29`, `parameters.c:356`).
+  - `FEATURES.md`, "Interlocks", lists gun, spark, resistance, emission and mains interlocks that cannot occur. `interlock_review` removes these bits: check the text after its merge.
+  - `FEATURES.md` and the datasheet offer DHCP: see `network_identity` F3.
+  - `REGRESSION.md` B1 gives the warnings of an old master (now 2 for CM7 and 41 for CM4). N4 gives about 10 000 reads/s pipelined (measured on 2026-12-24: 73 000–86 000).
+  - The README line of `linkloss.py` says "do not run the test dashboard". `[nopoll]` in the step line is sufficient.
+- **Risk:** a reader uses a wrong number, or expects a feature that does not exist.
+- **Proposed action:** correct each text.
+- **Test:** a search for each old number and name. Before: found (confirms). After: 0 found, except in Done and Pending specs.
+
+### M19 – Unused tasks and 14 `.bak` files in git
+
+- **Facts:** no code creates the tasks of `ps.c`, the CM4 `regulator.c` and `logger.c`. Git holds 14 `.bak` files (`git ls-files | grep bak`), for example `CM4/Core/Src/main.c.bak`.
+- **Risk:** a reader changes code that does not run. A search gives false results.
+- **Proposed action:** delete the `.bak` files. For the tasks, the user decides: `ps.c` belongs to `ps_commands` (PC1), and `logger.c` belongs to `log_dump_source`.
+- **Test:** a clean build before and after gives the same hex file (only the `.bak` files deleted).
+
+### M20 – A new worktree cannot build at once
+
+- **Facts:** the two `Release_Combined` folders are not in git, and the datastream submodule is empty in a new worktree. In link_loss_detection, the session copied the folders from the main checkout and replaced the paths, also in `objects.list`.
+- **Risk:** lost time in each spec session, and a build that uses files of another checkout if one path stays.
+- **Proposed action:** a script `Documents_Tools/scripts/worktree_setup.sh` that sets up the submodule and the two folders, and checks that no path of another checkout stays.
+- **Test:** before: `build.sh clean` in a new worktree fails (confirms). After: the script, then `build.sh clean`: the same warnings and the same hex file as in the main checkout.

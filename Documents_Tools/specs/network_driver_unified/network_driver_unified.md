@@ -1,10 +1,10 @@
 # Spec: move to the unified FreeRTOS+TCP STM32 network driver
 
-**Status:** draft 2026-12-05. Apply after the spec `network_interface` is finished. Decisions UD1–UD6 (section 5) are open. No target has started.
+**Status:** draft 2026-12-05, extended 2026-12-24 (G15–G17, T15, from `link_loss_detection`). Apply after the spec `network_interface` is finished. Decisions UD1–UD6 (section 5) are open. No target has started.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date next to it. Make one commit when the spec is finished.
 
-**Test rule:** every gap (G1–G14) has a test in section 6.
+**Test rule:** every gap (G1–G17) has a test in section 6.
 1. Run the test on the new driver before you change it. The result must confirm the gap.
 2. Change the driver only for a confirmed gap. If the test does not confirm a gap, mark it "not confirmed" and ask the user before any change.
 3. Run the same test again after the change. The result must show that the gap is closed.
@@ -66,6 +66,9 @@ Each gap comes from a code reading of the V4.4.2 file, or from the N0 comparison
 | G12 | M | **Network down.** Check that a link loss calls `FreeRTOS_NetworkDown()` (`ipconfigSUPPORT_NETWORK_DOWN_EVENT` 1). | — |
 | G13 | M | **Linker sections.** `.TxDescripSection` and `.RxDescripSection` are not in the linker script. The DMA must reach them (D2 SRAM or AXI SRAM). | — |
 | G14 | L | **Test build.** The `NI_TEST` hooks (counters, `NET:STAT`, `NET:FAULT`) of the spec `network_interface` are in the legacy file. Without them, the tests of section 6 cannot run. | — |
+| G15 | M | **Link check time.** The new driver must use `ipconfigPHY_LS_HIGH_CHECK_TIME_MS` 1000 (spec `link_loss_detection`, LL1). Upstream uses 15 s. | — |
+| G16 | M | **Old link loss in the PHY.** The PHY holds a loss until the next read of BMSR. `xPhyCheckLinkStatus()` in `Common/phyHandling.c` has a local second read (LL2). An update from upstream, or another copy of the file, loses it: false `link down` events. | — |
+| G17 | M | **Second negotiation.** `xPhyStartAutoNegotiation()` in `Common/phyHandling.c` has a local check that does not start a negotiation again when it is complete (LL6). Without it, the board cuts the good link for about 1.6 s after each loss. | — |
 
 ## 4. Requirements
 | ID | Requirement |
@@ -113,6 +116,7 @@ Each gap comes from a code reading of the V4.4.2 file, or from the N0 comparison
 | T12 | G12 | Pull the cable; read the network event hook (`TCPIP.c`, `eNetworkDown`) in the debug log. | no network-down event | the event comes for each link loss | | |
 | T13 | G13 | Map file: the sections and their addresses. | the sections are outside a DMA-reachable region, or not named in the linker script | they are in the region of UD4, with an `ASSERT` | | |
 | T14 | G14 | Build with `NI_TEST`; run `nitest.py stat`. | `NET:STAT` is missing or gives no values | `NET:STAT` gives all values | | |
+| T15 | G15, G16, G17 | REGRESSION N7: `linkloss.py pulls` with traffic on and off, then `quiet 600`. | losses not seen, false events, or a second cut of the link | the results of `link_loss_detection`: 40 of 40 losses seen in 1.1 s, 0 false events, no second cut | | |
 
 ## 7. Targets
 Each target builds cleanly (CM7 first, then CM4) with no new warnings.
@@ -120,12 +124,12 @@ Each target builds cleanly (CM7 first, then CM4) with no new warnings.
 - [ ] **U0 – Preparation.** The spec `network_interface` is in `specs/Done`. Compare the two HAL ETH copies (UD1) and list the differences that matter (API, fixes). Answer UD1–UD6.
 - [ ] **U1 – Build integration (I1, T13).** Add the new driver and the HAL of UD1 to the build; remove the legacy driver and its HAL from the build (UD2). Linker sections (UD4) with an `ASSERT`. `TCPIP.c`: `pxSTM32_FillInterfaceDescriptor()`. `xGetPhyLinkStatus()` wrappers if the application needs them. *Accept:* I1 and T13 "Before" recorded; the build is clean.
 - [ ] **U2 – Test build on the new driver (T14).** Move the `NI_TEST` hooks and the permanent counters (`eth_counters_t`, `sys-stats`) to the new driver, with no other change. *Accept:* T14 passes; I2 passes.
-- [ ] **U3 – Confirmation of the gaps.** Run T1–T13 on the new driver as upstream has it (only U1 and U2 changes). Record each "Before" result. Mark each gap "confirmed" or "not confirmed"; ask the user about each gap that is not confirmed. *Accept:* every test has a "Before" result.
+- [ ] **U3 – Confirmation of the gaps.** Run T1–T13 and T15 on the new driver as upstream has it (only U1 and U2 changes). Record each "Before" result. Mark each gap "confirmed" or "not confirmed"; ask the user about each gap that is not confirmed. *Accept:* every test has a "Before" result.
 - [ ] **U4 – Fixes.** Fix each confirmed gap, as the fixed legacy driver does (UD3, UD6). *Accept:* each "After" result passes.
-- [ ] **U5 – Final retest and record (R1, R2).** Run I2–I4 and T1–T14 on the final normal build (the tests that need `NI_TEST` with `NI_TEST` on). Compare with the "After" results of the spec `network_interface`. Record all results. Remove the legacy driver from the tree (if UD2 (a)). Move this folder to `specs/Done`.
+- [ ] **U5 – Final retest and record (R1, R2).** Run I2–I4 and T1–T15 on the final normal build (the tests that need `NI_TEST` with `NI_TEST` on). Compare with the "After" results of the spec `network_interface`. Record all results. Remove the legacy driver from the tree (if UD2 (a)). Move this folder to `specs/Done`.
 
 ## 8. Rig notes
-- **Home rig:** Portenta at 10.1.22.208, host 10.1.22.101 (`enp0s31f6`), J-Link, USB console. No ANA board; this spec does not need it.
+- **Board:** Portenta at 10.1.22.208, host 10.1.22.101 (`enp0s31f6`), J-Link, USB console. No ANA board; this spec does not need it.
 - **Cable pulls** (T1, T12) need the user. **Raw packets** (T2, T3) need `sudo`; run them with `TMPDIR` set to a folder that root may write (`fs.protected_regular` blocks root from the user's `/tmp/sce_console.log`).
 - **The USB info page is off after a boot.** An empty line turns it on and off.
 - **Base:** the final commit of the spec `network_interface`. Flash a build from this branch before each run; only one session uses the rig at a time.
