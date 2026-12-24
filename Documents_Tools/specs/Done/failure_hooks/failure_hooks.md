@@ -168,4 +168,4 @@ The test switch `FAULT_TEST` (0 in each commit) adds the console command `FAULT:
 
 **Sizes (full builds, master 4f951eb → this spec):** CM4 text 222 516 → 228 548 B (+6 032), .bss 241 152 → 242 296 B (+1 144) and 1 280 B in SRAM4; CM7 text 34 708 → 36 012 B (+1 304), 1 280 B in SRAM4. Warnings: CM4 44 → 40, CM7 6 → 2 (the unused fault register variables are gone); no new warning.
 
-**machine_task MB2 (2026-12-17):** pass. WARNINGS bits 10 and 11 stay set until the operator Reset; the Reset clears them and makes no crash record ([machine_task](../machine_task/machine_task.md), 6.1). The T6 Reset part is done.
+**machine_task MB2 (2026-12-17):** pass. WARNINGS bits 10 and 11 stay set until the operator Reset; the Reset clears them and makes no crash record ([machine_task](../../Pending/machine_task/machine_task.md), 6.1). The T6 Reset part is done.

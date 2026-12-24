@@ -1,6 +1,6 @@
 # Spec: start the RTC of the STM32H747
 
-**Status:** Closed 2026-12-24. K0–K4 done; T4 (VBAT through a power cut) is open, and some T5 checks need the work rig (see Open items). The spec `rtc_timestamps` uses this RTC and starts after this spec is merged.
+**Status:** Pending (merged 2026-12-24; tests remain, see Open items). K0–K4 done; T4 (VBAT through a power cut) is open, and some T5 checks need the ANA board (see Open items). The spec `rtc_timestamps` uses this RTC and starts after this spec is merged.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first).
 

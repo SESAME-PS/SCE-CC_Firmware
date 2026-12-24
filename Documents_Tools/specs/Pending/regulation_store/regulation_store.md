@@ -1,10 +1,10 @@
 # Spec: voltage-loop values in the ADC store
 
-**Status:** Done 2026-12-22. Branch `adc/regulation-store`.
+**Status:** Pending (merged 2026-12-22; tests remain, see section 9). Branch `adc/regulation-store`.
 
 User request (2026-12-20): "store the regulation values (error, integrator output, proportional output, feedforward output and filtered measurements, etc.) into the external RAM along with the ADC values."
 
-Based on [adc_sdram_storage](../adc_sdram_storage/adc_sdram_storage.md), which stored the ADC readings only.
+Based on [adc_sdram_storage](../../Done/adc_sdram_storage/adc_sdram_storage.md), which stored the ADC readings only.
 
 ## 1. Problems (master 4e86d04)
 The voltage loop runs in the ADC interrupt, every M readings. It wrote its values only to `SHARED`, as the newest value.

@@ -65,14 +65,14 @@ How to use this spec:
 
 ### M6 – WARNINGS bit 8 (ANA I2C) set during the stack run and N5
 
-- **Facts:** at the end of the machine_task stack run and N5 (2026-12-17), WARNINGS bit 8 (ANA board I2C) was set with no operator action and no wiring change. It stayed latched until the Reset, which is correct. Source: `Done/machine_task/machine_task.md`, F12.
+- **Facts:** at the end of the machine_task stack run and N5 (2026-12-17), WARNINGS bit 8 (ANA board I2C) was set with no operator action and no wiring change. It stayed latched until the Reset, which is correct. Source: `Pending/machine_task/machine_task.md`, F12.
 - **Risk:** an I2C fault under network load can stop the ANA board task from applying a switch change or reading the temperature for a short time.
 - **Proposed action:** log `ANA_I2C_STATUS`, `ANA_I2C_ERRORS` and `ANA_I2C_RECOVERIES` during N5. Find the status (1 expander, 2 TMP117, 3 bus stuck) and the time of the error. See also M5.
 - **Test:** N5 and the stack run with the I2C registers read once a second. Confirms if `ANA_I2C_ERRORS` increases. After the action: no error in N5, or a known cause and a recorded decision.
 
 ### M7 – `V_PS_MEAS` is old while the CM7 loop is off
 
-- **Facts:** CM7 writes `vout_measured` only in `Regulator_Update()`, which runs only while the loop is on (`CM7/application/source/regulator.c`). With the loop off, `V_PS_MEAS` keeps its last value: with no supply it read exactly 2.000 V. The Supervisor compares this value with the V_PS interlock limit. Source: `Done/machine_task/machine_task.md`, F13.
+- **Facts:** CM7 writes `vout_measured` only in `Regulator_Update()`, which runs only while the loop is on (`CM7/application/source/regulator.c`). With the loop off, `V_PS_MEAS` keeps its last value: with no supply it read exactly 2.000 V. The Supervisor compares this value with the V_PS interlock limit. Source: `Pending/machine_task/machine_task.md`, F13.
 - **Risk (safety):** in OFF and STANDBY, an overvoltage on the output is not seen by the V_PS interlock. An old high value can also hold an interlock after the cause is gone.
 - **Proposed action:** CM7 publishes `vin_measured` and `vout_measured` from each ADC sample (or at its 100 Hz housekeeping) also when the loop is off. Check the same for `I_PS_MEAS`. Because this touches safety, the misc_issues rules say to move it to a spec of its own; the user decides.
 - **Test:** loop off (OFF), change the input on the V_PS channel. Confirms if `V_PS_MEAS` does not follow. After the action: `V_PS_MEAS` follows within 10 ms in OFF, STANDBY and ON; an interlock limit below the value trips in OFF.
@@ -108,7 +108,7 @@ How to use this spec:
 
 ### M12 – A full CubeMX generation of master breaks the build
 
-- **Facts:** in the spec rtc_enable (2026-12-23), a full CubeMX generation of master removed the CM4 `SystemClock_Config()` (a copy by hand outside the user code sections) and the `HAL_Delay()` calls of the CM4 `main()`. It also changed `eth.c`, `spi.c`, `hrtim.c`, `ffconf.h`, `syscall.c`, the CM7 `main.h` and `gpio.c` and `ETH_*_DESC_CNT`, and it wrote CRLF line ends. The build failed. rtc_enable applied only the RTC and LSE part (`Done/rtc_enable/logs/cubemx_rtc_generation.patch`, `cubemx_lse_bypass.patch`). Source: `Done/rtc_enable/rtc_enable.md`, F1.
+- **Facts:** in the spec rtc_enable (2026-12-23), a full CubeMX generation of master removed the CM4 `SystemClock_Config()` (a copy by hand outside the user code sections) and the `HAL_Delay()` calls of the CM4 `main()`. It also changed `eth.c`, `spi.c`, `hrtim.c`, `ffconf.h`, `syscall.c`, the CM7 `main.h` and `gpio.c` and `ETH_*_DESC_CNT`, and it wrote CRLF line ends. The build failed. rtc_enable applied only the RTC and LSE part (`Pending/rtc_enable/logs/cubemx_rtc_generation.patch`, `cubemx_lse_bypass.patch`). Source: `Pending/rtc_enable/rtc_enable.md`, F1.
 - **Risk:** each later `.ioc` change needs a manual merge of the generated code. A person who accepts the full generation loses code that the firmware needs (for example the CM4 clock set-up, which CM7 waits for).
 - **Proposed action:** move each change by hand into the USER CODE sections, or into application files, so that a generation keeps it. Make the `.ioc` agree with the code (for example `ETH_*_DESC_CNT`). Record the generator settings (line ends, CubeMX and package versions).
 - **Test:** before: a full generation of master into a scratch copy, then `build.sh clean`: the build fails, or `git diff` shows the changes above (confirms). After: the same generation gives no code change except line ends, and the build passes with the same warnings.

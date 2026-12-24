@@ -27,7 +27,7 @@ Scripts: `test_scripts/tcpsrv_test.py`, `test_scripts/tcptest.py`, `test_scripts
 | N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
 
 ## Stream (datastream stream on UDP 2012, `adc_stream.c`; also for changes to the ADC store or the network)
-Scripts: `scripts/ds_stream.py` (the library client `tools/test_stream.py`), `test_scripts/t4_match.py`, `test_scripts/fs2_flood.sh`. Spec: `specs/Done/udp_streaming/udp_streaming.md`.
+Scripts: `scripts/ds_stream.py` (the library client `tools/test_stream.py`), `test_scripts/t4_match.py`, `test_scripts/fs2_flood.sh`. Spec: `specs/Pending/udp_streaming/udp_streaming.md`.
 
 | # | Check | Pass |
 |---|---|---|
@@ -50,7 +50,7 @@ Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 | A6 | Input switches (ANA board): `test_scripts/t_range.py IP a_boot`, then `a_t3`. It needs a DC source on ADC7 as a differential input; it changes the code of ADC7 and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
 ## RTC (real-time clock, `rtc_time.c`, the LSE, the backup domain, the time stamps; also for changes to the clocks, the boot, the timer task, the crash records, the A/B records or the debug log)
-Scripts: `scripts/rtcstate.sh`, `test_scripts/rtc_resets.py`, `test_scripts/rtc_rate.py`, `test_scripts/rtc_stamps.py`, `scripts/dsreg.py`, `scripts/stats.py`. Spec: `specs/Done/rtc_enable/rtc_enable.md`. Register numbers come from `ds_sce2_cc_registers.h` by name (`fw_update.register_index`).
+Scripts: `scripts/rtcstate.sh`, `test_scripts/rtc_resets.py`, `test_scripts/rtc_rate.py`, `test_scripts/rtc_stamps.py`, `scripts/dsreg.py`, `scripts/stats.py`. Spec: `specs/Pending/rtc_enable/rtc_enable.md`. Register numbers come from `ds_sce2_cc_registers.h` by name (`fw_update.register_index`).
 
 **Caution:** do not use an SWD debugger during an RTC rate test. Each debugger connection adds counts to the RTC (spec rtc_enable, finding F4).
 
@@ -71,7 +71,7 @@ Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/p2.py` (P2), `scripts/ds
 | # | Check | Pass |
 |---|---|---|
 | P1 | Save a set, reboot, load it | the values are the same after the reboot |
-| P2 | `test_scripts/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Done/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
+| P2 | `test_scripts/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Pending/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
 | P3 | `PARAMS_SET` select, save and load over the TCP CLI | as in the spec parameter_sets_qspi, T4 |
 
 ## Console and CLI (USB console, TCP CLI, commands)
@@ -101,7 +101,7 @@ Scripts: `scripts/con.py`, `scripts/dsreg.py`, `scripts/swdstate.sh`; `Done/fail
 
 
 ## Machine states and system commands (machine task, supervisor, application commands)
-Scripts: `test_scripts/check_notify.py`; `Done/machine_task/` (`mt_test.py`, `mb_test.py`). Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
+Scripts: `test_scripts/check_notify.py`; `Pending/machine_task/` (`mt_test.py`, `mb_test.py`). Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
 
 | # | Check | Pass |
 |---|---|---|

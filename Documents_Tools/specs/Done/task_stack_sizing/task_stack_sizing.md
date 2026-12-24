@@ -188,4 +188,4 @@ The same as the K2 build, plus `_Min_Stack_Size` 0x600. Records: `logs/k4.csv`, 
 - **F4 (follow-up):** `vApplicationMallocFailedHook` in CM4 `main.c` also calls `configASSERT(true)`, so a failed allocation is silent. Not in the scope of this spec.
 - **Measurement method:** the high-water mark shows only the paths that the test runs, and an interrupt at the deepest point can add up to 26 words. The 32-word minimum of TS1 covers that. Run `stackrun.py` again after a spec that changes a task (REGRESSION B3).
 
-**machine_task MB5 (2026-12-17):** pass. `[A] Machine`: 37 words used at the worst case → 96 words by TS1/TS2; 59 free (61 %) in the final build. All other tasks ≥ 25 % after the run and N5 ([machine_task](../machine_task/machine_task.md), 6.1).
+**machine_task MB5 (2026-12-17):** pass. `[A] Machine`: 37 words used at the worst case → 96 words by TS1/TS2; 59 free (61 %) in the final build. All other tasks ≥ 25 % after the run and N5 ([machine_task](../../Pending/machine_task/machine_task.md), 6.1).

@@ -6,8 +6,8 @@
 
 1. When you create a spec, add a row to the overview table and a one-line brief under "Draft specs". Write the date of creation.
 2. When the work on a spec starts, change its status to Active and move its brief to "Active specs".
-3. When a spec is finished, change its status to Done (or Closed, if an item stays open). Write the date of implementation and the main result in the table.
-4. For a finished spec, write a short record: a brief of one or two lines, and two to five benefits that it brought to the system. Use measured numbers (before → after) where the spec has them. Write the open items of a Closed spec.
+3. When a spec is finished and no test remains, change its status to Done. When tests remain, the user decides: Pending (the spec waits for the tests, in `specs/Pending/`) or Closed (finished with the item left open, in `specs/Done/`). Write the date of implementation and the main result in the table.
+4. For a finished spec, write a short record: a brief of one or two lines, and two to five benefits that it brought to the system. Use measured numbers (before → after) where the spec has them. Write the remaining tests of a Pending spec, and the open items of a Closed spec.
 5. Keep the tracker short. Do not copy the details of the spec. A human reader must see the state of all specs in less than a minute.
 6. Update the tracker in the same commit as the spec change.
 
@@ -54,7 +54,7 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 3. Confirm each finding with a test before the fix. Run the same test after the fix. Record both results in the spec.
 4. Keep the scripts and `logs/` in the spec folder. Update the spec tracker.
    **Shared scripts:** use the tools in `Documents_Tools/scripts/` and the tests in `Documents_Tools/test_scripts/` first. Do not write a new script for a job that one of them does. If a spec needs more, improve the shared script there, keep its old use working, and update its `README.md`. Put only scripts for one spec in the spec folder. Run the shared tests from the spec folder, so that the records go into its `logs/` (user rule, 2026-12-17).
-   **Scripts from a Done spec:** never run a script from a `specs/Done/` folder, because it writes its records there. To use one, move it with `git mv` into `Documents_Tools/test_scripts/`, make it write its records into `logs/` of the current folder, update `REGRESSION.md` and the `README.md`, and run it from there. The other Done scripts stay as the record of their logs (user rule, 2026-12-23).
+   **Scripts from a Done spec:** never run a script from a `specs/Done/` or `specs/Pending/` folder, because it writes its records there. To use one, move it with `git mv` into `Documents_Tools/test_scripts/`, make it write its records into `logs/` of the current folder, update `REGRESSION.md` and the `README.md`, and run it from there. The other Done scripts stay as the record of their logs (user rule, 2026-12-23).
    **Test dashboard:** during rig tests, run `Documents_Tools/scripts/testdash.py` and write each step into `logs/dash_status.txt`. Put `[rig]` in the step line only while you hold the rig (user rule, 2026-12-23).
 5. Ask the user before your commit. Make one commit for the finished spec, on your branch (O2).
 6. **Do not merge into master. Do not push.** Only the orchestrator merges and pushes (O4).
@@ -69,7 +69,8 @@ One session is the **orchestrator**. It writes or starts the specs, starts one *
 2. Give the rig to one session at a time.
 3. Before a merge, check: the targets and their before/after results; the full diff (no test switches on, no debug code, no files outside the brief); a clean CM7 and CM4 build with no new warnings; the regression lists in `Documents_Tools/specs/REGRESSION.md` for the changed areas (O5); the spec, its logs, the tracker, and the memory map if the layout changed; the commit text.
 4. Merge: rebase onto master, run the tests again if master changed, fast-forward only. Push only when the user says "push" (O4).
-5. After a merge: tell the other active sessions to rebase; delete the branch; move the spec folder to `specs/Done`; update the tracker; archive the session after the user agrees.
+5. After a merge: tell the other active sessions to rebase; delete the branch; move the spec folder to `specs/Done` or `specs/Pending` (rule 8); update the tracker; archive the session after the user agrees.
    **Worktree:** when you archive a finished spec session, also delete its worktree and its branch. First check that the worktree has no changes (`git -C <worktree> status --porcelain` gives nothing) and that its commit is in master. Then run `git worktree remove --force <worktree>` (`--force` is needed because of the submodule) and `git worktree prune`. If the worktree has changes, do not delete it: tell the user what is in it, and ask (user rule, 2026-12-15).
 6. Tell the user in one line about each request from a session for a user action or decision.
 7. When a session reports a blocked test, add it as a test to the open spec that can run it. Tests that need the machine task go to `machine_task`. If no open spec fits, ask the user (user rule, 2026-12-14).
+8. **Remaining tests (Pending or Closed):** when a spec comes back finished, check if tests remain, for any reason (no hardware, a missing feature, a step that was left out). If tests remain, show them to the user with the reason for each. Then ask: close the spec, or send it to `specs/Pending` to wait for the tests. Never choose this alone. A Pending spec stays in `specs/Pending` until its tests pass, or until the user decides that it is finished. Then move it to `specs/Done` (user rule, 2026-12-24).

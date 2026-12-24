@@ -3,7 +3,7 @@
  *
  * The ADC sample store (Common/header/adc_store.h) as source 1 of the
  * datastream stream (dsStream.h, UDP port DS_STREAM_PORT).
- * Spec: Documents_Tools/specs/Done/udp_streaming/udp_streaming.md, section 6.
+ * Spec: Documents_Tools/specs/Pending/udp_streaming/udp_streaming.md, section 6.
  */
 
 #ifndef ADC_STREAM_H_

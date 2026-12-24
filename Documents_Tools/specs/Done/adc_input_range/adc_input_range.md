@@ -187,4 +187,4 @@ Notes:
 | `Documents_Tools/dshub/sce2_profile.rs`, `SCE2-CC_1.dshub-profile` | "ADC board lines" from `ANA_GPIO_APPLIED`; the two calibration dropdowns removed; "Input settling" matrix; range names SE / Diff |
 | `FEATURES.md`, `REGRESSION.md`, `SPECS_TRACKER.md` | records |
 
-**machine_task MB6 (2026-12-17):** pass. In ON (the CM7 loop runs), ADC configure (18) and Load Parameters (8) are refused, and the ADC ranges do not change ([machine_task](../machine_task/machine_task.md), 6.1). T6 is done.
+**machine_task MB6 (2026-12-17):** pass. In ON (the CM7 loop runs), ADC configure (18) and Load Parameters (8) are refused, and the ADC ranges do not change ([machine_task](../../Pending/machine_task/machine_task.md), 6.1). T6 is done.

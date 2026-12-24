@@ -213,4 +213,4 @@ User decisions (2026-12-13): Q1 = A1, Q2 = B1, Q3 = C1, Q4 = D1 (all as recommen
 - **`[DS] TCP` stack (master too):** one float parameter write over datastream (command 4) takes the free stack of the `[DS] TCP` task from 41–51 to 7 words of 128. This is a risk of a stack overflow. The fix needs a change of the task stack size (a shared file). Make a separate spec.
 - `REGRESSION.md` B3 and the old P2 notes give no rule for a supervisor in UNDEFINED. Interlock tests need command 5, which stops CM4 until machine_task fault A is fixed.
 
-**machine_task MB4 (2026-12-17):** pass without the supply. With the Supervisor ON from boot, an interlock limit below the measured value sets its `INTERLOCKS` bit, the machine goes to INTERLOCK and the CM7 loop stops. To repeat with the supply on ([machine_task](../machine_task/machine_task.md), 6.1).
+**machine_task MB4 (2026-12-17):** pass without the supply. With the Supervisor ON from boot, an interlock limit below the measured value sets its `INTERLOCKS` bit, the machine goes to INTERLOCK and the CM7 loop stops. To repeat with the supply on ([machine_task](../../Pending/machine_task/machine_task.md), 6.1).

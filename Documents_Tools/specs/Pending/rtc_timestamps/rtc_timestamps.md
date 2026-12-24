@@ -1,6 +1,6 @@
 # Spec: use the RTC time in the firmware
 
-**Status:** Closed 2026-12-24. S0–S2e and S3 done on a board without the ANA board; T2, T3 (SD card), T6 (ADC anchor), and the second interlock time are open (see Open items). Decisions TS1–TS7 approved by the user on 2026-12-24. Branch `rtc/timestamps`. It uses the RTC of the spec `rtc_enable` (merged 2026-12-24, master 9d2c0e0).
+**Status:** Pending (merged 2026-12-24; tests remain, see Open items). S0–S2e and S3 done on a board without the ANA board; T2, T3 (SD card), T6 (ADC anchor), and the second interlock time are open (see Open items). Decisions TS1–TS7 approved by the user on 2026-12-24. Branch `rtc/timestamps`. It uses the RTC of the spec `rtc_enable` (merged 2026-12-24, master 9d2c0e0).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first).
 

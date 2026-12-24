@@ -1,6 +1,6 @@
 # Spec: ANA board I2C bus recovery and error reports
 
-**Status:** Closed 2026-12-06 (draft 2026-12-03, active 2026-12-06). Branch `i2c/bus-recovery`. Open items in section 6.5.
+**Status:** Pending, merged 2026-12-06 (tests remain; draft 2026-12-03, active 2026-12-06). Branch `i2c/bus-recovery`. Open items in section 6.5.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 

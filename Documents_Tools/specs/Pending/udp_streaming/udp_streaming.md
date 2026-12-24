@@ -1,6 +1,6 @@
 # Spec: continuous data streaming over UDP (datastream library)
 
-**Status:** Active. First version approved 2026-12-02 (S0). Revised 2026-12-20 for the SDRAM ADC store; the user approved decisions D0–D13 and the plan on 2026-12-20. S1–S7 are open.
+**Status:** Pending (merged 2026-12-23; tests remain: A6, `stackrun.py` T3d and T3g). First version approved 2026-12-02 (S0). Revised 2026-12-20 for the SDRAM ADC store; the user approved decisions D0–D13 and the plan on 2026-12-20. S1–S7 are open.
 
 **Script move (2026-12-23, at the merge):** `t4_match.py` (ST4) and `fs2_flood.sh` (ST5) moved to `Documents_Tools/test_scripts/`. Run them from a spec folder; they write into `logs/` of the current folder. The logs in this folder were made with the old copies.
 
