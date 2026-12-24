@@ -1,0 +1,18 @@
+ctl (5, 0, 0)
+w:97=1798098961 (2, 97, 1798098961)
+sys:22 (0, 22, 0)
+r:79 (1, 79, 0)
+r:80 (1, 80, 3)
+FAULT:TEST ASSERT at host 2026-12-24T07:56:01Z (1798098961.441)
+
+board back after 5.4 s
+crash log: 1 records
+#1 CM4 ASSERT up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+
+FAULT:TEST HARDFAULT7 at host 2026-12-24T07:56:09Z (1798098969.156)
+
+board back after 5.4 s
+crash log: 2 records
+#1 CM4 ASSERT up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+

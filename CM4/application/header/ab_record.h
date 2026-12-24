@@ -47,6 +47,7 @@ typedef struct
     ab_copy_state_t state[2];       /* per copy */
     uint32_t        sequence[2];    /* per copy, VALID only: higher = newer */
     uint32_t        length[2];      /* per copy, VALID only: payload bytes */
+    uint32_t        write_time[2];  /* per copy, VALID only: UTC time of the write (UNIX s), 0 = not known */
     int32_t         newest;         /* newest VALID copy (0/1), or AB_NONE */
 } ab_scan_t;
 

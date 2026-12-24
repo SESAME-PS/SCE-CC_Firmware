@@ -1,0 +1,18 @@
+rtc_stamps.py regs fwstatus  board 10.1.22.208  host 2026-12-24T08:03:49.491865+00:00
+--- regs
+regs at host 2026-12-24T08:03:49Z (1798099429.505)
+  RTC_TIME               1798099429  2026-12-24T08:03:49Z
+  RTC_STATUS             7  0x7
+  FIRST_INTERLOCK        0
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      7
+  PARAMS_SAVE_TIME       0  0 (not set / not known)
+  FW_LAST_RESULT         4
+  FW_UPDATE_TIME         1798099390  2026-12-24T08:03:10Z
+  ADC_ANCHOR_TIME        0  0 (not set / not known)
+  ADC_ANCHOR_SAMPLE      0
+  RTC_TIME - host = -0.505 s  (PASS limit 1 s + 0.5 s read)
+--- fwstatus
+FW:STATUS: state 4, progress 0, error 0, active bank 2, staged 0x0000, other 0x0010, last result 4, last step 2026-12-24T08:03:10Z

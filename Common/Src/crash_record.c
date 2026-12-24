@@ -225,6 +225,8 @@ static uint32_t write_record(uint32_t cause, const char *file, uint32_t line, co
         rec->cause     = cause;
         rec->core      = CRASH_CORE;
         rec->uptime_ms = uwTick;
+        rec->unix_s    = SHARED.rtc_unix_s;     // CM4 writes it at 100 Hz: at most about 10 ms old
+        rec->version   = CRASH_RECORD_VERSION;
         rec->line      = line;
         copy_text(rec->file, base_name(file), sizeof(rec->file));
         context_name(rec->task, xpsr & 0x1FFu, task);

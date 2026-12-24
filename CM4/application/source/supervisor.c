@@ -63,6 +63,8 @@ static void supervisorResetAction(void)
         REGS.byName.INTERLOCKS         = NO_INTERLOCKS;
         REGS.byName.FIRST_INTERLOCK    = NO_INTERLOCKS;
         REGS.byName.SECOND_INTERLOCK   = NO_INTERLOCKS;
+        REGS.byName.FIRST_INTERLOCK_TIME  = 0u;
+        REGS.byName.SECOND_INTERLOCK_TIME = 0u;
         REGS.byName.WARNINGS           = NO_WARNINGS;
 
         // give time for the power supplies to reset
@@ -85,13 +87,27 @@ static void supervisorResetAction(void)
  */
 void storeInterlockOrder(uint32_t interlock )
 {
+    // The time of each stored interlock (spec rtc_timestamps): 0 when the RTC
+    // time is not valid. Only the Reset action clears it, with the interlock.
+    // Read SHARED.rtc_unix_s, not rtc_time_now_s(): this runs before
+    // writeSharedData() stops the CM7 loop, and a wait for the RTC lock
+    // (RTC:SET, command 22) would delay the stop (finding F5). The value
+    // needs no lock and is at most about 10 ms old.
     if (REGS.byName.FIRST_INTERLOCK == NO_INTERLOCKS)
     {
         REGS.byName.FIRST_INTERLOCK = (interlock & PARS.byName.INTERLOCKS_MASK);
+        if (REGS.byName.FIRST_INTERLOCK != NO_INTERLOCKS)
+        {
+            REGS.byName.FIRST_INTERLOCK_TIME = SHARED.rtc_unix_s;
+        }
     }
     else if ( (REGS.byName.SECOND_INTERLOCK == NO_INTERLOCKS) && (REGS.byName.FIRST_INTERLOCK != interlock) )
     {
         REGS.byName.SECOND_INTERLOCK = (interlock & PARS.byName.INTERLOCKS_MASK);
+        if (REGS.byName.SECOND_INTERLOCK != NO_INTERLOCKS)
+        {
+            REGS.byName.SECOND_INTERLOCK_TIME = SHARED.rtc_unix_s;
+        }
     }
 }
 

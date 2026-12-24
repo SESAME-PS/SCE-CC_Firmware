@@ -75,7 +75,8 @@ MASTER = {
 }
 K2 = dict(MASTER, **{
     "IP-task": 224, "EMAC-task": 128, "[DS] TCP": 192, "[DS] UDP": 192,
-    "[A] SDCard Logg": 576, "[A] USB CLI": 320, "[A] Flash store": 192,
+    "[A] SDCard Logg": 608,          # spec rtc_timestamps F4 (576 before)
+    "[A] USB CLI": 320, "[A] Flash store": 192,
     "[A] TCP DEBUG C": 128, "[A] TCP CLI": 352, "[A] FW Update": 128,
     "[A] Log Dump": 224, "Tmr Svc": 96,
     "[DS] Stream": 320,              # spec udp_streaming (DS_STREAM_TASK_STACK_SIZE)

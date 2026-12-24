@@ -22,3 +22,4 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `test_make_image.py BIN` | — | `make_image.py` makes a good image and refuses bad ones (no rig) |
 | `rtc_resets.py RESET ...` | RT3 | RTC time through a reset: `pin` (J-Link), `cmd255`, `fwreset`, `fwupdate` (bank swap); offset against the host before and after, status, uptime (records in `logs/`) |
 | `rtc_rate.py SECONDS [INTERVAL]` | RT4 | Rate of the RTC against the host clock (NTP) over the J-Link: SSR, TR and DR in one JLinkExe session, a straight-line fit (pass ±50 ppm; records in `logs/`) |
+| `rtc_stamps.py STEP ...` | RT5–RT8 | RTC time stamps against the host clock: `regs` (time registers), `crash` (`FW:CRASH`), `fwstatus`, `dbglog[:S]` (prefix of the TCP 2020 lines), `interlock` (commands 4 and 5), `save` (Save into the active set), `anchor[:S]` (ADC anchor fit and stream index) (records in `logs/`) |

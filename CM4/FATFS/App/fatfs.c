@@ -24,6 +24,7 @@ FATFS SDFatFS;    /* File system object for SD logical drive */
 FIL SDFile;       /* File object for SD */
 
 /* USER CODE BEGIN Variables */
+#include "rtc_time.h"
 
 /* USER CODE END Variables */
 
@@ -50,7 +51,17 @@ void MX_FATFS_Init(void)
 DWORD get_fattime(void)
 {
   /* USER CODE BEGIN get_fattime */
-  return 0;
+  /* The RTC time in FAT format (spec rtc_timestamps): UTC, 2 s steps.
+   * 0 when the time is not set (TS7). FatFs calls it from a task. */
+  const uint32_t now = rtc_time_now_s();
+  if (now == 0u)
+  {
+    return 0;
+  }
+  rtc_time_parts_t p;
+  rtc_time_split(now, &p);
+  return ((DWORD)(p.year - 1980u) << 25) | ((DWORD)p.month << 21) | ((DWORD)p.day << 16) |
+         ((DWORD)p.hour << 11) | ((DWORD)p.minute << 5) | ((DWORD)(p.second / 2u));
   /* USER CODE END get_fattime */
 }
 

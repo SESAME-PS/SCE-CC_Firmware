@@ -1,0 +1,15 @@
+Rig released: build 79a9663a on bank 2, RTC_STATUS 0x7, crash log 4
+2026-12-24T11:39:18Z OI3 USB console checks: fresh boot (cmd 255) [rig]
+2026-12-24T11:39:43Z OI3: USB info page, time not set [rig]
+2026-12-24T11:40:08Z OI3: RTC:SET on the USB console [rig]
+2026-12-24T11:40:21Z OI3: USB info page (time set) and C1 on USB [rig]
+2026-12-24T11:40:50Z OI3: B3 stackrun.py from a fresh boot (no T3d/T3e/T3g) [rig]
+2026-12-24T11:44:18Z OI3 done: info page PASS, C1 PASS, B3 F4 (SD logger 23.6 %). Rig released: build 79a9663a on bank 2, RTC_STATUS 0x7, crash log 4
+2026-12-24T12:07:47Z F4 fix: fw_update --apply build 824dabea [rig]
+2026-12-24T12:08:46Z F4 after: stackrun.py from a fresh boot, build 824dabea [rig]
+2026-12-24T12:11:48Z F4 after: PASS (SD logger 168/608, 27.6 %). Rig released: build 824dabea on bank 1, RTC_STATUS 0x7
+2026-12-24T13:27:26Z F5 fix: fw_update --apply build 8d18b477 [rig]
+2026-12-24T13:28:15Z F5 after: T9 interlock (rtc_stamps.py regs interlock) [rig]
+2026-12-24T13:28:28Z F5 after: T7 RTC_BKP0R=0 over SWD, interlock with the time not set [rig]
+2026-12-24T13:28:56Z F5: RTC:SET on the USB console [rig]
+2026-12-24T13:29:11Z F5 after: T9, T7 PASS. Rig released: build 8d18b477 on bank 2, RTC_STATUS 0x7, crash log 4

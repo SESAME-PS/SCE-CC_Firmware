@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">97f3150</span> · 2026-12-24</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">9d2c0e0 + rtc/timestamps</span> · 2026-12-24</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -181,7 +181,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
     <div class="card">
       <ol class="steps">
         <li><div><b>Take control.</b> Datastream type 5, or the console command <code>CONTROL</code>. Only the interface in control can write and send commands.</div></li>
-        <li><div><b>Set the setpoint.</b> Write the output voltage to register <code>V_PS_SETPOINT</code> (81, float).</div></li>
+        <li><div><b>Set the setpoint.</b> Write the output voltage to register <code>V_PS_SETPOINT</code> (87, float).</div></li>
         <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set or an ADC calibration runs.</div></li>
         <li><div><b>Go to ON.</b> System command 3. <code>MACHINE_STATE</code> reads 4, and <code>REGULATOR_STATE</code> reads 3 when the M7 regulates.</div></li>
       </ol>
@@ -191,16 +191,16 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <h3 style="margin-top:0">Example: USB or TCP console</h3>
       <div class="copyrow"><button class="copy" data-for="ex1">Copy</button></div>
 <pre id="ex1">CONTROL
-REG:W 81 1.0 f
+REG:W 87 1.0 f
 SYS:COM 2
 SYS:COM 3
 REG:R 1 i
 SYS:COM 1</pre>
       <h3>The same steps: datastream (Python, <code>dsreg.py</code>)</h3>
       <div class="copyrow"><button class="copy" data-for="ex2">Copy</button></div>
-<pre id="ex2">python3 dsreg.py ctl w:81=1.0 sys:2 sys:3 r:1
+<pre id="ex2">python3 dsreg.py ctl w:87=1.0 sys:2 sys:3 r:1
 python3 dsreg.py ctl sys:1</pre>
-      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends a value with a decimal point or an exponent (<code>1.0</code>, <code>2.5e-1</code>) as a float, a <code>0x</code> value as raw bits, and other values as integers. Use <code>rf:81</code> to read a register as a float. Each run opens a new connection, so each line takes control again (<code>ctl</code>). The script is in <code>Documents_Tools/scripts/</code>. Set <code>DS_BOARD_IP</code> for another board address.</p>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends a value with a decimal point or an exponent (<code>1.0</code>, <code>2.5e-1</code>) as a float, a <code>0x</code> value as raw bits, and other values as integers. Use <code>rf:87</code> to read a register as a float. Each run opens a new connection, so each line takes control again (<code>ctl</code>). The script is in <code>Documents_Tools/scripts/</code>. Set <code>DS_BOARD_IP</code> for another board address.</p>
       <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Do not send an empty line on the USB console: it can stop the console (open item F-F).</p>
     </div>
   </div>
@@ -389,11 +389,11 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
 </section>
 
 <section id="registers">
-  <h2>Registers: 98 words<small>Numbers 0–80 are read-only status. Numbers 81–97 are read/write control. The numbers change when a register is added or removed: read them from <code>ds_sce2_cc_registers.h</code>, and import the DSHub profile again after each firmware change.</small></h2>
+  <h2>Registers: 104 words<small>Numbers 0–86 are read-only status. Numbers 87–103 are read/write control. The numbers change when a register is added or removed: read them from <code>ds_sce2_cc_registers.h</code>, and import the DSHub profile again after each firmware change.</small></h2>
   <div class="card" style="margin-bottom:18px">
     <div style="display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:13px;font-weight:500">
-      <div style="width:82.7%;background:var(--band);color:var(--bandink);display:grid;place-items:center">0–80 read-only (81)</div>
-      <div style="width:17.3%;background:var(--acc);color:#fff;display:grid;place-items:center">81–97 RW</div>
+      <div style="width:83.7%;background:var(--band);color:var(--bandink);display:grid;place-items:center">0–86 read-only (87)</div>
+      <div style="width:16.3%;background:var(--acc);color:#fff;display:grid;place-items:center">87–103 RW</div>
     </div>
   </div>
   <div class="grid2">
@@ -413,18 +413,21 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">70–76</td><td><code>FW_UPDATE_*</code>, <code>FW_ACTIVE_BANK</code></td><td>firmware update</td></tr>
         <tr><td class="n">77 · 78</td><td><code>CRASH_COUNT</code> · <code>CRASH_CAUSE</code></td><td>crash records</td></tr>
         <tr><td class="n">79 · 80</td><td><code>RTC_TIME</code> · <code>RTC_STATUS</code></td><td>RTC time (UTC, UNIX seconds; 0 = not valid) and RTC state</td></tr>
+        <tr><td class="n">81 · 82</td><td><code>FIRST_INTERLOCK_TIME</code> · <code>SECOND_INTERLOCK_TIME</code></td><td>UTC time of each interlock; only Reset (5) clears it</td></tr>
+        <tr><td class="n">83 · 84</td><td><code>PARAMS_SAVE_TIME</code> · <code>FW_UPDATE_TIME</code></td><td>UTC time of the last Save of the active set, and of the last update step</td></tr>
+        <tr><td class="n">85 · 86</td><td><code>ADC_ANCHOR_TIME</code> · <code>ADC_ANCHOR_SAMPLE</code></td><td>ADC time anchor: a UTC second and the sample number at its start</td></tr>
       </tbody></table>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Read/write registers</h3>
       <table class="stack"><thead><tr><th>No.</th><th>Register</th><th>Use</th></tr></thead><tbody>
-        <tr><td class="n">81</td><td><code>V_PS_SETPOINT</code></td><td>output voltage setpoint, V</td></tr>
-        <tr><td class="n">82</td><td><code>DIG_OUTPUTS</code></td><td>digital outputs</td></tr>
-        <tr><td class="n">83–86</td><td><code>DAC_SETPOINT[4]</code></td><td>DAC outputs</td></tr>
-        <tr><td class="n">87–91</td><td><code>WAVEFORM_*</code></td><td>setpoint waveform: mode, amplitude, offset, frequency, phase</td></tr>
-        <tr><td class="n">92–95</td><td><code>OSCILLOSCOPE_TRIG_*</code></td><td>for the future capture</td></tr>
-        <tr><td class="n">96</td><td><code>PARAMS_SET</code></td><td>set (0–7) for commands 8 and 9</td></tr>
-        <tr><td class="n">97</td><td><code>RTC_SET_TIME</code></td><td>time (UTC, UNIX seconds) for command 22</td></tr>
+        <tr><td class="n">87</td><td><code>V_PS_SETPOINT</code></td><td>output voltage setpoint, V</td></tr>
+        <tr><td class="n">88</td><td><code>DIG_OUTPUTS</code></td><td>digital outputs</td></tr>
+        <tr><td class="n">89–92</td><td><code>DAC_SETPOINT[4]</code></td><td>DAC outputs</td></tr>
+        <tr><td class="n">93–97</td><td><code>WAVEFORM_*</code></td><td>setpoint waveform: mode, amplitude, offset, frequency, phase</td></tr>
+        <tr><td class="n">98–101</td><td><code>OSCILLOSCOPE_TRIG_*</code></td><td>for the future capture</td></tr>
+        <tr><td class="n">102</td><td><code>PARAMS_SET</code></td><td>set (0–7) for commands 8 and 9</td></tr>
+        <tr><td class="n">103</td><td><code>RTC_SET_TIME</code></td><td>time (UTC, UNIX seconds) for command 22</td></tr>
       </tbody></table>
       <p style="font-size:14px;color:var(--dim);margin:10px 0 0">The voltage loop has no enable register. Use the machine states (commands 2 and 3).</p>
     </div>
@@ -438,13 +441,13 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <h3 style="margin-top:0">Save a tune into a set</h3>
       <ol class="steps">
         <li><div>Write the parameters (for example <code>KP</code> 9, <code>KI</code> 10).</div></li>
-        <li><div>Write the set number (0–7) to register <code>PARAMS_SET</code> (96).</div></li>
+        <li><div>Write the set number (0–7) to register <code>PARAMS_SET</code> (102).</div></li>
         <li><div>Send command 9. Read <code>PARAMS_STORE_STATUS</code> (62) for the result.</div></li>
       </ol>
       <h3>Load a set</h3>
       <ol class="steps">
         <li><div>Put the machine in OFF or INTERLOCK.</div></li>
-        <li><div>Write the set number to <code>PARAMS_SET</code> (96), then send command 8.</div></li>
+        <li><div>Write the set number to <code>PARAMS_SET</code> (102), then send command 8.</div></li>
         <li><div>The set becomes active: <code>PARAMS_SET_ACTIVE</code> (63). The controller loads it at each boot.</div></li>
       </ol>
       <div class="warn"><b>CAUTION:</b> a Save overwrites the set. Check <code>PARAMS_SETS_VALID</code> (64) first: a set bit is 1 when the set holds data.</div>
@@ -567,11 +570,11 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <h3 style="margin-top:0">Set and read the time</h3>
       <ol class="steps">
         <li><div>Take control (<code>CONTROL</code>, or datastream type 5).</div></li>
-        <li><div>Write the UTC time in UNIX seconds to <code>RTC_SET_TIME</code> (97), then send command 22. Or type <code>RTC:SET &lt;unix s&gt;</code>.</div></li>
+        <li><div>Write the UTC time in UNIX seconds to <code>RTC_SET_TIME</code> (103), then send command 22. Or type <code>RTC:SET &lt;unix s&gt;</code>.</div></li>
         <li><div>Read <code>RTC_TIME</code> (79) and <code>RTC_STATUS</code> (80), or type <code>RTC:GET</code>.</div></li>
       </ol>
       <div class="copyrow"><button class="copy" data-for="ex_rtc">Copy</button></div>
-<pre id="ex_rtc">python3 dsreg.py ctl w:97=$(date +%s) sys:22 r:79 r:80</pre>
+<pre id="ex_rtc">python3 dsreg.py ctl w:103=$(date +%s) sys:22 r:79 r:80</pre>
       <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Range: 946684800–4102444799 (2000–2099). A value out of range, or a set without control, is refused and the time does not change.</p>
     </div>
     <div class="card">
@@ -583,6 +586,37 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">3</td><td>LSE failure: the LSE did not start within 5 s, or its clock security system saw it stop. The board runs on without the RTC</td></tr>
       </tbody></table>
       <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Measured: rate +4.8 ppm against the 25 MHz HSE over 41 minutes; the time changes by 3 ms or less through a pin reset, command 255, <code>FW:RESET</code> and a firmware update. A lost time is a state, not a warning. Through a power cut, the time stays only with a supply on VBAT (not yet tested). A connected SWD debugger can add counts to the RTC.</p>
+    </div>
+  </div>
+</section>
+
+<section id="timestamps">
+  <h2>Time stamps: when each event occurred<small>When the RTC time is valid, the firmware records the UTC time of each event. When the time is not set, each record shows "not set", never a false date. Set the time once (<code>RTC:SET</code> or command 22): it stays through resets and updates. Measured: each time is within 1 s of the RTC.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Where the time goes</h3>
+      <table class="stack"><thead><tr><th>Record</th><th>Time</th><th>Read it with</th></tr></thead><tbody>
+        <tr><td>Crash record (both cores)</td><td>UTC second of the crash, with the uptime</td><td><code>FW:CRASH</code>: "at 2026-12-24T10:15:30Z"; the boot line on port 2020</td></tr>
+        <tr><td>Interlocks</td><td>UTC second of the first and the second interlock</td><td><code>FIRST_INTERLOCK_TIME</code> (81), <code>SECOND_INTERLOCK_TIME</code> (82)</td></tr>
+        <tr><td>Parameter Save</td><td>UTC second of the write of the active set</td><td><code>PARAMS_SAVE_TIME</code> (83)</td></tr>
+        <tr><td>Firmware update</td><td>UTC second of the last update step</td><td><code>FW_UPDATE_TIME</code> (84), <code>FW:STATUS</code> "last step"</td></tr>
+        <tr><td>Debug log (TCP 2020)</td><td>each message starts with the UTC time in ms</td><td><code>2026-12-24T10:15:30.123Z ...</code></td></tr>
+        <tr><td>SD card</td><td>FAT file date (2 s steps), logger file name and lines (not yet tested on a board)</td><td><code>20261224_101530.csv</code></td></tr>
+        <tr><td>USB info page</td><td>a line "UTC time"</td><td>the USB console</td></tr>
+      </tbody></table>
+      <h3>Time not set</h3>
+      <p style="margin:0">Registers and the FAT date read 0. <code>FW:CRASH</code> shows "time not known" (also for the records of an earlier firmware). The debug log line starts with the uptime, for example <code>+12.345s</code>. A logger file is <code>NOTSET_&lt;uptime s&gt;.csv</code>.</p>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">A Save with the same values writes nothing, so <code>PARAMS_SAVE_TIME</code> does not change. Only the Reset (command 5) clears the interlock times, with the interlocks.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">ADC time anchor: the UTC time of each sample</h3>
+      <div class="warn"><b>NOTE:</b> the anchor is not yet tested on a board with the ANA board. Without ADC readings it reads 0.</div>
+      <p style="margin:0 0 8px">Each second, CM4 writes a UTC second to <code>ADC_ANCHOR_TIME</code> (85) and the sample number at the start of that second to <code>ADC_ANCHOR_SAMPLE</code> (86). The sample number is the one in the ADC store block headers and in the stream packets (<code>first_index</code>), low 32 bits. CM7 and the voltage loop do not change.</p>
+      <ol class="steps">
+        <li><div>Read 85 and 86 in one request: <code>dsreg.py r:85 r:86</code>.</div></li>
+        <li><div>Time of sample n = <code>ADC_ANCHOR_TIME</code> + (n − <code>ADC_ANCHOR_SAMPLE</code>) / <code>ADC_FREQUENCY</code> (39).</div></li>
+      </ol>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Use the 32-bit difference (n − sample, modulo 2<sup>32</sup>): the low 32 bits wrap after 24.8 hours. Both read 0 when the time is not set or the ADC store is stopped. If <code>ADC_ANCHOR_TIME</code> changes between two reads, read both again.</p>
     </div>
   </div>
 </section>
@@ -672,7 +706,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">97f3150</span> · 2026-12-24. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">9d2c0e0 + rtc/timestamps</span> · 2026-12-24. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

@@ -1,0 +1,6 @@
+rtc_stamps.py save  board 10.1.22.208  host 2026-12-24T08:08:08.374062+00:00
+--- save
+save: active set 7, KD word 0x00000000 -> 0x358637BD
+  Save status 0 at host 1798099688.381: {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_STORE_STATUS': 2, 'PARAMS_SAVE_TIME': 1798099687}; PARAMS_SAVE_TIME 2026-12-24T08:08:07Z - host = -1.381 s (PASS, limit 1 s + the write time)
+save: KD back
+  Save status 0 at host 1798099690.592: {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_STORE_STATUS': 2, 'PARAMS_SAVE_TIME': 1798099690}; PARAMS_SAVE_TIME 2026-12-24T08:08:10Z - host = -0.592 s (PASS, limit 1 s + the write time)

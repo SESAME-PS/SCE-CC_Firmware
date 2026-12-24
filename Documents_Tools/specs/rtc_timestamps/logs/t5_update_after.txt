@@ -1,0 +1,4 @@
+T5 update (rtc/timestamps build e2e27cc2): fw_update.py --apply through rtc_resets.py fwupdate at about 08:02:50-08:03:13Z; the board came back with uptime 16 s at 08:03:26Z, so the boot was at about 08:03:10Z.
+FW_UPDATE_TIME before the update: 0 (record of an earlier firmware); after: 1798099390 = 08:03:10Z (the INSTALLED write at the boot, before the scheduler).
+After a reboot (command 255): FW_UPDATE_TIME 1798099390, FW:STATUS 'last step 2026-12-24T08:03:10Z' (the same).
+Records: rtc_stamps_20261224_110223.txt (before), rtc_stamps_20261224_110328.txt (after), rtc_resets_*.txt

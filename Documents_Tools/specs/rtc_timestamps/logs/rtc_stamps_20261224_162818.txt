@@ -1,0 +1,21 @@
+rtc_stamps.py regs interlock  board 10.1.22.208  host 2026-12-24T13:28:16.062571+00:00
+--- regs
+regs at host 2026-12-24T13:28:16Z (1798118896.077)
+  RTC_TIME               1798118896  2026-12-24T13:28:16Z
+  RTC_STATUS             7  0x7
+  FIRST_INTERLOCK        0
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      7
+  PARAMS_SAVE_TIME       1798099690  2026-12-24T08:08:10Z
+  FW_LAST_RESULT         4
+  FW_UPDATE_TIME         1798118868  2026-12-24T13:27:48Z
+  ADC_ANCHOR_TIME        0  0 (not set / not known)
+  ADC_ANCHOR_SAMPLE      0
+  RTC_TIME - host = -0.077 s  (PASS limit 1 s + 0.5 s read)
+--- interlock
+command 4 status 0 at host 1798118896.078: {'FIRST_INTERLOCK': 32768, 'FIRST_INTERLOCK_TIME': 1798118896, 'SECOND_INTERLOCK': 0, 'SECOND_INTERLOCK_TIME': 0}
+  FIRST_INTERLOCK_TIME 2026-12-24T13:28:16Z - host = -0.078 s (PASS, limit 1 s + 0.5 s)
+  after 1 s: FIRST_INTERLOCK_TIME 1798118896 (PASS: it stays)
+command 5 status 0: {'FIRST_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0} (PASS: Reset clears the times)

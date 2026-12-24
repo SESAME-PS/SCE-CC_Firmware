@@ -61,6 +61,14 @@ FW_OTHER_VERSION,,RO,"Version of the image in the inactive bank, 0 = unknown."
 FW_LAST_RESULT,,RO,"Result of the last install or rollback (fw_state_t), 0 = none."
 CRASH_COUNT,,RO,"Sequence number of the newest record in the QSPI crash log: the number of crashes since the log was erased (FW:CRASH CLR). 0 = none."
 CRASH_CAUSE,,RO,"Cause of the newest crash record: 0 none, 1 assert, 2 stack overflow, 3 HardFault, 4 MemManage, 5 BusFault, 6 UsageFault, 7 Error_Handler, 8 create call."
+RTC_TIME,s,RO,"RTC time, UTC, in UNIX seconds. 0 when the time is not valid (RTC_STATUS bit 2)."
+RTC_STATUS,,RO,"RTC state: bit 0 running, 1 the clock is the LSE, 2 time valid, 3 LSE failure."
+FIRST_INTERLOCK_TIME,s,RO,"UTC time (UNIX s) of FIRST_INTERLOCK. 0 = none or the RTC not set. Only Reset (5) clears it."
+SECOND_INTERLOCK_TIME,s,RO,"UTC time (UNIX s) of SECOND_INTERLOCK. 0 = none or the RTC not set. Only Reset (5) clears it."
+PARAMS_SAVE_TIME,s,RO,"UTC time (UNIX s) of the last Save of the active parameter set. 0 = not known."
+FW_UPDATE_TIME,s,RO,"UTC time (UNIX s) of the last write of the firmware update record (the last update step). 0 = not known."
+ADC_ANCHOR_TIME,s,RO,"ADC time anchor: the UTC second (UNIX s) at which ADC_ANCHOR_SAMPLE starts. 0 = not valid."
+ADC_ANCHOR_SAMPLE,,RO,"ADC time anchor: low 32 bits of the absolute sample number at the start of ADC_ANCHOR_TIME."
 V_PS_SETPOINT,V,RW,Live target power-supply output voltage. Starts at the V_PS_SETPOINT parameter at boot and at each Load Parameters; Save Parameters does not store it.
 DIG_OUTPUTS,,RW,Digital output pin states as a bitmask.
 DAC_SETPOINT,V,RW,Commanded output voltage for DAC channel [0-3].

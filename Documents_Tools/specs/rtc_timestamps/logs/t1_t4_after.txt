@@ -1,0 +1,36 @@
+rtc_stamps.py crash dbglog:4 regs  board 10.1.22.208  host 2026-12-24T07:59:59.681098+00:00
+--- crash
+FW:CRASH:
+  crash log: 4 records
+  #1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+  #2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+  #3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+  #4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+FW:CRASH 4:
+  #4 CM7 MEMMANAGE
+   time 2026-12-24T07:59:52Z, up 6705 ms, task "", file  line 0
+   pc 0x000016B0 lr 0x000016B7 xpsr 0x61000000 sp 0x20001BC8
+   cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+   crashes before the copy 1, last MEMMANAGE at pc 0x000016B0
+--- dbglog:4
+debug log 2020, 4 s, 3 lines:
+  Portenta debug output.
+  2026-12-24T07:59:55.035Z CRASH at the last run: CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1   [board - host -9.265 s]
+  2026-12-24T07:59:58.285Z SD card not detected, suspending task   [board - host -6.015 s]
+  largest |board - host| of a stamped line: 9.265 s (limit 1 s; a queued line is older)
+--- regs
+regs at host 2026-12-24T08:00:08Z (1798099208.360)
+  RTC_TIME               1798099207  2026-12-24T08:00:07Z
+  RTC_STATUS             7  0x7
+  FIRST_INTERLOCK        0
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      7
+  PARAMS_SAVE_TIME       0  0 (not set / not known)
+  FW_LAST_RESULT         4
+  FW_UPDATE_TIME         0  0 (not set / not known)
+  ADC_ANCHOR_TIME        1798099207  2026-12-24T08:00:07Z
+  ADC_ANCHOR_SAMPLE      4294967152
+  RTC_TIME - host = -1.360 s  (PASS limit 1 s + 0.5 s read)
+record: logs/rtc_stamps_20261224_110008.txt

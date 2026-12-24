@@ -1,0 +1,8 @@
+  staged  577536 of 822308 bytes ( 70 %)
+  staged  659456 of 822308 bytes ( 80 %)
+  staged  741376 of 822308 bytes ( 90 %)
+STAGED in 7.4 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE

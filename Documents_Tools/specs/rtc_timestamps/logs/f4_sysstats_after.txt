@@ -1,0 +1,14 @@
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140408
+--- Minimum Free Heap: 			129784
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 911, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 944, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		644 of 1536
+--- Time since startup [s]: 		161.6563
+

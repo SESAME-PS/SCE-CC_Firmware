@@ -65,6 +65,11 @@ typedef enum
     crash_cause_dummy           = 0x7FFFFFFF    /* 32-bit enum */
 } crash_cause_t;
 
+/* Record version (spec rtc_timestamps, TS5). Version 1 has unix_s. Earlier
+ * records have 0 in these words (they were reserved), so they read as version
+ * 0 with the time not known. The size and the CRC rule do not change. */
+#define CRASH_RECORD_VERSION    1u
+
 /* One record: 128 B, the same layout in SRAM4 and in the QSPI log. */
 typedef struct
 {
@@ -87,7 +92,9 @@ typedef struct
     uint32_t count;         /* crashes of this core since the last QSPI copy (1 = this one) */
     uint32_t last_cause;    /* cause of the newest of these crashes */
     uint32_t last_pc;       /* PC of the newest of these crashes */
-    uint32_t reserved[4];   /* 0 */
+    uint32_t unix_s;        /* UTC time of the crash, UNIX seconds; 0 = not known (version 0, or the RTC not set) */
+    uint32_t version;       /* CRASH_RECORD_VERSION; 0 in records of earlier firmware */
+    uint32_t reserved[2];   /* 0 */
     uint32_t crc;           /* CRC-32 of the bytes before this field */
 } crash_record_t;
 

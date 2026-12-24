@@ -90,6 +90,9 @@ static uint32_t             m_sets_valid;           /* PARAMS_SETS_VALID: bit k 
 static char                 m_name[FS_NAME_BYTES];  /* board name in the system record */
 static bool                 m_have_name;
 static ds_parameters_t      m_candidate;            /* set read from flash, or a save snapshot */
+static uint32_t             m_candidate_time;       /* write time of the copy in m_candidate, 0 = not known */
+static uint32_t             m_active_time;          /* PARAMS_SAVE_TIME: write time of the active set */
+static uint32_t             m_fw_record_time;       /* FW_UPDATE_TIME: write time of the update record */
 
 /* ------------------------------------------------------------------------ */
 
@@ -129,6 +132,7 @@ static set_load_t load_set(uint32_t k)
     {
         return SET_FLASH_ERROR;
     }
+    m_candidate_time = scan.write_time[scan.newest];
     // A damaged other copy means the last save of this set did not complete.
     return damaged ? SET_RESTORED : SET_LOADED;
 }
@@ -230,11 +234,13 @@ void flash_store_boot_load(ds_parameters_t *pars)
     {
         case SET_LOADED:
             memcpy(pars, &m_candidate, sizeof(*pars));
+            m_active_time   = m_candidate_time;
             m_boot_status   = flash_store_status_LOADED;
             m_boot_warnings = fault;
             break;
         case SET_RESTORED:
             memcpy(pars, &m_candidate, sizeof(*pars));
+            m_active_time   = m_candidate_time;
             m_boot_status   = flash_store_status_RESTORED;
             m_boot_warnings = PARAMS_RESTORED_WARNING_BIT | fault;
             break;
@@ -272,6 +278,27 @@ uint32_t flash_store_active_set(void)
 uint32_t flash_store_sets_valid(void)
 {
     return m_sets_valid;
+}
+
+uint32_t flash_store_active_save_time(void)
+{
+    return m_active_time;
+}
+
+uint32_t flash_store_fw_record_time(void)
+{
+    return m_fw_record_time;
+}
+
+/* Write time of the newest valid copy of a pair, 0 = not known or no copy. */
+static uint32_t pair_write_time(const ab_pair_t *pair)
+{
+    ab_scan_t scan;
+    if ((ab_scan(pair, &scan) != AB_OK) || (scan.newest == AB_NONE))
+    {
+        return 0u;
+    }
+    return scan.write_time[scan.newest];
 }
 
 const char *flash_store_board_name(void)
@@ -417,6 +444,13 @@ static flash_store_status_t do_save(uint32_t k)
     }
     m_sets_valid |= (1u << k);
     REGS.byName.PARAMS_SETS_VALID = m_sets_valid;
+    // A Save of the active set: its new write time. A Save with the same
+    // values (AB_UNCHANGED) writes nothing, so the time stays.
+    if ((k == m_active_set) && (r == AB_OK))
+    {
+        m_active_time = pair_write_time(&pair);
+        REGS.byName.PARAMS_SAVE_TIME = m_active_time;
+    }
 
     const bool name_changed = (strcmp(m_save_name, stored_name()) != 0);
     if (name_changed)
@@ -453,6 +487,7 @@ static flash_store_status_t do_load(uint32_t k)
     memcpy(m_load_target, &m_candidate, sizeof(m_candidate));
     registers_parameters_loaded(m_load_target);
     taskEXIT_CRITICAL();
+    const uint32_t loaded_time = m_candidate_time;
 
     // Make it the boot set. If this write fails, the parameters are live but
     // the next boot still loads the previous active set.
@@ -465,6 +500,9 @@ static flash_store_status_t do_load(uint32_t k)
         m_active_set = k;
         REGS.byName.PARAMS_SET_ACTIVE = k;
     }
+    // The loaded set is the active set now: its write time.
+    m_active_time = loaded_time;
+    REGS.byName.PARAMS_SAVE_TIME = m_active_time;
 
     return (result == SET_RESTORED) ? flash_store_status_RESTORED : flash_store_status_LOADED;
 }
@@ -558,6 +596,7 @@ static fw_store_result_t fw_do_record_read(fw_record_t *rec)
     {
         return fw_store_EMPTY;
     }
+    m_fw_record_time = scan.write_time[scan.newest];
     // A shorter copy (older layout) leaves the rest of the record at 0.
     memset(rec, 0, sizeof(*rec));
     return (ab_read(&pair, &scan, scan.newest, rec, sizeof(*rec)) == AB_OK) ? fw_store_OK : fw_store_FLASH_ERROR;
@@ -582,6 +621,11 @@ static void fw_do_request(void)
             const ab_result_t r    = ab_write(&pair, m_fw_req.src, sizeof(fw_record_t));
             m_fw_req.result = ((r == AB_OK) || (r == AB_UNCHANGED)) ? fw_store_OK :
                               (r == AB_ERR_VERIFY) ? fw_store_VERIFY_ERROR : fw_store_FLASH_ERROR;
+            if (r == AB_OK)
+            {
+                m_fw_record_time = pair_write_time(&pair);
+                REGS.byName.FW_UPDATE_TIME = m_fw_record_time;
+            }
             break;
         }
         case FW_OP_RECORD_READ:
@@ -652,6 +696,10 @@ fw_store_result_t flash_store_fw_record_write(const fw_record_t *record)
         }
         const ab_pair_t   pair = fw_record_pair();
         const ab_result_t r    = ab_write(&pair, record, sizeof(*record));
+        if (r == AB_OK)
+        {
+            m_fw_record_time = pair_write_time(&pair);   // the registers take it at their init
+        }
         return ((r == AB_OK) || (r == AB_UNCHANGED)) ? fw_store_OK :
                (r == AB_ERR_VERIFY) ? fw_store_VERIFY_ERROR : fw_store_FLASH_ERROR;
     }

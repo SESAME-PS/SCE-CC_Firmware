@@ -17,6 +17,7 @@
 #include "string.h"
 #include "application_config.h"
 #include "crash_record.h"
+#include "rtc_time.h"
 
 
 TaskHandle_t xCreatedAppSDCardLoggerTask;
@@ -30,46 +31,35 @@ typedef enum {
     logEntryTimestamp
 }timeStamp_t;
 
+/* The file name or the line time from the RTC (spec rtc_timestamps), UTC.
+ * Not set (TS7): "NOTSET_<uptime s>.csv" and "NOTSET +<uptime s>". */
 static void generateTimestamp(char* fileName, timeStamp_t type)
 {
-    static uint16_t year   = 24;
-	static uint16_t month  = 7;
-	static uint16_t day    = 11;
-	static uint16_t hour   = 22;
-	static uint16_t minute = 38;
-    static uint16_t second = 0;
+    const uint32_t now = rtc_time_now_s();
+    const unsigned long up = (unsigned long)(xTaskGetTickCount() / configTICK_RATE_HZ);
 
-    // TODO: Replace with RTC time
-    // year   = decode_bcd(strDev.uiDM0150[2]);
-    // month  = decode_bcd(strDev.uiDM0150[3]);
-    // day    = decode_bcd(strDev.uiDM0150[4]);
-    // hour   = decode_bcd( (strDev.uiDM0150[5] >> 8) & 0xFF );    // higher 8 bits indicate hours
-    // minute  = decode_bcd( strDev.uiDM0150[5] & 0xFF );           // LOWER 8 bits indicate minutes
-    // second  = decode_bcd(strDev.uiDM0150[49]);
-    
-    // dummy time for testing
-	second += 2;
-	minute += second / 60;
-	hour   += minute / 60;
-	day    += hour   / 24;
-	month  += day    / 31;
-	year   =  25 + (month  / 12);
+    if (now == 0u)
+    {
+        if (type == logEntryTimestamp)
+            sprintf(fileName, "NOTSET +%lu", up);
+        else if (type == filenameTimestamp)
+            sprintf(fileName, "NOTSET_%lu.csv", up);
+        return;
+    }
 
-	second %= 60;
-	minute %= 60;
-	hour   %= 24;
-	day    %= 31;
-	month  %= 12;
-
+    rtc_time_parts_t p;
+    rtc_time_split(now, &p);
     if (type == logEntryTimestamp)
-        sprintf(fileName, "%02d%02d%02d %02d:%02d:%02d", year, month, day, hour, minute, second);
+        sprintf(fileName, "%04u-%02u-%02u %02u:%02u:%02u", (unsigned)p.year, (unsigned)p.month, (unsigned)p.day,
+                (unsigned)p.hour, (unsigned)p.minute, (unsigned)p.second);
     else if (type == filenameTimestamp)
-        sprintf(fileName, "%02d%02d%02d%02d%02d.csv", year, month, day, hour, minute);
+        sprintf(fileName, "%04u%02u%02u_%02u%02u%02u.csv", (unsigned)p.year, (unsigned)p.month, (unsigned)p.day,
+                (unsigned)p.hour, (unsigned)p.minute, (unsigned)p.second);
 }
 
 static void generateLogEntry(char* entry)
 {
-    char timestamp[20] = "";
+    char timestamp[24] = "";
 
     generateTimestamp(timestamp, logEntryTimestamp);
     sprintf(entry, "%s,%s\r\n",

@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "mx25l.h"
+#include "rtc_time.h"
 
 #define AB_MAGIC_HEADER     0x52454353u     /* "SCER" in memory order */
 #define AB_MAGIC_COMMIT     0x54494D43u     /* "CMIT" in memory order */
@@ -28,7 +29,8 @@ typedef struct
     uint32_t sequence;      /* write counter of the pair; higher = newer */
     uint32_t length;        /* payload bytes */
     uint32_t index;         /* ab_pair_t.index */
-    uint32_t reserved[2];   /* 0; pads the header to 32 bytes */
+    uint32_t write_time;    /* UTC time of the write, UNIX s; 0 = not known (earlier firmware, RTC not set) */
+    uint32_t reserved;      /* 0; pads the header to 32 bytes */
 } ab_header_t;
 
 /* End of a copy, written last: the copy counts only once this is in place. */
@@ -99,7 +101,7 @@ static ab_result_t compare_flash(uint32_t addr, const void *data, uint32_t len)
 /* Classify one copy. Integrity is checked before identity, so only an intact
  * record can be FOREIGN. */
 static ab_result_t scan_copy(const ab_pair_t *pair, uint32_t addr, ab_copy_state_t *state,
-                             uint32_t *sequence, uint32_t *length)
+                             uint32_t *sequence, uint32_t *length, uint32_t *write_time)
 {
     ab_header_t h;
     ab_commit_t c;
@@ -150,8 +152,9 @@ static ab_result_t scan_copy(const ab_pair_t *pair, uint32_t addr, ab_copy_state
     }
 
     *state    = AB_COPY_VALID;
-    *sequence = h.sequence;
-    *length   = h.length;
+    *sequence   = h.sequence;
+    *length     = h.length;
+    *write_time = h.write_time;
     return AB_OK;
 }
 
@@ -162,7 +165,8 @@ ab_result_t ab_scan(const ab_pair_t *pair, ab_scan_t *scan)
 
     for (int32_t i = 0; i < 2; i++)
     {
-        const ab_result_t r = scan_copy(pair, pair->addr[i], &scan->state[i], &scan->sequence[i], &scan->length[i]);
+        const ab_result_t r = scan_copy(pair, pair->addr[i], &scan->state[i], &scan->sequence[i], &scan->length[i],
+                                        &scan->write_time[i]);
         if (r != AB_OK)
         {
             return r;
@@ -228,6 +232,9 @@ ab_result_t ab_write(const ab_pair_t *pair, const void *payload, uint32_t length
     h.sequence  = (newest == AB_NONE) ? 1u : scan.sequence[newest] + 1u;
     h.length    = length;
     h.index     = pair->index;
+    // The write time (spec rtc_timestamps): the CRC covers it. Old copies have
+    // 0 here (the field was reserved), so they read as "not known".
+    h.write_time = rtc_time_now_s();
 
     ab_commit_t c;
     c.magic    = AB_MAGIC_COMMIT;

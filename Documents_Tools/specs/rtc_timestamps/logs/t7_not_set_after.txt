@@ -1,0 +1,37 @@
+rtc_stamps.py regs crash fwstatus dbglog:4 anchor:3  board 10.1.22.208  host 2026-12-24T07:59:23.092933+00:00
+--- regs
+regs at host 2026-12-24T07:59:23Z (1798099163.105)
+  RTC_TIME               0  0 (not set / not known)
+  RTC_STATUS             3  0x3
+  FIRST_INTERLOCK        0
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      7
+  PARAMS_SAVE_TIME       0  0 (not set / not known)
+  FW_LAST_RESULT         4
+  FW_UPDATE_TIME         0  0 (not set / not known)
+  ADC_ANCHOR_TIME        0  0 (not set / not known)
+  ADC_ANCHOR_SAMPLE      0
+--- crash
+FW:CRASH:
+  crash log: 2 records
+  #1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+  #2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+FW:CRASH 2:
+  #2 CM7 MEMMANAGE
+   time time not known, up 6987 ms, task "", file  line 0
+   pc 0x000016A0 lr 0x000016A7 xpsr 0x61000000 sp 0x20001BC8
+   cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+   crashes before the copy 1, last MEMMANAGE at pc 0x000016A0
+--- fwstatus
+FW:STATUS: state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0010, last result 4, last step time not known
+--- dbglog:4
+debug log 2020, 4 s, 2 lines:
+  Portenta debug output.
+  +5.000s SD card not detected, suspending task
+  largest |board - host| of a stamped line: 0.000 s (limit 1 s; a queued line is older)
+--- anchor:3
+anchor: ADC_FREQUENCY 48000.000 Hz, 0 anchors in 3 s
+  FAIL: fewer than 3 anchors (time not set or the ADC store stopped?)
+record: logs/rtc_stamps_20261224_105935.txt

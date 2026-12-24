@@ -97,6 +97,7 @@
 #include <stdlib.h>
 
 #include "application_config.h"
+#include "rtc_time.h"
 
 /* Dimensions the buffer into which string outputs can be placed. */
 #define debugMAX_OUTPUT_SIZE	DEBUG_MAX_MESSAGE_SIZE
@@ -252,9 +253,12 @@ BaseType_t print_debug(char *string)
 
         if (TCPDebugQueueHandle != NULL)
         {
-            /* Copy the text as it is (it is not a format string), and cut it
-            to the size of a queue item. */
-            snprintf(debugString, DEBUG_MAX_MESSAGE_SIZE, "%s", string);
+            /* The time first (spec rtc_timestamps): ISO UTC, or the uptime
+            "+s.ms" when the RTC time is not set. Then the text as it is (it
+            is not a format string), cut to the size of a queue item. */
+            int n = rtc_time_stamp(debugString, DEBUG_MAX_MESSAGE_SIZE);
+            n = ((n > 0) && (n < DEBUG_MAX_MESSAGE_SIZE)) ? n : 0;
+            snprintf(&debugString[n], (size_t)(DEBUG_MAX_MESSAGE_SIZE - n), "%s", string);
 
             /* Do not block. When the queue is full, drop the oldest message,
             so that the queue keeps the newest messages (spec tcp_servers, D6). */

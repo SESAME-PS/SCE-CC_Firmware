@@ -1,0 +1,4 @@
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state STAGED, error NONE, last result INSTALLED
+  after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE

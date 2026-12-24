@@ -1,0 +1,87 @@
+14:40:29 >>> help
+14:40:32 <<< help
+14:40:32 <<< help:
+14:40:32 <<<  Lists all the registered commands
+14:40:32 <<< PAR:W <ADDRESS> <VALUE> <DataType:i,f>:
+14:40:32 <<<  Write Integer[i] or Float[f] into <ADDRESS>ed location in parameter <LIST>.
+14:40:32 <<< PAR:R <ADDRESS> <DataType:i,f> :
+14:40:32 <<<  Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.
+14:40:32 <<< REG:W <ADDRESS> <VALUE> <DataType:i,f>:
+14:40:32 <<<  Write Integer[i] or Float[f] into <ADDRESS>ed location in register struct.
+14:40:32 <<< REG:R <ADDRESS> <DataType:i,f> :
+14:40:32 <<<  Read Integer[i] or Float[f] from <ADDRESS>ed location in temp register struct.
+14:40:32 <<< SYS:COM <VALUE> :
+14:40:32 <<<  Send a command to the power supply.
+14:40:32 <<< CONTROL :
+14:40:32 <<<  Sets the current interface as the interface in control.
+14:40:32 <<< ADC:R <CH> :
+14:40:32 <<<  Reads the 16bit ADC value of <CH> in decimal. [0 - 4048]
+14:40:32 <<< FW:RESET :
+14:40:32 <<<  Reset firmware and reload new parameters from flash
+14:40:32 <<< FW:APPLY :
+14:40:32 <<<  Install the staged firmware image: copy it into the inactive bank, swap the banks, reset. OFF or INTERLOCK only.
+14:40:32 <<< FW:ROLLBACK :
+14:40:32 <<<  Swap back to the firmware in the inactive bank, reset. OFF or INTERLOCK only.
+14:40:32 <<< STATE:GENERAL :
+14:40:32 <<<  Get a hex number representing the status of the power supply.
+14:40:32 <<< STATE:GENERAL:S :
+14:40:32 <<<  Get string status of the power supply tasks.
+14:40:32 <<< task-stats:
+14:40:32 <<<  Displays a table showing the state of each FreeRTOS task
+14:40:32 <<< sys-stats:
+14:40:32 <<<  Print FreeRTOS statistics
+14:40:32 <<< ADC:STORE [FREEZE|REARM|REG [n]] :
+14:40:32 <<<  ADC store status and ring check; freeze or resume copying; REG prints the newest n regulation samples.
+14:40:32 <<< SDRAM:TEST :
+14:40:32 <<<  Pattern-test the 7.5 MB ADC store ring of the SDRAM (destroys the stored history).
+14:40:32 <<< FW:CRASH [seq|CLR] :
+14:40:32 <<<  Crash records, oldest first. seq: all fields of one record. CLR: erase the log.
+14:40:32 <<< RTC:GET :
+14:40:32 <<<  RTC time (UTC, ISO and UNIX seconds) and RTC_STATUS.
+14:40:32 <<< RTC:SET <unix s> :
+14:40:32 <<<  Set the RTC time (UTC, UNIX seconds). The interface in control only.
+14:40:32 <<< FW:STATUS :
+14:40:32 <<<  Firmware update state, progress, error, active bank and versions.
+14:40:32 <<< ip-config:
+14:40:32 <<<  Displays IP address configuration
+14:40:32 <<< net-stats:
+14:40:32 <<<  Calls FreeRTOS_netstat()
+14:40:32 >>> sys-stats
+14:40:35 <<< sys-stats
+14:40:35 <<< --- Number of tasks: 			21
+14:40:35 <<< --- Free Heap: 				140536
+14:40:35 <<< --- Minimum Free Heap: 			133312
+14:40:35 <<< --- Free Network Buffers: 		48
+14:40:35 <<< --- Minimum Free Network Buffers: 	46
+14:40:35 <<< --- Network Buffer Failures: 		0
+14:40:35 <<< --- Malloc Failures: 			0 (last: 0 B, task )
+14:40:35 <<< --- Network RX: frames 147, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+14:40:35 <<< --- Network TX: frames 136, time-outs 0, failures 0, longest wait 0 ms
+14:40:35 <<< --- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+14:40:35 <<< --- Minimum Free MSP [bytes]: 		644 of 1536
+14:40:35 <<< --- Time since startup [s]: 		76.0845
+14:40:36 >>> task-stats
+14:40:39 <<< task-stats
+14:40:39 <<< Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+14:40:39 <<< **********************************************************************
+14:40:39 <<< [A] USB CLI    	X	1	122	5	4.2             <1%
+14:40:39 <<< IDLE           	R	0	51	13	79284.0         99%
+14:40:39 <<< Tmr Svc        	B	10	40	14	116.2           <1%
+14:40:39 <<< [DS] Stream    	B	1	257	19	43.6            <1%
+14:40:39 <<< [A] ANA Board  	B	2	104	8	24.7            <1%
+14:40:39 <<< EMAC-task      	B	12	66	15	9.0             <1%
+14:40:39 <<< [A] LED2       	B	12	41	3	0.1             <1%
+14:40:39 <<< [A] LED1       	B	12	41	2	0.4             <1%
+14:40:39 <<< [A] FW Update  	B	1	51	11	2.1             <1%
+14:40:39 <<< IP-task        	B	11	76	1	11.7            <1%
+14:40:39 <<< [DS] UDP       	B	6	107	18	0.3             <1%
+14:40:39 <<< [A] ADC Cal    	B	3	161	9	0.0             <1%
+14:40:39 <<< [A] Flash store	B	1	109	10	3.7             <1%
+14:40:39 <<< [A] TCP DEBUG C	B	8	35	21	0.0             <1%
+14:40:39 <<< [A] Log Dump   	B	2	123	20	0.0             <1%
+14:40:39 <<< [A] SDCard Logg	S	12	136	12	101.5           <1%
+14:40:39 <<< [DS] TCP       	B	6	105	17	0.4             <1%
+14:40:39 <<< [A] USB Info   	S	1	141	4	15.2            <1%
+14:40:39 <<< [A] TCP CLI    	B	5	136	16	11.8            <1%
+14:40:39 <<< [A] Machine    	B	4	65	7	3.4             <1%
+14:40:39 <<< [A] Supervisor 	B	7	63	6	122.6           <1%

@@ -38,6 +38,12 @@ uint32_t             flash_store_boot_warnings(void);
 /* Active (boot) set, and the sets holding a valid copy (bit k = set k). */
 uint32_t flash_store_active_set(void);
 uint32_t flash_store_sets_valid(void);
+/* UTC write time (UNIX s) of the active set's stored copy, 0 = not known
+ * (spec rtc_timestamps): the PARAMS_SAVE_TIME register at boot. */
+uint32_t flash_store_active_save_time(void);
+/* UTC write time (UNIX s) of the firmware update record, 0 = not known:
+ * the FW_UPDATE_TIME register at boot. */
+uint32_t flash_store_fw_record_time(void);
 
 /* Save Parameters: snapshot `pars` and the board name into the selected set
  * (PARAMS_SET). Any machine state. Returns at once; false if refused. */

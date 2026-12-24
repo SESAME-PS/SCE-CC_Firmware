@@ -1,0 +1,52 @@
+15:09:07 --- step S0
+15:09:11 stored S0: 21 tasks; below 25 %: none
+15:09:11 --- step T1
+15:09:11 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+15:09:15 stored T1: 21 tasks; below 25 %: none
+15:09:15 --- step T2a
+15:09:15 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+15:09:18 stored T2a: 21 tasks; below 25 %: none
+15:09:18 --- step T3a
+15:09:52 USB console: 5263 characters of reply
+15:10:03 stored T3a: 21 tasks; below 25 %: none
+15:10:03 --- step T3b
+15:10:32 TCP CLI: 4885 bytes of reply
+15:10:36 stored T3b: 21 tasks; below 25 %: none
+15:10:36 --- step T3c
+15:10:41 debug log: 0 bytes
+15:10:43 log dump 1: 294920 bytes
+15:10:45 log dump 2: 110598 bytes
+15:10:47 log dump 3: 131072 bytes
+15:10:49 log dump 4: 49152 bytes
+15:10:53 stored T3c: 21 tasks; below 25 %: none
+15:10:53 --- step T3h
+15:10:57 ADC:STORE: 726 characters
+15:11:17 SDRAM:TEST: SDRAM:TEST Refused: the ADC store did not freeze
+15:11:21 stored T3h: 21 tasks; below 25 %: none
+# f4_stackrun_after.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3h   worst  used  free%  by
+[A] SDCard Logg    576    168    168    168    168    168    168    168     168   408  29.2  S0
+[A] USB Info       384    361    361    361    133    133    133    133     133   251  34.6  T3a
+[A] TCP CLI        352    259    259    259    259    146    146    146     146   206  41.5  T3b
+[A] USB CLI        320    242    120    120    103    103    103    103     103   217  32.2  T3a
+[DS] Stream        320    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     99     84     84     84     83     67     67      67   157  29.9  T3c
+[A] Log Dump       224    123    123    123    123    123     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161     161    31  83.9  S0
+[A] Flash store    192    109    109    109    109    109    109    109     109    83  56.8  S0
+[DS] TCP           192    117     71     71     71     71     71     71      71   121  37.0  T1
+[A] ANA Board      160    104    104    104    104    104     95     95      95    65  59.4  T3c
+EMAC-task          128     74     68     68     66     66     66     66      66    62  51.6  T3a
+[A] FW Update      128     51     51     51     51     51     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     63     63     63     63     63     57     57      57    71  44.5  T3c
+Tmr Svc             96     40     40     40     40     40     40     40      40    56  41.7  S0
+IDLE                64     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED1            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED2            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     65     65     65     65     65     65     65      65   -65     ?  S0
+# f4_stackrun_after.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3h   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    133    133    133    133     133   251  34.6  T3a

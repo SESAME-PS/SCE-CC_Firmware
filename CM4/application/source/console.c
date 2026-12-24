@@ -38,6 +38,7 @@
 #include "shared_data.h"
 #include "ad7606c_settings.h"
 #include "crash_record.h"
+#include "rtc_time.h"
 
 /* Dimensions the buffer into which input characters are placed. */
 #define cmdUART_MAX_INPUT_SIZE	60
@@ -343,6 +344,17 @@ static void _os_show_statistics(void)
     str_write(szList2);
     sprintf(szList1, "--- Time since startup [s]: \t\t%0.4f\r\n", fGetRunTimeCounterValueInSeconds());
     str_write(szList1);
+    {
+        // UTC time (spec rtc_timestamps), or "not set"
+        char when[24] = "not set";
+        const uint32_t now = rtc_time_now_s();
+        if (now != 0u)
+        {
+            (void)rtc_time_format_iso(when, sizeof(when), now);
+        }
+        sprintf(szList1, "--- UTC time: \t\t\t\t%s\r\n", when);
+        str_write(szList1);
+    }
     str_write("\nTasks Statistics:\r\n");
     taskStats(szList2, sizeof(szList2));
     str_write(szList2);

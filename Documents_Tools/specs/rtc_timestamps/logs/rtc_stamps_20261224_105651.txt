@@ -1,0 +1,17 @@
+rtc_stamps.py crash dbglog:4  board 10.1.22.208  host 2026-12-24T07:56:42.374412+00:00
+--- crash
+FW:CRASH:
+  crash log: 2 records
+  #1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+  #2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+FW:CRASH 2:
+  #2 CM7 MEMMANAGE
+   time time not known, up 6987 ms, task "", file  line 0
+   pc 0x000016A0 lr 0x000016A7 xpsr 0x61000000 sp 0x20001BC8
+   cfsr 0x00000082 hfsr 0x00000000 mmfar 0x60000000 bfar 0x60000000
+   crashes before the copy 1, last MEMMANAGE at pc 0x000016A0
+--- dbglog:4
+debug log 2020, 4 s, 2 lines:
+  Portenta debug output.
+  2026-12-24T07:56:39.769Z SD card not detected, suspending task   [board - host -7.221 s]
+  largest |board - host| of a stamped line: 7.221 s (limit 1 s; a queued line is older)

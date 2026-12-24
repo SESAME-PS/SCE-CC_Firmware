@@ -1,0 +1,3 @@
+CM7 uwTick: +120644 ms in 120.63 s of host time: rate 1.0001
+CM4 uwTick: +120621 ms in 120.65 s of host time: rate 0.9998
+T1 ratio CM7/CM4 = 1.0002 -> PASS (1.000 +/- 0.001)

@@ -151,6 +151,25 @@ typedef struct PACKED
     /** RTC state: bit 0 running, 1 the clock is the LSE (32.768 kHz oscillator),
      *  2 time valid (set, not lost since), 3 LSE failure. */
     uint32_t        RTC_STATUS;
+    /** UTC time (UNIX s) of FIRST_INTERLOCK. 0 = no interlock, or the RTC
+     *  time was not valid. Only the Reset command (5) clears it. */
+    uint32_t        FIRST_INTERLOCK_TIME;    /* s */
+    /** UTC time (UNIX s) of SECOND_INTERLOCK. 0 = none, or not valid. Only
+     *  the Reset command (5) clears it. */
+    uint32_t        SECOND_INTERLOCK_TIME;    /* s */
+    /** UTC time (UNIX s) of the last Save of the active parameter set
+     *  (PARAMS_SET_ACTIVE). 0 = not known (an earlier firmware or the RTC not set). */
+    uint32_t        PARAMS_SAVE_TIME;    /* s */
+    /** UTC time (UNIX s) of the last write of the firmware update record
+     *  (the last update step: stage, install, rollback). 0 = not known. */
+    uint32_t        FW_UPDATE_TIME;    /* s */
+    /** ADC time anchor: the UTC second (UNIX s) that ADC_ANCHOR_SAMPLE starts.
+     *  Updated each second. 0 = the RTC time is not valid or the ADC store is stopped. */
+    uint32_t        ADC_ANCHOR_TIME;    /* s */
+    /** ADC time anchor: low 32 bits of the absolute sample number (block
+     *  first_sample, stream first_index) at the start of ADC_ANCHOR_TIME.
+     *  Time of sample n = ADC_ANCHOR_TIME + (n - ADC_ANCHOR_SAMPLE) / ADC_FREQUENCY. */
+    uint32_t        ADC_ANCHOR_SAMPLE;
 
     /***** read/write registers *****/
     /** Live voltage setpoint. The parameter V_PS_SETPOINT is the start value:
@@ -176,6 +195,6 @@ typedef struct PACKED
     uint32_t        RTC_SET_TIME;    /* s */
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    81
+#define DS_REGISTERS_READ_ONLY_COUNT    87
 
 #endif /* DS_REGISTER_NAMES_H_ */

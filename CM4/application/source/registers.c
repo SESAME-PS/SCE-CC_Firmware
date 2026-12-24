@@ -245,6 +245,8 @@ void dsInitializeRegisters(ds_registers_t * regList)
     regList->byName.INTERLOCKS                         = NO_INTERLOCKS;
     regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;
     regList->byName.SECOND_INTERLOCK                   = NO_INTERLOCKS;
+    regList->byName.FIRST_INTERLOCK_TIME               = 0;
+    regList->byName.SECOND_INTERLOCK_TIME              = 0;
 
     // Starts with whatever the parameter boot load has to report (restored an
     // older record / running on defaults); Reset clears it like any warning.
@@ -284,6 +286,12 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // The Flash store task sets both from the QSPI crash log when it starts.
     regList->byName.CRASH_COUNT                        = 0;
     regList->byName.CRASH_CAUSE                        = crash_log_boot_cause();
+    // Times (spec rtc_timestamps): the flash store sets the save and update
+    // times from the A/B headers; rtc_time.c sets the ADC anchor each second.
+    regList->byName.PARAMS_SAVE_TIME                   = flash_store_active_save_time();
+    regList->byName.FW_UPDATE_TIME                     = flash_store_fw_record_time();
+    regList->byName.ADC_ANCHOR_TIME                    = 0;
+    regList->byName.ADC_ANCHOR_SAMPLE                  = 0;
 
     vRegisterRegisters_CLICommands();
 }

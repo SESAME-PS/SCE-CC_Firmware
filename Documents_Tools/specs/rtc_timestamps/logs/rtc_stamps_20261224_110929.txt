@@ -1,0 +1,20 @@
+rtc_stamps.py regs dbglog:4  board 10.1.22.208  host 2026-12-24T08:09:25.508519+00:00
+--- regs
+regs at host 2026-12-24T08:09:25Z (1798099765.521)
+  RTC_TIME               0  0 (not set / not known)
+  RTC_STATUS             3  0x3
+  FIRST_INTERLOCK        0
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      7
+  PARAMS_SAVE_TIME       1798099690  2026-12-24T08:08:10Z
+  FW_LAST_RESULT         4
+  FW_UPDATE_TIME         1798099390  2026-12-24T08:03:10Z
+  ADC_ANCHOR_TIME        0  0 (not set / not known)
+  ADC_ANCHOR_SAMPLE      0
+--- dbglog:4
+debug log 2020, 4 s, 2 lines:
+  Portenta debug output.
+  +5.000s SD card not detected, suspending task
+  largest |board - host| of a stamped line: 0.000 s (limit 1 s; a queued line is older)

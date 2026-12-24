@@ -498,6 +498,11 @@ int main(void)
   // an example of writing to sd card
   // sdWriteTest();
 
+  // RTC: wait for the LSE, set up the RTC (a running RTC keeps its time).
+  // Before fw_update_boot(): its record writes at the boot get the time
+  // (spec rtc_timestamps). No FreeRTOS call here, so the HAL tick still runs.
+  rtc_time_init();
+
   // Firmware update record (QSPI). Before dsInitialize(): the registers show it.
   fw_update_boot();
 
@@ -555,8 +560,7 @@ int main(void)
   crash_log_register_cli();
   crash_log_boot_report();
 
-  // RTC: wait for the LSE, set up the RTC (a running RTC keeps its time), RTC:GET and RTC:SET
-  rtc_time_init();
+  // RTC: the access lock, RTC:GET and RTC:SET
   rtc_time_register_cli();
 
   // Task for toggling LED periodically

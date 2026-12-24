@@ -40,9 +40,18 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 | [regulation_store](Done/regulation_store/regulation_store.md) | Closed | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
 | [rtc_enable](Done/rtc_enable/rtc_enable.md) | Closed | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; T4 (VBAT) open |
-| [rtc_timestamps](rtc_timestamps/rtc_timestamps.md) | Draft | 2026-12-23 | — | — |
+| [rtc_timestamps](rtc_timestamps/rtc_timestamps.md) | Closed | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; SD card and ADC anchor tests open |
 
 ## Finished specs
+
+### rtc_timestamps — Closed 2026-12-24
+- **Brief:** the RTC time (UTC) in the records of the firmware: crash records of both cores, six new registers (the first and second interlock, the last Save, the last update step, an ADC time anchor), `FW:CRASH`, `FW:STATUS`, the debug log, the USB info page and the SD card. "Not set" is 0 or the uptime, never a false date.
+- **Benefits:**
+  - Crash records: uptime only → the UTC second of the crash (CM4 and CM7, T1 within 1 s); old records still read, as "time not known".
+  - Interlock, Save and update times: none → registers within 1 s; the Save and update times survive a reboot (stored in the A/B header, no layout change).
+  - Debug log lines: no time → ISO UTC with ms.
+  - Findings fixed: a false ADC anchor without readings (F1); a float in the timer task took Tmr Svc to 7 of 96 words free (F2; now 40, 35 after N5); the update record at the boot had no time (F3); the debug log time took the SD logger stack to 23.6 % free (F4; stack 576 → 608 words, now 27.6 %); a wait for the RTC lock could delay the interlock stop (F5; now a lock-free read).
+- **Open:** T2, T3 (no SD card), T6 anchor (needs the ANA board), the second interlock time on the board, `stackrun.py` T3d/T3e/T3g, REGRESSION A1/A4/A5.
 
 ### rtc_enable — Closed 2026-12-24
 The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LSE in bypass mode) and gives the UTC time: registers `RTC_TIME`, `RTC_STATUS`, `RTC_SET_TIME`, command 22, console `RTC:GET` and `RTC:SET`. One time function `rtc_time_get()` for the spec rtc_timestamps.
@@ -236,7 +245,6 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Draft specs
-- **rtc_timestamps:** use the RTC time in the crash records, the SD card, the logs, the event records and the ADC store. Starts after rtc_enable.
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M12 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.

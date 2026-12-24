@@ -1,0 +1,6 @@
+# rtc_resets.py fwreset fwupdate, 2026-12-24T11:02:30
+fwreset: before offset -0.437 s status 0x7 uptime 24 s | after offset -0.434 s status 0x7 uptime 11 s | change +0.002 s -> PASS
+  make_image: /tmp/rtc_resets.fwu: 822308 bytes of payload
+  fw_update:   before: bank 1, state STAGED, error NONE, last result INSTALLED |   after:  bank 2, state INSTALLED, error NONE, last result INSTALLED | APPLY DONE
+fwupdate: before offset -0.433 s status 0x7 uptime 13 s | after offset -0.435 s status 0x7 uptime 16 s | change -0.002 s -> PASS
+T3 -> PASS

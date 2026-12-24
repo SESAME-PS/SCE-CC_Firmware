@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "a933bc0 + rtc_enable (heap: udp_streaming values minus the RTC mutex; Tmr Svc measured on the rtc_enable build)"
+BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build)"
 DATE = "2026-12-24"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
@@ -39,8 +39,8 @@ LISTEN_SOCKETS = 7       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (148880, "c")       # udp_streaming measured 148976 (52 s after boot, USB console, 2026-12-22) minus the RTC mutex (QUEUE + HDR = 92 B, 96 B with the heap_4 alignment of 8)
-MIN_FREE_UNDER_LOAD = (119240, "c")  # udp_streaming measured 119336 (N5 with a 16-channel stream subscriber, USB console) minus the RTC mutex
+FREE_AT_BOOT = (148752, "c")       # udp_streaming measured 148976 (52 s after boot, USB console, 2026-12-22) minus the RTC mutex (QUEUE + HDR = 92 B, 96 B with the heap_4 alignment of 8) minus the SD logger stack +32 words (128 B, rtc_timestamps F4)
+MIN_FREE_UNDER_LOAD = (119112, "c")  # udp_streaming measured 119336 (N5 with a 16-channel stream subscriber, USB console) minus the RTC mutex and the SD logger stack +128 B
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -52,7 +52,7 @@ TASKS = [
     ("[DS] TCP",          "net",   192, 117,  71, "m"),
     ("[DS] UDP",          "net",   192, 107,  55, "m"),
     ("[DS] Stream",       "net",   320, 257, 119, "m"),   # udp_streaming
-    ("[A] SDCard Logger", "app",   576, 152, 152, "m"),
+    ("[A] SDCard Logger", "app",   608, 168, 168, "c"),   # rtc_timestamps F4: 576 -> 608; boot 168 measured (stackrun.py, USB console, 2026-12-24), N5 calculated (no SD card: the load does not change it)
     ("[A] USB CLI",       "app",   320, 122,  85, "m"),
     ("[A] Flash store",   "app",   192, 118, 118, "m"),
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
@@ -66,7 +66,7 @@ TASKS = [
     ("[A] Supervisor",    "app",   128,  63,  57, "m"),
     ("[A] LED1",          "app",    64,  41,  41, "m"),
     ("[A] LED2",          "app",    64,  41,  41, "m"),
-    ("Tmr Svc",           "rtos",   96,  44,  39, "m"),   # rtc_enable: the 100 Hz RTC register update; boot 70 s and N5, TCP console, 2026-12-24
+    ("Tmr Svc",           "rtos",   96,  40,  35, "m"),   # rtc_timestamps: the 100 Hz RTC update with the ADC anchor (integers only, F2); boot 78 s and N5, TCP console, 2026-12-24
     ("IDLE",              "rtos",   64,  51,  51, "m"),
 ]
 STACK_LIMIT = 0.25       # REGRESSION B3: each stack has at least 25 % free

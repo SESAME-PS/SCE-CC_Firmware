@@ -464,6 +464,12 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("CRASH_CAUSE", states_meta("Cause of the newest crash record. A crash turns the PWM outputs off, writes the record and resets the board; it starts in OFF.", CRASH_CAUSE));
     put("RTC_TIME", meta("s", "RTC time, UTC, in UNIX seconds. 0 when the time is not valid (RTC_STATUS bit 2). It shows a new second within 10 ms."));
     put("RTC_STATUS", bits_meta("RTC state. Running: the RTC counts from the LSE (an external 32.768 kHz oscillator). Time valid: the time was set and was not lost since. LSE failure: the LSE did not start, or its clock security system saw it stop; the board runs without the RTC. A lost time is a state, not a warning.", RTC_STATUS_BITS));
+    put("FIRST_INTERLOCK_TIME", meta("s", "UTC time (UNIX seconds) of the first interlock. 0 = none, or the RTC time was not valid. Only Reset (command 5) clears it."));
+    put("SECOND_INTERLOCK_TIME", meta("s", "UTC time (UNIX seconds) of the second interlock. 0 = none, or the RTC time was not valid. Only Reset (command 5) clears it."));
+    put("PARAMS_SAVE_TIME", meta("s", "UTC time (UNIX seconds) of the last Save of the active parameter set, from its record. 0 = not known (saved by an earlier firmware or with the RTC not set). A Save with the same values writes nothing, and the time does not change."));
+    put("FW_UPDATE_TIME", meta("s", "UTC time (UNIX seconds) of the last write of the firmware update record: the last update step (download, install, rollback). 0 = not known."));
+    put("ADC_ANCHOR_TIME", meta("s", "ADC time anchor: the UTC second (UNIX seconds) at which ADC_ANCHOR_SAMPLE starts. Updated each second. 0 = the RTC time is not valid or the ADC store is stopped."));
+    put("ADC_ANCHOR_SAMPLE", meta("", "ADC time anchor: the low 32 bits of the absolute sample number (stream first_index, block first_sample) at the start of ADC_ANCHOR_TIME. Time of sample n = ADC_ANCHOR_TIME + (n - ADC_ANCHOR_SAMPLE) / ADC_FREQUENCY. Read both in one request."));
     put("RTC_SET_TIME", ranged(meta("s", "Time (UTC, UNIX seconds) that Set time (command 22) writes into the RTC. 946684800 to 4102444799 (years 2000 to 2099). Write it, then send Set time; both need the control interface."), Some(946684800.), Some(4102444799.)));
     m
 }
@@ -1048,6 +1054,17 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
             vec![
                 matrix_block(matrix(p, "FIRST_INTERLOCK", "First", 16, Role::Error), qw),
                 matrix_block(matrix(p, "SECOND_INTERLOCK", "Second", 16, Role::Warn), qw),
+                table_dec(
+                    p,
+                    Space::Register,
+                    "",
+                    &[
+                        ("FIRST_INTERLOCK_TIME", "First at [UTC s]"),
+                        ("SECOND_INTERLOCK_TIME", "Second at [UTC s]"),
+                    ],
+                    qw,
+                    0,
+                ),
             ],
             GAP,
         ),
@@ -1381,6 +1398,7 @@ fn configuration(p: &Profile) -> Vec<Widget> {
                 ),
                 Block::fit(state(p, "PARAMS_STORE_STATUS", "Store", PARAMS_STORE), inner(tw)),
                 matrix_block(matrix(p, "PARAMS_SETS_VALID", "Saved sets", 8, Role::Ok), inner(tw)),
+                table_dec(p, Space::Register, "", &[("PARAMS_SAVE_TIME", "Active set saved [UTC s]")], inner(tw), 0),
                 Block::sized(button(65002, "Reset firmware", true, ButtonStyle::Danger), inner(tw), 32.),
                 Block::fit(
                     note("Parameter writes change the live configuration only. Save \
@@ -1428,6 +1446,7 @@ fn configuration(p: &Profile) -> Vec<Widget> {
                         ("FW_STAGED_VERSION", "Staged version"),
                         ("FW_OTHER_VERSION", "Other bank version"),
                         ("FW_LAST_RESULT", "Last result"),
+                        ("FW_UPDATE_TIME", "Last update step [UTC s]"),
                     ],
                     inner(tw),
                 ),
@@ -1456,6 +1475,14 @@ fn configuration(p: &Profile) -> Vec<Widget> {
                     GAP,
                 ),
                 buttons(vec![button(22, "Set time", false, ButtonStyle::Neutral)], inner(tw), 32.),
+                // ADC time anchor (spec rtc_timestamps): sample number at a UTC second
+                row(
+                    vec![
+                        Block::fit(readout(p, "ADC_ANCHOR_TIME", "Anchor second [s]", 0), half),
+                        Block::fit(readout(p, "ADC_ANCHOR_SAMPLE", "Anchor sample", 0), half),
+                    ],
+                    GAP,
+                ),
             ],
             GAP,
         ),

@@ -1,0 +1,24 @@
+rtc_stamps.py interlock regs  board 10.1.22.208  host 2026-12-24T08:00:42.838228+00:00
+--- interlock
+command 4 status 0 at host 1798099242.841: {'FIRST_INTERLOCK': 32768, 'FIRST_INTERLOCK_TIME': 1798099242, 'SECOND_INTERLOCK': 0, 'SECOND_INTERLOCK_TIME': 0}
+  FIRST_INTERLOCK_TIME 2026-12-24T08:00:42Z - host = -0.841 s (PASS, limit 1 s + 0.5 s)
+  after 1 s: FIRST_INTERLOCK_TIME 1798099242 (PASS: it stays)
+command 5 status 0: {'FIRST_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0} (PASS: Reset clears the times)
+--- regs
+regs at host 2026-12-24T08:00:45Z (1798099245.393)
+  RTC_TIME               1798099244  2026-12-24T08:00:44Z
+  RTC_STATUS             7  0x7
+  FIRST_INTERLOCK        0
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      7
+  PARAMS_SAVE_TIME       0  0 (not set / not known)
+  FW_LAST_RESULT         4
+  FW_UPDATE_TIME         0  0 (not set / not known)
+RTC - host offset (RTC:GET with ms) = -1.235 s
+# rtc_resets.py , 2026-12-24T11:00:57
+T3 -> PASS
+RTC - host (t at the first reply byte) = -0.434 s, status 0x7, up 68.7 s
+RTC - host (t at the first reply byte) = -0.433 s, status 0x7, up 70.7 s
+RTC - host (t at the first reply byte) = -0.434 s, status 0x7, up 72.7 s

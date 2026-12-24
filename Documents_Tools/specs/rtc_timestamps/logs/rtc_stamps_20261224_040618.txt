@@ -1,0 +1,11 @@
+rtc_stamps.py crash fwstatus dbglog:5  board 10.1.22.208  host 2026-12-24T01:06:10.038638+00:00
+--- crash
+FW:CRASH:
+  crash log: 0 records
+--- fwstatus
+FW:STATUS: state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0010, last result 4
+--- dbglog:5
+debug log 2020, 5 s, 2 lines:
+  Portenta debug output.
+  SD card not detected, suspending task
+  largest |board - host| of a stamped line: 0.000 s (limit 1 s; a queued line is older)

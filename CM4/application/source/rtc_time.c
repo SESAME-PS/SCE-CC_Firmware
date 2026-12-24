@@ -25,6 +25,8 @@
 #include "datastream.h"
 #include "dsRegisters.h"
 #include "crash_record.h"
+#include "shared_data.h"
+#include "adc_store.h"
 
 /* Mark in RTC_BKP0R: the time was set. A backup-domain reset clears it. */
 #define RTC_TIME_VALID_MARK     0x52544331u     /* "RTC1" */
@@ -36,6 +38,8 @@ static bool m_lse_start_failed;     /* the LSE did not start at boot */
 static bool m_rtc_ready;            /* MX_RTC_Init() done */
 static bool m_backup_reset;         /* rtc_time_start() reset the backup domain (wrong LSE set-up) */
 static uint32_t m_last_reg_time;    /* RTC_TIME of the last register update */
+static uint32_t m_anchor_time;      /* ADC_ANCHOR_TIME of the last anchor update */
+static uint32_t m_anchor_count;     /* live_count at the last anchor update */
 
 /* ------------------------------------------------------------------------ *
  * Calendar conversion (proleptic Gregorian, UTC; H. Hinnant's algorithms)
@@ -124,12 +128,6 @@ void rtc_time_start(void)
 
 void rtc_time_init(void)
 {
-    m_mutex = xSemaphoreCreateMutex();
-    if (m_mutex == NULL)
-    {
-        CREATE_FAILED();
-    }
-
     /* Wait for the LSE: the rest of LSE_STARTUP_TIMEOUT after rtc_time_start().
      * The HAL tick stops here: FreeRTOS masks the interrupts until the
      * scheduler starts (finding F3). HAL_GetTick() still gives the time until
@@ -278,25 +276,127 @@ bool rtc_time_set(uint32_t unix_s)
 }
 
 
+uint32_t rtc_time_now_s(void)
+{
+    uint32_t s = 0u;
+    return rtc_time_get(&s, NULL) ? s : 0u;
+}
+
+void rtc_time_split(uint32_t unix_s, rtc_time_parts_t *p)
+{
+    uint32_t y, mo, d;
+    civil_from_days(unix_s / RTC_TIME_SECONDS_DAY, &y, &mo, &d);
+    const uint32_t sod = unix_s % RTC_TIME_SECONDS_DAY;
+    p->year   = (uint16_t)y;
+    p->month  = (uint8_t)mo;
+    p->day    = (uint8_t)d;
+    p->hour   = (uint8_t)(sod / 3600u);
+    p->minute = (uint8_t)((sod / 60u) % 60u);
+    p->second = (uint8_t)(sod % 60u);
+}
+
+int rtc_time_format_iso(char *out, size_t max, uint32_t unix_s)
+{
+    rtc_time_parts_t p;
+
+    if (unix_s == 0u)
+    {
+        return snprintf(out, max, "time not known");
+    }
+    rtc_time_split(unix_s, &p);
+    return snprintf(out, max, "%04u-%02u-%02uT%02u:%02u:%02uZ", (unsigned)p.year, (unsigned)p.month,
+                    (unsigned)p.day, (unsigned)p.hour, (unsigned)p.minute, (unsigned)p.second);
+}
+
+int rtc_time_stamp(char *out, size_t max)
+{
+    uint32_t s;
+    uint16_t ms;
+
+    if (rtc_time_get(&s, &ms))
+    {
+        rtc_time_parts_t p;
+        rtc_time_split(s, &p);
+        return snprintf(out, max, "%04u-%02u-%02uT%02u:%02u:%02u.%03uZ ", (unsigned)p.year, (unsigned)p.month,
+                        (unsigned)p.day, (unsigned)p.hour, (unsigned)p.minute, (unsigned)p.second, (unsigned)ms);
+    }
+    /* Not set (TS7): the uptime, which can never be read as a date */
+    const uint32_t up = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
+    return snprintf(out, max, "+%lu.%03lus ", (unsigned long)(up / 1000u), (unsigned long)(up % 1000u));
+}
+
+/* ADC time anchor (decision TS2 a): at the first update in a new RTC second,
+ * the sample number at the start of that second. live_count is read just
+ * after the RTC: the difference is a few microseconds. The ms value has a
+ * step of 3.9 ms (PREDIV_S 255).
+ * Integers only: this runs in the timer task, and one FPU instruction would
+ * make the task save the FPU registers at each switch (34 more stack words,
+ * finding F2). The rate is the count of readings since the anchor of the last
+ * second; its error (the update times differ by up to about 10 ms, 1 %) gives
+ * less than 0.1 ms, because ms is small at the first update of a second. */
+static void update_adc_anchor(bool valid, uint32_t s, uint16_t ms)
+{
+    if (!valid || (ADC_STORE.ctrl.state == adc_store_state_STOPPED))
+    {
+        m_anchor_time = 0u;
+        REGS.byName.ADC_ANCHOR_TIME   = 0u;
+        REGS.byName.ADC_ANCHOR_SAMPLE = 0u;
+        return;
+    }
+    if (s == m_anchor_time)
+    {
+        return;     /* the anchor of this second is already set */
+    }
+    const uint32_t count = ADC_STORE.ctrl.live_count;
+    const uint32_t delta = count - m_anchor_count;      /* readings in the last second */
+    const bool last_second = (m_anchor_time != 0u) && (s == (m_anchor_time + 1u));
+    m_anchor_time  = s;
+    m_anchor_count = count;
+    /* No rate yet (the first second, or a second was skipped), or no new
+     * reading (the ADC does not convert, for example without the ANA board):
+     * no anchor (R2), never a false one */
+    if (!last_second || (delta == 0u))
+    {
+        REGS.byName.ADC_ANCHOR_TIME   = 0u;
+        REGS.byName.ADC_ANCHOR_SAMPLE = 0u;
+        return;
+    }
+    const uint32_t since = ((uint32_t)ms * delta + 500u) / 1000u;
+    /* Sample first: a reader that sees the new time also sees its sample
+     * (both in one register read; see the datasheet for a read at the change). */
+    REGS.byName.ADC_ANCHOR_SAMPLE = count - since;
+    REGS.byName.ADC_ANCHOR_TIME   = s;
+}
+
 void rtc_time_update_registers(void)
 {
     const uint32_t status = rtc_time_status();
+    const bool valid = ((status & RTC_STATUS_VALID) != 0u);
     uint32_t s = 0u;
     uint16_t m = 0u;
+    bool fresh = false;
 
     /* Timer task: do not wait. A busy RTC gives the update to the next tick. */
-    if (((status & RTC_STATUS_VALID) != 0u) && rtc_lock(0))
+    if (valid && rtc_lock(0))
     {
         rtc_read(&s, &m);
         rtc_unlock();
         m_last_reg_time = s;
+        fresh = true;
     }
-    else if ((status & RTC_STATUS_VALID) != 0u)
+    else if (valid)
     {
         s = m_last_reg_time;
     }
     REGS.byName.RTC_TIME = s;
     REGS.byName.RTC_STATUS = status;
+    /* The time for the fatal path of both cores (crash records): 0 = not valid */
+    SHARED.rtc_unix_s = s;
+    /* The anchor needs the ms of this read: skip it when the RTC was busy */
+    if (fresh || !valid)
+    {
+        update_adc_anchor(valid, s, m);
+    }
 }
 
 /* ------------------------------------------------------------------------ *
@@ -376,6 +476,16 @@ static const CLI_Command_Definition_t RtcSetCommand =
 
 void rtc_time_register_cli(void)
 {
+    /* The lock is created here, not in rtc_time_init(): a FreeRTOS call masks
+     * the interrupts until the scheduler starts (F3), and rtc_time_init() runs
+     * before other boot code that needs the HAL tick. Until the scheduler
+     * starts, rtc_lock() needs no mutex. */
+    m_mutex = xSemaphoreCreateMutex();
+    if (m_mutex == NULL)
+    {
+        CREATE_FAILED();
+    }
+
     FreeRTOS_CLIRegisterCommand(&RtcGetCommand);
     FreeRTOS_CLIRegisterCommand(&RtcSetCommand);
 }

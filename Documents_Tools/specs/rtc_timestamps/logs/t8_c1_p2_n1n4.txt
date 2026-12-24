@@ -1,0 +1,13 @@
+1969 chars; True True False
+PASS  write RO FW_LAST_RESULT            reply -5; 4 -> 4
+PASS  reg 94 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)
+11:14:16 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+11:14:36 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 202 ms
+11:14:41 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 60 ms
+11:14:46 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+11:15:46 sys-stats: 20 runs, output lengths [559], last line b'--- Time since startup [s]: \t\t186.8653'
+11:16:04 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+{'ok': 200}
+96 requests: 1.3 ms, 76188 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1621 reads/s

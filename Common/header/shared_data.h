@@ -270,6 +270,12 @@ typedef struct
      * Written after adc_config_count for that pass. */
     volatile uint32_t adc_config_handled;
 
+    /* RTC time (UTC, UNIX seconds) for the fatal path of both cores (spec
+     * rtc_timestamps, TS5). Single writer: CM4, at 100 Hz (rtc_time.c). 0 = the
+     * RTC time is not valid. The fatal path cannot call rtc_time_get() (mutex),
+     * and CM7 does not use the RTC: it copies this word. */
+    volatile uint32_t rtc_unix_s;
+
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;
 

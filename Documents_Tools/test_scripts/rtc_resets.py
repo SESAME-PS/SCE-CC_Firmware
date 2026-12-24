@@ -25,7 +25,17 @@ def out(text):
     print(text, flush=True)
     log.append(text)
 
-def console(cmds, wait=0.8):
+def console(cmds, wait=0.8, tries=5):
+    # One client at a time on 2008: the test dashboard polls it too, so try again.
+    for k in range(tries):
+        try:
+            return _console(cmds, wait)
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(1.5)
+
+def _console(cmds, wait):
     s = socket.create_connection((IP, 2008), timeout=3)
     time.sleep(0.3)
     s.recv(4096)

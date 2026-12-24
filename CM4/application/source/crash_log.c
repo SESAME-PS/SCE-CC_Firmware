@@ -25,6 +25,7 @@
 #include "fw_image.h"
 #include "flash_store.h"
 #include "TCPDebugLog.h"
+#include "rtc_time.h"
 
 #define LOG_RECORD_BYTES        ((uint32_t)sizeof(crash_record_t))
 #define LOG_PER_SECTOR          (CRASH_LOG_SECTOR_SIZE / LOG_RECORD_BYTES)
@@ -79,7 +80,8 @@ const char *crash_log_malloc_task(void)
  * ------------------------------------------------------------------------ */
 
 /* The queue copies DEBUG_MAX_MESSAGE_SIZE bytes: the buffer has that size. */
-static char m_boot_line[DEBUG_MAX_MESSAGE_SIZE];
+static char m_boot_line[2][DEBUG_MAX_MESSAGE_SIZE];   /* one line for each core slot */
+static char m_send_line[DEBUG_MAX_MESSAGE_SIZE];      /* time prefix + one boot line */
 
 /* True if the slot holds a record that is not yet in the QSPI log. */
 static bool slot_is_new(const crash_record_t *rec)
@@ -119,12 +121,21 @@ uint32_t crash_log_boot_cause(void)
     return 0u;
 }
 
+/* The crash time of a record (spec rtc_timestamps, TS5): ISO UTC, or "time
+ * not known" (version 0 from an earlier firmware, or the RTC was not set). */
+static void record_time(char *out, size_t max, const crash_record_t *r)
+{
+    (void)rtc_time_format_iso(out, max, (r->version >= 1u) ? r->unix_s : 0u);
+}
+
 /* One line for a record; returns the number of characters written. */
 static int format_line(char *out, size_t max, const char *prefix, const crash_record_t *r)
 {
-    return snprintf(out, max, "%sCM%lu %s up=%lu.%03lus pc=0x%08lX lr=0x%08lX cfsr=0x%08lX hfsr=0x%08lX "
+    char when[24];
+    record_time(when, sizeof(when), r);
+    return snprintf(out, max, "%sCM%lu %s at %s up=%lu.%03lus pc=0x%08lX lr=0x%08lX cfsr=0x%08lX hfsr=0x%08lX "
                     "bfar=0x%08lX task=%s %s:%lu n=%lu\r\n",
-                    prefix, (unsigned long)r->core, crash_cause_name(r->cause),
+                    prefix, (unsigned long)r->core, crash_cause_name(r->cause), when,
                     (unsigned long)(r->uptime_ms / 1000u), (unsigned long)(r->uptime_ms % 1000u),
                     (unsigned long)r->pc, (unsigned long)r->lr, (unsigned long)r->cfsr, (unsigned long)r->hfsr,
                     (unsigned long)r->bfar, r->task, r->file, (unsigned long)r->line, (unsigned long)r->count);
@@ -132,26 +143,30 @@ static int format_line(char *out, size_t max, const char *prefix, const crash_re
 
 void crash_log_boot_report(void)
 {
-    size_t used = 0u;
-
-    m_boot_line[0] = '\0';
     for (uint32_t k = 0u; k < 2u; k++)
     {
-        if (slot_is_new(&g_crash_sram.slot[k]) && (used < sizeof(m_boot_line)))
+        m_boot_line[k][0] = '\0';
+        if (slot_is_new(&g_crash_sram.slot[k]))
         {
-            const int n = format_line(&m_boot_line[used], sizeof(m_boot_line) - used, "CRASH at the last run: ",
-                                      &g_crash_sram.slot[k]);
-            used += (n > 0) ? (size_t)n : 0u;
+            (void)format_line(m_boot_line[k], sizeof(m_boot_line[k]), "CRASH at the last run: ",
+                              &g_crash_sram.slot[k]);
         }
     }
 }
 
 void crash_log_send_boot_line(void)
 {
-    if ((m_boot_line[0] != '\0') && (TCPDebugQueueHandle != NULL))
+    // One debug log message for each core, with the time prefix of print_debug()
+    for (uint32_t k = 0u; k < 2u; k++)
     {
-        (void)xQueueSendToBack(TCPDebugQueueHandle, m_boot_line, 0);
-        m_boot_line[0] = '\0';
+        if ((m_boot_line[k][0] != '\0') && (TCPDebugQueueHandle != NULL))
+        {
+            int n = rtc_time_stamp(m_send_line, sizeof(m_send_line));
+            n = ((n > 0) && ((size_t)n < sizeof(m_send_line))) ? n : 0;
+            (void)snprintf(&m_send_line[n], sizeof(m_send_line) - (size_t)n, "%s", m_boot_line[k]);
+            (void)xQueueSendToBack(TCPDebugQueueHandle, m_send_line, 0);
+            m_boot_line[k][0] = '\0';
+        }
     }
 }
 
@@ -353,11 +368,13 @@ static BaseType_t cli_detail(char *out, size_t max, uint32_t seq)
         if ((flash_store_crash_read(i, &m_cli_rec) == fw_store_OK) && (m_cli_rec.seq == seq))
         {
             const crash_record_t *r = &m_cli_rec;
-            snprintf(out, max, "#%lu CM%lu %s\r\n up %lu ms, task \"%s\", file %s line %lu\r\n"
+            char when[24];
+            record_time(when, sizeof(when), r);
+            snprintf(out, max, "#%lu CM%lu %s\r\n at %s, up %lu ms, task \"%s\", file %s line %lu\r\n"
                      " pc 0x%08lX lr 0x%08lX xpsr 0x%08lX sp 0x%08lX\r\n"
                      " cfsr 0x%08lX hfsr 0x%08lX mmfar 0x%08lX bfar 0x%08lX\r\n"
                      " crashes before the copy %lu, last %s at pc 0x%08lX\r\n",
-                     (unsigned long)r->seq, (unsigned long)r->core, crash_cause_name(r->cause),
+                     (unsigned long)r->seq, (unsigned long)r->core, crash_cause_name(r->cause), when,
                      (unsigned long)r->uptime_ms, r->task, r->file, (unsigned long)r->line,
                      (unsigned long)r->pc, (unsigned long)r->lr, (unsigned long)r->xpsr, (unsigned long)r->sp,
                      (unsigned long)r->cfsr, (unsigned long)r->hfsr, (unsigned long)r->mmfar, (unsigned long)r->bfar,

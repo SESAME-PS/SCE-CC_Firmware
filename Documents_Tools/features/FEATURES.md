@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `a933bc0` + rtc_enable · **Date:** 2026-12-24
+**Firmware release:** master `9d2c0e0` + rtc_timestamps · **Date:** 2026-12-24
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -19,6 +19,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
 - **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 2012 with no loss, and the regulation is not disturbed.
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
+- **Every event has its time.** Crash records on both cores, interlocks, parameter saves, firmware updates and the debug log carry the UTC time, within 1 s in the test.
 - **Strong, tested networking.** Seven TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
 ---
@@ -141,6 +142,7 @@ The firmware reports conditions that need the attention of the operator:
 - **Restart in OFF.** The controller then restarts automatically and starts in OFF, so the supply does not start again without an operator command. Before, the controller stayed dead until a power cycle. With a debugger connected, the core stops instead, for analysis.
 - **Crash records that stay.** Each record holds the cause, the core, the task, the source file and line, the program counter and the fault registers. The record survives the restart in internal memory, and the controller then copies it to the external flash: the last 32 to 64 records stay after a power loss.
 - **Reports at the next start:** the console command `FW:CRASH` (a list, the details of one record, or erase), a line in the debug log, the registers `CRASH_COUNT` and `CRASH_CAUSE`, and a warning bit.
+- **The time of each crash.** A record holds the UTC second of the crash with the uptime. Records of an earlier firmware still read, as "time not known".
 - **No crash loop.** After 3 crashes in a row with no record saved, the controller stops in a safe state instead of a restart.
 
 ---
@@ -160,6 +162,12 @@ The firmware reports conditions that need the attention of the operator:
 - **The time stays through a reset.** A pin reset, a software reset, command 255 and a firmware update with a bank swap changed the time by 3 ms or less.
 - **Set and read on every interface:** the registers `RTC_TIME` and `RTC_STATUS`, the register `RTC_SET_TIME` with system command 22, and the console commands `RTC:GET` and `RTC:SET`. A set needs the control interface; a value out of the range 2000–2099 is refused.
 - **Clear state.** `RTC_STATUS` shows when the clock runs, when its source is the oscillator, when the time is valid, and when the oscillator failed. A lost time reads as "not set", never as a false date.
+- **Time stamps everywhere (UTC):**
+  - the first and the second interlock (`FIRST_INTERLOCK_TIME`, `SECOND_INTERLOCK_TIME`), cleared only by the operator Reset;
+  - the last Save of the active parameter set (`PARAMS_SAVE_TIME`) and the last firmware update step (`FW_UPDATE_TIME`, `FW:STATUS`), stored with the record, so they stay after a power loss;
+  - each debug log message (TCP 2020), in ms;
+  - a UTC line on the USB info page.
+- **Never a false date.** When the time is not set, each record shows "not set" (0, or the uptime in the log).
 - **A failed oscillator does not stop the controller.** If the oscillator does not start within 5 s, or its clock security system sees it stop, the controller starts and runs without the clock, and the status shows the failure.
 
 ---
@@ -232,11 +240,12 @@ The firmware reports conditions that need the attention of the operator:
 ## In Development
 
 These features are in the specifications, and they are not yet available in this release:
+- **ADC time anchor** (`ADC_ANCHOR_TIME`, `ADC_ANCHOR_SAMPLE`): the UTC time of each stored or streamed ADC sample, within 10 ms. In the firmware; the test on a board with the analog board is open.
+- **SD card time stamps:** the FAT file date and the logger file names and lines in UTC. In the firmware; the test on a board with an SD card is open.
 - **Power supply control lines** (on/off, remote/local, external interlock and fault inputs) when the CC board pins are assigned.
 - **Oscilloscope and post-mortem capture** from the 2.5-second ADC store, with trigger, pre-trigger and post-trigger data.
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
 - **Faster cable-loss detection** (today about 15 s).
-- **Time stamps from the real-time clock** in the crash records, the SD card files, the logs and the events, and a time anchor for the ADC store.
 - **The time through a power cut** with a supply on VBAT (the hardware path is there; not yet tested).
 
 ---

@@ -1,0 +1,4 @@
+# rtc_resets.py pin cmd255 fwreset fwupdate, 2026-12-24T11:01:51 (copied from the terminal: the run stopped at fwreset, the
+# TCP console 2008 refused the connection while the test dashboard polled it; rtc_resets.py now tries again)
+pin: before offset -0.435 s status 0x7 uptime 29 s | after offset -0.435 s status 0x7 uptime 10 s | change -0.000 s -> PASS
+cmd255: before offset -0.434 s status 0x7 uptime 12 s | after offset -0.436 s status 0x7 uptime 14 s | change -0.001 s -> PASS
