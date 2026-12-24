@@ -1,0 +1,232 @@
+==== USB
+help
+
+help:
+ Lists all the registered commands
+
+
+PAR:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in parameter <LIST>.
+
+PAR:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.
+
+REG:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in register struct.
+
+REG:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in temp register struct.
+
+SYS:COM <VALUE> :
+ Send a command to the power supply.
+
+CONTROL :
+ Sets the current interface as the interface in control.
+
+ADC:R <CH> :
+ Reads the 16bit ADC value of <CH> in decimal. [0 - 4048]
+
+FW:RESET :
+ Reset firmware and reload new parameters from flash
+
+FW:APPLY :
+ Install the staged firmware image: copy it into the inactive bank, swap the banks, reset. OFF or INTERLOCK only.
+
+FW:ROLLBACK :
+ Swap back to the firmware in the inactive bank, reset. OFF or INTERLOCK only.
+
+STATE:GENERAL :
+ Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+
+STATE:GENERAL:S :
+ Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+
+task-stats:
+ Displays a table showing the state of each FreeRTOS task
+
+sys-stats:
+ Print FreeRTOS statistics
+
+ADC:STORE [FREEZE|REARM|REG [n]] :
+ ADC store status and ring check; freeze or resume copying; REG prints the newest n regulation samples.
+
+SDRAM:TEST :
+ Pattern-test the 7.5 MB ADC store ring of the SDRAM (destroys the stored history).
+
+FW:CRASH [seq|CLR] :
+ Crash records, oldest first. seq: all fields of one record. CLR: erase the log.
+
+RTC:GET :
+ RTC time (UTC, ISO and UNIX seconds) and RTC_STATUS.
+
+RTC:SET <unix s> :
+ Set the RTC time (UTC, UNIX seconds). The interface in control only.
+
+FW:STATUS :
+ Firmware update state, progress, error, active bank and versions.
+
+ip-config:
+ Displays IP address configuration
+
+net-stats:
+ Calls FreeRTOS_netstat()
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140408
+--- Minimum Free Heap: 			134744
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 77, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 78, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		644 of 1536
+--- Time since startup [s]: 		63.5724
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	116	5	20.4            <1%
+IDLE           	R	0	51	13	64837.0         99%
+Tmr Svc        	B	10	40	14	118.9           <1%
+[DS] Stream    	B	1	257	19	34.6            <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[A] LED1       	B	12	41	2	0.4             <1%
+[A] ANA Board  	B	2	104	8	19.9            <1%
+EMAC-task      	B	12	68	15	6.4             <1%
+[A] FW Update  	B	1	51	11	1.7             <1%
+IP-task        	B	11	99	1	7.7             <1%
+[DS] UDP       	B	6	107	18	0.3             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] Flash store	B	1	109	10	3.7             <1%
+[A] TCP DEBUG C	B	8	35	21	0.1             <1%
+[A] TCP CLI    	B	5	259	16	0.1             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] SDCard Logg	S	12	168	12	101.5           <1%
+[DS] TCP       	B	6	105	17	0.0             <1%
+[A] USB Info   	S	1	158	4	14.7            <1%
+[A] Machine    	B	4	65	7	3.0             <1%
+[A] Supervisor 	B	7	63	6	100.8           <1%
+FW:CRASH
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+
+
+==== TCP
+
+help:
+ Lists all the registered commands
+
+
+PAR:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in parameter <LIST>.
+
+PAR:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.
+
+REG:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in register struct.
+
+REG:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in temp register struct.
+
+SYS:COM <VALUE> :
+ Send a command to the power supply.
+
+CONTROL :
+ Sets the current interface as the interface in control.
+
+ADC:R <CH> :
+ Reads the 16bit ADC value of <CH> in decimal. [0 - 4048]
+
+FW:RESET :
+ Reset firmware and reload new parameters from flash
+
+FW:APPLY :
+ Install the staged firmware image: copy it into the inactive bank, swap the banks, reset. OFF or INTERLOCK only.
+
+FW:ROLLBACK :
+ Swap back to the firmware in the inactive bank, reset. OFF or INTERLOCK only.
+
+STATE:GENERAL :
+ Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+
+STATE:GENERAL:S :
+ Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+
+task-stats:
+ Displays a table showing the state of each FreeRTOS task
+
+sys-stats:
+ Print FreeRTOS statistics
+
+ADC:STORE [FREEZE|REARM|REG [n]] :
+ ADC store status and ring check; freeze or resume copying; REG prints the newest n regulation samples.
+
+SDRAM:TEST :
+ Pattern-test the 7.5 MB ADC store ring of the SDRAM (destroys the stored history).
+
+FW:CRASH [seq|CLR] :
+ Crash records, oldest first. seq: all fields of one record. CLR: erase the log.
+
+RTC:GET :
+ RTC time (UTC, ISO and UNIX seconds) and RTC_STATUS.
+
+RTC:SET <unix s> :
+ Set the RTC time (UTC, UNIX seconds). The interface in control only.
+
+FW:STATUS :
+ Firmware update state, progress, error, active bank and versions.
+
+ip-config:
+ Displays IP address configuration
+
+net-stats:
+ Calls FreeRTOS_netstat()
+
+--- Number of tasks: 			21
+--- Free Heap: 				136384
+--- Minimum Free Heap: 			133056
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 139, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 142, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		644 of 1536
+--- Time since startup [s]: 		70.1555
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	163	16	3.1             <1%
+IDLE           	R	0	51	13	70944.5         99%
+Tmr Svc        	B	10	40	14	129.1           <1%
+[DS] Stream    	B	1	257	19	36.9            <1%
+[A] ANA Board  	B	2	104	8	21.8            <1%
+EMAC-task      	B	12	68	15	8.8             <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[A] LED1       	B	12	41	2	0.4             <1%
+[A] FW Update  	B	1	51	11	1.9             <1%
+IP-task        	B	11	84	1	10.8            <1%
+[DS] UDP       	B	6	107	18	0.3             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] TCP DEBUG C	B	8	35	21	0.1             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] SDCard Logg	S	12	168	12	101.5           <1%
+[DS] TCP       	B	6	105	17	0.0             <1%
+[A] USB Info   	S	1	158	4	14.7            <1%
+[A] Flash store	B	1	107	10	8.7             <1%
+[A] USB CLI    	B	1	116	5	22.8            <1%
+[A] Machine    	B	4	65	7	3.2             <1%
+[A] Supervisor 	B	7	63	6	110.4           <1%
+
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+

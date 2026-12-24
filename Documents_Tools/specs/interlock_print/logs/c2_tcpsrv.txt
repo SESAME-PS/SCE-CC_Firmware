@@ -1,0 +1,7 @@
+17:49:04 after a session that ran task-stats and closed: empty first line gives 0 bytes: b''
+17:49:06 after a session that ended with quit: empty first line gives 0 bytes; session still open: True
+17:49:08 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+17:49:10 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+17:49:12 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+17:49:14 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+17:49:16 after the tests, ping/TCP CLI answers: True

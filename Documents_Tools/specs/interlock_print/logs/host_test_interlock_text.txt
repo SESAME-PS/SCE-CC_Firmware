@@ -1,0 +1,11 @@
+PASS  no bit set
+PASS  IP5: a bit with no name is shown
+PASS  first interlock with its time
+PASS  second interlock, time not known
+PASS  no disabled interlock
+      all named bits: 875 characters
+PASS  all named bits fit in one reply
+      all 32 bits everywhere: 2477 characters
+PASS  each buffer size from 1: the text is cut, nothing is written after the end
+PASS  size 0 and NULL
+0 checks failed

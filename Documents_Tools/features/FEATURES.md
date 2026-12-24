@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `a42a21d` · **Date:** 2026-12-24
+**Firmware release:** master `170b3ed` + interlock_print · **Date:** 2026-12-24
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -122,6 +122,8 @@ The firmware reports conditions that need the attention of the operator:
 - firmware update fault;
 - a crash at the last run, and a memory allocation failure.
 
+**In plain words.** `STATE:GENERAL:S` (USB console and TCP port 2008) and the USB information page show each active interlock and warning by name, the first and the second interlock with their UTC times, and the interlocks that the mask disables. The names are the same as in DSHub. `STATE:GENERAL` gives the same data as numbers, in one line for a script.
+
 **Latched by design.** The firmware only sets a warning or an interlock bit. Only the operator Reset clears it, so no fault can go unseen.
 
 ### Analog board supervision
@@ -201,7 +203,7 @@ The firmware reports conditions that need the attention of the operator:
 - **Host tool:** `ds_stream.py` (describe, status, stream with loss checks, CSV export in volts).
 
 ### USB console
-- A USB virtual serial port gives the same text commands as the TCP console, and a live information page.
+- A USB virtual serial port gives the same text commands as the TCP console, and a live information page with the interlocks and warnings by name.
 
 ### DSHub operator interface
 - A ready-made DSHub profile gives a graphical operator panel with all registers, parameters and commands.

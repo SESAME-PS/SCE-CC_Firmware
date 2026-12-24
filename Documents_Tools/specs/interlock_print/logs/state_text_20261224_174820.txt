@@ -1,0 +1,49 @@
+state_text.py cmds page:5  host 2026-12-24T14:48:08.272579+00:00
+--- cmds
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 256, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294966783}
+      | 0 0 0 0 1 0x00000000 0x00000100 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000100 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 0 0 0 1 0x00000000 0x00000100 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000100 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+--- page:5
+  4 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+      | This is Bank 0
+      | SDRAM timer register: 2162
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+0 checks failed

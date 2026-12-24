@@ -1,0 +1,214 @@
+state_text.py help seq  host 2026-12-24T14:12:44.052912+00:00
+--- help
+  USB STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  USB: the help does not say 'a hex number'
+  USB STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+  TCP STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  TCP: the help does not say 'a hex number'
+  TCP STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+--- seq
+  V_PS_INTERLOCK_VAL (parameter word 13) before the test: 0x40C00000 = 6.000 V
+  -- no interlock
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 256, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294966783}
+      | 0 0 0 0 1 0x00000000 0x00000100 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000100 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 0 0 0 1 0x00000000 0x00000100 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000100 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  5 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+      | This is Bank 0
+      | SDRAM timer register: 33
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  5 of 5 pages agree with the registers
+  PASS  0 of 5 pages have a lost or double line
+  PASS  command 4: the first interlock only
+  PASS  FIRST_INTERLOCK_TIME - host = -0.263 s (limit 1 s + 0.5 s)
+  -- one interlock
+  registers: {'INTERLOCKS': 32768, 'WARNINGS': 256, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 1798121584, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294966783}
+      | 20 0 0 0 20 0x00008000 0x00000100 0x00008000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00008000 0x00000100 0x00008000 0x00000000
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-24T14:13:04Z
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 0 0 0 20 0x00008000 0x00000100 0x00008000 0x00000000
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00008000 0x00000100 0x00008000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-24T14:13:04Z
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-24T14:13:04Z
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+      | This is Bank 0
+      | SDRAM timer register: 45
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  V_PS_MEAS 0.000 V, V_PS_INTERLOCK_VAL 6.000 V -> -1.000 V (live, not saved)
+  PASS  the old limit is written back
+  PASS  the limit gives the second interlock (V_PS)
+  PASS  SECOND_INTERLOCK_TIME - host = -0.091 s (limit 1 s + 0.5 s)
+  -- two interlocks
+  registers: {'INTERLOCKS': 32772, 'WARNINGS': 256, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 4, 'FIRST_INTERLOCK_TIME': 1798121584, 'SECOND_INTERLOCK_TIME': 1798121597, 'MASK': 4294966783}
+      | 20 0 0 0 20 0x00008004 0x00000100 0x00008000 0x00000004
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00008004 0x00000100 0x00008000 0x00000004
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-24T14:13:04Z
+      | Second:     V_PS over-voltage, 2026-12-24T14:13:17Z
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 0 0 0 20 0x00008004 0x00000100 0x00008000 0x00000004
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00008004 0x00000100 0x00008000 0x00000004
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-24T14:13:04Z
+      | Second:     V_PS over-voltage, 2026-12-24T14:13:17Z
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-24T14:13:04Z
+      | Second:     V_PS over-voltage, 2026-12-24T14:13:17Z
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+      | This is Bank 0
+      | SDRAM timer register: 59
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  the order and the times stay until the Reset
+  PASS  V_PS_INTERLOCK_VAL after the test: 0x40C00000 = 6.000 V
+  PASS  command 5 clears the interlocks, their order and times
+  PASS  the machine is in OFF
+  -- after the Reset
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 256, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294966783}
+      | 0 0 0 0 1 0x00000000 0x00000100 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000100 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 0 0 0 1 0x00000000 0x00000100 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000100 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   Resistance
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+      | This is Bank 0
+      | SDRAM timer register: 75
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+0 checks failed

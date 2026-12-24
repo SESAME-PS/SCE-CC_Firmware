@@ -79,6 +79,8 @@ Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/p2.py` (P2), `scripts/ds
 |---|---|---|
 | C1 | `help`, `sys-stats`, `task-stats` on the USB console and the TCP CLI | complete output, no "not recognised" |
 | C2 | `tcpsrv_test.py emptyline` and `longline` | as in the spec tcp_servers |
+| C3 | `check_bit_names.py` (no rig), after a change of an interlock or warning bit or name | PASS: the same bits and names in `apptypes.h`, `interlock_text.c` and `sce2_profile.rs` |
+| C4 | `state_text.py help seq` (machine in OFF, RTC set; it sets two interlocks and sends the Reset; a live limit, not saved) | 0 checks failed: `STATE:GENERAL`, `STATE:GENERAL:S` and the info page agree with the registers; both interlock times within 1 s |
 
 ## Memory layout (linker scripts, sections, MPU)
 | # | Check | Pass |

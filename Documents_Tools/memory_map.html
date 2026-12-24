@@ -471,7 +471,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t" x="220.8" y="238" text-anchor="middle">Used under the highest load: 85 688 B (42 %) · calculated</text>
 </svg>
     </div>
-    <figcaption>Heap use with build 9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build) (2026-12-24). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 7 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 112 B (116.3 KB) free.</figcaption>
+    <figcaption>Heap use with build 9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build) (2026-12-24). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 7 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 119 112 B (116.3 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -553,11 +553,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="251">27 %</text>
 <text class="t" x="20" y="275">[A] TCP CLI</text>
 <rect class="box b-free" x="190" y="263" width="277.9" height="16" />
-<rect class="box b-cm4" x="190" y="263" width="162.6" height="16" />
+<rect class="box b-cm4" x="190" y="263" width="176.1" height="16" />
 <line class="lim" x1="398.4" y1="261" x2="398.4" y2="281" />
 <text class="t-m" x="473.9" y="275">352</text>
-<text class="t-m" x="740" y="275">259 → 146</text>
-<text class="t-fr" x="900" y="275">41 %</text>
+<text class="t-m" x="740" y="275">259 → 129</text>
+<text class="t-fr" x="900" y="275">37 %</text>
 <text class="t" x="20" y="299">[A] FW Update</text>
 <rect class="box b-free" x="190" y="287" width="101.1" height="16" />
 <rect class="box b-cm4" x="190" y="287" width="65.5" height="16" />
@@ -567,11 +567,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="299">35 %</text>
 <text class="t" x="20" y="323">[A] USB Info</text>
 <rect class="box b-free" x="190" y="311" width="303.2" height="16" />
-<rect class="box b-cm4" x="190" y="311" width="193.4" height="16" />
+<rect class="box b-cm4" x="190" y="311" width="199.7" height="16" />
 <line class="lim" x1="417.4" y1="309" x2="417.4" y2="329" />
 <text class="t-m" x="499.2" y="323">384</text>
-<text class="t-m" x="740" y="323">361 → 139</text>
-<text class="t-fr" x="900" y="323">36 %</text>
+<text class="t-m" x="740" y="323">361 → 131</text>
+<text class="t-fr" x="900" y="323">34 %</text>
 <text class="t" x="20" y="347">[A] Log Dump</text>
 <rect class="box b-free" x="190" y="335" width="176.8" height="16" />
 <rect class="box b-cm4" x="190" y="335" width="119.2" height="16" />

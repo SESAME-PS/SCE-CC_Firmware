@@ -39,6 +39,7 @@
 #include "ad7606c_settings.h"
 #include "crash_record.h"
 #include "rtc_time.h"
+#include "interlock_text.h"
 
 /* Dimensions the buffer into which input characters are placed. */
 #define cmdUART_MAX_INPUT_SIZE	60
@@ -433,11 +434,9 @@ static void _os_show_statistics(void)
     sprintf(szList1, "%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\r\n", get_machine_state_string(), get_ps_state_string(), get_regulator_state_string(), get_logger_state_string(), get_supervisor_state_string());
     str_write(szList1);
 
-    sprintf(szList2, "Interlocks: %lu \r\n", REGS.byName.INTERLOCKS);
+    // interlocks and warnings by name, the same text as STATE:GENERAL:S
+    (void)interlock_text_write(szList2, sizeof(szList2));
     str_write(szList2);
-
-    sprintf(szList1, "Warnings: %lu \r\n", REGS.byName.WARNINGS);
-    str_write(szList1);
 
     sprintf(szList1, "\rThis is Bank %lu \r\n", bootSwapped);
     str_write(szList1);

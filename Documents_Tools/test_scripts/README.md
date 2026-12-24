@@ -16,6 +16,8 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `cm7tick.sh [SECONDS]` | B6 | CM7/CM4 HAL tick ratio over SWD, no halt (ratio 1.000 ± 0.001); `PROBE=jlink` for the J-Link |
 | `t4_match.py [RUN_SECONDS]` | ST4 | The stream against the SDRAM ring, bit for bit, with a freeze and a rearm (records and the dump in `logs/`) |
 | `fs2_flood.sh` | ST5 | ANA I2C errors and the stream under a UDP flood (`netstress.py`); log in `logs/` |
+| `check_bit_names.py` | C3 | The interlock and warning names are the same in `apptypes.h`, the firmware table and the DSHub builder (no rig) |
+| `state_text.py STEP ...` | C4 | Interlocks and warnings by name on the USB console, the TCP CLI and the info page, against the registers: `help`, `cmds`, `page[:S]`, `seq` (two interlocks and the Reset; no Save) (records in `logs/`) |
 | `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
 | `t_range.py IP TEST [CODE]` | A2, A6 | ANA input ranges and switches; `a_t7 CODE` runs calibration commands 10 and 11 and restores the trims (log in `logs/`) |
 | `s2_read.py [SECONDS] [RATE]` | A5 | Regulation registers over datastream TCP 2009, one CSV line for each sample (holds port 2009) |

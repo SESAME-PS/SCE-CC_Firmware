@@ -43,6 +43,7 @@
 #include "ad7606c_params.h"
 #include "adc_cal.h"
 #include "fw_update.h"
+#include "interlock_text.h"
 
 #include "stdbool.h"
 
@@ -144,22 +145,21 @@ static const CLI_Command_Definition_t FirmwareRollback =
     0
 };
 
-/* Structure that defines the "STATE:GENERAL" command line command.  This
-combines states of al tasks in one hex value. */
+/* "STATE:GENERAL": the states and the interlock and warning bits as numbers,
+in one line for a script. */
 static const CLI_Command_Definition_t GeneralStateRead =
 {
     "STATE:GENERAL",
-    "\r\nSTATE:GENERAL :\r\n Get a hex number representing the status of the power supply.\r\n",
+    "\r\nSTATE:GENERAL :\r\n Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).\r\n",
     prvGeneralStateReadCommand, /* The function to run. */
     0 /* No parameters are expected. */
 };
 
-/* Structure that defines the "STATE:GENERAL" command line command.  This
-combines states of al tasks in one hex value. */
+/* "STATE:GENERAL:S": the same status as text for a person. */
 static const CLI_Command_Definition_t GeneralStateReadString =
 {
     "STATE:GENERAL:S",
-    "\r\nSTATE:GENERAL:S :\r\n Get string status of the power supply tasks.\r\n",
+    "\r\nSTATE:GENERAL:S :\r\n Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.\r\n",
     prvGeneralStateReadStringCommand, /* The function to run. */
     0 /* No parameters are expected. */
 };
@@ -344,14 +344,14 @@ static BaseType_t prvFirmwareRollbackCommand( char *pcWriteBuffer, size_t xWrite
 // implement general state read command
 static BaseType_t prvGeneralStateReadCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
-    /* Remove compile time warnings about unused parameters, and check the
-    write buffer is not NULL.  NOTE - for simplicity, this example assumes the
-    write buffer length is adequate, so does not check for buffer overflows. */
     ( void ) pcCommandString;
-    ( void ) xWriteBufferLen;
     configASSERT( pcWriteBuffer );
 
-    sprintf(pcWriteBuffer, "%d %d %d %d %d\n\r", get_machine_state(), 0, get_regulator_state(), get_logger_state(), get_supervisor_state());
+    /* The second number is the PS state: always 0, because there is no PS task. */
+    snprintf(pcWriteBuffer, xWriteBufferLen, "%d %d %d %d %d 0x%08lX 0x%08lX 0x%08lX 0x%08lX\n\r",
+             get_machine_state(), 0, get_regulator_state(), get_logger_state(), get_supervisor_state(),
+             (unsigned long)REGS.byName.INTERLOCKS, (unsigned long)REGS.byName.WARNINGS,
+             (unsigned long)REGS.byName.FIRST_INTERLOCK, (unsigned long)REGS.byName.SECOND_INTERLOCK);
 
     /* There is no more data to return after this single string, so return
     pdFALSE. */
@@ -361,15 +361,16 @@ static BaseType_t prvGeneralStateReadCommand( char *pcWriteBuffer, size_t xWrite
 // implement general state read string command
 static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
-    /* Remove compile time warnings about unused parameters, and check the
-    write buffer is not NULL.  NOTE - for simplicity, this example assumes the
-    write buffer length is adequate, so does not check for buffer overflows. */
     ( void ) pcCommandString;
-    ( void ) xWriteBufferLen;
     configASSERT( pcWriteBuffer );
     
-    sprintf(pcWriteBuffer, "Machine:    %s \n\rPS:        %s \n\rRegulator:  %s \n\rLogger:     %s \n\rSupervisor: %s \n\r", 
+    snprintf(pcWriteBuffer, xWriteBufferLen, "Machine:    %s \n\rPS:        %s \n\rRegulator:  %s \n\rLogger:     %s \n\rSupervisor: %s \n\r", 
                             get_machine_state_string(), get_ps_state_string(), get_regulator_state_string(), get_logger_state_string(), get_supervisor_state_string());
+
+    // The interlocks and the warnings by name (spec interlock_print). The text
+    // fits in one reply: both consoles have a buffer of 2048 characters.
+    const size_t used = strlen(pcWriteBuffer);
+    (void)interlock_text_write(&pcWriteBuffer[used], xWriteBufferLen - used);
 
     /* There is no more data to return after this single string, so return
     pdFALSE. */

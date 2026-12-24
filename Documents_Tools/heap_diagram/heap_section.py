@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build)"
+BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build)"
 DATE = "2026-12-24"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
@@ -56,9 +56,9 @@ TASKS = [
     ("[A] USB CLI",       "app",   320, 122,  85, "m"),
     ("[A] Flash store",   "app",   192, 118, 118, "m"),
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
-    ("[A] TCP CLI",       "app",   352, 259, 146, "m"),
+    ("[A] TCP CLI",       "app",   352, 259, 129, "m"),   # interlock_print: STATE:GENERAL:S; stackrun.py and N5, 2026-12-24
     ("[A] FW Update",     "app",   128,  51,  45, "m"),
-    ("[A] USB Info",      "app",   384, 361, 139, "m"),
+    ("[A] USB Info",      "app",   384, 361, 131, "m"),   # interlock_print: the info page with names; stackrun.py and N5, 2026-12-24
     ("[A] Log Dump",      "app",   224, 123,  73, "m"),
     ("[A] ADC Cal",       "app",   192, 161,  49, "m"),
     ("[A] ANA Board",     "app",   160,  82,  55, "m"),

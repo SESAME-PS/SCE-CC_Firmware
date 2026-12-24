@@ -1,0 +1,9 @@
+[rig] I0: tests on master (build 8d18b477)
+I2/I3: clean build (the board is not used)
+[rig] I2/I3: flash build 71b86c7a (J-Link)
+[rig] I2/I3: T1, T2, T6 (state_text.py)
+[rig] T4: reset, C1, B2, stackrun.py (fresh boot)
+[rig] T4: stackrun.py T1 T2a T3b T3c T3h, state_text.py seq
+[rig] T5: N5 netstress.py 1800 1530 --usb
+[rig] N5 finished: end state
+I4: records (rig released, build 71b86c7a on the board)
