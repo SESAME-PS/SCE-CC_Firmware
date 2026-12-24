@@ -25,7 +25,7 @@ DATE = "2026-12-24"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
-HEAP_ADDR = "0x3000_0C44"
+HEAP_ADDR = "0x3000_0E04"
 HDR = 8                  # heap_4 block header
 TCB = 104                # sizeof(StaticTask_t), arm-none-eabi-gcc 14.3
 QUEUE = 84               # sizeof(StaticQueue_t)
