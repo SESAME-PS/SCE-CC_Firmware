@@ -1,0 +1,43 @@
+== master, start after a real flash; passive SWD trace (tick in ms; last PHY register that the driver used)
+(the run of 21:18:23; a second run at 21:19 gave no data: in 7 s and 1328 samples the driver did not use the PHY. See the spec, OI4)
+tick      0 host 24.27 mask 0 down 0 up 0 reg 0 W 0000
+tick    272 host 25.08 mask 0 down 0 up 0 reg 0 R 8000
+tick    324 host 25.13 mask 0 down 0 up 0 reg 0 R 3000
+tick    372 host 25.18 mask 0 down 0 up 0 reg 1 R 7809
+tick   1925 host 26.73 mask 1 down 0 up 0 reg 31 R 1058
+tick   2016 host 26.82 mask 1 down 0 up 0 reg 1 R 7809
+tick   2025 host 26.83 mask 0 down 1 up 0 reg 1 R 7809
+tick   4028 host 28.83 mask 1 down 1 up 1 reg 1 R 7809
+tick   5671 host 30.48 mask 1 down 1 up 1 reg 31 R 1058
+== master, second run at 21:19 (planned for the changed build, but the flash failed and master stayed on the board)
+tick      0 host 24.02 mask 0 down 0 up 0 reg 0 W 0000
+tick    273 host 24.89 mask 0 down 0 up 0 reg 0 R 8000
+tick    321 host 24.94 mask 0 down 0 up 0 reg 0 R 3000
+tick    371 host 24.99 mask 0 down 0 up 0 reg 1 R 7809
+tick   1922 host 26.54 mask 0 down 0 up 0 reg 31 R 1058
+tick   1927 host 26.55 mask 1 down 0 up 0 reg 31 R 1058
+tick   2021 host 26.65 mask 1 down 1 up 0 reg 1 R 7809
+tick   2032 host 26.66 mask 0 down 1 up 0 reg 1 R 7809
+tick   4026 host 28.65 mask 1 down 1 up 1 reg 1 R 7809
+tick   5671 host 30.30 mask 1 down 1 up 1 reg 31 R 1058
+samples 1346
+== trial build with the 50 ms delay (md5 ac77ce6a, not used), the run of 21:18:37
+tick      0 host 38.11 mask 0 down 0 up 0 reg 0 W 0000
+tick    274 host 38.96 mask 0 down 0 up 0 reg 0 R 8000
+tick    322 host 39.01 mask 0 down 0 up 0 reg 0 R 3000
+tick    372 host 39.06 mask 0 down 0 up 0 reg 0 W 3300
+tick    425 host 39.11 mask 0 down 0 up 0 reg 1 R 7809
+tick   1924 host 40.61 mask 1 down 0 up 0 reg 31 R 1058
+tick   2019 host 40.71 mask 1 down 0 up 0 reg 1 R 7809
+tick   2029 host 40.72 mask 0 down 1 up 0 reg 1 R 7809
+tick   4022 host 42.71 mask 0 down 1 up 1 reg 0 W 3300
+tick   4029 host 42.72 mask 1 down 1 up 1 reg 0 W 3300
+tick   5674 host 44.36 mask 1 down 1 up 1 reg 31 R 1058
+tick   5771 host 44.46 mask 1 down 1 up 1 reg 1 R 782d
+== host log of the second master run
+Dec 24 21:19:10.214279 enp0s31f6: NIC Link is Down
+Dec 24 21:19:26.641937 enp0s31f6: NIC Link is Up 100 Mbps Half Duplex, Flow Control: None
+Dec 24 21:19:26.647096 enp0s31f6: NIC Link is Down
+Dec 24 21:19:28.301206 enp0s31f6: NIC Link is Up 100 Mbps Full Duplex, Flow Control: None
+Dec 24 21:19:28.651682 enp0s31f6: NIC Link is Down
+Dec 24 21:19:30.294169 enp0s31f6: NIC Link is Up 100 Mbps Full Duplex, Flow Control: None

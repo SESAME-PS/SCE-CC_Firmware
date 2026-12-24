@@ -1,0 +1,48 @@
+# linkloss.py --elf $TMPDIR/master/SCE-CC_Firmware_CM4.elf pulls --traffic off  2026-12-24T19:15:09+0300
+# ELF $TMPDIR/master/SCE-CC_Firmware_CM4.elf
+# start: link down 2, link up 2, carrier 1, uptime 336.5 s
+# PHY BMCR 0x3100
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+  1    2.55      not       1     1           14.74      -      -  NOT OK
+      carrier down +0.00, carrier up +2.55, board link down +12.34, carrier down +13.35, carrier up +15.63, board link up +17.29
+  2    2.47      not       1     1            6.61      -      -  NOT OK
+      carrier down +0.00, carrier up +2.47, board link down +8.08, carrier down +9.08, board link up +9.08, carrier up +10.74
+  3   12.10    10.61       1     0            0.10      -      -  ok
+      carrier down +0.00, board link down +10.61, carrier up +12.10, board link up +12.20
+  4    1.84      not       1     1            4.46      -      -  NOT OK
+      carrier down +0.00, carrier up +1.84, board link down +5.30, carrier down +6.30, board link up +6.30, carrier up +8.07
+  5    1.86      not       1     1            9.54      -      -  NOT OK
+      carrier down +0.00, carrier up +1.86, board link down +10.41, board link up +11.40, carrier down +11.41, carrier up +13.05
+  6    6.24      not       0     0               -      -      -  NOT OK
+      carrier down +0.00, carrier up +6.24
+  7    7.35     0.96       1     0            0.93      -      -  ok
+      carrier down +0.00, board link down +0.96, carrier up +7.35, carrier down +8.13, board link up +8.28, carrier up +8.45
+  8    5.76     2.83       1     0            0.83      -      -  ok
+      carrier down +0.00, board link down +2.83, carrier up +5.76, carrier down +6.59, board link up +6.60, carrier up +8.23
+  9    4.26      not       1     1            7.76      -      -  NOT OK
+      carrier down +0.00, carrier up +4.26, board link down +11.02, board link up +12.01, carrier down +12.02, carrier up +13.66
+ 10    8.29      not       0     0               -      -      -  NOT OK
+      carrier down +0.00, carrier up +8.29
+ 11   11.25     2.15       1     0            0.90      -      -  ok
+      carrier down +0.00, board link down +2.15, carrier up +11.25, carrier down +12.16, board link up +12.16, carrier up +13.80
+ 12   10.62      not       0     0               -      -      -  NOT OK
+      carrier down +0.00, carrier up +10.62
+ 13   10.30     1.40       1     0            0.09      -      -  ok
+      carrier down +0.00, board link down +1.40, carrier up +10.30, board link up +10.40, carrier down +10.40, carrier up +12.04
+ 14   10.16     0.33       1     0            0.18      -      -  ok
+      carrier down +0.00, board link down +0.33, carrier up +10.16, carrier down +10.33, board link up +10.34, carrier up +11.97
+ 15   10.08      not       0     0               -      -      -  NOT OK
+      carrier down +0.00, carrier up +10.08
+ 16   14.04     1.37       1     0            0.32      -      -  ok
+      carrier down +0.00, board link down +1.37, carrier up +14.04, board link up +14.36, carrier down +14.37, carrier up +16.01
+ 17   14.02      not       0     0               -      -      -  NOT OK
+      carrier down +0.00, carrier up +14.02
+ 18   14.01     1.61       1     0            0.60      -      -  ok
+      carrier down +0.00, board link down +1.61, carrier up +14.01, board link up +14.61, carrier down +14.62, carrier up +16.26
+ 19   12.26      not       0     0               -      -      -  NOT OK
+      carrier down +0.00, carrier up +12.26
+ 20   13.18     1.78       1     0            0.60      -      -  ok
+      carrier down +0.00, board link down +1.78, carrier up +13.18, board link up +13.78, carrier down +13.79, carrier up +15.43
+LED1 periods [2000, 2000] ms
+seen during the loss: 9 of 20; exactly one event: 9 of 20
+RESULT FAIL

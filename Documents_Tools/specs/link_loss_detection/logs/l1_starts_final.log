@@ -1,0 +1,29 @@
+BUILD OK fix
+# coldboot fix3 n=1 wait=12.0 2026-12-24 22:11:09
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +0.96, down +0.98, up +2.62
+boots with a link_down event: 1 of 1
+fix3 0x811827c MATCH
+BUILD OK fix
+# coldboot fix3 n=1 wait=12.0 2026-12-24 22:11:36
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +0.87, down +0.87, up +2.51
+boots with a link_down event: 1 of 1
+fix3 0x811827c MATCH
+BUILD OK fix
+# coldboot fix3 n=1 wait=12.0 2026-12-24 22:12:03
+(no data: the state script gave no output, and its error text was not recorded. The host log shows a normal start: link up at 22:12:10.7 and 22:12:12.4. See the spec, OI4)
+Traceback (most recent call last):
+  File "$TMPDIR/coldboot.py", line 13, in <module>
+    st=subprocess.run(["python3","../../test_scripts/linkloss.py","--elf",elf,"state"],capture_output=True,text=True).stdout.strip().splitlines()[-1]
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: list index out of range
+fix3 0x811827c MATCH
+BUILD OK fix
+# coldboot fix3 n=1 wait=12.0 2026-12-24 22:12:29
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +0.89, down +0.91, up +2.55
+boots with a link_down event: 1 of 1
+fix3 0x811827c MATCH
+BUILD OK fix
+# coldboot fix3 n=1 wait=12.0 2026-12-24 22:12:56
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +0.98, down +1.00, up +2.64
+boots with a link_down event: 1 of 1
+fix3 0x811827c MATCH

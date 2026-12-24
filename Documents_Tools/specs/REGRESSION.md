@@ -25,6 +25,7 @@ Scripts: `test_scripts/tcpsrv_test.py`, `test_scripts/tcptest.py`, `test_scripts
 | N4 | `tcptest.py reconnect 200`, `pipe 96 5`, `single 2000` | 200 of 200; about 10 000 reads/s pipelined; about 1 600 reads/s single |
 | N5 | `netstress.py 1800 1530 --usb` (30 minutes) | no halt; 0 errors; ping loss below 1 %; minimum free heap at least 32 KB |
 | N6 | One cable pull longer than 15 s during `netstress.py` | the link is down and up again in `sys-stats`; all buffers come back; ping works again |
+| N7 | For a change to the network driver or the PHY code: `linkloss.py pulls --traffic on`, the same with `--traffic off`, then `quiet 600` (J-Link; `--elf` = the ELF of the build on the board) | each loss gives a `link down` while the link is out, and one event for each loss (at most 1 of 20 with two: the PHYs can show a short Half Duplex link before the stable link); LED1 1000/500 ms after the last loss; 0 events in the quiet test |
 
 ## Stream (datastream stream on UDP 2012, `adc_stream.c`; also for changes to the ADC store or the network)
 Scripts: `scripts/ds_stream.py` (the library client `tools/test_stream.py`), `test_scripts/t4_match.py`, `test_scripts/fs2_flood.sh`. Spec: `specs/Pending/udp_streaming/udp_streaming.md`.

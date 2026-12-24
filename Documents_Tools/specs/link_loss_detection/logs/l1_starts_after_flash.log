@@ -1,0 +1,36 @@
+# coldboot fix n=4 wait=14.0 2026-12-24 20:59:41
+boot 1: link_down 0 link_up 0 LED1 LED1 [1000, 500] | host (s from the reset): down -1.40, up +2.89
+boot 2: link_down 0 link_up 0 LED1 LED1 [1000, 500] | host (s from the reset): down -1.40, up +2.83
+boot 3: link_down 0 link_up 0 LED1 LED1 [1000, 500] | host (s from the reset): down -1.39, up +2.84
+boot 4: link_down 0 link_up 0 LED1 LED1 [1000, 500] | host (s from the reset): down -1.38, up +2.95
+boots with a link_down event: 0 of 4
+# coldboot master n=1 wait=28.0 2026-12-24 21:00:50
+boot 1: link_down 1 link_up 1 LED1 LED1 [2000, 2000] | host (s from the reset): down -4.10, up +2.95, down +2.95, up +4.61, down +4.96, up +6.60
+boots with a link_down event: 1 of 1
+# coldboot fix n=1 wait=14.0 2026-12-24 21:01:23
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): down -4.10, up +2.96, down +2.96, up +4.62, down +4.95, up +6.59
+boots with a link_down event: 1 of 1
+# coldboot master n=1 wait=28.0 2026-12-24 21:01:41
+boot 1: link_down 1 link_up 1 LED1 LED1 [2000, 2000] | host (s from the reset): down -4.07, up +2.96, down +2.96, up +4.62, down +4.96, up +6.60
+boots with a link_down event: 1 of 1
+# coldboot fix n=1 wait=14.0 2026-12-24 21:02:14
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +2.96, down +2.96, up +4.62, down +4.95, up +6.59
+boots with a link_down event: 1 of 1
+# coldboot master n=1 wait=28.0 2026-12-24 21:02:33
+boot 1: link_down 1 link_up 1 LED1 LED1 [2000, 2000] | host (s from the reset): down -4.05, up +2.96, down +2.97, up +4.62, down +4.97, up +6.66
+boots with a link_down event: 1 of 1
+# coldboot fix n=1 wait=14.0 2026-12-24 21:03:05
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): down -4.06, up +2.96, down +2.96, up +4.62, down +4.97, up +6.61
+boots with a link_down event: 1 of 1
+# coldboot master n=1 wait=28.0 2026-12-24 21:03:24
+boot 1: link_down 1 link_up 1 LED1 LED1 [2000, 2000] | host (s from the reset): up +2.94, down +2.94, up +4.60, down +4.95, up +6.59
+boots with a link_down event: 1 of 1
+# coldboot fix n=1 wait=14.0 2026-12-24 21:03:57
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): down -4.09, up +2.96, down +2.98, up +4.62, down +4.95, up +6.59
+boots with a link_down event: 1 of 1
+# coldboot master n=1 wait=28.0 2026-12-24 21:04:16
+boot 1: link_down 1 link_up 1 LED1 LED1 [2000, 2000] | host (s from the reset): down -4.06, up +2.97, down +2.99, up +4.63, down +4.97, up +6.61
+boots with a link_down event: 1 of 1
+# coldboot fix n=1 wait=14.0 2026-12-24 21:04:48
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +2.95, down +2.96, up +4.61, down +4.95, up +6.59
+boots with a link_down event: 1 of 1

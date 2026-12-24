@@ -543,6 +543,26 @@ BaseType_t xPhyStartAutoNegotiation( EthernetPhy_t * pxPhyObject,
         {
             BaseType_t xPhyAddress = pxPhyObject->ucPhyIndexes[ xPhyIndex ];
 
+            /* SCE-CC (spec link_loss_detection, LL6): after a link loss the PHY
+             * negotiates by itself. If the link is up and that negotiation is
+             * complete, do not start it again: that cuts the good link for about
+             * 1.6 s. The code below then only reads the result. At the first
+             * start the mask is 0, so the negotiation always starts. */
+            if( ( pxPhyObject->ulLinkStatusMask & ( 1lu << xPhyIndex ) ) != 0lu )
+            {
+                const uint32_t ulReady = phyBMSR_AN_COMPLETE | phyBMSR_LINK_STATUS;
+
+                /* Read two times: the first read can show an old loss (LL2). */
+                ulRegValue = 0U;
+                pxPhyObject->fnPhyRead( xPhyAddress, phyREG_01_BMSR, &ulRegValue );
+                pxPhyObject->fnPhyRead( xPhyAddress, phyREG_01_BMSR, &ulRegValue );
+
+                if( ( ulRegValue & ulReady ) == ulReady )
+                {
+                    continue;
+                }
+            }
+
             /* Enable Auto-Negotiation. */
             pxPhyObject->fnPhyWrite( xPhyAddress, phyREG_04_ADVERTISE, pxPhyObject->ulACRValue );
             pxPhyObject->fnPhyWrite( xPhyAddress, phyREG_00_BMCR, pxPhyObject->ulBCRValue | phyBMCR_AN_RESTART );
@@ -801,7 +821,17 @@ BaseType_t xPhyCheckLinkStatus( EthernetPhy_t * pxPhyObject,
         {
             BaseType_t xPhyAddress = pxPhyObject->ucPhyIndexes[ xPhyIndex ];
 
-            if( pxPhyObject->fnPhyRead( xPhyAddress, phyREG_01_BMSR, &ulStatus ) == 0 )
+            BaseType_t xReadResult = pxPhyObject->fnPhyRead( xPhyAddress, phyREG_01_BMSR, &ulStatus );
+
+            /* SCE-CC (spec link_loss_detection, LL2): the PHY holds a link loss in
+             * this bit until the next read, so the first read can show an old loss.
+             * Read again: the second read gives the state of the link now. */
+            if( ( xReadResult == 0 ) && ( ( ulStatus & phyBMSR_LINK_STATUS ) == 0U ) )
+            {
+                xReadResult = pxPhyObject->fnPhyRead( xPhyAddress, phyREG_01_BMSR, &ulStatus );
+            }
+
+            if( xReadResult == 0 )
             {
                 if( !!( pxPhyObject->ulLinkStatusMask & ulBitMask ) != !!( ulStatus & phyBMSR_LINK_STATUS ) )
                 {

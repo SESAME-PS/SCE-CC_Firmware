@@ -1,0 +1,49 @@
+# linkloss.py --elf $TMPDIR/fix3/SCE-CC_Firmware_CM4.elf pulls --traffic on  2026-12-24T21:28:59+0300
+# ELF $TMPDIR/fix3/SCE-CC_Firmware_CM4.elf
+# start: link down 0, link up 0, carrier 1, uptime 24.6 s
+# PHY BMCR 0x3100
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+  1    1.85     1.00       1     0            0.14   2.22   2.22  ok
+      carrier down +0.00, board link down +1.00, carrier up +1.85, board link up +2.00
+  2    2.27     1.00       1     0            0.72   1.86   1.86  ok
+      carrier down +0.00, board link down +1.00, carrier up +2.27, board link up +2.99
+  3    2.71     1.00       1     0            0.29   1.43   1.43  ok
+      carrier down +0.00, board link down +1.00, carrier up +2.71, board link up +3.00
+  4    2.85     1.00       1     0            0.15   1.24   1.24  ok
+      carrier down +0.00, board link down +1.00, carrier up +2.85, board link up +3.00
+  5    2.90     1.00       1     0            0.09   1.21   1.21  ok
+      carrier down +0.00, board link down +1.00, carrier up +2.90, board link up +2.99
+  6    9.15     1.01       1     0            0.84   1.33   5.74  ok
+      carrier down +0.00, board link down +1.01, carrier up +9.15, board link up +10.00
+  7    4.33     1.00       1     0            0.68   3.86   3.86  ok
+      carrier down +0.00, board link down +1.00, carrier up +4.33, board link up +5.00
+  8    8.31     1.00       1     0            0.69   1.24   7.45  ok
+      carrier down +0.00, board link down +1.00, carrier up +8.31, board link up +9.00
+  9    4.04     1.00       1     0           -0.04   0.00   0.68  ok
+      carrier down +0.00, board link down +1.00, board link up +4.00, carrier up +4.04
+ 10    8.13     1.00       1     0            0.86   1.34   7.22  ok
+      carrier down +0.00, board link down +1.00, carrier up +8.13, board link up +8.99
+ 11   11.17     1.00       1     0            0.83   1.32   3.62  ok
+      carrier down +0.00, board link down +1.00, carrier up +11.17, board link up +12.00
+ 12   10.59     0.99       1     0            0.40   2.36   3.96  ok
+      carrier down +0.00, board link down +0.99, carrier up +10.59, board link up +10.99
+ 13   10.30     1.00       1     0            0.70   1.30   4.50  ok
+      carrier down +0.00, board link down +1.00, carrier up +10.30, board link up +11.00
+ 14   10.14     0.99       1     0            0.86   2.34   4.64  ok
+      carrier down +0.00, board link down +0.99, carrier up +10.14, board link up +11.00
+ 15   10.07     1.00       1     0            0.93   3.36   4.70  ok
+      carrier down +0.00, board link down +1.00, carrier up +10.07, board link up +11.00
+ 16   12.38     1.00       1     0            1.63   2.99  16.23  ok
+      carrier down +0.00, board link down +1.00, carrier up +12.38, carrier down +12.38, board link up +14.00, carrier up +14.04
+ 17   14.85     1.00       1     0            0.15   1.26   1.26  ok
+      carrier down +0.00, board link down +1.00, carrier up +14.85, board link up +15.00
+ 18   14.43     1.00       1     0            0.56   3.41 [Errno 104] Connection reset by peer  ok
+      carrier down +0.00, board link down +1.00, carrier up +14.43, board link up +14.99
+ 19   14.21     1.00       1     0            0.78   2.28   2.28  ok
+      carrier down +0.00, board link down +1.00, carrier up +14.21, board link up +15.00
+ 20   14.12     1.00       1     0            0.89   4.34 [Errno 104] Connection reset by peer  ok
+      carrier down +0.00, board link down +1.00, carrier up +14.12, board link up +15.00
+UDP replies after the link return: mean 2.03 s, max 4.34 s
+LED1 periods [1000, 500] ms
+seen during the loss: 20 of 20; exactly one event: 20 of 20
+RESULT PASS

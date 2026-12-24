@@ -711,7 +711,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2020</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Debug log (TCP, read only)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2025</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Firmware download (<code>fw_update.py</code>)</div></div>
     </div>
-    <p style="margin:12px 0 0;font-size:14px;color:var(--dim)">One client for each TCP service. A second client is refused within 50 ms. The stack recovers from a cable pull by itself. Tested: 30-minute stress test with 0 errors and 0 % ping loss.</p>
+    <p style="margin:12px 0 0;font-size:14px;color:var(--dim)">One client for each TCP service. A second client is refused within 50 ms. The stack recovers from a cable pull by itself: it sees each link loss longer than 1.1 s, and it replies again 2 s (mean) after the link returns. LED1 shows the state of the link. Tested: 30-minute stress test with 0 errors and 0 % ping loss.</p>
   </div>
 </section>
 

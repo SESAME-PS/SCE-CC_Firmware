@@ -25,7 +25,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
 | [datastream_reply_batching](Done/datastream_reply_batching/datastream_reply_batching.md) | Done | 2026-12-05 | 2026-12-06 | One TCP segment for 96 replies; a lost client no longer stops other TCP sockets |
-| [link_loss_detection](link_loss_detection/link_loss_detection.md) | Draft | 2026-12-05 | — | — |
+| [link_loss_detection](link_loss_detection/link_loss_detection.md) | Active | 2026-12-05 | 2026-12-24 (not merged) | Each link loss longer than 1.1 s is seen (before: 11 of 40); LED1 shows the link state again after a loss |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
 | [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases passed in machine_task, 2026-12-17) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
@@ -263,8 +263,14 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
-
-None.
+- **link_loss_detection** (implemented, waits for the merge)**:** the board sees short link losses, and it does not cut a good link again.
+  - **Benefits:**
+    - Losses of 2 to 15 s seen while the link is out: 11 of 40 → 40 of 40, 1.0 s or less after the loss. Two pulls by hand: 0 of 2 → 2 of 2.
+    - False `link down` events after a loss: 5 of 20 → 0 of 20 (no traffic).
+    - Extra cut of the good link after a seen loss or a flash: 1.6 s → none.
+    - LED1 shows "connected" again after a loss; before, only a reset corrected it.
+  - **Cost:** UDP replies 2.0 s (mean) after the link return, because each loss is now seen (before: 0.03–1.9 s for most losses that were not seen).
+  - **Open items:** the stream data after a loss (needs the ANA board); 1 of 40 losses gave two events, both true; about 0.02 ms/s more idle CPU time in the EMAC task; one start of master failed after a J-Link flash, cause not known (OI4).
 
 ## Draft specs
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
@@ -274,6 +280,5 @@ None.
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
-- **link_loss_detection:** the board misses a cable pull shorter than about 15 s (PHY check time). Decide and measure a shorter check time.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
 - **udp_multi_request:** many datastream requests in one UDP datagram, and one reply datagram for all of them (up to 184 records). Starts after datastream_reply_batching.

@@ -1,0 +1,5 @@
+SUBSCRIBE: {"status": "OK", "lease_ms": 2000, "mask": 65535, "decimation": 1, "mode": 0, "max_frames": 22}
+t=    1 s  pkts/s     0  frames/s       0  lost pkts 0  gap frames 0  index errors 0
+t=    2 s  pkts/s     0  frames/s       0  lost pkts 0  gap frames 0  index errors 0
+UNSUBSCRIBE: OK
+SUMMARY: {"packets": 0, "frames": 0, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 3.0, "index_span": 0, "frame_rate_hz": 0.0, "nominal_rate_hz": 48000.0} CLEAN

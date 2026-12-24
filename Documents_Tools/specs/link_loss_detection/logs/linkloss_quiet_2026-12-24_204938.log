@@ -1,0 +1,5 @@
+# linkloss.py --elf $TMPDIR/fix/SCE-CC_Firmware_CM4.elf quiet 600  2026-12-24T20:49:38+0300
+# ELF $TMPDIR/fix/SCE-CC_Firmware_CM4.elf
+# start: link down 41, link up 41, carrier 1, uptime 1107.7 s
+600 s: 0 link down events; longest time with no received frame 600.0 s; no change of the link
+RESULT PASS

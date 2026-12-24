@@ -8,6 +8,7 @@ Run a test from the spec folder: the scripts that keep records write them into `
 |---|---|---|
 | `stackrun.py run\|read\|probe\|table\|new` | B3 | Worst-case stack of each CM4 task (records in `logs/`) |
 | `netstress.py SECONDS [FLOOD_AT] [--usb]` | N5, N6 | Network load (TCP, UDP, ping) with `sys-stats`; survives a cable pull |
+| `linkloss.py [--elf FILE] MODE` | N6, N7 | Ethernet link losses over the J-Link (PHY power-down, no halt): `pulls` (when the board sees each loss, the recovery of UDP, TCP and LED1; `--hand` for a cable pull), `quiet SECONDS` (false `link down` events), `boots N`, `state`. Do not run the test dashboard during a quiet test: it pings the board (records in `logs/`) |
 | `tcptest.py MODE [N]` | N | Datastream TCP: reconnect, pipelines, lost clients |
 | `tcpsrv_test.py MODE [PORT] [N]` | N | Application TCP servers: one client, refusal, welcome text |
 | `udpburst.py` | N | UDP request bursts on port 2011 |

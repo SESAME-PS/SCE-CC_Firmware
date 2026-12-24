@@ -1,0 +1,49 @@
+# linkloss.py --elf $TMPDIR/master/SCE-CC_Firmware_CM4.elf pulls --traffic on  2026-12-24T19:09:58+0300
+# ELF $TMPDIR/master/SCE-CC_Firmware_CM4.elf
+# start: link down 0, link up 0, carrier 1, uptime 25.5 s
+# PHY BMCR 0x3100
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+  1    2.01      not       0     0               -   0.03   1.69  NOT OK
+      carrier down +0.00, carrier up +2.01
+  2    2.89      not       0     0               -   0.51   0.51  NOT OK
+      carrier down +0.00, carrier up +2.89
+  3    2.62      not       0     0               -   0.45   0.45  NOT OK
+      carrier down +0.00, carrier up +2.62
+  4   16.46    14.16       1     0            0.75   2.69 [Errno 104] Connection reset by peer  ok
+      carrier down +0.00, board link down +14.16, carrier up +16.46, carrier down +17.07, board link up +17.21, carrier up +18.71
+  5    1.92      not       0     0               -   0.12   1.78  NOT OK
+      carrier down +0.00, carrier up +1.92
+  6    3.08      not       0     0               -   0.12   0.01  NOT OK
+      carrier down +0.00, carrier up +3.08
+  7    3.95      not       0     0               -   0.15   0.15  NOT OK
+      carrier down +0.00, carrier up +3.95
+  8    8.11      not       0     0               -   0.45   1.29  NOT OK
+      carrier down +0.00, carrier up +8.11
+  9    7.06      not       0     0               -   0.88   6.51  NOT OK
+      carrier down +0.00, carrier up +7.06
+ 10    3.49      not       0     0               -   0.68   0.68  NOT OK
+      carrier down +0.00, carrier up +3.49
+ 11   12.79      not       0     0               -   0.80   3.39  NOT OK
+      carrier down +0.00, carrier up +12.79
+ 12   14.91      not       0     0               -   4.87 [Errno 104] Connection reset by peer  NOT OK
+      carrier down +0.00, carrier up +14.91
+ 13    6.53      not       0     0               -   0.63   1.51  NOT OK
+      carrier down +0.00, carrier up +6.53
+ 14    8.03      not       0     0               -   0.55   1.38  NOT OK
+      carrier down +0.00, carrier up +8.03
+ 15   10.75      not       0     0               -   0.82   5.44  NOT OK
+      carrier down +0.00, carrier up +10.75
+ 16   14.47      not       0     0               -   0.35   1.24  NOT OK
+      carrier down +0.00, carrier up +14.47
+ 17   12.58      not       0     0               -   1.86   2.93  NOT OK
+      carrier down +0.00, carrier up +12.58, carrier down +12.59, carrier up +14.24
+ 18   14.83      not       0     0               -   0.19   0.76  NOT OK
+      carrier down +0.00, carrier up +14.83
+ 19   12.80      not       0     0               -   0.59   2.80  NOT OK
+      carrier down +0.00, carrier up +12.80
+ 20   15.13    15.03       1     0            0.91   4.00 [Errno 104] Connection reset by peer  ok
+      carrier down +0.00, board link down +15.03, carrier up +15.13, board link up +16.04, carrier down +16.04, carrier up +17.68
+UDP replies after the link return: mean 1.04 s, max 4.87 s
+LED1 periods [2000, 2000] ms
+seen during the loss: 2 of 20; exactly one event: 2 of 20
+RESULT FAIL

@@ -159,6 +159,12 @@ this is 1 (FreeRTOS+TCP V4.3.0 and later). Before V4.4.2 the call was a local
 change in the driver. Spec: Documents_Tools/specs/Done/network_interface. */
 #define ipconfigSUPPORT_NETWORK_DOWN_EVENT 1
 
+/* In ms. The time between two reads of the PHY link state while the link is up
+and no frame arrives (stack default 15000). Each received frame starts this time
+again, but no frame arrives while the link is down. So the board sees each link
+loss that is longer than this time + 0.1 s (spec link_loss_detection, LL1). */
+#define ipconfigPHY_LS_HIGH_CHECK_TIME_MS ( 1000 )
+
 /* Sockets have a send block time attribute.  If FreeRTOS_sendto() is called but
 a network buffer cannot be obtained then the calling task is held in the Blocked
 state (so other tasks can continue to executed) until either a network buffer

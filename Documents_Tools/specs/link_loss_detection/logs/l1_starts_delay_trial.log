@@ -1,0 +1,10 @@
+# trial build with the 50 ms delay: 3 starts. In the third start the board probably still had master (LED1 2000/2000).
+# coldboot fix2 n=1 wait=12.0 2026-12-24 21:16:47
+boot 1: link_down 0 link_up 0 LED1 LED1 [1000, 500] | host (s from the reset): down -4.25, up +2.84
+boots with a link_down event: 0 of 1
+# coldboot fix2 n=1 wait=12.0 2026-12-24 21:17:06
+boot 1: link_down 1 link_up 1 LED1 LED1 [1000, 500] | host (s from the reset): up +4.30, down +4.31, up +5.97, down +6.29, up +7.93
+boots with a link_down event: 1 of 1
+# coldboot fix2 n=1 wait=12.0 2026-12-24 21:17:25
+boot 1: link_down 1 link_up 1 LED1 LED1 [2000, 2000] | host (s from the reset): up +2.93, down +2.95, up +4.59, down +4.94, up +6.58
+boots with a link_down event: 1 of 1

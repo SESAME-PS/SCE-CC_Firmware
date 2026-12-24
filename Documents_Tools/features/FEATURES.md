@@ -212,6 +212,7 @@ The firmware reports conditions that need the attention of the operator:
 ### Robust network stack
 - FreeRTOS+TCP V4.4.2 with a reviewed and tested STM32H7 Ethernet driver.
 - Recovers by itself from a cable pull, a DMA or MAC error, or a failed start, with no reset.
+- Sees each link loss longer than 1.1 s (tested with 40 losses of 2 to 15 s). The network replies again 2 s (mean) after the link returns, and the LED shows the state of the link.
 - Hardware address filters (no promiscuous mode) and strict IP checks.
 - Tested: 30-minute stress test with 0 errors, 0 lost frames and 0 % ping loss.
 

@@ -1,0 +1,10 @@
+# linkloss.py --elf $TMPDIR/fix3/SCE-CC_Firmware_CM4.elf pulls --times 3 --reps 1 --traffic off  2026-12-24T21:42:09+0300
+# ELF $TMPDIR/fix3/SCE-CC_Firmware_CM4.elf
+# start: link down 41, link up 41, carrier 1, uptime 814.7 s
+# PHY BMCR 0x3100
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+  1    1.91     0.10       1     0            0.19      -      -  ok
+      carrier down +0.00, board link down +0.10, carrier up +1.91, board link up +2.10
+LED1 periods [1000, 500] ms
+seen during the loss: 1 of 1; exactly one event: 1 of 1
+RESULT PASS

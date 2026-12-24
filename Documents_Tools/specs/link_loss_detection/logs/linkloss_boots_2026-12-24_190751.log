@@ -1,0 +1,10 @@
+# linkloss.py --elf $TMPDIR/master/SCE-CC_Firmware_CM4.elf boots 5  2026-12-24T19:07:51+0300
+# ELF $TMPDIR/master/SCE-CC_Firmware_CM4.elf
+# start: link down 0, link up 0, carrier 1, uptime 129.1 s
+boot 1: link down 0, link up 0, LED1 [1000, 500] ms | carrier up +2.89
+boot 2: link down 0, link up 0, LED1 [1000, 500] ms | carrier up +2.87
+boot 3: link down 0, link up 0, LED1 [1000, 500] ms | carrier up +3.06
+boot 4: link down 0, link up 0, LED1 [1000, 500] ms | carrier up +2.88
+boot 5: link down 0, link up 0, LED1 [1000, 500] ms | carrier up +3.11
+boots with no false event: 5 of 5
+RESULT PASS

@@ -1,0 +1,7 @@
+# t2.py 2026-12-24T21:39:00
+idle       43.0 s,      10 RX frames: EMAC-task 0.091 ms/s (390.0 us/frame), IP-task 0.037 ms/s (160.0 us/frame)
+idle       43.0 s,      10 RX frames: EMAC-task 0.095 ms/s (410.0 us/frame), IP-task 0.044 ms/s (190.0 us/frame)
+  DONE {'tcp': 91872, 'udp_tx': 1920, 'udp_rx': 1920, 'bursts': 20, 'full': 20, 'udp_min': 96, 'conn': 4, 'err': 0}
+netstress  45.4 s,  101639 RX frames: EMAC-task 112.967 ms/s (50.4 us/frame), IP-task 221.864 ms/s (99.0 us/frame)
+  DONE {'tcp': 87456, 'udp_tx': 1920, 'udp_rx': 1920, 'bursts': 20, 'full': 20, 'udp_min': 96, 'conn': 4, 'err': 0}
+netstress  45.4 s,   97223 RX frames: EMAC-task 108.133 ms/s (50.5 us/frame), IP-task 210.422 ms/s (98.2 us/frame)

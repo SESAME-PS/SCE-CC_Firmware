@@ -1,0 +1,66 @@
+# N6, final build, one loss of about 18 s during netstress, 2026-12-24 22:46:30
+# linkloss.py --elf $TMPDIR/fix3/SCE-CC_Firmware_CM4.elf pulls --times 18 --reps 1 --traffic off --settle 20  2026-12-24T22:46:50+0300
+# ELF $TMPDIR/fix3/SCE-CC_Firmware_CM4.elf
+# start: link down 1, link up 1, carrier 1, uptime 2028.5 s
+# PHY BMCR 0x3100
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+    23s heap 136304 min 125384 netbuf 48 min 41 fail 0 | {'tcp': 42816, 'udp_tx': 1152, 'udp_rx': 1040, 'bursts': 12, 'full': 10, 'udp_min': 0, 'conn': 3, 'err': 0}
+PING: 4142 packets transmitted, 4138 received, +2 errors, 0.0965717% packet loss, time 23793ms | rtt min/avg/max/mdev = 0.541/0.753/5.083/0.145 ms, pipe 2
+    46s heap 136304 min 61424 netbuf 48 min 0 fail 42 | {'tcp': 42816, 'udp_tx': 2208, 'udp_rx': 1248, 'bursts': 23, 'full': 12, 'udp_min': 0, 'conn': 10, 'err': 13}
+  1   19.79     1.00       1     0            0.21      -      -  ok
+      carrier down +0.00, board link down +1.00, carrier up +19.79, board link up +20.00
+LED1 periods [1000, 500] ms
+seen during the loss: 1 of 1; exactly one event: 1 of 1
+RESULT PASS
+record: logs/linkloss_pulls_2026-12-24_224650.log
+    69s heap 136304 min 61424 netbuf 48 min 0 fail 42 | {'tcp': 88416, 'udp_tx': 3264, 'udp_rx': 2304, 'bursts': 34, 'full': 23, 'udp_min': 0, 'conn': 17, 'err': 18}
+    92s heap 136304 min 61424 netbuf 48 min 0 fail 42 | {'tcp': 138816, 'udp_tx': 4320, 'udp_rx': 3360, 'bursts': 45, 'full': 34, 'udp_min': 0, 'conn': 20, 'err': 18}
+PING: 12963 packets transmitted, 11607 received, 10.4605% packet loss, time 74998ms | rtt min/avg/max/mdev = 0.539/0.927/1055.285/13.780 ms, pipe 2
+   115s heap 140408 min 61424 netbuf 48 min 0 fail 42 | {'tcp': 157440, 'udp_tx': 4704, 'udp_rx': 3744, 'bursts': 49, 'full': 38, 'udp_min': 0, 'conn': 21, 'err': 18}
+DONE {'tcp': 157440, 'udp_tx': 4704, 'udp_rx': 3744, 'bursts': 49, 'full': 38, 'udp_min': 0, 'conn': 21, 'err': 18}
+20 packets transmitted, 20 received, 0% packet loss, time 3951ms
+rtt min/avg/max/mdev = 0.478/0.570/0.671/0.069 ms
+sys-stats
+--- Number of tasks: 			21
+--- Free Heap: 				140408
+--- Minimum Free Heap: 			61424
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	0
+--- Network Buffer Failures: 		42
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 4971868, lost 51 (no buffer 42, queue 0, missed 9), RBU 1
+--- Network TX: frames 9103638, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 2
+--- Minimum Free MSP [bytes]: 		644 of 1536
+--- Time since startup [s]: 		2236.6504
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	85	5	43.8            <1%
+IDLE           	R	0	51	13	1408324.2       62%
+[DS] Stream    	B	1	257	19	1202.1          <1%
+Tmr Svc        	B	10	35	14	4064.9          <1%
+EMAC-task      	B	12	57	15	245267.8        10%
+[A] FW Update  	B	1	45	11	58.1            <1%
+[A] ANA Board  	B	2	95	8	626.7           <1%
+[A] LED1       	B	12	41	2	9.8             <1%
+IP-task        	B	11	57	1	472425.3        21%
+[A] LED2       	B	12	41	3	4.0             <1%
+[DS] UDP       	B	6	89	18	11342.7         <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] SDCard Logg	S	12	168	12	101.4           <1%
+[A] Log Dump   	B	2	123	20	6.0             <1%
+[A] TCP DEBUG C	B	8	35	21	4.4             <1%
+[A] TCP CLI    	B	5	136	16	126.9           <1%
+[A] Flash store	B	1	107	10	8.2             <1%
+[DS] TCP       	B	6	105	17	90562.5         4%
+[A] Machine    	B	4	59	7	99.8            <1%
+[A] Supervisor 	B	7	57	6	3547.4          <1%
+FW:CRASH
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+

@@ -1,0 +1,12 @@
+# linkloss.py --elf $TMPDIR/fix/SCE-CC_Firmware_CM4.elf pulls --hand --reps 2 --traffic on  2026-12-24T21:20:32+0300
+# ELF $TMPDIR/fix/SCE-CC_Firmware_CM4.elf
+# start: link down 1, link up 1, carrier 1, uptime 26.8 s
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+  1    9.52     1.00       1     0            0.48   2.51   5.26  ok
+      carrier down +0.00, board link down +1.00, carrier up +9.52, board link up +10.00, carrier down +10.00, carrier up +11.94
+  2   12.62     1.00       1     0            0.39   3.47 [Errno 104] Connection reset by peer  ok
+      carrier down +0.00, board link down +1.00, carrier up +12.62, carrier down +13.00, board link up +13.00, carrier up +14.64
+UDP replies after the link return: mean 2.99 s, max 3.47 s
+LED1 periods [1000, 500] ms
+seen during the loss: 2 of 2; exactly one event: 2 of 2
+RESULT PASS

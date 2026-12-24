@@ -233,10 +233,11 @@ uint32_t ulApplicationGetNextSequenceNumber( uint32_t ulSourceAddress,
                 vIPerfInstall();
             #endif
             
-            // indicate that ethernet is connected using the LED
-            task_app_led_set_delay(LED1_INDEX, LED_ETH_CONNECTED_PERIOD_0_MS, LED_ETH_CONNECTED_PERIOD_1_MS);
             xTasksAlreadyCreated = pdTRUE;
         }
+
+        // indicate that ethernet is connected using the LED, also after a link loss
+        task_app_led_set_delay(LED1_INDEX, LED_ETH_CONNECTED_PERIOD_0_MS, LED_ETH_CONNECTED_PERIOD_1_MS);
     }
     else /* If the network has went down...*/
     if( eNetworkEvent == eNetworkDown )
