@@ -43,6 +43,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [rtc_timestamps](Pending/rtc_timestamps/rtc_timestamps.md) | Pending | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; SD card and ADC anchor tests open |
 | [interlock_print](interlock_print/interlock_print.md) | Draft | 2026-12-24 | — | — |
 | [ps_commands](ps_commands/ps_commands.md) | Draft | 2026-12-24 | — | — |
+| [interlock_review](interlock_review/interlock_review.md) | Draft | 2026-12-24 | — | — |
 
 ## Pending specs
 
@@ -257,6 +258,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 ## Draft specs
 - **interlock_print:** the interlocks and warnings by name on the USB info page and in `STATE:GENERAL` / `STATE:GENERAL:S` (USB and TCP CLI).
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
+- **interlock_review:** analyse all fault conditions, then add, change or remove interlocks and warnings (a missing ANA board and an I2C fault with no recovery become interlocks; only 2 of the 11 interlocks can trip today). Safety. Starts after interlock_print.
 - **usb_console:** an empty line can deadlock the USB console (USB Info suspended while it holds `UART_mutex`); the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M12 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **parameter_set_names:** a stored text name for each of the 8 parameter sets, written with its set, shown in the CLI and the registers.
