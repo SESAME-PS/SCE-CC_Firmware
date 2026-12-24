@@ -1,0 +1,3 @@
+# rtc_rate.py 1800 30, RCC_BDCR 0x00008127
+samples 61 over 1800.1 s; rate 1.0005234 (+523.4 ppm); fit residual rms 199.0 ms, max 422.7 ms
+T1 -> FAIL (limit +/- 50 ppm)

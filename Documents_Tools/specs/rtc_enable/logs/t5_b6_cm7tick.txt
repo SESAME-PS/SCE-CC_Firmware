@@ -1,0 +1,7 @@
+# cm7tick.sh 2026-12-24T01:59:59+03:00 interval 120 s, uwTick CM7 0x20000888, CM4 0x30000948
+CM7 DHCSR=0x01010001
+start: CM7 uwTick=224355 ms, CM4 uwTick=224688 ms
+end:   CM7 uwTick=344881 ms, CM4 uwTick=345144 ms
+CM7 uwTick: +120526 ms in 120.62 s of host time: rate 0.9992
+CM4 uwTick: +120456 ms in 120.50 s of host time: rate 0.9997
+T1 ratio CM7/CM4 = 1.0006 -> PASS (1.000 +/- 0.001)

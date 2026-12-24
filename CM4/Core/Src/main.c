@@ -54,6 +54,7 @@
 #include "msp_fill.h"
 #include "crash_record.h"
 #include "crash_log.h"
+#include "rtc_time.h"
 
 #include "usb_device.h"
 #include "application_config.h"
@@ -412,6 +413,8 @@ int main(void)
   /* USER CODE END Init */
 
   /* USER CODE BEGIN SysInit */
+  // Turn on the LSE now: it starts while the other peripherals start (spec rtc_enable)
+  rtc_time_start();
 
   /* USER CODE END SysInit */
 
@@ -551,6 +554,10 @@ int main(void)
   // the network is up). The Flash store task copies them to the QSPI log.
   crash_log_register_cli();
   crash_log_boot_report();
+
+  // RTC: wait for the LSE, set up the RTC (a running RTC keeps its time), RTC:GET and RTC:SET
+  rtc_time_init();
+  rtc_time_register_cli();
 
   // Task for toggling LED periodically
   task_app_led_create();

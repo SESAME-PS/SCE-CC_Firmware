@@ -1,0 +1,3 @@
+# T1 run 1 (rtc_rate_20261223_232324): the host clock (time.time, NTP) stepped +547 ms between samples 53 and 54.
+samples 0-53 (before the step): 54 samples over 1590 s, rate 0.9999985 (-1.5 ppm), residual rms 2.1 ms
+samples 54-60 (after the step): 7 samples over 180 s, rate 0.9999293 (-70.7 ppm), residual rms 2.7 ms

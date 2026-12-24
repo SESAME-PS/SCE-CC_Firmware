@@ -1,0 +1,8 @@
+# F2 confirm: LSE bypass (LSEBYP=1), no CSS, test build. BDRST, flash
+Download verified successfully
+RCC_BDCR=0x00008107 RCC_CSR=0x00000000 RCC_RSR=0x01FE0000
+  LSEON=1 LSERDY=1 LSEBYP=1 LSEDRV=0 LSECSSON=0 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+LSE:MEAS captures 400, mean 8-edge period 250.56 us, min 169, max 522 -> f = 31927 Hz
+LSE:MEAS captures 400, mean 8-edge period 259.94 us, min 170, max 548 -> f = 30776 Hz
+LSE:MEAS captures 400, mean 8-edge period 245.72 us, min 172, max 491 -> f = 32556 Hz
+bypass: host 62.49 s, RTC 75 s, ratio 1.200

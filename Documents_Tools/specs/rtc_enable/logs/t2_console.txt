@@ -1,0 +1,45 @@
+# T2 console (TCP CLI 2008), home board
+## a: RTC:GET
+2026-12-23T22:51:43.082Z unix=1798066303 (valid)
+status=0x7: running LSE valid
+
+host 2026-12-23T22:51:45Z 1798066305
+## b: RTC:SET without CONTROL (refused)
+Not in Control
+
+2026-12-23T22:51:46.066Z unix=1798066306 (valid)
+status=0x7: running LSE valid
+
+## c: CONTROL, RTC:SET host time - 2 h, RTC:GET
+OK
+
+2026-12-23T20:51:48.000Z unix=1798059108 (valid)
+status=0x7: running LSE valid
+
+2026-12-23T20:51:49.300Z unix=1798059109 (valid)
+status=0x7: running LSE valid
+
+set 1798059108
+## d: bad values (refused): RTC:SET 12x, RTC:SET 99, RTC:SET
+OK
+
+ERROR (UNIX seconds 946684800..4102444799, RTC running)
+
+ERROR (UNIX seconds 946684800..4102444799, RTC running)
+
+Incorrect command parameter(s).  Enter "help" to view a list of available commands.
+
+
+## e: back to the host time
+OK
+
+2026-12-23T22:51:58.000Z unix=1798066318 (valid)
+status=0x7: running LSE valid
+
+host 1798066321
+RTC:GET :
+ RTC time (UTC, ISO and UNIX seconds) and RTC_STATUS.
+
+RTC:SET <unix s> :
+ Set the RTC time (UTC, UNIX seconds). The interface in control only.
+

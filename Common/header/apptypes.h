@@ -46,6 +46,7 @@ typedef enum
     command_ADC_RESTORE_DEFAULTS=   19  ,   // AD7606_* parameters back to the compiled defaults
     command_FIRMWARE_APPLY      =   20  ,   // install the staged firmware image: copy into the inactive bank, swap, reset (OFF or INTERLOCK)
     command_FIRMWARE_ROLLBACK   =   21  ,   // swap back to the image in the inactive bank, reset (OFF or INTERLOCK)
+    command_SET_TIME            =   22  ,   // copy RTC_SET_TIME (UTC, UNIX s) into the RTC (all states)
     command_RESET_FIRMWARE      =   255
 }sys_command_t;
 

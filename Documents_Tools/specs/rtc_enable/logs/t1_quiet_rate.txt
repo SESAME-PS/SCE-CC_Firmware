@@ -1,0 +1,6 @@
+# T1 from logs/t1ref_20261224_014554.csv: RTC against the HSE, quiet intervals only (no J-Link connection)
+all quiet intervals: 245 x 10 s = 2450 s, rate 1.0000048 (+4.8 ppm)
+quiet block samples 0-110: 1100 s, rate 1.0000071 (+7.1 ppm; resolution 3.5 ppm)
+quiet block samples 114-186: 720 s, rate 1.0000054 (+5.4 ppm; resolution 5.4 ppm)
+quiet block samples 187-220: 330 s, rate 1.0000000 (-0.0 ppm; resolution 11.8 ppm)
+T1 -> PASS (limit +/- 50 ppm) when no debugger is active; see finding F4

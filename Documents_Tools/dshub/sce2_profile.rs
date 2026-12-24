@@ -102,6 +102,13 @@ const INTERLOCK_BITS: &[(u8, &str)] = &[
     (13, "PS fault"),
     (15, "Soft interlock"),
 ];
+/// RTC_STATUS (rtc_time.h, spec rtc_enable).
+const RTC_STATUS_BITS: &[(u8, &str)] = &[
+    (0, "Running"),
+    (1, "LSE clock"),
+    (2, "Time valid"),
+    (3, "LSE failure"),
+];
 const WARNING_BITS: &[(u8, &str)] = &[
     (0, "DAC timeout"),
     (1, "Gun sparks"),
@@ -455,6 +462,9 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("FW_LAST_RESULT", states_meta("Result of the last install or rollback; IDLE = none since the record was made.", FW_STATE));
     put("CRASH_COUNT", meta("", "Records in the QSPI crash log: the sequence number of the newest one, the number of crashes since FW:CRASH CLR. FW:CRASH on the console shows them."));
     put("CRASH_CAUSE", states_meta("Cause of the newest crash record. A crash turns the PWM outputs off, writes the record and resets the board; it starts in OFF.", CRASH_CAUSE));
+    put("RTC_TIME", meta("s", "RTC time, UTC, in UNIX seconds. 0 when the time is not valid (RTC_STATUS bit 2). It shows a new second within 10 ms."));
+    put("RTC_STATUS", bits_meta("RTC state. Running: the RTC counts from the LSE (an external 32.768 kHz oscillator). Time valid: the time was set and was not lost since. LSE failure: the LSE did not start, or its clock security system saw it stop; the board runs without the RTC. A lost time is a state, not a warning.", RTC_STATUS_BITS));
+    put("RTC_SET_TIME", ranged(meta("s", "Time (UTC, UNIX seconds) that Set time (command 22) writes into the RTC. 946684800 to 4102444799 (years 2000 to 2099). Write it, then send Set time; both need the control interface."), Some(946684800.), Some(4102444799.)));
     m
 }
 
@@ -559,6 +569,7 @@ fn commands() -> Vec<SysCommand> {
         c(18, "ADC configure", "Program the AD7606C from the AD7606_* parameters. Only from OFF or INTERLOCK; the output drops for a few milliseconds while it runs.", false),
         c(19, "ADC defaults", "Set the AD7606_* parameters back to the firmware defaults. The chip is untouched until ADC configure.", false),
         c(20, "Apply firmware", "Install the staged firmware image: copy it into the inactive flash bank, check it, swap the banks and reset. Only from OFF or INTERLOCK, with an image STAGED (download it with fw_update.py). Takes about 20 s; the board then boots the new image.", true),
+        c(22, "Set time", "Copy RTC_SET_TIME (UTC, UNIX seconds) into the RTC and mark the time valid. Any machine state; refused when the RTC does not run or the value is out of range. The console has RTC:GET and RTC:SET too.", false),
         c(21, "Firmware rollback", "Swap back to the firmware in the inactive flash bank and reset. Only from OFF or INTERLOCK, when that bank holds a known good image.", true),
     ]
 }
@@ -1431,11 +1442,29 @@ fn configuration(p: &Profile) -> Vec<Widget> {
             GAP,
         ),
     );
+    // RTC (spec rtc_enable): the time in UNIX seconds, its state, and the set.
+    let clock = group(
+        "Clock (RTC)",
+        column(
+            vec![
+                matrix_block(matrix(p, "RTC_STATUS", "RTC", 4, Role::Info), inner(tw)),
+                row(
+                    vec![
+                        Block::fit(readout(p, "RTC_TIME", "UTC time [s]", 0), half),
+                        Block::fit(write(p, "RTC_SET_TIME", "Set to [s]", 0), half),
+                    ],
+                    GAP,
+                ),
+                buttons(vec![button(22, "Set time", false, ButtonStyle::Neutral)], inner(tw), 32.),
+            ],
+            GAP,
+        ),
+    );
     row(
         vec![
             column(vec![output, interlocks, timing, flash, fw_update], SECTION),
             column(vec![regulation, channels], SECTION),
-            column(vec![calibration, network], SECTION),
+            column(vec![calibration, network, clock], SECTION),
         ],
         SECTION,
     )
@@ -1717,6 +1746,7 @@ const HEX: &[&str] = &[
     "ADC_INPUT_SETTLING",
     "FW_STAGED_VERSION",
     "FW_OTHER_VERSION",
+    "RTC_STATUS",
     "ADC_ID",
     "ADC_CONFIG_DETAIL",
     "ADC_CHIP_STATUS",

@@ -1,0 +1,11 @@
+# F2: LSE frequency with TIM16 (test build, drive MEDIUMHIGH, no CSS)
+Download verified successfully
+  LSEON=1 LSERDY=1 LSEBYP=0 LSEDRV=2 LSECSSON=0 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+LSE:MEAS captures 400, mean 8-edge period 1708.17 us, min 678, max 3197 -> f = 4683 Hz
+LSE:MEAS captures 400, mean 8-edge period 1773.25 us, min 562, max 2844 -> f = 4511 Hz
+LSE:MEAS captures 400, mean 8-edge period 1796.24 us, min 550, max 3387 -> f = 4453 Hz
+# F2: method check with the LSI (same code, TI1 = LSI)
+LSE:MEAS captures 400, mean 8-edge period 249.22 us, min 248, max 250 -> f = 32099 Hz
+LSE:MEAS captures 400, mean 8-edge period 249.24 us, min 248, max 250 -> f = 32096 Hz
+# LSE again
+LSE:MEAS captures 400, mean 8-edge period 1653.23 us, min 582, max 3085 -> f = 4838 Hz

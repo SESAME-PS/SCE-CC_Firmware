@@ -49,6 +49,7 @@ TMPDIR=$TMPDIR setsid nohup python3 ../../scripts/testdash.py logs 8765 >/dev/nu
 | Script | Use |
 |---|---|
 | `swdstate.sh CM4\|CM7 [ELF]` | Core state over SWD: DHCSR, PC, LR, fault registers, HRTIM outputs (halts the core) |
+| `rtcstate.sh` | RTC, backup domain and VBAT state over SWD (ST-LINK, no halt): `RCC_BDCR` (LSE, bypass, CSS, RTC clock), `RCC_CSR`, the reset flags, `PWR_CR1/CR2/CR3`, and the RTC time, prescalers and `BKP0R` |
 | `clk7.sh [ELF]` | CM7 `SystemCoreClock`, `SystemD2Clock`, TIM5 prescaler and the real clocks from RCC, over SWD (no halt) |
 | `read_prof.py CM7.elf` | CM7 ISR profile over SWD (profiling build) |
 | `pcapsum.py FILE [FROM] [TO]` | List the packets of a tcpdump capture |

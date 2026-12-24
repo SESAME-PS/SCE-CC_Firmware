@@ -21,6 +21,7 @@
 #include "ps.h"
 #include "dsRegisters.h"
 #include "sdcard_logger.h"
+#include "rtc_time.h"
 
 
 /* Create 3 timers with different timings. */
@@ -185,6 +186,8 @@ static void prv100HzTimerCallback(TimerHandle_t xTimer)
     // notify functions without overwrite, this way the state machine has superiority over this notification
     xTaskNotify(xCreatedSupervisorTask  , supervisor_message_POLL   , eSetValueWithoutOverwrite);
     // xTaskNotify(xCreatedRegulatorTask   , regulator_message_POLL    , eSetValueWithoutOverwrite);
+    // RTC_TIME and RTC_STATUS: at 100 Hz, so that a new second shows within 10 ms
+    rtc_time_update_registers();
 }
 
 static void prvSDCardLoggerNewFileTimerCallback(TimerHandle_t xTimer)

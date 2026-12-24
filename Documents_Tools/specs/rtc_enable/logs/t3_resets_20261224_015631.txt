@@ -1,0 +1,5 @@
+# t3_resets.py fwupdate, 2026-12-24T01:55:52
+  make_image: /tmp/claude-1000/s/756119074889/scratchpad/t3.fwu: 822292 bytes of payload
+  fw_update:   before: bank 2, state STAGED, error NONE, last result IDLE |   after:  bank 1, state INSTALLED, error NONE, last result INSTALLED | APPLY DONE
+fwupdate: before offset -1.849 s status 0x7 uptime 158 s | after offset -1.848 s status 0x7 uptime 16 s | change +0.001 s -> PASS
+T3 -> PASS

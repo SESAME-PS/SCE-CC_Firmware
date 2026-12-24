@@ -145,6 +145,12 @@ typedef struct PACKED
      *  0 none, 1 assert, 2 stack overflow, 3 HardFault, 4 MemManage,
      *  5 BusFault, 6 UsageFault, 7 Error_Handler, 8 create call. */
     uint32_t        CRASH_CAUSE;
+    /** RTC time (UTC, UNIX seconds). 0 when the time is not valid
+     *  (RTC_STATUS bit 2). Updated within 10 ms of each new second. */
+    uint32_t        RTC_TIME;    /* s */
+    /** RTC state: bit 0 running, 1 the clock is the LSE (32.768 kHz oscillator),
+     *  2 time valid (set, not lost since), 3 LSE failure. */
+    uint32_t        RTC_STATUS;
 
     /***** read/write registers *****/
     /** Live voltage setpoint. The parameter V_PS_SETPOINT is the start value:
@@ -165,8 +171,11 @@ typedef struct PACKED
     /** Parameter set that Save Parameters (9) and Load Parameters (8) act on,
      *  0..7. Selecting changes nothing else; boots at PARAMS_SET_ACTIVE. */
     uint32_t        PARAMS_SET;
+    /** Time (UTC, UNIX seconds) that system command 22 (set time) writes
+     *  into the RTC. 946684800..4102444799 (years 2000-2099). */
+    uint32_t        RTC_SET_TIME;    /* s */
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    79
+#define DS_REGISTERS_READ_ONLY_COUNT    81
 
 #endif /* DS_REGISTER_NAMES_H_ */

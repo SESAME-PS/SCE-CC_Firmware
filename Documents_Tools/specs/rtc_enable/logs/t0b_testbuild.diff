@@ -1,0 +1,40 @@
+diff --git a/CM4/Core/Src/main.c b/CM4/Core/Src/main.c
+index 27c8df9..e1362ca 100644
+--- a/CM4/Core/Src/main.c
++++ b/CM4/Core/Src/main.c
+@@ -95,6 +95,7 @@
+ /* Private variables ---------------------------------------------------------*/
+ 
+ /* USER CODE BEGIN PV */
++volatile uint32_t t0b_result[8]; /* T0B TEST BUILD (rtc_enable K0), never committed */
+ extern  const char * cm7_code_start; /* section containing CM4 Code */
+ 
+ volatile uint32_t SD_card_detected;
+@@ -412,6 +413,27 @@ int main(void)
+   /* USER CODE END Init */
+ 
+   /* USER CODE BEGIN SysInit */
++  /* T0B TEST BUILD (rtc_enable K0), never committed: start the LSE, measure
++   * the start time, read the VBAT monitor. Results in t0b_result (SWD). */
++  {
++    t0b_result[0] = 0x70B0CAFEu;
++    HAL_PWR_EnableBkUpAccess();
++    while ((PWR->CR1 & PWR_CR1_DBP) == 0u) {}
++    t0b_result[1] = RCC->BDCR;
++    __HAL_RCC_LSEDRIVE_CONFIG(RCC_LSEDRIVE_MEDIUMHIGH);
++    SET_BIT(RCC->BDCR, RCC_BDCR_LSEON);
++    const uint32_t t_start = HAL_GetTick();
++    /* Wait for LSERDY, at most 5 s */
++    while (((RCC->BDCR & RCC_BDCR_LSERDY) == 0u) && ((HAL_GetTick() - t_start) < 5000u)) {}
++    t0b_result[3] = HAL_GetTick() - t_start;
++    t0b_result[2] = RCC->BDCR;
++    t0b_result[4] = ((RCC->BDCR & RCC_BDCR_LSERDY) != 0u) ? 1u : 0u;
++    HAL_PWREx_EnableMonitoring();
++    HAL_Delay(20);
++    t0b_result[5] = PWR->CR2;
++    t0b_result[6] = PWR->CR3;
++    t0b_result[7] = PWR->CSR1;
++  }
+ 
+   /* USER CODE END SysInit */
+ 

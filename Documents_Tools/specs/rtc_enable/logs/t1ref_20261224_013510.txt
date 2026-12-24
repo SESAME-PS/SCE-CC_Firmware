@@ -1,0 +1,4 @@
+# t1ref_read.py: t1ref @0x30038F04, 187 samples, SysTick LOAD 239999, core 240000000 Hz
+span 1860.0 s; rate RTC/HSE 1.0000702 (+70.2 ppm); residual rms 21.0 ms, max 42.8 ms
+per-interval difference RTC - ref (ms): min -0.0, max +54.7
+T1 -> FAIL (limit +/- 50 ppm; reference: the 25 MHz HSE oscillator)

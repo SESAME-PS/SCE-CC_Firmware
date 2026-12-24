@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "88e4c86 + udp_streaming (final build of the spec, stream task [DS] Stream; N5 with a 16-channel stream)"
-DATE = "2026-12-22"
+BUILD = "a933bc0 + rtc_enable (heap: udp_streaming values minus the RTC mutex; Tmr Svc measured on the rtc_enable build)"
+DATE = "2026-12-24"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -39,8 +39,8 @@ LISTEN_SOCKETS = 7       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (148976, "m")       # Free Heap, 52 s after boot (USB console), udp_streaming final build, merge check 2026-12-22
-MIN_FREE_UNDER_LOAD = (119336, "m")  # Minimum Free Heap after REGRESSION N5 with a 16-channel stream subscriber (USB console), same build
+FREE_AT_BOOT = (148880, "c")       # udp_streaming measured 148976 (52 s after boot, USB console, 2026-12-22) minus the RTC mutex (QUEUE + HDR = 92 B, 96 B with the heap_4 alignment of 8)
+MIN_FREE_UNDER_LOAD = (119240, "c")  # udp_streaming measured 119336 (N5 with a 16-channel stream subscriber, USB console) minus the RTC mutex
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -66,7 +66,7 @@ TASKS = [
     ("[A] Supervisor",    "app",   128,  63,  57, "m"),
     ("[A] LED1",          "app",    64,  41,  41, "m"),
     ("[A] LED2",          "app",    64,  41,  41, "m"),
-    ("Tmr Svc",           "rtos",   96,  60,  51, "m"),
+    ("Tmr Svc",           "rtos",   96,  44,  39, "m"),   # rtc_enable: the 100 Hz RTC register update; boot 70 s and N5, TCP console, 2026-12-24
     ("IDLE",              "rtos",   64,  51,  51, "m"),
 ]
 STACK_LIMIT = 0.25       # REGRESSION B3: each stack has at least 25 % free

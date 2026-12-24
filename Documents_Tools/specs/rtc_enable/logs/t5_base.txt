@@ -1,0 +1,58 @@
+# T5 Base, home board, rtc/enable build ab36961e (bank 1 after the T3 update)
+## B1 sizes (text data bss): master build (main checkout, a933bc0 code) | rtc/enable
+CM4 master: 233644 1204 387844
+CM4 rtc:    237356 1204 387908
+CM7 master: 35676 184 136360
+CM7 rtc:    35676 184 136360
+warnings: CM7 2, CM4 41 (baseline 2 / 40; +1 ST driver stm32h7xx_hal_rtc.c:2031)
+## B2
+100 packets transmitted, 100 received, 0% packet loss, time 20586ms
+rtt min/avg/max/mdev = 0.326/0.476/0.640/0.072 ms
+## B4 test switches
+CM4/application/header/ds_app_config.h:40:#define STACK_OVERFLOW_TEST     0
+Common/header/application_config.h:166:// #define NI_TEST                         // test counters, CLI "NET:STAT [CLR]" and "NET:FAULT FBE|MAC|RBU|TXHOLD|MUTEX|TXFAIL"
+Common/header/application_config.h:167:// #define NI_TEST_INIT_FAIL            // with NI_TEST: act as if HAL_ETH_Init() failed (T8)
+Common/header/application_config.h:172:#define FAULT_TEST                      0
+## B3/B5 (TCP CLI)
+--- Number of tasks: 			21
+--- Free Heap: 				136512
+--- Minimum Free Heap: 			133312
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 143, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 141, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		648 of 1536
+--- Time since startup [s]: 		70.3879
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	160	16	2.1             <1%
+IDLE           	R	0	51	13	71289.0         99%
+Tmr Svc        	B	10	44	14	131.9           <1%
+[DS] Stream    	B	1	257	19	40.4            <1%
+[A] ANA Board  	B	2	104	8	22.2            <1%
+EMAC-task      	B	12	66	15	9.7             <1%
+[A] FW Update  	B	1	51	11	2.6             <1%
+[A] LED1       	B	12	41	2	0.3             <1%
+IP-task        	B	11	86	1	11.0            <1%
+[A] LED2       	B	12	41	3	0.1             <1%
+[DS] UDP       	B	6	107	18	0.0             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	117	10	3.4             <1%
+[A] TCP DEBUG C	B	8	35	21	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] SDCard Logg	S	12	152	12	128.6           <1%
+[A] USB CLI    	B	1	285	5	0.1             <1%
+[DS] TCP       	B	6	105	17	0.3             <1%
+[A] Machine    	B	4	65	7	2.7             <1%
+[A] Supervisor 	B	7	63	6	111.1           <1%
+
+crash log: 0 records
+
+r:11 (1, 11, 256)
+r:77 (1, 77, 0)
+r:78 (1, 78, 0)

@@ -1,0 +1,9 @@
+# F3 before the fix: test build with the LSE off (PC14:SAMPLE build). No ping, no USB console.
+swdstate.sh CM4: PC=0x08120D44 rtc_time_init, LR=0x08120D4F rtc_time_init, CFSR 0, HFSR 0, OENR 0x08
+Cause: interrupts masked before vTaskStartScheduler(); HAL_GetTick() does not change; the LSERDY wait never ends.
+# F3 after the fix: same test build (LSE off), DWT wait
+3 packets transmitted, 3 received, 0% packet loss, time 2063ms
+rtt min/avg/max/mdev = 0.374/0.407/0.446/0.029 ms
+status=0x8: stopped no-LSE not-set LSE-FAILURE
+
+--- Time since startup [s]: 		25.5583

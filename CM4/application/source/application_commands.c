@@ -38,6 +38,7 @@
 
 #include "printf.h"
 #include "shared_data.h"
+#include "rtc_time.h"
 #include "adc_store_cli.h"
 #include "ad7606c_params.h"
 #include "adc_cal.h"
@@ -592,6 +593,17 @@ bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_
             case command_FIRMWARE_ROLLBACK:
                 // Swap back to the image in the inactive bank (OFF or INTERLOCK).
                 if (fw_update_request_rollback())
+                {
+                    *reply = SYS_COMMAND_OK;
+                    return true;
+                }
+                *reply = SYS_COMMAND_ERROR;
+                return false;
+                break;
+            case command_SET_TIME:
+                // Set the RTC from RTC_SET_TIME. The time has no effect on the
+                // regulation: permitted in all machine states.
+                if (rtc_time_set(REGS.byName.RTC_SET_TIME))
                 {
                     *reply = SYS_COMMAND_OK;
                     return true;

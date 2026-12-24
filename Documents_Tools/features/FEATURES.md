@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `f806d2b` · **Date:** 2026-12-23
+**Firmware release:** master `a933bc0` + rtc_enable · **Date:** 2026-12-24
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -18,6 +18,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON, and an interlock stops it within one 10 ms supervisor cycle.
 - **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
 - **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 2012 with no loss, and the regulation is not disturbed.
+- **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
 - **Strong, tested networking.** Seven TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
 ---
@@ -144,7 +145,7 @@ The firmware reports conditions that need the attention of the operator:
 
 ---
 
-## 4. Configuration and Parameters
+## 4. Configuration, Parameters and Clock
 
 - **8 parameter sets** in the external QSPI flash. The operator selects, saves and loads a set with one command.
 - **Power-loss safe.** Each set has two copies (A/B). A power loss during a save never destroys a set.
@@ -153,6 +154,13 @@ The firmware reports conditions that need the attention of the operator:
 - The network settings are parameters: DHCP or a fixed IP address, the gateway, the DNS server, the net mask and the MAC address.
 - Every parameter value is checked before the firmware accepts it.
 - **One parameter source.** The gains, the feedback filter divider, the interlock limits and the interlock mask exist only as parameters. A parameter write or the load of a set is in force in less than 0.5 s. A tune is kept with one Save.
+
+### Real-time clock (UTC)
+- The real-time clock of the Cortex-M4 runs from the external 32.768 kHz oscillator of the module (LSE in bypass mode). Measured rate: +4.8 ppm against the 25 MHz main oscillator over 41 minutes.
+- **The time stays through a reset.** A pin reset, a software reset, command 255 and a firmware update with a bank swap changed the time by 3 ms or less.
+- **Set and read on every interface:** the registers `RTC_TIME` and `RTC_STATUS`, the register `RTC_SET_TIME` with system command 22, and the console commands `RTC:GET` and `RTC:SET`. A set needs the control interface; a value out of the range 2000–2099 is refused.
+- **Clear state.** `RTC_STATUS` shows when the clock runs, when its source is the oscillator, when the time is valid, and when the oscillator failed. A lost time reads as "not set", never as a false date.
+- **A failed oscillator does not stop the controller.** If the oscillator does not start within 5 s, or its clock security system sees it stop, the controller starts and runs without the clock, and the status shows the failure.
 
 ---
 
@@ -228,6 +236,8 @@ These features are in the specifications, and they are not yet available in this
 - **Oscilloscope and post-mortem capture** from the 2.5-second ADC store, with trigger, pre-trigger and post-trigger data.
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
 - **Faster cable-loss detection** (today about 15 s).
+- **Time stamps from the real-time clock** in the crash records, the SD card files, the logs and the events, and a time anchor for the ADC store.
+- **The time through a power cut** with a supply on VBAT (the hardware path is there; not yet tested).
 
 ---
 

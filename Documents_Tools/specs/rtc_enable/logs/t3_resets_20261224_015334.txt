@@ -1,0 +1,5 @@
+# t3_resets.py pin cmd255 fwreset, 2026-12-24T01:52:48
+pin: before offset -1.853 s status 0x7 uptime 340 s | after offset -1.851 s status 0x7 uptime 11 s | change +0.002 s -> PASS
+cmd255: before offset -1.854 s status 0x7 uptime 13 s | after offset -1.850 s status 0x7 uptime 14 s | change +0.003 s -> PASS
+fwreset: before offset -1.850 s status 0x7 uptime 16 s | after offset -1.850 s status 0x7 uptime 12 s | change -0.001 s -> PASS
+T3 -> PASS

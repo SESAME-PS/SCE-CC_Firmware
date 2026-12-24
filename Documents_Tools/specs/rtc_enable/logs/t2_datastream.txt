@@ -1,0 +1,24 @@
+# T2 datastream (TCP 2009), home board, rtc/enable build ab36961e. RTC_TIME 79, RTC_STATUS 80, RTC_SET_TIME 97
+## before: status and time
+r:79 (1, 79, 0)
+r:80 (1, 80, 3)
+## a: no control: write RTC_SET_TIME, command 22
+w:97=1798066294 (-6, 97, 0)
+sys:22 (-6, 22, 0)
+r:80 (1, 80, 3)
+## b: control, RTC_SET_TIME = host time 1798066294, command 22, read
+ctl (5, 0, 0)
+w:97=1798066294 (2, 97, 1798066294)
+sys:22 (0, 22, 0)
+r:79 (1, 79, 1798066294)
+r:80 (1, 80, 7)
+host now 1798066294 (set 1798066294)
+## c: out of range (100, then 4102444800): command 22 refused, time unchanged
+ctl (5, 0, 0)
+w:97=100 (2, 97, 100)
+sys:22 (-1, 22, 0)
+w:97=4102444800 (2, 97, 4102444800)
+sys:22 (-1, 22, 0)
+r:79 (1, 79, 1798066294)
+r:80 (1, 80, 7)
+host now 1798066295

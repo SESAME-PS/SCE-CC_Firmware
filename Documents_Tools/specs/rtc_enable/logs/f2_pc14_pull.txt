@@ -1,0 +1,7 @@
+# F2: PC14 as GPIO input (LSE off): level with the internal pull-up and pull-down
+PUPDR before 0x04000000
+pull up: IDR=0x0000600C PC14=1
+pull down: IDR=0x00002008 PC14=0
+pull up: IDR=0x00006008 PC14=1
+pull down: IDR=0x00002008 PC14=0
+PUPDR restored 0x04000000

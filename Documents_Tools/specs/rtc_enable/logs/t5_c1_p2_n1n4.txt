@@ -1,0 +1,28 @@
+# T5 C1 (TCP CLI; no USB console at home), P2, N1-N4
+## C1
+25
+## P2
+# p2 2026-12-24 01:57:51 ip 10.1.22.208; WAVEFORM_AMPLITUDE = register 88
+PASS  par 12 = NaN refused               reply -10; value 8.5 (was 8.5)
+PASS  reg 88 = inf refused               reply -10; value 0.0 (was 0.0)
+PASS  write RO FIRMWARE_VERSION          reply -5; 1036831949 -> 1036831949
+PASS  write RO INTERLOCKS                reply -5; 0 -> 0
+PASS  write RO ANA_I2C_STATUS            reply -5; 1 -> 1
+PASS  write RO ANA_GPIO_APPLIED          reply -5; 4294967295 -> 4294967295
+PASS  write RO FW_UPDATE_STATE           reply -5; 4 -> 4
+PASS  write RO FW_LAST_RESULT            reply -5; 4 -> 4
+PASS  reg 88 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)
+## N1
+01:57:51 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+01:58:11 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 201 ms
+01:58:16 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+## N2
+01:58:21 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+## N3
+01:59:21 sys-stats: 20 runs, output lengths [559], last line b'--- Time since startup [s]: \t\t194.1308'
+01:59:39 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+## N4
+{'ok': 200}
+96 requests: 0.8 ms, 120627 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1663 reads/s

@@ -49,6 +49,18 @@ Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 | A5 | Regulator on, at its normal rate, 10 minutes | the same behaviour as on master; no fault |
 | A6 | Input switches (ANA board): `test_scripts/t_range.py IP a_boot`, then `a_t3`. It needs a DC source on ADC7 as a differential input; it changes the code of ADC7 and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
+## RTC (real-time clock, `rtc_time.c`, the LSE, the backup domain; also for changes to the clocks, the boot or the timer task)
+Scripts: `scripts/rtcstate.sh`, `test_scripts/rtc_resets.py`, `test_scripts/rtc_rate.py`, `scripts/dsreg.py`, `scripts/stats.py`. Spec: `specs/Done/rtc_enable/rtc_enable.md`. Register numbers come from `ds_sce2_cc_registers.h` by name (`fw_update.register_index`).
+
+**Caution:** do not use an SWD debugger during an RTC rate test. Each debugger connection adds counts to the RTC (spec rtc_enable, finding F4).
+
+| # | Check | Pass |
+|---|---|---|
+| RT1 | After the boot: `rtcstate.sh` (or the J-Link: `RCC_BDCR` at 0x58024470) and the register `RTC_STATUS` | `RCC_BDCR` 0x00008127 (`LSEON`, `LSERDY`, `LSEBYP`, `LSECSSON` 1; `LSECSSD` 0; RTC clock LSE); `RTC_STATUS` 0x3 (not set) or 0x7 (set) |
+| RT2 | Set the time: `dsreg.py w:RTC_SET_TIME=$(date +%s) sys:22` without and with `ctl`; `RTC:SET` without and with `CONTROL`; a value of 100 | without control: refused (−6, "Not in Control"); with control: `RTC_TIME` = the host time ± 1 s and `RTC_STATUS` 0x7; 100: refused, the time does not change |
+| RT3 | `rtc_resets.py pin cmd255 fwreset` (and `fwupdate` when the update path changed; it overwrites the inactive bank) | each reset: the offset to the host changes by 1 s or less; `RTC_STATUS` stays 0x7; the uptime is new |
+| RT4 | `rtc_rate.py 1800 30` from the spec folder, on a host with NTP and with no other SWD access | rate 1.0000 ± 50 ppm; a fit residual of a few ms (a step of the host clock or a debugger connection shows as a jump) |
+
 ## Parameters (QSPI parameter sets, value checks)
 Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/p2.py` (P2), `scripts/dsreg.py`, `scripts/stats.py`, `scripts/con.py`.
 

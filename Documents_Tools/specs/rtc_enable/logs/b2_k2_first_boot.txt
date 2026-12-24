@@ -1,0 +1,2 @@
+# board 2: rtc/enable build, LSE bypass, first boot after flash
+Error: No debug probe detected.

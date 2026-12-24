@@ -13,10 +13,12 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `udpburst.py` | N | UDP request bursts on port 2011 |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
 | `pset.py save\|load [SET]` | P1, P3 | Parameter Save and Load with an empty set (default 7) |
-| `cm7tick.sh [SECONDS]` | B6 | CM7/CM4 HAL tick ratio over SWD, no halt (ratio 1.000 ± 0.001) |
+| `cm7tick.sh [SECONDS]` | B6 | CM7/CM4 HAL tick ratio over SWD, no halt (ratio 1.000 ± 0.001); `PROBE=jlink` for the J-Link |
 | `t4_match.py [RUN_SECONDS]` | ST4 | The stream against the SDRAM ring, bit for bit, with a freeze and a rearm (records and the dump in `logs/`) |
 | `fs2_flood.sh` | ST5 | ANA I2C errors and the stream under a UDP flood (`netstress.py`); log in `logs/` |
 | `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
 | `t_range.py IP TEST [CODE]` | A2, A6 | ANA input ranges and switches; `a_t7 CODE` runs calibration commands 10 and 11 and restores the trims (log in `logs/`) |
 | `s2_read.py [SECONDS] [RATE]` | A5 | Regulation registers over datastream TCP 2009, one CSV line for each sample (holds port 2009) |
 | `test_make_image.py BIN` | — | `make_image.py` makes a good image and refuses bad ones (no rig) |
+| `rtc_resets.py RESET ...` | RT3 | RTC time through a reset: `pin` (J-Link), `cmd255`, `fwreset`, `fwupdate` (bank swap); offset against the host before and after, status, uptime (records in `logs/`) |
+| `rtc_rate.py SECONDS [INTERVAL]` | RT4 | Rate of the RTC against the host clock (NTP) over the J-Link: SSR, TR and DR in one JLinkExe session, a straight-line fit (pass ±50 ppm; records in `logs/`) |

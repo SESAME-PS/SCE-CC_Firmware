@@ -1,0 +1,12 @@
+# drive LOW
+Download verified successfully
+  LSEON=1 LSERDY=1 LSEBYP=0 LSEDRV=0 LSECSSON=0 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+drive LOW: host 32.44 s, RTC 5 s, ratio 0.154
+# drive MEDIUMLOW
+Download verified successfully
+  LSEON=1 LSERDY=1 LSEBYP=0 LSEDRV=1 LSECSSON=0 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+drive MEDIUMLOW: host 32.45 s, RTC 5 s, ratio 0.154
+# drive HIGH
+Download verified successfully
+  LSEON=1 LSERDY=1 LSEBYP=0 LSEDRV=3 LSECSSON=0 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+drive HIGH: host 32.44 s, RTC 5 s, ratio 0.154
