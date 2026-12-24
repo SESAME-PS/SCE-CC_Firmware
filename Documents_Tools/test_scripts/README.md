@@ -23,7 +23,11 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `state_text.py STEP ...` | C4 | Interlocks and warnings by name on the USB console, the TCP CLI and the info page, against the registers: `help`, `cmds`, `page[:S]`, `seq` (two interlocks and the Reset; no Save) (records in `logs/`) |
 | `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
 | `t_range.py IP TEST [CODE]` | A2, A6 | ANA input ranges and switches; `a_t7 CODE` runs calibration commands 10 and 11 and restores the trims (log in `logs/`) |
-| `s2_read.py [SECONDS] [RATE]` | A5 | Regulation registers over datastream TCP 2009, one CSV line for each sample (holds port 2009) |
+| `mt_test.py TEST [tcp\|udp]` | S2, S3 | Machine states and system commands: `state`, `t1`, `t3`, `sys N`. `t3` switches the loop on (records in `logs/`) |
+| `mb_test.py TEST` | S4, S5 | Interlocks and state gates: `mb3`, `mb4`, `mb6` switch the loop on; `lim` trips the V_PS and I_PS limits in OFF (live limits, no Save); `ana` tests the interlock of a missing ANA board (records in `logs/`) |
+| `ilk_test.py PART [ARG]` | S7, S8 | Interlock tests on a board without the ANA board: `boots N` (no false trip; release build), `v3`, `v4 ELF`, `time`, `hold SECONDS` (they switch the output on), `defaults` (records in `logs/`) |
+| `ilk_test.patch` | S8 | Test code for `ilk_test.py`: simulated ADC readings at 1 kHz, a stop of the CM7 main loop, a start on default parameters. Never in the firmware |
+| `s2_read.py [SECONDS] [RATE] [NAME,...]` | A5 | Regulation registers (or the named registers) over datastream TCP 2009, one CSV line for each sample (holds port 2009) |
 | `test_make_image.py BIN` | — | `make_image.py` makes a good image and refuses bad ones (no rig) |
 | `rtc_resets.py RESET ...` | RT3 | RTC time through a reset: `pin` (J-Link), `cmd255`, `fwreset`, `fwupdate` (bank swap); offset against the host before and after, status, uptime (records in `logs/`) |
 | `rtc_rate.py SECONDS [INTERVAL]` | RT4 | Rate of the RTC against the host clock (NTP) over the J-Link: SSR, TR and DR in one JLinkExe session, a straight-line fit (pass ±50 ppm; records in `logs/`) |

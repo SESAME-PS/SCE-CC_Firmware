@@ -49,6 +49,18 @@ uint32_t ADC_ring_ms(void);
  * (ADC_CAL_MIN_RATE_HZ). */
 bool  ADC_rate_ok(void);
 
+/* True if the ADC readings arrive (live_count of the ADC store moves). The
+ * Supervisor calls ADC_CheckReadings() at each poll; the other tasks only read
+ * the result. At the boot, the first reading has ADC_FIRST_READING_MS. */
+#define ADC_FIRST_READING_MS    1000u   /* boot, or while CM7 programs the chip */
+#define ADC_STOPPED_MS          50u     /* longest time with no reading */
+bool  ADC_CheckReadings(void);
+bool  ADC_readings_ok(void);
+
+/* The power supply current from the channel I_PS_ADC_CH, in A: 10 V at the
+ * input is I_PS_MAX. The user sets the channel, as for V_PS_ADC_CH. */
+float read_I_ps(void);
+
 float read_I_FIL(void);
 float read_V_FIL(void);
 float read_I_HV(void);

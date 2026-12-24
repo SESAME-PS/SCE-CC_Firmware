@@ -212,7 +212,7 @@ static void prvPSTask( void *pvParameters )
                         REGS.byName.PS_STATE      = ps_state_TIMEOUT;
                         ps_transient_state = ps_state_TIMEOUT;
 
-                        setInterlock(PS_PS_TIMEOUT_INTERLOCK_BIT);
+                        setInterlock(PS_PS_FAULT_INTERLOCK_BIT);   // time-out: the PS did not answer
                     }
 
                     switch (ps_transient_state)

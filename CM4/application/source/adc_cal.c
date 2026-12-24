@@ -90,6 +90,11 @@ TaskHandle_t xCreatedAdcCalTask;
 
 static volatile bool m_running = false;
 
+/* The ADC setup after an ANA board power loss failed (spec interlock_review,
+ * N6). The count of CM7's passes at the failure shows if a later pass is OK. */
+static volatile bool     m_setup_failed = false;
+static volatile uint32_t m_setup_failed_count;
+
 /* Per-run state. Only the calibration task touches these. */
 static float    m_counts[AD7606C_CHANNELS];
 static int32_t  m_saved_offset[AD7606C_CHANNELS];
@@ -638,7 +643,16 @@ static void prvAdcCalTask(void *pvParameters)
         // calibration: ADC_CAL_STATUS, the trims and the inputs stay as they are.
         if (message.Received_message == adc_cal_message_ADC_SETUP)
         {
-            (void)apply();
+            if (apply() == adc_cal_status_DONE)
+            {
+                m_setup_failed = false;
+            }
+            else
+            {
+                // The Supervisor sets the interlock (adc_cal_setup_failed()).
+                m_setup_failed_count = SHARED.adc_config_count;
+                m_setup_failed       = true;
+            }
             m_running = false;
             continue;
         }
@@ -728,6 +742,14 @@ bool adc_cal_request_setup(void)
     }
     (void)xTaskNotify(xCreatedAdcCalTask, adc_cal_message_ADC_SETUP, eSetValueWithOverwrite);
     return true;
+}
+
+bool adc_cal_setup_failed(void)
+{
+    // A later good pass (for example command 8) also repairs it.
+    return m_setup_failed &&
+           !((SHARED.adc_config_count != m_setup_failed_count) &&
+             (SHARED.adc_config_status == (uint32_t)ad7606c_status_OK));
 }
 
 bool adc_cal_is_running(void)

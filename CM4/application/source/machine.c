@@ -46,7 +46,10 @@
 
 #include "supervisor.h"
 #include "adc_cal.h"
+#include "ana_board.h"
+#include "ADC.h"
 #include "dsRegisters.h"
+#include "dsParameters.h"
 #include "crash_record.h"
 
 // Task handle
@@ -64,11 +67,29 @@ static void prvMachineTask( void *pvParameters );
 
 /* ---- The rules: one source of truth for commands and task --------------- */
 
-/* The voltage loop may start: no interlock, and no ADC calibration (the
- * calibration source replaces the feedback input). */
+/* The ANA board does not prevent a start: it answers and is set up, or the
+ * operator disabled its interlock in INTERLOCKS_MASK. A fault refuses the
+ * start at once, not only after the time limit of the interlock. */
+static bool machine_ana_board_ok(void)
+{
+    return ana_board_ready() ||
+           ((PARS.byName.INTERLOCKS_MASK & ANA_BOARD_INTERLOCK_BIT) == 0u);
+}
+
+/* The voltage loop may start: no interlock, no ANA board fault, and no ADC
+ * calibration (the calibration source replaces the feedback input). */
 static bool machine_ready_to_run(void)
 {
-    return (get_supervisor_state() == supervisor_state_ON) && !adc_cal_is_running();
+    return (get_supervisor_state() == supervisor_state_ON) &&
+           machine_ana_board_ok() && !adc_cal_is_running();
+}
+
+/* ON also needs ADC readings: without them the loop has no feedback. The mask
+ * does not disable this (IR4). CM7 refuses the start too. And it needs the DC
+ * link (IR7). */
+static bool machine_ready_for_on(void)
+{
+    return machine_ready_to_run() && ADC_readings_ok() && supervisor_dc_link_ok();
 }
 
 /* One permitted state change. condition NULL = no extra condition. */
@@ -85,7 +106,7 @@ static const machine_rule_t m_rules[] =
     /* from                    message                    condition              to                    */
     { machine_state_OFF,       machine_message_STANDBY,   machine_ready_to_run,  machine_state_STANDBY },
     { machine_state_ON,        machine_message_STANDBY,   NULL,                  machine_state_STANDBY },
-    { machine_state_STANDBY,   machine_message_ON,        machine_ready_to_run,  machine_state_ON      },
+    { machine_state_STANDBY,   machine_message_ON,        machine_ready_for_on,  machine_state_ON      },
     { machine_state_STANDBY,   machine_message_OFF,       NULL,                  machine_state_OFF     },
     { machine_state_ON,        machine_message_OFF,       NULL,                  machine_state_OFF     },
 };

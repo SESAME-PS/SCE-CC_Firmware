@@ -1,0 +1,14 @@
+ilk: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS IR5: OFF, V_PS_MEAS live at 1 V: 1.000
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS T5 readings stopped in ON, OENR 0x8: INTERLOCK, INTERLOCKS 0x20000, FIRST 0x20000, loop 0, V_PS 1.000
+PASS T5 readings are back: the loop stays off, OENR 0x8: INTERLOCK, INTERLOCKS 0x20000, FIRST 0x20000, loop 0, V_PS 1.000
+PASS T7 V_PS 8 V in OFF: INTERLOCK, INTERLOCKS 0x4, FIRST 0x4, loop 0, V_PS 8.000
+PASS N2 Reset after the voltage is gone: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS T7 V_PS 8 V in ON, OENR 0x8: INTERLOCK, INTERLOCKS 0x4, FIRST 0x4, loop 0, V_PS 8.000
+PASS N2 Reset after a trip in ON: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS T7 V_PS not a number: INTERLOCK, INTERLOCKS 0x80000, FIRST 0x80000, loop 0, V_PS nan
+PASS mask written back: 0xFFFFFDFF
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0xA0000, WARNINGS 0x4100, CRASH_COUNT 4
+0 checks failed

@@ -1,0 +1,47 @@
+== CM4 halted for 5 s in ON
+state, tcp
+machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+40017794 = 0000000B 
+2405F004 = 00000001 
+58022814 = 00000040 
+58022814 = 000000C0 
+40017794 = 0000000B 
+2405F004 = 00000001 
+state, tcp
+machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+== CM7 halted for 8 s in ON; soft interlock (4) after about 4 s
+ctl (5, 0, 0)
+sys:4 (0, 4, 0)
+state, tcp
+machine INTERLOCK, regulator 3, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x100, CRASH_COUNT 4
+40017794 = 0000000B 
+40017794 = 0000000B 
+2405F004 = 00000000 
+40017794 = 00000008 
+after go:
+state, tcp
+machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x100, CRASH_COUNT 4
+ctl (5, 0, 0)
+sys:5 (0, 5, 0)
+== end
+state, tcp
+machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+== repeat: CM4 halted for 4 s in ON, DHCSR (E000EDF0) bit 17 = halted
+state, tcp
+machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+E000EDF0 = 00030003 
+40017794 = 0000000B 
+58022814 = 00000020 
+58022814 = 000000A0 
+E000EDF0 = 00030003 
+40017794 = 0000000B 
+2405F004 = 00000001 
+40 packets transmitted, 40 received, 0% packet loss, time 9975ms
+state, tcp
+machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+ctl (5, 0, 0)
+sys:1 (0, 1, 0)
+state, tcp
+machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+ping (0.25 s interval) during the repeat: rtt min/avg/max/mdev = 0.326/808.620/3940.647/1239.554 ms, pipe 16

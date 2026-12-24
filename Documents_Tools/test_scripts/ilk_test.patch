@@ -1,0 +1,115 @@
+--- a/CM7/application/header/ADC.h
++++ b/CM7/application/header/ADC.h
+@@ -45,6 +45,9 @@
+  * itself and keeps its own signature. Same name, different core, different job. */
+ float read_ADC(uint32_t channel);
+ 
++/* Exists only in the test build (ILK_TEST 1): one simulated reading. */
++void ADC_TestReading(void);
++
+ /* Copy CM4's ADC gain and offset (SHARED.adc_gain / adc_offset) into the DTCM
+  * copy that read_ADC() uses. Call at 100 Hz from the main loop (done in
+  * Regulator_ApplyConfig), never from an interrupt. */
+--- a/CM7/application/source/ADC.c
++++ b/CM7/application/source/ADC.c
+@@ -225,6 +225,26 @@
+     }
+ }
+ 
++#if (ILK_TEST == 1)
++void ADC_TestReading(void)
++{
++    const uint32_t end = SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE;
++
++    if (*(volatile uint32_t *)(end - 8u) == 0x17E57001u)
++    {
++        ADC_reading[0] = *(volatile uint32_t *)(end - 20u) & AD7606C_CODE_MASK;
++        ADC_reading[1] = *(volatile uint32_t *)(end - 12u) & AD7606C_CODE_MASK;
++        ISR_PROFILE_SCOPE(profile);
++        ADC_DMA_RX_Complete_Callback(NULL);
++        ISR_PROFILE_SCOPE_END(profile, g_prof_dma1_s0);
++    }
++    if (*(volatile uint32_t *)(end - 16u) == 0x17E57002u)
++    {
++        SHARED.vout_measured = NAN;
++    }
++}
++#endif
++
+ static void init_SPI_ADC(void)
+ {    
+     
+--- a/CM7/application/source/regulator.c
++++ b/CM7/application/source/regulator.c
+@@ -331,6 +331,10 @@
+ {
+     Regulator_CheckCm4();
+ 
++#if (ILK_TEST == 1)
++    ADC_TestReading();
++#endif
++
+     // CM7 writes live_count in the ADC interrupt, for each complete reading.
+     const uint32_t count = ADC_STORE.ctrl.live_count;
+ 
+--- a/CM7/Core/Src/main.c
++++ b/CM7/Core/Src/main.c
+@@ -244,6 +244,13 @@
+     }
+ #endif
+ 
++#if (ILK_TEST == 1)
++    // interlock_review test build only (T9): block this loop on request.
++    while (*(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 24u) == 0x17E57003u)
++    {
++    }
++#endif
++
+     // Non-blocking housekeeping scheduler. The fast voltage loop runs in the ADC
+     // ISR; here we only do slow, non-time-critical work off the HAL tick.
+     static uint32_t last_housekeeping_tick = 0;
+--- a/Common/header/application_config.h
++++ b/Common/header/application_config.h
+@@ -173,6 +173,18 @@
+ // 1: the CLI command "FAULT:TEST MALLOC|ASSERT|HARDFAULT|HARDFAULT7|ERROR|CREATE"
+ // makes one failure on purpose. The rig scripts are in the spec folder.
+ #define FAULT_TEST                      0
++/* Test build only (ilk_test.patch), never in the firmware: CM7 makes simulated ADC
++ * readings at 1 kHz, so the loop can run on a board without the ANA board.
++ * Control words at the end of the SHARED area (write them with the J-Link):
++ *   end - 8   0x17E57001 = readings on, any other value = off
++ *   end - 12  raw counts of the V_PS channel (18 bits, two's complement)
++ *   end - 16  0x17E57002 = V_PS_MEAS is not a number
++ *   end - 20  raw counts of the DC link channel
++ *   end - 24  0x17E57003 = the CM7 main loop is blocked
++ * CAUTION: never run this build with a supply connected. */
++#define ILK_TEST                    1
++// 1: start as if the memory reset input is held (default parameters, nothing erased)
++#define ILK_TEST_DEFAULTS           0
+ #define DEFAULT_DEVICE_ID               (uint32_t)(0xFFFFFFFF - 0x000000AA)         // Some unique ID for the device as a default
+ 
+ /************************
+--- a/CM4/application/source/flash_store.c
++++ b/CM4/application/source/flash_store.c
+@@ -171,6 +171,9 @@
+  * counter, which runs before the scheduler. */
+ static bool factory_reset_held(void)
+ {
++#if (ILK_TEST_DEFAULTS == 1)
++    return true;
++#endif
+     const uint32_t cycles = (SystemCoreClock / 1000u) * FLASH_STORE_FACTORY_RESET_MS;
+ 
+     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+--- a/CM4/Core/Src/main.c
++++ b/CM4/Core/Src/main.c
+@@ -519,6 +519,9 @@
+    * CM4 has finished its own initialization and handed over a valid config. */
+   SHARED.pwm_clock_divider_power = PARS.byName.PWM_CLOCK_DIVIDER_POWER;
+   SHARED.pwm_period_counts       = PARS.byName.PWM_PERIOD_COUNTS;
++#if (ILK_TEST_DEFAULTS == 1)
++  SHARED.pwm_period_counts       = 1u;     // CM7 must refuse it (warning 13)
++#endif
+   SHARED.adc_freq_divider        = PARS.byName.ADC_FREQ_DIVIDER;
+   SHARED.regulation_divider      = PARS.byName.REGULATION_FREQ_DIVIDER;
+ 

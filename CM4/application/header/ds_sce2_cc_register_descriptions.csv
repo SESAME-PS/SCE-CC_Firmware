@@ -10,7 +10,7 @@ CONTROL_MODE,,RO,Active control interface (0=REMOTE 1=LOCAL).
 INTERLOCKS,,RO,Latched interlock bitmask (see interlock bit definitions). Nonzero means an interlock is active.
 FIRST_INTERLOCK,,RO,Bitmask of the interlock(s) that tripped first (root cause of the fault).
 SECOND_INTERLOCK,,RO,Bitmask of interlock(s) that tripped after the first (consequential faults).
-WARNINGS,,RO,Active warning bitmask (non-latching conditions that do not stop operation).
+WARNINGS,,RO,Latched warning bitmask (conditions that do not stop operation). Only the operator Reset clears it.
 PS_STATUS,,RO,Raw status bitmask reported by the filament power supply.
 ERROR,A,RO,Instantaneous regulation error (setpoint minus measured current).
 TRIGGER_COUNT,,RO,Number of trigger events received since start-up.

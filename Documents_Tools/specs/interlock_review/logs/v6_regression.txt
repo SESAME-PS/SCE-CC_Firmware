@@ -1,0 +1,180 @@
+=== RT2 set the time, B2 ping, B5 (01:11:50)
+t,MACHINE_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,RTC_STATUS
+0.00,20,458752,256,4,3
+ctl (5, 0, 0)
+Traceback (most recent call last):
+  File "<worktrees>/interlock-review-dc2c64/Documents_Tools/specs/interlock_review/../../scripts/dsreg.py", line 85, in <module>
+    main(sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^
+  File "<worktrees>/interlock-review-dc2c64/Documents_Tools/specs/interlock_review/../../scripts/dsreg.py", line 74, in main
+    print(arg, tx(2, int(a, 0), word(v)))
+                     ~~~^^^^^^
+ValueError: invalid literal for int() with base 0: 'RTC_SET_TIME'
+100 packets transmitted, 100 received, 0% packet loss, time 5066ms
+rtt min/avg/max/mdev = 0.317/0.475/0.670/0.075 ms
+=== worst-case stack run (no Save, no image) (01:11:55)
+01:11:55 record file <worktrees>/interlock-review-dc2c64/Documents_Tools/specs/interlock_review/logs/v6_stack.csv
+01:13:40 log dump 3: 131072 bytes
+01:13:42 log dump 4: 49152 bytes
+01:13:46 stored T3c: 21 tasks; below 25 %: none
+01:13:46 --- step T3h
+01:13:50 ADC:STORE: 726 characters
+01:14:11 SDRAM:TEST: SDRAM:TEST Refused: the ADC store did not freeze
+01:14:14 stored T3h: 21 tasks; below 25 %: none
+# v6_stack.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3h   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    154    154    154    154     154   230  40.1  T3a
+[A] TCP CLI        352    259    259    259    259    154    154    154     154   198  43.8  T3b
+[A] USB CLI        320    250    128    128    128    103    103    103     103   217  32.2  T3b
+[DS] Stream        320    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     73     71     71     71     71     71     71      71   153  31.7  T1
+[A] Log Dump       224    123    123    123    123    123     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161     161    31  83.9  S0
+[A] Flash store    192    118    118    118    118    118    118    118     118    74  61.5  S0
+[DS] TCP           192     69     69     69     69     69     69     69      69   123  35.9  S0
+[A] ANA Board      160    104    104    104    104    104    104    104     104    56  65.0  S0
+[A] FW Update      128     51     51     51     51     51     51     51      51    77  39.8  S0
+EMAC-task          128     66     66     66     66     66     66     66      66    62  51.6  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Supervisor     128     63     63     63     63     63     57     57      57    71  44.5  T3c
+Tmr Svc             96     47     47     47     47     47     47     47      47    49  49.0  S0
+IDLE                64     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED2            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED1            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] Machine          0     59     59     59     59     59     59     59      59   -59     ?  S0
+t,MACHINE_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,RTC_STATUS
+0.00,20,458752,256,4,3
+=== S6 ana (01:14:14)
+10
+=== S2 commands (01:14:17)
+13
+13
+=== P2 bad values (01:14:31)
+PASS  write RO FIRMWARE_VERSION          reply -5; 1036831949 -> 1036831949
+PASS  write RO INTERLOCKS                reply -5; 458752 -> 458752
+PASS  write RO ANA_I2C_STATUS            reply -5; 1 -> 1
+PASS  write RO ANA_GPIO_APPLIED          reply -5; 4294967295 -> 4294967295
+PASS  write RO FW_UPDATE_STATE           reply -5; 4 -> 4
+PASS  write RO FW_LAST_RESULT            reply -5; 4 -> 4
+PASS  reg 94 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)
+=== P4 list (01:14:31)
+
+PASS  8 sets in the list
+PASS  one active set
+PASS  USB console and TCP CLI give the same list
+0 checks failed
+=== C2 lines (01:14:34)
+01:14:38 after a session that ran task-stats and closed: empty first line gives 0 bytes: b''
+01:14:40 after a session that ended with quit: empty first line gives 0 bytes; session still open: True
+01:14:44 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:14:44 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command FAIL (reply b'')
+01:14:47 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:14:48 after the tests, ping/TCP CLI answers: True
+=== C4 state texts, machine in OFF (01:14:48)
+ctl (5, 0, 0)
+wp:16=0xFFF8FDFF (4, 16, 4294508031)
+sys:5 (0, 5, 0)
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   ANA board, ADC readings stopped, ADC setup
+      | Warnings:   0x00004100
+      |   bit  8  ANA board I2C
+      |   bit 14  Interlock disabled
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  5 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   ANA board, ADC readings stopped, ADC setup
+      | Warnings:   0x00004100
+      |   bit  8  ANA board I2C
+      |   bit 14  Interlock disabled
+      | This is Bank 0
+      | SDRAM timer register: 294
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  5 of 5 pages agree with the registers
+  PASS  0 of 5 pages have a lost or double line
+2 checks failed
+record: logs/state_text_20261225_011550.txt
+6
+ctl (5, 0, 0)
+wp:16=0xFFFFFDFF (4, 16, 4294966783)
+sys:5 (0, 5, 0)
+p:16 (3, 16, 4294966783) nan
+t,MACHINE_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,RTC_STATUS
+0.00,20,458752,256,4,3
+=== B6 tick (01:15:56)
+end:   CM7 uwTick=409799 ms, CM4 uwTick=410071 ms
+CM7 uwTick: +120504 ms in 120.52 s of host time: rate 0.9999
+CM4 uwTick: +120485 ms in 120.50 s of host time: rate 0.9999
+T1 ratio CM7/CM4 = 1.0002 -> PASS (1.000 +/- 0.001)
+REG1DONE
+=== repeat, dashboard poll off (01:18:06)
+ctl (5, 0, 0)
+w:103=1798150686 (2, 103, 1798150686)
+sys:22 (0, 22, 0)
+t,RTC_STATUS,RTC_TIME
+0.00,7,1798150687
+1798150687
+01:18:08 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+01:18:11 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:13 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:15 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:18 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+01:18:20 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:22 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:24 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:28 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+01:18:30 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:32 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+01:18:34 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+ctl (5, 0, 0)
+wp:16=0xFFF8FDFF (4, 16, 4294508031)
+sys:5 (0, 5, 0)
+  PASS  USB: the help does not say 'a hex number'
+  PASS  TCP: the help does not say 'a hex number'
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00004100 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00004100 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  command 4: the first interlock only
+  PASS  FIRST_INTERLOCK_TIME - host = -1.089 s (limit 1 s + 0.5 s)
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00008000 0x00004100 0x00008000 0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00008000 0x00004100 0x00008000 0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  the old limit is written back
+  PASS  the limit gives the second interlock (V_PS)
+  PASS  SECOND_INTERLOCK_TIME - host = -0.988 s (limit 1 s + 0.5 s)
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00008004 0x00004100 0x00008000 0x00000004
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00008004 0x00004100 0x00008000 0x00000004
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  the order and the times stay until the Reset
+  PASS  V_PS_INTERLOCK_VAL after the test: 0x40C00000 = 6.000 V
+  PASS  command 5 clears the interlocks, their order and times
+  PASS  the machine is in OFF
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00004100 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00004100 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+ctl (5, 0, 0)
+wp:16=0xFFFFFDFF (4, 16, 4294966783)
+sys:5 (0, 5, 0)
+p:16 (3, 16, 4294966783) nan

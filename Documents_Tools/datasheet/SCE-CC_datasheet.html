@@ -182,7 +182,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <ol class="steps">
         <li><div><b>Take control.</b> Datastream type 5, or the console command <code>CONTROL</code>. Only the interface in control can write and send commands.</div></li>
         <li><div><b>Set the setpoint.</b> Write the output voltage to register <code>V_PS_SETPOINT</code> (87, float).</div></li>
-        <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set or an ADC calibration runs.</div></li>
+        <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set, the ANA board has a fault or an ADC calibration runs. ON also needs ADC readings.</div></li>
         <li><div><b>Go to ON.</b> System command 3. <code>MACHINE_STATE</code> reads 4, and <code>REGULATOR_STATE</code> reads 3 when the M7 regulates.</div></li>
       </ol>
       <p style="margin:14px 0 0;color:var(--dim)">To stop: command 2 (back to STANDBY, loop off) or command 1 (OFF).</p>
@@ -282,7 +282,7 @@ python3 dsreg.py ctl sys:1</pre>
       <thead><tr><th>No.</th><th>Command</th><th>Effect</th><th>Permitted</th><th>Result in</th></tr></thead>
       <tbody>
         <tr><td class="n">1</td><td>Off</td><td>STANDBY or ON → OFF. The loop stops.</td><td>STANDBY, ON</td><td><code>MACHINE_STATE</code></td></tr>
-        <tr><td class="n">2</td><td>Standby</td><td>OFF → STANDBY, or ON → STANDBY</td><td>OFF (no interlock, no calibration), ON</td><td><code>MACHINE_STATE</code></td></tr>
+        <tr><td class="n">2</td><td>Standby</td><td>OFF → STANDBY, or ON → STANDBY</td><td>OFF (no interlock, no ANA board fault, no calibration), ON</td><td><code>MACHINE_STATE</code></td></tr>
         <tr><td class="n">3</td><td>On</td><td>STANDBY → ON. The voltage loop starts.</td><td>STANDBY</td><td><code>MACHINE_STATE</code>, <code>REGULATOR_STATE</code></td></tr>
         <tr><td class="n">4</td><td>Soft interlock</td><td>Sets the software interlock → INTERLOCK</td><td>any</td><td><code>INTERLOCKS</code></td></tr>
         <tr><td class="n">5</td><td>Reset</td><td>Clears INTERLOCKS and WARNINGS. INTERLOCK → OFF if the cause is gone.</td><td>any</td><td><code>MACHINE_STATE</code></td></tr>
@@ -438,7 +438,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
 </section>
 
 <section id="parameters">
-  <h2>Parameters: 8 sets that survive a power loss<small>125 words, read and written with datastream types 3 and 4 or <code>PAR:R</code> / <code>PAR:W</code>. A change is in force in less than 0.5 s. It stays after a restart only after a Save.</small></h2>
+  <h2>Parameters: 8 sets that survive a power loss<small>132 words, read and written with datastream types 3 and 4 or <code>PAR:R</code> / <code>PAR:W</code>. A change is in force in less than 0.5 s. It stays after a restart only after a Save.</small></h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Save a tune into a set</h3>
@@ -473,6 +473,8 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">67–76</td><td>Filter and timing</td><td><code>FILTER_COEFFS</code>, <code>PWM_PERIOD_COUNTS</code>, dividers</td></tr>
         <tr><td class="n">77–123</td><td>AD7606C chip</td><td><code>AD7606_RANGE[8]</code>, OSR, trims, diagnostics</td></tr>
         <tr><td class="n">124</td><td>Calibration</td><td><code>ADC_CAL_REFERENCE</code></td></tr>
+        <tr><td class="n">125–128</td><td>Limits</td><td><code>DC_LINK_LOW_WARNING_VAL</code>, <code>DC_LINK_LOW_INTERLOCK_VAL</code>, <code>DC_LINK_HIGH_WARNING_VAL</code>, <code>DC_LINK_HIGH_INTERLOCK_VAL</code></td></tr>
+        <tr><td class="n">129–131</td><td>Limits</td><td><code>ANA_TEMP_WARNING_VAL</code>, <code>ANA_TEMP_INTERLOCK_VAL</code>, <code>ANA_FAULT_TIME</code></td></tr>
       </tbody></table>
       <p style="font-size:14px;color:var(--dim);margin:10px 0 0">The PWM and ADC timing parameters (72–75) and the network parameters are applied at boot.</p>
     </div>
@@ -636,10 +638,16 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Interlocks (<code>INTERLOCKS</code>, 8)</h3>
-      <p style="margin:0 0 8px">Power supply current and voltage, gun current and sparks, load resistance high and low, standby and trigger emission, power stage timeout, mains, and the software interlock (command 4). Enable each one with <code>INTERLOCKS_MASK</code> (parameter 16).</p>
-      <p style="margin:0;font-size:14px;color:var(--dim)">The external interlock and power stage fault inputs are checked when the CC board pins are assigned (not in this release). <code>V_PS_MEAS</code> is not updated while the loop is off (open item M7).</p>
+      <p style="margin:0 0 8px">Power supply current (bit 1) and voltage (bit 2), the software interlock (command 4, bit 15), the ANA board (bit 16) and the ADC (bits 17 to 19). Enable each one with <code>INTERLOCKS_MASK</code> (parameter 16).</p>
+      <p style="margin:0 0 8px"><b>ANA board (bit 16):</b> the board does not answer on I2C for the time <code>ANA_FAULT_TIME</code> (parameter 131, default 3 s), or it lost its power. STANDBY and ON are refused at once while the fault is there. <code>ANA_I2C_STATUS</code> gives the cause. For a test without the ANA board, disable the bits 16 to 18 in the mask.</p>
+      <p style="margin:0 0 8px"><b>ADC (bits 17 to 19):</b> 17 the ADC readings stopped: CM7 turns its outputs off by itself; 18 the ADC setup failed or its settings are not valid (<code>ADC_CONFIG_STATUS</code>); 19 a measurement is not a number. ON is always refused without ADC readings.</p>
+      <p style="margin:0 0 8px"><b>DC link (bits 20 and 21) and ANA board temperature (bit 22):</b> each limit has a warning value and an interlock value, parameters 125 to 130. A value of 0 is off. The low DC link limit works only in ON, and ON is refused below it. The defaults are 5.5 V and 5 V low, 6.5 V and 7 V high, 60 °C and 70 °C.</p>
+      <p style="margin:0 0 8px"><b>Cores (bits 23 and 24):</b> each core checks the other one. If CM4 stops for 0.1 s, CM7 turns the outputs off. If CM7 stops, or does not obey a stop, CM4 turns the outputs off directly.</p>
+      <p style="margin:0 0 8px"><b>Default parameters (bit 25):</b> the board found no usable parameter set at the start. Check the limits and the gains, then send Reset one time to accept them, or load a set.</p>
+      <p style="margin:0 0 8px"><b>Current limit:</b> select the ADC channel of the current sensor in <code>I_PS_ADC_CH</code> (0 to 7). The default is 0, which is the DC link channel: the firmware does not check that a current sensor is on the selected channel. 10 V at the input is <code>I_PS_MAX</code>.</p>
+      <p style="margin:0;font-size:14px;color:var(--dim)">The external interlock and power stage fault inputs are checked when the CC board pins are assigned (not in this release). <code>V_PS_MEAS</code> and <code>V_DC_LINK</code> are live in all states.</p>
       <h3>Warnings (<code>WARNINGS</code>, 11)</h3>
-      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), DAC timeout, trigger problems.</p>
+      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), only the ANA board temperature sensor (bit 12), a refused PWM or ADC timing parameter (bit 13), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), an interlock that is disabled (bit 14), DC link low or high (bits 15 and 16), ANA board temperature high (bit 17).</p>
       <h3>Read them by name</h3>
       <p style="margin:0 0 8px">Type <code>STATE:GENERAL:S</code> on the USB console or on TCP port 2008. The USB info page shows the same lines. Example:</p>
       <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Interlocks: 0x00008004
@@ -647,10 +655,10 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
   bit 15  Soft interlock
 First:      Soft interlock, 2026-12-24T14:13:04Z
 Second:     V_PS over-voltage, 2026-12-24T14:13:17Z
-Disabled:   Resistance
+Disabled:   none
 Warnings:   0x00000100
   bit  8  ANA board I2C</pre>
-      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">"Disabled" gives the interlocks that <code>INTERLOCKS_MASK</code> disables: the firmware does not record them. A time that was not valid shows as "time not known".</p>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">"Disabled" gives the interlocks that <code>INTERLOCKS_MASK</code> disables: the firmware does not record them. Warning bit 14 shows that at least one is disabled. A time that was not valid shows as "time not known".</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">After a software failure</h3>

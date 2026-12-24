@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build; Flash store on the parameter_set_names build)"
-DATE = "2026-12-24"
+BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build; Flash store on the parameter_set_names build; free heap at boot and Supervisor on the interlock_review build)"
+DATE = "2026-12-25"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -39,7 +39,7 @@ LISTEN_SOCKETS = 7       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (148752, "c")       # udp_streaming measured 148976 (52 s after boot, USB console, 2026-12-22) minus the RTC mutex (QUEUE + HDR = 92 B, 96 B with the heap_4 alignment of 8) minus the SD logger stack +32 words (128 B, rtc_timestamps F4)
+FREE_AT_BOOT = (148640, "m")       # interlock_review: sys-stats 9 s after the boot, USB console, 2026-12-25 (calculated before: 148752)
 MIN_FREE_UNDER_LOAD = (119112, "c")  # udp_streaming measured 119336 (N5 with a 16-channel stream subscriber, USB console) minus the RTC mutex and the SD logger stack +128 B
 
 # ---- Tasks ------------------------------------------------------------------
@@ -61,9 +61,9 @@ TASKS = [
     ("[A] USB Info",      "app",   384, 361, 131, "m"),   # interlock_print: the info page with names; stackrun.py and N5, 2026-12-24
     ("[A] Log Dump",      "app",   224, 123,  73, "m"),
     ("[A] ADC Cal",       "app",   192, 161,  49, "m"),
-    ("[A] ANA Board",     "app",   160,  82,  55, "m"),
+    ("[A] ANA Board",     "app",   160,  82,  55, "m"),   # interlock_review: 104 at boot, 95 after N5 without the ANA board; the older lower values stay
     ("[A] Machine",       "app",    96,  65,  59, "m"),
-    ("[A] Supervisor",    "app",   128,  63,  57, "m"),
+    ("[A] Supervisor",    "app",   128,  63,  49, "m"),   # interlock_review: limits and heartbeat; stackrun.py and N5, 2026-12-25
     ("[A] LED1",          "app",    64,  41,  41, "m"),
     ("[A] LED2",          "app",    64,  41,  41, "m"),
     ("Tmr Svc",           "rtos",   96,  40,  35, "m"),   # rtc_timestamps: the 100 Hz RTC update with the ADC anchor (integers only, F2); boot 78 s and N5, TCP console, 2026-12-24

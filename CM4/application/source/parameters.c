@@ -395,13 +395,23 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.KD                         = 0;
     parList->byName.FEEDFORWARD_GAIN           = 1.0f;
 
-    parList->byName.I_PS_INTERLOCK_VAL                = 8.5f;
+    parList->byName.I_PS_INTERLOCK_VAL                = 7.5f;    // below I_PS_MAX: the +/-10 V range ends at I_PS_MAX
     parList->byName.V_PS_INTERLOCK_VAL                = 6.0f;
+    // Reserved: the resistance interlock was removed (spec interlock_review). The
+    // parameters stay, so that the stored sets keep their layout.
     parList->byName.RESISTANCE_HIGH_INTERLOCK_VAL  = 5;
     parList->byName.RESISTANCE_LOW_INTERLOCK_VAL   = 0.1f;
     parList->byName.INTERLOCKS_MASK                    = 0xFFFFFFFF;
-    
-    unset_bit(parList->byName.INTERLOCKS_MASK, RESISTANCE_INTERLOCK_BIT);
+
+    // Normal DC link: about 6 V. 0 = the limit is off.
+    parList->byName.DC_LINK_LOW_WARNING_VAL            = 5.5f;
+    parList->byName.DC_LINK_LOW_INTERLOCK_VAL          = 5.0f;
+    parList->byName.DC_LINK_HIGH_WARNING_VAL           = 6.5f;
+    parList->byName.DC_LINK_HIGH_INTERLOCK_VAL         = 7.0f;
+    // Start values: the board measured about 43 degC in use.
+    parList->byName.ANA_TEMP_WARNING_VAL               = 60.0f;
+    parList->byName.ANA_TEMP_INTERLOCK_VAL             = 70.0f;
+    parList->byName.ANA_FAULT_TIME                     = 3.0f;
     
     parList->byName.I_PS_ADC_CH                       = 0;
     parList->byName.V_PS_ADC_CH                       = 1;

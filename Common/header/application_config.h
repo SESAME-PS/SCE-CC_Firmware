@@ -420,8 +420,9 @@
     #define REGULATOR_STATUS_BIT_SHIFT  12
 
 /**************** sd card logger ***********************/
-// Task Priority
-#define SDCARD_LOGGER_STACK_PRIORITY      configMAX_PRIORITIES - 1
+// Task Priority: below the Supervisor, so that a slow card cannot delay the
+// interlocks (spec interlock_review, IR12)
+#define SDCARD_LOGGER_STACK_PRIORITY      (tskIDLE_PRIORITY + 1)
 // Task stack size in words: 424 used at the worst case, rule TS1 (spec task_stack_sizing).
 // The time prefix of the debug log adds 16 words: 440 used (spec rtc_timestamps, F4).
 #define SDCARD_LOGGER_STACK_SIZE          ( 608 )

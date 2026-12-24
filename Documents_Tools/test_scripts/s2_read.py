@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""s2_read.py [SECONDS] [RATE] : read the S2 regulation registers over datastream TCP and print one CSV line for each sample.
+"""s2_read.py [SECONDS] [RATE] [NAME,NAME,...] : read the S2 regulation registers (or the named registers) over datastream TCP and print one CSV line for each sample.
 Register numbers come from ds_sce2_cc_registers.h by name. Shared test for REGRESSION A5
 (moved from specs/Done/adc_sdram_storage on 2026-12-23)."""
 import re, socket, struct, sys, time, os, subprocess
@@ -16,7 +16,8 @@ for m in re.finditer(r'^\s*(float|uint32_t|int32_t)\s+(\w+)(\[(\d+)\])?;', body,
 NAMES = ['MACHINE_STATE', 'REGULATOR_STATE', 'INTERLOCKS', 'V_PS_MEAS', 'I_PS_MEAS', 'V_DC_LINK', 'ERROR',
          'PWM_DUTY', 'ACTIVE_SETPOINT', 'MODULATOR_UNDERRUNS'] + [f'ADC{k}' for k in range(8)]
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 0; rate = float(sys.argv[2]) if len(sys.argv) > 2 else 5
-s = socket.create_connection(('10.1.22.208', 2009), 3)
+if len(sys.argv) > 3: NAMES = sys.argv[3].split(',')
+s = socket.create_connection((os.environ.get('DS_BOARD_IP', '10.1.22.208'), 2009), 3)
 def recv_n(s, n):
     """Read exactly n bytes: one recv() can return less (TCP)."""
     b = b''

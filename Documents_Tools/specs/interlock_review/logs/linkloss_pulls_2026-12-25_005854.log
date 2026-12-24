@@ -1,0 +1,11 @@
+# linkloss.py --elf <worktrees>/parameter-set-names-a9c335/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf pulls --times 3 --reps 1  2026-12-25T00:58:54+0300
+# ELF <worktrees>/parameter-set-names-a9c335/CM4/Release_Combined/SCE-CC_Firmware_CM4.elf
+# start: link down 1, link up 1, carrier 1, uptime 8.3 s
+# PHY BMCR 0x3100
+  n  out[s]  seen[s]  events  late  back: board up  UDP    TCP   (seen from the loss, back from the link return)
+  1    1.85     0.99       1     0            0.15   0.21   1.87  ok
+      carrier down +0.00, board link down +0.99, carrier up +1.85, board link up +2.00
+UDP replies after the link return: mean 0.21 s, max 0.21 s
+LED1 periods [1000, 500] ms
+seen during the loss: 1 of 1; exactly one event: 1 of 1
+RESULT PASS

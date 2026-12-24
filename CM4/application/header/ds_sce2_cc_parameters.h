@@ -93,6 +93,17 @@ typedef struct PACKED
      * accuracy. */
     float           ADC_CAL_REFERENCE;          /* V */
 
+    /* Limits of the spec interlock_review (IR7). New parameters go only at the
+     * end, so that older stored sets load with the defaults of these. A limit
+     * of 0 is off. The low DC link limits work only in ON. */
+    float           DC_LINK_LOW_WARNING_VAL;    /* V */
+    float           DC_LINK_LOW_INTERLOCK_VAL;  /* V */
+    float           DC_LINK_HIGH_WARNING_VAL;   /* V */
+    float           DC_LINK_HIGH_INTERLOCK_VAL; /* V */
+    float           ANA_TEMP_WARNING_VAL;       /* °C */
+    float           ANA_TEMP_INTERLOCK_VAL;     /* °C */
+    float           ANA_FAULT_TIME;             /* s, 0.5-60: an ANA board I2C fault this long is an interlock */
+
 }ds_parameter_names_t;
 
 #endif /* DS_PARAMETER_NAMES_H_ */

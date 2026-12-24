@@ -193,6 +193,12 @@ void PWM_DisableOutputs(void)
   HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
 }
 
+void PWM_DisableOutputsFromIsr(void)
+{
+  // Not the HAL call: it does nothing if the interrupted code holds the lock.
+  hhrtim.Instance->sCommonRegs.ODISR = HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2;
+}
+
 void PWM_StopConvst(void)
 {
   HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TB2);

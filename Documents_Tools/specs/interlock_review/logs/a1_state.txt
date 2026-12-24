@@ -1,0 +1,43 @@
+2026-12-24T15:50:59Z
+t,FIRMWARE_VERSION,MACHINE_STATE,SUPERVISOR_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,V_PS_MEAS,I_PS_MEAS,V_DC_LINK,ADC_CONFIG_STATUS,ADC_ID,ADC_CONFIG_COUNT,ANA_I2C_STATUS,ANA_I2C_ERRORS,ANA_I2C_RECOVERIES,ANA_TEMPERATURE,PARAMS_STORE_STATUS,CRASH_COUNT,FW_ACTIVE_BANK
+0.01,0.1,0,1,0,0,256,0,0,0,3,0,1,1,11641,0,nan,4,4,2
+ADC:STORE
+state RUNNING  live_count 0  live_pos 0
+blocks written 0  dropped 0  mdma errors 0  write_slot 0
+ring: 0 headers checked, 0 bad, 0 gaps
+block copy: last 0 us, max 0 us
+
+ADC:STORE
+state RUNNING  live_count 0  live_pos 0
+blocks written 0  dropped 0  mdma errors 0  write_slot 0
+ring: 0 headers checked, 0 bad, 0 gaps
+block copy: last 0 us, max 0 us
+STATE:GENERAL:S
+Machine:    OFF 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   Resistance
+Warnings:   0x00000100
+  bit  8  ANA board I2C
+
+--- Number of tasks: 			21
+--- Free Heap: 				136384
+--- Minimum Free Heap: 			122152
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 4493029, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 8234384, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		644 of 1536
+--- Time since startup [s]: 		6129.5698
+
+p:12 (3, 12, 1091043328) 8.5
+p:13 (3, 13, 1086324736) 6.0
+p:16 (3, 16, 4294966783) nan

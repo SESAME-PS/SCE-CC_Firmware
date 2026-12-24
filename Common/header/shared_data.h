@@ -276,8 +276,32 @@ typedef struct
      * and CM7 does not use the RTC: it copies this word. */
     volatile uint32_t rtc_unix_s;
 
+    /* ADC readings lost while the voltage loop ran (spec interlock_review, IR4).
+     * CM7 sets 1 when it turned its outputs off by itself, or when it refused a
+     * start with no readings. CM7 clears it only while regulator_enable is 0. */
+    volatile uint32_t adc_readings_lost;
+
+    /* CM7 -> CM4, once at boot: the PWM and ADC timing values that CM7 refused
+     * and replaced by their defaults (TIMEBASE_REJECT_* in timebase.h). 0 = all
+     * accepted. */
+    volatile uint32_t timebase_rejected;
+
+    /* Heartbeat of each core (spec interlock_review, IR8). A core adds 1 at
+     * 100 Hz: CM4 in the Supervisor poll, CM7 in its main loop. The other core
+     * only looks if the value changes. A value that stays means "stopped". */
+    volatile uint32_t cm4_heartbeat;    // writer: CM4
+    volatile uint32_t cm7_heartbeat;    // writer: CM7
+
+    /* CM7 sets 1 when it turned its outputs off, or refused a start, because
+     * cm4_heartbeat stopped. CM7 clears it only while regulator_enable is 0. */
+    volatile uint32_t cm4_lost;
+
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;
+
+/* A heartbeat with no change for this time means that the core stopped: 10
+ * periods of 10 ms. */
+#define SHARED_HEARTBEAT_TIMEOUT_MS     100u
 
 /* Compile-time guard: catches a stray non-32-bit / misaligned field that would
  * break the single-copy-atomicity assumption above. */

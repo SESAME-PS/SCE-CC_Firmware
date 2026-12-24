@@ -1,0 +1,23 @@
+save: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+before: {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 193, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 1798099690}
+before: set 1 load status 0, {'PARAMS_SET': 0, 'PARAMS_SET_ACTIVE': 0, 'PARAMS_SETS_VALID': 193, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 0}
+before: set 7 load status 0, {'PARAMS_SET': 6, 'PARAMS_SET_ACTIVE': 6, 'PARAMS_SETS_VALID': 193, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 0}
+before: set 8 load status 0, {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 193, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 1798099690}
+before, after the loads: {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 193, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 1798099690}
+PASS set 8 loaded = the values at the start
+PARAMS_SET reads back 1, set 2 is empty: Save
+Save status 0: {'PARAMS_SET': 1, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 195, 'PARAMS_STORE_STATUS': 2, 'PARAMS_SAVE_TIME': 1798099690}
+PASS only set 2 is new (valid 195)
+PASS the Save gives no interlock or warning: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+after a restart: {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 195, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 1798099690}
+FAIL P1: 132 values of set 2 equal after the restart
+after: set 1 load status 0, {'PARAMS_SET': 0, 'PARAMS_SET_ACTIVE': 0, 'PARAMS_SETS_VALID': 195, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 0}
+after: set 7 load status 0, {'PARAMS_SET': 6, 'PARAMS_SET_ACTIVE': 6, 'PARAMS_SETS_VALID': 195, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 0}
+after: set 8 load status 0, {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 195, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 1798099690}
+PASS set 1: 132 values equal before and after
+PASS set 7: 132 values equal before and after
+PASS set 8: 132 values equal before and after
+end: {'PARAMS_SET': 7, 'PARAMS_SET_ACTIVE': 7, 'PARAMS_SETS_VALID': 195, 'PARAMS_STORE_STATUS': 4, 'PARAMS_SAVE_TIME': 1798099690}
+PASS set 8 active after a restart, values equal
+PASS no other interlock or warning: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+1 checks failed

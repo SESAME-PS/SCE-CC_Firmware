@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mb_test.py TEST : machine_task tests of section 6 that need no operator action
-(datastream TCP 2009, board 10.1.22.208). Register and parameter numbers come
+(datastream TCP 2009, board DS_BOARD_IP, default 10.1.22.208). Register and parameter numbers come
 from the headers.
 
 TEST:
@@ -15,11 +15,22 @@ TEST:
         then Reset.
   mb6   ON (the loop runs): ADC configure (18) and Load Parameters (8) are
         refused; ADC_RANGE_APPLIED and ADC_CONFIG_COUNT do not change.
+  lim   Machine in OFF, loop off: V_PS_INTERLOCK_VAL, then I_PS_INTERLOCK_VAL
+        (live, not saved) 1 below the measured value. Each must set its bit
+        (2, 1) and give INTERLOCK. Each limit is written back and read back,
+        then Reset. The output stays off.
+  ana   A board without the ANA board: the "ANA board" interlock (bit 16) is
+        set, commands 2 and 3 are refused, and a Reset gives the interlock
+        again. Then with bits 16-18 of INTERLOCKS_MASK off (live, not saved):
+        a Reset gives OFF, and STANDBY is accepted. ON is refused if the
+        firmware has the check of the ADC readings (bit 17 was set). The
+        output stays off. The mask is written back and read back.
+Records: logs/mb_test_<TEST>_<date>.txt in the current folder.
 Exit 1 when a check fails."""
 import os, re, socket, struct, sys, time
 
-HOST = '10.1.22.208'
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')
+HOST = os.environ.get('DS_BOARD_IP', '10.1.22.208')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 HDR = os.path.join(ROOT, 'CM4', 'application', 'header')
 
 
@@ -34,10 +45,25 @@ def layout(name):
 
 REG = layout('ds_sce2_cc_registers.h')
 PAR = layout('ds_sce2_cc_parameters.h')
-FLOAT_REGS = {'V_PS_MEAS'}
+FLOAT_REGS = {'V_PS_MEAS', 'I_PS_MEAS'}
 STATES = {0: 'OFF', 3: 'STANDBY', 4: 'ON', 20: 'INTERLOCK'}
 FW_STATE_STAGED, FW_STATE_INSTALL_READY = 1, 3
 FW_ERROR_NOT_STAGED, FW_ERROR_STATE = 16, 19
+
+class Tee:
+    """Print to the terminal and into logs/ of the current folder."""
+    def __init__(self, path):
+        os.makedirs('logs', exist_ok=True)
+        self.f, self.out = open(path, 'w'), sys.stdout
+
+    def write(self, text):
+        self.out.write(text)
+        self.f.write(text)
+
+    def flush(self):
+        self.out.flush()
+        self.f.flush()
+
 
 s = socket.create_connection((HOST, 2009), 3)
 
@@ -103,9 +129,13 @@ def line():
 
 
 test = sys.argv[1] if len(sys.argv) > 1 else ''
+sys.stdout = Tee('logs/mb_test_%s_%s.txt' % (test, time.strftime('%Y%m%d_%H%M%S')))
 print(test + ': ' + line())
 
-if test == 'mb3':
+if __name__ != '__main__':
+    pass        # imported for the helper functions only
+
+elif test == 'mb3':
     for st, name in ((3, 'STANDBY'), (4, 'ON')):
         check('in %s' % name, go(st))
         for c in (20, 21):
@@ -156,6 +186,60 @@ elif test == 'mb4':
     check('Reset -> OFF, INTERLOCKS 0', state() == 0 and reg('INTERLOCKS') == 0)
     print('end: ' + line())
 
+elif test == 'lim':
+    if state() != 0:
+        sys.exit('The machine is not in OFF: nothing done')
+    for meas, par, bit in (('V_PS_MEAS', 'V_PS_INTERLOCK_VAL', 2), ('I_PS_MEAS', 'I_PS_INTERLOCK_VAL', 1)):
+        old = par_f(par)
+        v = reg(meas)
+        tx(5, 0)
+        try:
+            r = set_par_f(par, v - 1.0)
+            time.sleep(0.3)
+            il, first, st, loop = reg('INTERLOCKS'), reg('FIRST_INTERLOCK'), state(), reg('REGULATOR_STATE')
+        finally:
+            # Always write the limit back, also after an error.
+            tx(5, 0)
+            set_par_f(par, old)
+        check('%s %.3f, %s %.3f -> %.3f (status %d): INTERLOCKS 0x%X, FIRST 0x%X, machine %s, loop %d'
+              % (meas, v, par, old, v - 1.0, r, il, first, STATES.get(st, st), loop),
+              il == 1 << bit and first == 1 << bit and st == 20 and loop == 0)
+        check('%s written back: %.3f' % (par, par_f(par)), par_f(par) == old)
+        cmd(5)
+        time.sleep(0.3)
+        check('Reset -> OFF, INTERLOCKS 0', state() == 0 and reg('INTERLOCKS') == 0)
+    print('end: ' + line())
+
+elif test == 'ana':
+    ANA, NO_ANA = 1 << 16, 7 << 16      # NO_ANA: also ADC readings stopped, ADC setup
+    mask = tx(3, PAR['INTERLOCKS_MASK'])[2]
+    check('ANA_I2C_STATUS %d: the board does not answer (1) or the bus is stuck (3)'
+          % reg('ANA_I2C_STATUS'), reg('ANA_I2C_STATUS') in (1, 3))
+    check('INTERLOCK with bit 16: INTERLOCKS 0x%X, FIRST 0x%X' % (reg('INTERLOCKS'), reg('FIRST_INTERLOCK')),
+          state() == 20 and reg('INTERLOCKS') & ANA != 0)
+    check('command 2 refused', cmd(2) < 0 and state() == 20)
+    check('command 3 refused', cmd(3) < 0 and state() == 20)
+    cmd(5)
+    check('after the Reset the interlock is set again: ' + line(),
+          state() == 20 and reg('INTERLOCKS') & ANA != 0 and reg('FIRST_INTERLOCK') != 0)
+    has_adc_check = reg('INTERLOCKS') & (1 << 17) != 0
+    try:
+        tx(4, PAR['INTERLOCKS_MASK'], mask & ~NO_ANA)
+        cmd(5)
+        check('interlock disabled in the mask, Reset -> OFF: ' + line(), state() == 0 and reg('INTERLOCKS') == 0)
+        check('interlock disabled: STANDBY accepted', cmd(2) == 0 and state() == 3 and reg('REGULATOR_STATE') == 0)
+        if has_adc_check:
+            check('no ADC readings: ON refused', cmd(3) < 0 and state() == 3 and reg('REGULATOR_STATE') == 0)
+        cmd(1)
+    finally:
+        # Always write the mask back, also after an error.
+        tx(5, 0)
+        tx(4, PAR['INTERLOCKS_MASK'], mask)
+    time.sleep(0.3)
+    now = tx(3, PAR['INTERLOCKS_MASK'])[2]
+    check('mask written back: 0x%08X' % now, now == mask)
+    check('the interlock is active again: ' + line(), state() == 20 and reg('INTERLOCKS') & ANA != 0)
+
 elif test == 'mb6':
     before = [reg('ADC_RANGE_APPLIED', i) for i in range(8)]
     count = reg('ADC_CONFIG_COUNT')
@@ -178,4 +262,5 @@ else:
     print(__doc__)
     sys.exit(2)
 
-sys.exit(1 if fails else 0)
+if __name__ == '__main__':
+    sys.exit(1 if fails else 0)

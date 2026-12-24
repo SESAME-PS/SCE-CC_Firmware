@@ -368,6 +368,7 @@ void HRTIM_ApplyBootConfig(void)
   SHARED.pwm_frequency        = m_timebase.pwm_frequency;
   SHARED.adc_frequency        = m_timebase.adc_frequency;
   SHARED.regulation_frequency = m_timebase.regulation_frequency;
+  SHARED.timebase_rejected    = m_timebase.rejected;   // CM4 shows a warning
 
   // ---- Timer A compare preload -------------------------------------------
   // Make PWM1_SetDutyCycle()'s compare writes latch at the period boundary

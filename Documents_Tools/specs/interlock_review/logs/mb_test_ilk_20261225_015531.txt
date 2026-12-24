@@ -1,0 +1,30 @@
+ilk: machine INTERLOCK, regulator 0, INTERLOCKS 0x870000, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS DC link 6 V in ON: no DC link warning
+PASS DC link 6.7 V: warning 16, still ON: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x14100, CRASH_COUNT 4
+PASS DC link 7.2 V, OENR 0x8: INTERLOCK, INTERLOCKS 0x200000, FIRST 0x200000, loop 0, V_PS 1.000
+PASS DC link high is gone: Reset -> machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS DC link 5.3 V: warning 15, still ON: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0xC100, CRASH_COUNT 4
+PASS DC link 4.8 V in ON, OENR 0x8: INTERLOCK, INTERLOCKS 0x100000, FIRST 0x100000, loop 0, V_PS 1.000
+PASS DC link 4.8 V in OFF: no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS DC link 4.8 V: STANDBY accepted
+PASS DC link 4.8 V: ON refused
+PASS 65 degC: warning 17, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x24100, CRASH_COUNT 4
+PASS 75 degC: interlock 22: machine INTERLOCK, regulator 0, INTERLOCKS 0x400000, WARNINGS 0x24100, CRASH_COUNT 4
+PASS temperature is gone: Reset -> machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS T9 CM4 halted 0.3 s in ON, OENR 0x8: INTERLOCK, INTERLOCKS 0x1000000, FIRST 0x1000000, loop 0, V_PS 1.000
+PASS CM4 runs again: Reset -> machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS T9 CM7 main loop blocked in ON, OENR 0x8: machine INTERLOCK, regulator 3, INTERLOCKS 0x800000, WARNINGS 0x4100, CRASH_COUNT 4
+PASS CM7 runs again: outputs stay off, OENR 0x8, loop 0
+PASS CM7 main loop runs again: Reset -> machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS T9 CM7 halted 0.3 s in ON, OENR 0x8: machine INTERLOCK, regulator 0, INTERLOCKS 0x820000, WARNINGS 0x4100, CRASH_COUNT 4
+PASS CM7 runs again, interlock 23 disabled: Reset -> machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS T9 interlock 23 disabled: OENR blocked 0x8, after 0x8: machine ON, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS mask written back: 0xFFFFFDFF
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x4100, CRASH_COUNT 4
+0 checks failed

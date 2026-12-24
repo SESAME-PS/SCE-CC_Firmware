@@ -1,0 +1,12 @@
+prof: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS in ON
+PASS 66 words read
+CYCCNT 0x9C31CF04 -> 0x9C31CF04
+site               count     mean
+PASS sample_publish     10005    172.0
+PASS adc_filter         10005    126.2
+PASS regulator           2501    138.2
+PASS dma1_s0            10005    684.8
+PASS still in ON: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS mask written back: 0xFFFFFDFF
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4

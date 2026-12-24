@@ -1,0 +1,53 @@
+STATE:GENERAL:S
+Machine:    INTERLOCK 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: INTERLOCK 
+Interlocks: 0x00070000
+  bit 16  ANA board
+  bit 17  ADC readings stopped
+  bit 18  ADC setup
+First:      ANA board, 2026-12-24T18:12:23Z
+Second:     ADC readings stopped, 2026-12-24T18:12:23Z
+Disabled:   Resistance
+Warnings:   0x00000100
+  bit  8  ANA board I2C
+ADC:STORE
+state RUNNING  live_count 0  live_pos 0
+blocks written 0  dropped 0  mdma errors 0  write_slot 0
+ring: 0 headers checked, 0 bad, 0 gaps
+block copy: last 0 us, max 0 us
+
+== limits in OFF with the interlocks 16-18 disabled (live)
+ctl (5, 0, 0)
+wp:16=0xFFF8FDFF (4, 16, 4294508031)
+sys:5 (0, 5, 0)
+lim: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+PASS V_PS_MEAS 0.000, V_PS_INTERLOCK_VAL 6.000 -> -1.000 (status 4): INTERLOCKS 0x4, FIRST 0x4, machine INTERLOCK, loop 0
+PASS V_PS_INTERLOCK_VAL written back: 6.000
+PASS Reset -> OFF, INTERLOCKS 0
+PASS I_PS_MEAS 0.000, I_PS_INTERLOCK_VAL 8.500 -> -1.000 (status 4): INTERLOCKS 0x0, FIRST 0x0, machine OFF, loop 0
+PASS I_PS_INTERLOCK_VAL written back: 8.500
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+exit 0
+== current channel 2 selected (live), limit -1: interlock 1 must trip
+ctl (5, 0, 0)
+wp:17=2 (4, 17, 2)
+wp:12=-1.0 (4, 12, 3212836864)
+t,MACHINE_STATE,INTERLOCKS,FIRST_INTERLOCK,WARNINGS,I_PS_MEAS,V_PS_MEAS
+0.00,20,2,2,256,0,0
+ctl (5, 0, 0)
+wp:17=0 (4, 17, 0)
+wp:12=8.5 (4, 12, 1091043328)
+sys:5 (0, 5, 0)
+== channel 0, limit back, Reset
+t,MACHINE_STATE,INTERLOCKS,FIRST_INTERLOCK,WARNINGS,I_PS_MEAS,V_PS_MEAS
+0.00,0,0,0,256,0,0
+ctl (5, 0, 0)
+wp:16=0xFFFFFDFF (4, 16, 4294966783)
+p:12 (3, 12, 1091043328) 8.5
+p:13 (3, 13, 1086324736) 6.0
+p:16 (3, 16, 4294966783) nan
+p:17 (3, 17, 0) 0.0

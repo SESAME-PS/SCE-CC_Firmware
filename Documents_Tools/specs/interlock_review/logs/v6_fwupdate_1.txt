@@ -1,0 +1,30 @@
+24cc07447ca1b08210f65cdc11ead913  $TMPDIR/v6.bin
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,FW_UPDATE_ERROR,FW_LAST_RESULT,PARAMS_SET_ACTIVE
+0.00,20,0,458752,256,4,2,4,0,4,7
+Image: version 0x0010, 822720 bytes, CRC 0xC9E5C651, git c3082710
+  staged    4096 of 822720 bytes (  0 %)
+  staged   86016 of 822720 bytes ( 10 %)
+  staged  167936 of 822720 bytes ( 20 %)
+  staged  249856 of 822720 bytes ( 30 %)
+  staged  331776 of 822720 bytes ( 40 %)
+  staged  413696 of 822720 bytes ( 50 %)
+  staged  495616 of 822720 bytes ( 60 %)
+  staged  577536 of 822720 bytes ( 70 %)
+  staged  659456 of 822720 bytes ( 80 %)
+  staged  741376 of 822720 bytes ( 90 %)
+STAGED in 7.5 s.
+Send the apply command (fw_update.py IP --apply) to install it.
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,FW_UPDATE_ERROR,FW_LAST_RESULT,PARAMS_SET_ACTIVE
+0.01,20,0,458752,256,4,2,1,0,4,7
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,FW_UPDATE_ERROR,FW_LAST_RESULT,PARAMS_SET_ACTIVE
+0.01,20,0,458752,256,4,1,4,0,4,7
+5200201C = 8B46AAF0 
+40017794 = 00000008 
+$TMPDIR/b_lo.bin $TMPDIR/v6.bin differ: byte 665, line 1
+bank at hi address = V4 image
+b_lo data bytes 246392 different 0 , other values in the gaps 0
+b_hi data bytes 246392 different 0 , other values in the gaps 0

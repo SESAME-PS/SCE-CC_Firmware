@@ -93,14 +93,18 @@ const INTERLOCK_BITS: &[(u8, &str)] = &[
     (0, "External"),
     (1, "I_PS over-current"),
     (2, "V_PS over-voltage"),
-    (5, "Gun sparks"),
-    (6, "I_GUN"),
-    (7, "Standby emission"),
-    (8, "Trig-on emission"),
-    (9, "Resistance"),
-    (11, "PS timeout"),
     (13, "PS fault"),
     (15, "Soft interlock"),
+    (16, "ANA board"),
+    (17, "ADC readings stopped"),
+    (18, "ADC setup"),
+    (19, "Measurement invalid"),
+    (20, "DC link low"),
+    (21, "DC link high"),
+    (22, "ANA board temperature"),
+    (23, "CM7 stopped"),
+    (24, "CM4 stopped"),
+    (25, "Default parameters"),
 ];
 /// RTC_STATUS (rtc_time.h, spec rtc_enable).
 const RTC_STATUS_BITS: &[(u8, &str)] = &[
@@ -110,11 +114,6 @@ const RTC_STATUS_BITS: &[(u8, &str)] = &[
     (3, "LSE failure"),
 ];
 const WARNING_BITS: &[(u8, &str)] = &[
-    (0, "DAC timeout"),
-    (1, "Gun sparks"),
-    (2, "Standby trigger"),
-    (3, "No trigger"),
-    (4, "dI/dt limited"),
     (5, "Params restored"),
     (6, "Params defaults"),
     (7, "Params store fault"),
@@ -122,6 +121,12 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (9, "Firmware install"),
     (10, "Crash at last run"),
     (11, "Malloc failed"),
+    (12, "ANA temp sensor"),
+    (13, "Timing refused"),
+    (14, "Interlock disabled"),
+    (15, "DC link low"),
+    (16, "DC link high"),
+    (17, "ANA temp high"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
     (0, "On"),
@@ -493,8 +498,15 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("KD", meta("", "Derivative gain. Not used by the firmware."));
     put("I_PS_INTERLOCK_VAL", meta("A", "Over-current interlock threshold. In force at once."));
     put("V_PS_INTERLOCK_VAL", meta("V", "Over-voltage interlock threshold, also the upper limit of the waveform reference. In force at once."));
-    put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Upper load-resistance interlock threshold (open circuit). In force at once."));
-    put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Lower load-resistance interlock threshold (short circuit). In force at once."));
+    put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Reserved: the resistance interlock was removed."));
+    put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Reserved: the resistance interlock was removed."));
+    put("DC_LINK_LOW_WARNING_VAL", meta("V", "Warning when the DC link is below this value in ON. 0 = off. In force at once."));
+    put("DC_LINK_LOW_INTERLOCK_VAL", meta("V", "Interlock when the DC link is below this value in ON; ON is also refused. 0 = off. In force at once."));
+    put("DC_LINK_HIGH_WARNING_VAL", meta("V", "Warning when the DC link is above this value. 0 = off. In force at once."));
+    put("DC_LINK_HIGH_INTERLOCK_VAL", meta("V", "Interlock when the DC link is above this value. 0 = off. In force at once."));
+    put("ANA_TEMP_WARNING_VAL", meta("°C", "Warning when the ADC board temperature is above this value. 0 = off. In force at once."));
+    put("ANA_TEMP_INTERLOCK_VAL", meta("°C", "Interlock when the ADC board temperature is above this value. 0 = off. In force at once."));
+    put("ANA_FAULT_TIME", ranged(meta("s", "An ADC board I2C fault of this duration is an interlock. In force at once."), Some(0.5), Some(60.)));
     put("INTERLOCKS_MASK", bits_meta("Enabled interlocks; a cleared bit ignores that interlock.", INTERLOCK_BITS));
     for (n, what) in [
         ("I_PS_ADC_CH", "power-supply current"),
@@ -796,8 +808,8 @@ fn operator(p: &Profile) -> Vec<Widget> {
         "Interlocks",
         column(
             vec![
-                matrix_block(matrix(p, "INTERLOCKS", "Active", 16, Role::Error), iw),
-                matrix_block(matrix(p, "WARNINGS", "Warnings", 8, Role::Warn), iw),
+                matrix_block(matrix(p, "INTERLOCKS", "Active", 32, Role::Error), iw),
+                matrix_block(matrix(p, "WARNINGS", "Warnings", 24, Role::Warn), iw),
             ],
             GAP,
         ),
@@ -1052,8 +1064,8 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
         "Interlock history",
         column(
             vec![
-                matrix_block(matrix(p, "FIRST_INTERLOCK", "First", 16, Role::Error), qw),
-                matrix_block(matrix(p, "SECOND_INTERLOCK", "Second", 16, Role::Warn), qw),
+                matrix_block(matrix(p, "FIRST_INTERLOCK", "First", 32, Role::Error), qw),
+                matrix_block(matrix(p, "SECOND_INTERLOCK", "Second", 32, Role::Warn), qw),
                 table_dec(
                     p,
                     Space::Register,
@@ -1161,8 +1173,13 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
             &[
                 ("I_PS_INTERLOCK_VAL", "Over-current"),
                 ("V_PS_INTERLOCK_VAL", "Over-voltage"),
-                ("RESISTANCE_HIGH_INTERLOCK_VAL", "Resistance high"),
-                ("RESISTANCE_LOW_INTERLOCK_VAL", "Resistance low"),
+                ("DC_LINK_LOW_WARNING_VAL", "DC link low, warning"),
+                ("DC_LINK_LOW_INTERLOCK_VAL", "DC link low"),
+                ("DC_LINK_HIGH_WARNING_VAL", "DC link high, warning"),
+                ("DC_LINK_HIGH_INTERLOCK_VAL", "DC link high"),
+                ("ANA_TEMP_WARNING_VAL", "ADC board temp., warning"),
+                ("ANA_TEMP_INTERLOCK_VAL", "ADC board temperature"),
+                ("ANA_FAULT_TIME", "ADC board fault time"),
                 ("INTERLOCKS_MASK", "Enabled mask"),
             ],
             qw,
@@ -1320,9 +1337,16 @@ fn configuration(p: &Profile) -> Vec<Widget> {
         &[
             ("I_PS_INTERLOCK_VAL", "Over-current"),
             ("V_PS_INTERLOCK_VAL", "Over-voltage"),
-            ("RESISTANCE_HIGH_INTERLOCK_VAL", "Resistance high"),
-            ("RESISTANCE_LOW_INTERLOCK_VAL", "Resistance low"),
+            ("DC_LINK_LOW_WARNING_VAL", "DC link low, warning"),
+            ("DC_LINK_LOW_INTERLOCK_VAL", "DC link low"),
+            ("DC_LINK_HIGH_WARNING_VAL", "DC link high, warning"),
+            ("DC_LINK_HIGH_INTERLOCK_VAL", "DC link high"),
+            ("ANA_TEMP_WARNING_VAL", "ADC board temp., warning"),
+            ("ANA_TEMP_INTERLOCK_VAL", "ADC board temperature"),
+            ("ANA_FAULT_TIME", "ADC board fault time"),
             ("INTERLOCKS_MASK", "Enabled mask"),
+            ("RESISTANCE_HIGH_INTERLOCK_VAL", "Resistance high (reserved)"),
+            ("RESISTANCE_LOW_INTERLOCK_VAL", "Resistance low (reserved)"),
         ],
     );
     let channels = t(

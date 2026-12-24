@@ -31,6 +31,8 @@ void PWM_Start(void);
  * the counters and the ADC keep running. */
 void PWM_EnableOutputs(void);
 void PWM_DisableOutputs(void);
+/* The same, from an interrupt: one register write, with no HAL lock. */
+void PWM_DisableOutputsFromIsr(void);
 /* Stop / restart the ADC CONVST output (TB2). Timer B keeps counting, so the
  * pulse stays phase-locked to the PWM when it resumes. Used to halt conversions
  * while the AD7606C is reconfigured. */

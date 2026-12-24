@@ -152,32 +152,50 @@ typedef enum
 // Interlocks
 // TODO: Fix the interlock order
 #define NO_INTERLOCKS                   (uint32_t)0
-#define EXTERNAL_INTERLOCK_BIT          (uint32_t)(1 << 0)
+// Bits 5-9 and 11 were interlocks that could never trip. Do not use them again:
+// a stored INTERLOCKS_MASK can disable them (bit 9 by default).
+#define EXTERNAL_INTERLOCK_BIT          (uint32_t)(1 << 0) // reserved: checked only with PS_PINS_ASSIGNED
 #define I_PS_INTERLOCK_BIT              (uint32_t)(1 << 1)
 #define V_PS_INTERLOCK_BIT              (uint32_t)(1 << 2)
-#define I_GUN_SPARKS_INTERLOCK_BIT      (uint32_t)(1 << 5)
-#define I_GUN_INTERLOCK_BIT             (uint32_t)(1 << 6)
-#define STANDBY_EMISSION_INTERLOCK_BIT  (uint32_t)(1 << 7)
-#define TRIGON_EMISSION_INTERLOCK_BIT   (uint32_t)(1 << 8)
-#define RESISTANCE_INTERLOCK_BIT        (uint32_t)(1 << 9)
-#define PS_PS_TIMEOUT_INTERLOCK_BIT     (uint32_t)(1 << 11)
-#define PS_PS_FAULT_INTERLOCK_BIT       (uint32_t)(1 << 13)
+#define PS_PS_FAULT_INTERLOCK_BIT       (uint32_t)(1 << 13) // reserved: checked only with PS_PINS_ASSIGNED, or by the PS task
 #define SOFT_INTERLOCK_BIT              (uint32_t)(1 << 15)
+// New interlocks use the bits above 15, so no old number gets a new meaning (spec interlock_review, IR10)
+#define ANA_BOARD_INTERLOCK_BIT         (uint32_t)(1 << 16) // ANA board: no answer for the time ANA_FAULT_TIME, or it lost its power (ANA_I2C_STATUS)
+#define ADC_STOPPED_INTERLOCK_BIT       (uint32_t)(1 << 17) // the ADC readings stopped, or CM7 stopped its outputs because of it
+#define ADC_SETUP_INTERLOCK_BIT         (uint32_t)(1 << 18) // the ADC setup failed, or its settings are not valid (ADC_CONFIG_STATUS)
+#define MEAS_INVALID_INTERLOCK_BIT      (uint32_t)(1 << 19) // V_PS_MEAS, V_DC_LINK or I_PS_MEAS is not a finite number
+#define DC_LINK_LOW_INTERLOCK_BIT       (uint32_t)(1 << 20) // V_DC_LINK below DC_LINK_LOW_INTERLOCK_VAL in ON
+#define DC_LINK_HIGH_INTERLOCK_BIT      (uint32_t)(1 << 21) // V_DC_LINK above DC_LINK_HIGH_INTERLOCK_VAL
+#define ANA_TEMP_INTERLOCK_BIT          (uint32_t)(1 << 22) // ANA_TEMPERATURE above ANA_TEMP_INTERLOCK_VAL
+#define CM7_STOPPED_INTERLOCK_BIT       (uint32_t)(1 << 23) // the CM7 main loop stopped, or CM7 did not turn its outputs off
+#define CM4_STOPPED_INTERLOCK_BIT       (uint32_t)(1 << 24) // CM7 turned its outputs off because the Supervisor stopped for a time
+#define DEFAULT_PARAMS_INTERLOCK_BIT    (uint32_t)(1 << 25) // the boot used the default parameters; one Reset accepts them
+
+// The interlocks that this firmware checks: a mask that disables one of them
+// gives a warning. Add each new interlock here.
+#define CHECKED_INTERLOCKS              (I_PS_INTERLOCK_BIT | V_PS_INTERLOCK_BIT | SOFT_INTERLOCK_BIT | \
+                                         ANA_BOARD_INTERLOCK_BIT | ADC_STOPPED_INTERLOCK_BIT | \
+                                         ADC_SETUP_INTERLOCK_BIT | MEAS_INVALID_INTERLOCK_BIT | \
+                                         DC_LINK_LOW_INTERLOCK_BIT | DC_LINK_HIGH_INTERLOCK_BIT | \
+                                         ANA_TEMP_INTERLOCK_BIT | CM7_STOPPED_INTERLOCK_BIT | \
+                                         CM4_STOPPED_INTERLOCK_BIT | DEFAULT_PARAMS_INTERLOCK_BIT)
 
 // Warnings
 #define NO_WARNINGS                     (uint32_t)0
-#define DAC_TIMEOUT_WARNING_BIT         (uint32_t)(1 << 0)
-#define GUN_SPARKS_WARNING_BIT          (uint32_t)(1 << 1)
-#define STANDBY_TRIGGER_WARNING_BIT     (uint32_t)(1 << 2)
-#define NO_TRIGGER_WARNING_BIT          (uint32_t)(1 << 3)
-#define dI_dt_LIMITED_WARNING_BIT       (uint32_t)(1 << 4)
+// Bits 0-4 were warnings of another product, never set. Do not use them again.
 #define PARAMS_RESTORED_WARNING_BIT     (uint32_t)(1 << 5)  // a stored copy was damaged or rejected; an older good copy (or the defaults) was used
 #define PARAMS_DEFAULTS_WARNING_BIT     (uint32_t)(1 << 6)  // no usable stored parameters; running on defaults
 #define PARAMS_STORE_FAULT_WARNING_BIT  (uint32_t)(1 << 7)  // the QSPI flash failed (absent, wrong ID, write or verify error)
-#define ANA_I2C_WARNING_BIT             (uint32_t)(1 << 8)  // ANA board I2C was not OK (ANA_I2C_STATUS not 0); latched: only Reset clears it
+#define ANA_I2C_WARNING_BIT             (uint32_t)(1 << 8)  // ANA board I2C was not OK (ANA_I2C_STATUS 1, 3 or 4); latched: only Reset clears it
 #define FW_UPDATE_WARNING_BIT           (uint32_t)(1 << 9)  // a firmware install failed (FW_UPDATE_ERROR); latched: only Reset clears it
 #define CRASH_RECORD_WARNING_BIT        (uint32_t)(1 << 10) // the last run ended in a crash (FW:CRASH, crash_record.h); latched: only Reset clears it
 #define MALLOC_FAILED_WARNING_BIT       (uint32_t)(1 << 11) // a pvPortMalloc() failed (sys-stats); latched: only Reset clears it
+#define ANA_TEMP_WARNING_BIT            (uint32_t)(1 << 12) // only the ANA board temperature sensor does not answer (ANA_I2C_STATUS 2); latched: only Reset clears it
+#define TIMING_REFUSED_WARNING_BIT      (uint32_t)(1 << 13) // CM7 refused a PWM or ADC timing parameter and uses the default; latched: only Reset clears it
+#define INTERLOCK_OFF_WARNING_BIT       (uint32_t)(1 << 14) // INTERLOCKS_MASK disables an interlock; latched: only Reset clears it
+#define DC_LINK_LOW_WARNING_BIT         (uint32_t)(1 << 15) // V_DC_LINK below DC_LINK_LOW_WARNING_VAL in ON; latched: only Reset clears it
+#define DC_LINK_HIGH_WARNING_BIT        (uint32_t)(1 << 16) // V_DC_LINK above DC_LINK_HIGH_WARNING_VAL; latched: only Reset clears it
+#define ANA_TEMP_HIGH_WARNING_BIT       (uint32_t)(1 << 17) // ANA_TEMPERATURE above ANA_TEMP_WARNING_VAL; latched: only Reset clears it
 
 // Power supply status bits
 #define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)

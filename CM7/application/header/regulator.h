@@ -15,7 +15,7 @@
  *     - the static setpoint CM4 publishes in SHARED.vout_setpoint, applied by
  *       Regulator_ApplyConfig() at 100 Hz. This is the default.
  *     - the setpoint function generator (waveform.h), evaluated by
- *       Regulator_Update() once per control-loop iteration. It takes over as
+ *       Regulator_OnAdcSample() once per control-loop iteration. It takes over as
  *       soon as CM4 selects a non-zero SHARED.waveform_mode, and while it runs
  *       Regulator_ApplyConfig() stops writing the setpoint. Each point is
  *       generated at the END of the previous iteration, once the duty cycle has
@@ -80,15 +80,24 @@ int  Regulator_IsEnabled(void);
  * result in SHARED.regulator_status. Thread context, housekeeping poll. */
 void Regulator_FollowEnable(void);
 
+/* Call at 1 kHz from the HAL tick interrupt. Checks that the ADC readings
+ * continue. If they stop while the loop runs, it stops the loop, turns the
+ * outputs off and sets SHARED.adc_readings_lost. The loop starts again only
+ * after CM4 set regulator_enable to 0 and to 1 again.
+ * It does the same (SHARED.cm4_lost) if SHARED.cm4_heartbeat stops for
+ * SHARED_HEARTBEAT_TIMEOUT_MS. */
+void Regulator_OnTick(void);
+
 /* Runs one iteration of the voltage loop on the vin and vout that
  * Regulator_OnAdcSample() measured, and updates PWM1's duty cycle. Called only by
  * Regulator_OnAdcSample(); a no-op while disabled. */
 void Regulator_Update(void);
 
-/* Call once per completed ADC sample (from the ADC DMA-complete ISR). Counts
- * samples and runs Regulator_Update() every M samples, where M is maintained by
- * Regulator_ApplyConfig(). Measures vin and vout for each sample, also while
- * disabled. Writes the loop values to *out (the ADC store row of this sample). */
+/* Call once per completed ADC sample (from the ADC DMA-complete ISR). Measures
+ * vin and vout, runs Regulator_Update() every M samples (M is maintained by
+ * Regulator_ApplyConfig()), then publishes the values. vin and vout go to CM4 for
+ * each sample, also while disabled; the loop values only on a regulation sample.
+ * Writes the loop values to *out (the ADC store row of this sample). */
 void Regulator_OnAdcSample(volatile loop_values_t *out);
 
 #endif /* REGULATOR_H_ */

@@ -99,6 +99,13 @@
  * ANA board I2C is not OK (decision IB2). */
 #define ANA_I2C_RETRY_PERIOD_MS         1000u
 
+/* An I2C fault of the duration ANA_FAULT_TIME (parameter, default 3 s: about 3
+ * recoveries) becomes an interlock (spec interlock_review, IR2). The expander
+ * is checked once a second, so the total time from the loss of the board is at
+ * most about 1 s longer. The permitted values: */
+#define ANA_FAULT_TIME_MIN_S            0.5f
+#define ANA_FAULT_TIME_MAX_S            60.0f
+
 /* ANA_GPIO_APPLIED while the expander does not answer: outside the 16 bits. */
 #define ANA_GPIO_APPLIED_NONE           0xFFFFFFFFu
 
@@ -138,6 +145,16 @@ bool ana_i2c_recover(void);
  * calls - call from main() before the scheduler starts, after MX_I2C1_Init().
  */
 void ana_board_init(void);
+
+/* True if the ANA board must interlock the supply: the expander does not
+ * answer, or the bus is stuck, for the time ANA_FAULT_TIME; or the board lost
+ * its power and its ADC is not set up yet. The Supervisor calls it at each
+ * poll and sets the interlock. No wait and no lock. */
+bool ana_board_interlock(void);
+
+/* True if the loop may start: the expander answers and the ADC setup is not
+ * pending. False until the first pass of the task. No wait and no lock. */
+bool ana_board_ready(void);
 
 /* WARNINGS bits from the boot (ANA_I2C_WARNING_BIT if the ADC reset pulse
  * failed), for the register initialisation. */

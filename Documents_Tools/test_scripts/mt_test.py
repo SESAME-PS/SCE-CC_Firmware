@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mt_test.py TEST [tcp|udp] : machine_task rig tests over the datastream
-(TCP 2009 or UDP 2011, board 10.1.22.208). The register numbers come from
+(TCP 2009 or UDP 2011, board DS_BOARD_IP, default 10.1.22.208). The register numbers come from
 CM4/application/header/ds_sce2_cc_registers.h, so they follow the header.
 
 TEST:
@@ -14,11 +14,11 @@ TEST:
   sys N       send system command N, then print the state
 
 Status >= 0 = OK (a system command answers 0), < 0 = error (SYS_COMMAND_ERROR -1). The script exits with 1 when
-a check fails."""
+a check fails. Records: logs/mt_test_<TEST>_<date>.txt in the current folder."""
 import os, re, socket, struct, sys, time
 
-HOST = '10.1.22.208'
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')
+HOST = os.environ.get('DS_BOARD_IP', '10.1.22.208')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 HDR = os.path.join(ROOT, 'CM4', 'application', 'header', 'ds_sce2_cc_registers.h')
 
 # Register numbers: count the 32-bit words of the struct.
@@ -35,6 +35,21 @@ args = sys.argv[1:]
 proto = 'tcp'
 if len(args) > 1 and args[1] in ('tcp', 'udp'):
     proto = args.pop(1)
+
+
+class Tee:
+    """Print to the terminal and into logs/ of the current folder."""
+    def __init__(self, path):
+        os.makedirs('logs', exist_ok=True)
+        self.f, self.out = open(path, 'w'), sys.stdout
+
+    def write(self, text):
+        self.out.write(text)
+        self.f.write(text)
+
+    def flush(self):
+        self.out.flush()
+        self.f.flush()
 
 
 class Link:
@@ -88,6 +103,7 @@ def check(what, ok):
 
 
 test = args[0] if args else 'state'
+sys.stdout = Tee('logs/mt_test_%s_%s_%s.txt' % (test, proto, time.strftime('%Y%m%d_%H%M%S')))
 l = Link()
 print('%s, %s' % (test, proto))
 
@@ -167,7 +183,10 @@ elif test == 't3':
     step(2, False, 20, 0)      # STANDBY refused in INTERLOCK
     step(3, False, 20, 0)      # ON refused in INTERLOCK
     d = step(5, True, 0, 0)    # Reset: OFF, INTERLOCKS clear
-    check('Reset cleared INTERLOCKS and WARNINGS', d['INTERLOCKS'] == 0 and d['WARNINGS'] == 0)
+    # Warnings with a cause that is still there set again at once: ANA board I2C (8),
+    # ANA temp sensor (12), timing refused (13), interlock disabled (14).
+    check('Reset cleared INTERLOCKS and WARNINGS (not the bits 8, 12, 13, 14)',
+          d['INTERLOCKS'] == 0 and (d['WARNINGS'] or 0) & ~0x7100 == 0)
     step(12, False, 0, 0)      # Remote: refused (no PS pins)
     step(13, False, 0, 0)      # Local: refused
 

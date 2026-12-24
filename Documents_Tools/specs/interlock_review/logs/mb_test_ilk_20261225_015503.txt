@@ -1,0 +1,7 @@
+ilk: machine INTERLOCK, regulator 0, INTERLOCKS 0x870000, WARNINGS 0x4100, CRASH_COUNT 4
+PASS CM4 halted: outputs off after [102, 98, 90, 102, 98] ms (resolution 4 ms, with the J-Link time)
+PASS CM7 main loop blocked: outputs off after [105, 94, 109, 102, 94] ms (resolution 4 ms, with the J-Link time)
+PASS CM7 halted: outputs off after [98, 90, 98, 94, 94] ms (resolution 4 ms, with the J-Link time)
+PASS mask written back: 0xFFFFFDFF
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0x820000, WARNINGS 0x4100, CRASH_COUNT 4
+0 checks failed

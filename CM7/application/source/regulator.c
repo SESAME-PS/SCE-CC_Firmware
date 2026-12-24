@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 #include <math.h>
+#include <stdbool.h>
 
 #include "controller.h"
 #include "waveform.h"
@@ -102,9 +103,9 @@
  *   depends on where CONVST falls in the switching period, not on any filter. */
 
 // read_ADC() returns Volts at the ADC input; multiply by the sense-divider
-// ratio to get the actual DC link / output voltage. DC link is 5V and Vout is
-// 2.5V, both within the AD7606's +-10V input range, so this assumes a direct
-// connection (no external sense divider). TODO: set to the real ratio if one exists.
+// ratio to get the actual DC link / output voltage. The DC link is about
+// 6 V and Vout is lower, both within the AD7606's +-10V input range, so this
+// assumes a direct connection (no external sense divider). TODO: set to the real ratio if one exists.
 #define REGULATOR_VIN_SCALE            (float)1.0
 #define REGULATOR_VOUT_SCALE           (float)1.0
 
@@ -139,8 +140,8 @@
 // regardless - this only keeps the feedforward from swamping the PI trim.
 #define REGULATOR_FEEDFORWARD_GAIN_MAX (float)2.0
 
-// 5V DC link -> 2.5V output, i.e. a nominal 50% duty cycle. Override at
-// runtime with Regulator_SetSetpoint().
+// Setpoint until CM4 gives one: about 40% duty at the normal DC link of about
+// 6 V. Override at runtime with Regulator_SetSetpoint().
 #define REGULATOR_DEFAULT_VOUT_SETPOINT (float)2.5
 
 // Highest waveform frequency allowed, as a fraction of the control-loop rate.
@@ -150,8 +151,8 @@
 #define REGULATOR_WAVEFORM_MAX_FREQ_RATIO (float)0.25
 
 // Fallback upper clamp on the generated reference, used until CM4 publishes an
-// over-voltage interlock threshold in SHARED.vout_setpoint_max. Sized for the
-// 5V DC link this stage was designed around.
+// over-voltage interlock threshold in SHARED.vout_setpoint_max. Below the
+// normal DC link of about 6 V.
 #define REGULATOR_WAVEFORM_REF_MAX_DEFAULT (float)5.0
 
 static buck_controller_t m_controller;
@@ -159,8 +160,8 @@ static volatile uint8_t  m_enabled = 0;
 
 // Setpoint function generator. Its parameters are refreshed from shared memory
 // by the 100 Hz housekeeping task (Regulator_ApplyConfig) and it is evaluated
-// once per control-loop iteration by Regulator_Update(). While it is running it
-// owns the controller setpoint; while it is off, Regulator_ApplyConfig() does.
+// once per control-loop iteration by Regulator_AdvanceSetpoint(). While it
+// is running it owns the controller setpoint; while it is off, Regulator_ApplyConfig() does.
 static waveform_t m_waveform;
 
 // Upper clamp applied to the generated reference. Written by the housekeeping
@@ -176,6 +177,23 @@ static volatile float m_ref_max = REGULATOR_WAVEFORM_REF_MAX_DEFAULT;
 // the housekeeping task.
 static volatile uint32_t m_active_divider = REGULATION_DIVIDER_DEFAULT;
 static uint32_t          m_sample_count   = 0;
+
+// Check of the ADC readings (spec interlock_review, IR4). Regulator_OnTick()
+// (tick interrupt) writes these; the main loop reads them.
+// Shortest time with no new reading that means "stopped", in ticks (ms). At
+// the default 7.5 kHz it is 15 readings.
+#define REGULATOR_ADC_TIMEOUT_MIN_MS   2u
+// At a low ADC rate: this number of sample periods.
+#define REGULATOR_ADC_TIMEOUT_PERIODS  4u
+static uint32_t          m_seen_count;                      // live_count at the last change
+static uint32_t          m_idle_ticks;                      // ticks since the last change
+static volatile uint8_t  m_readings_ok = 0;                 // readings arrive
+static volatile uint32_t m_adc_timeout_ms = REGULATOR_ADC_TIMEOUT_MIN_MS;
+
+// Check of the CM4 heartbeat (spec interlock_review, IR8), as above.
+static uint32_t          m_cm4_beat;                        // cm4_heartbeat at the last change
+static uint32_t          m_cm4_idle_ticks;                  // ticks since the last change
+static volatile uint8_t  m_cm4_ok = 0;                      // the Supervisor of CM4 runs
 
 // The newest loop values, for the ADC store. Used only in the ADC ISR.
 static loop_values_t     m_loop;
@@ -274,8 +292,84 @@ static void Regulator_AdvanceSetpoint(void)
     }
 }
 
+/* Stops the loop and the outputs from the tick interrupt, and tells CM4 why. */
+static void Regulator_StopFromTick(volatile uint32_t *reason)
+{
+    if (m_enabled)
+    {
+        m_enabled = 0u;
+        PWM_DisableOutputsFromIsr();
+        *reason = 1u;
+        SHARED.regulator_status = 0u;
+    }
+}
+
+/* CM4 checks all limits and gives the stop command. If its Supervisor stops,
+ * nothing protects the output: stop it here. */
+static void Regulator_CheckCm4(void)
+{
+    const uint32_t beat = SHARED.cm4_heartbeat;
+
+    if (beat != m_cm4_beat)
+    {
+        m_cm4_beat       = beat;
+        m_cm4_idle_ticks = 0u;
+        m_cm4_ok         = 1u;
+    }
+    else if (m_cm4_idle_ticks < SHARED_HEARTBEAT_TIMEOUT_MS)
+    {
+        m_cm4_idle_ticks++;
+    }
+    else
+    {
+        m_cm4_ok = 0u;
+        Regulator_StopFromTick(&SHARED.cm4_lost);
+    }
+}
+
+void Regulator_OnTick(void)
+{
+    Regulator_CheckCm4();
+
+    // CM7 writes live_count in the ADC interrupt, for each complete reading.
+    const uint32_t count = ADC_STORE.ctrl.live_count;
+
+    if (count != m_seen_count)
+    {
+        m_seen_count  = count;
+        m_idle_ticks  = 0u;
+        m_readings_ok = 1u;
+        return;
+    }
+
+    // The first tick after a reading can come just after it: count one more.
+    if (m_idle_ticks <= m_adc_timeout_ms)
+    {
+        m_idle_ticks++;
+        return;
+    }
+
+    // No readings: the duty would stay at its last value with no feedback.
+    m_readings_ok = 0u;
+    Regulator_StopFromTick(&SHARED.adc_readings_lost);
+}
+
 void Regulator_Enable(void)
 {
+    // Never switch the outputs without feedback. CM4 sees the reason and sets
+    // the interlock.
+    if (!m_readings_ok)
+    {
+        SHARED.adc_readings_lost = 1u;
+        return;
+    }
+    // Never start without the Supervisor of CM4.
+    if (!m_cm4_ok)
+    {
+        SHARED.cm4_lost = 1u;
+        return;
+    }
+
     controller_reset(&m_controller);
     // The duty modulator carries state between PWM periods just as the
     // integrator does, and for the same reason it must not inherit the previous
@@ -318,6 +412,12 @@ void Regulator_Enable(void)
     // now, and the ADC has been sampling since PWM_Start(), so the first loop
     // iteration acts on a fresh measurement rather than on a stale one.
     PWM_EnableOutputs();
+
+    // The tick interrupt can stop the loop between the two steps above.
+    if (!m_enabled)
+    {
+        PWM_DisableOutputsFromIsr();
+    }
 }
 
 void Regulator_Disable(void)
@@ -340,7 +440,17 @@ void Regulator_FollowEnable(void)
 {
     const int wanted = (SHARED.regulator_enable != 0u);
 
-    if (wanted && !Regulator_IsEnabled())
+    if (!wanted)
+    {
+        // CM4 took the request back: the next request is a new start.
+        SHARED.adc_readings_lost = 0u;
+        SHARED.cm4_lost          = 0u;
+    }
+
+    // After lost readings or a stop of CM4 the loop stays off, also when the
+    // cause is gone.
+    if (wanted && !Regulator_IsEnabled() &&
+        (SHARED.adc_readings_lost == 0u) && (SHARED.cm4_lost == 0u))
     {
         Regulator_Enable();
     }
@@ -366,76 +476,90 @@ void Regulator_Update(void)
     // so a disabled loop records no invocations at all.
     ISR_PROFILE_SCOPE(profile);
 
-    // Measured by Regulator_OnAdcSample() for this ADC sample.
-    const float vin  = m_loop.vin;
-    const float vout = m_loop.vout;
-
-    float duty = controller_update(&m_controller, vin, vout);
+    // Regulator_OnAdcSample() measured vin and vout for this ADC sample.
+    const float duty = controller_update(&m_controller, m_loop.vin, m_loop.vout);
 
     PWM1_SetDutyCycle(duty);
 
-    // Publish the control-loop internals to CM4 for monitoring. Each field is a
-    // single 32-bit store to shared memory (see shared_data.h) - no lock needed.
-    SHARED.vin_measured  = vin;
-    SHARED.vout_measured = vout;
-    SHARED.duty_applied  = duty;
-    SHARED.error         = m_controller.error;
-    SHARED.feedforward   = m_controller.feedforward;
-    SHARED.proportional  = m_controller.proportional;
-    SHARED.integrator    = m_controller.integrator;
-
-    // How many PWM periods the modulator missed since the loop was enabled. Zero
-    // is the expected value and the only reassuring one - see pwm.h.
-    SHARED.modulator_underruns = PWM_CheckModulatorProgress(m_active_divider);
-
-    // The reference actually being tracked - the waveform output while the
-    // generator runs, CM4's static setpoint otherwise.
-    SHARED.vout_setpoint_active = m_controller.vout_ref;
-
-    // The same values for the ADC store row (Regulator_OnAdcSample).
-    m_loop.vout_ref     = m_controller.vout_ref;
-    m_loop.proportional = m_controller.proportional;
-    m_loop.integrator   = m_controller.integrator;
-    m_loop.feedforward  = m_controller.feedforward;
-    m_loop.duty         = duty;
-    m_loop.flags        = ROW_FLAG_REGULATION | ROW_FLAG_LOOP_ON
-                        | ((duty <= m_controller.duty_min) ? ROW_FLAG_DUTY_MIN : 0u)
-                        | ((duty >= m_controller.duty_max) ? ROW_FLAG_DUTY_MAX : 0u)
-                        | (m_ref_source << ROW_REF_SOURCE_SHIFT);
-
-    // LAST: generate the reference for the NEXT iteration, now that the actuator
-    // has been updated and the telemetry is out. Keeping the generator here rather
-    // than at the top of the loop takes it out of the ADC-to-duty path; the applied
-    // reference sequence is identical either way (Regulator_Enable primes the first
-    // point). It MUST stay after the telemetry block above: it overwrites vout_ref,
-    // and the published setpoint has to be the one that produced this iteration's
-    // duty and error, not the one the next iteration will use.
-    Regulator_AdvanceSetpoint();
+    // Regulator_ValuesUpdate() publishes it, together with the other loop values.
+    m_loop.duty = duty;
 
     ISR_PROFILE_SCOPE_END(profile, g_prof_regulator);
 }
 
+/* Publishes the values of this ADC sample: to CM4 (SHARED, each field is one
+ * 32-bit store, so no lock is necessary) and to m_loop for the ADC store row.
+ * Runs for each sample, after the loop. regulation_sample: this is the M-th
+ * sample, on which the loop runs when it is on. */
+static void Regulator_ValuesUpdate(bool regulation_sample)
+{
+    // Each sample, loop on or off: the operator and the interlocks of CM4 use
+    // these measurements in all states (spec interlock_review, IR5).
+    SHARED.vin_measured  = m_loop.vin;
+    SHARED.vout_measured = m_loop.vout;
+    m_loop.flags &= ~ROW_FLAG_REGULATION;
+
+    // The loop values change only on a regulation sample.
+    if (!regulation_sample)
+    {
+        return;
+    }
+
+    if (!m_enabled)
+    {
+        // Loop off: the loop terms and the flags are 0.
+        m_loop = (loop_values_t){ .vin = m_loop.vin, .vout = m_loop.vout };
+        return;
+    }
+
+    // vout_ref: the reference of this iteration, the waveform output while the
+    // generator runs, else the static setpoint of CM4.
+    m_loop.vout_ref     = m_controller.vout_ref;
+    m_loop.proportional = m_controller.proportional;
+    m_loop.integrator   = m_controller.integrator;
+    m_loop.feedforward  = m_controller.feedforward;
+    m_loop.flags        = ROW_FLAG_REGULATION | ROW_FLAG_LOOP_ON
+                        | ((m_loop.duty <= m_controller.duty_min) ? ROW_FLAG_DUTY_MIN : 0u)
+                        | ((m_loop.duty >= m_controller.duty_max) ? ROW_FLAG_DUTY_MAX : 0u)
+                        | (m_ref_source << ROW_REF_SOURCE_SHIFT);
+
+    SHARED.duty_applied         = m_loop.duty;
+    SHARED.error                = m_controller.error;
+    SHARED.feedforward          = m_loop.feedforward;
+    SHARED.proportional         = m_loop.proportional;
+    SHARED.integrator           = m_loop.integrator;
+    SHARED.vout_setpoint_active = m_loop.vout_ref;
+
+    // How many PWM periods the modulator missed since the loop was enabled. Zero
+    // is the expected value and the only reassuring one - see pwm.h.
+    SHARED.modulator_underruns = PWM_CheckModulatorProgress(m_active_divider);
+}
+
 void Regulator_OnAdcSample(volatile loop_values_t *out)
 {
-    // The filtered measurements of this sample, for the loop and for the ADC store.
+    // The filtered measurements of this sample. The only place that reads them:
+    // the loop and Regulator_ValuesUpdate() use m_loop.
     m_loop.vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN)  * REGULATOR_VIN_SCALE;
     m_loop.vout = read_ADC(REGULATOR_ADC_CHANNEL_VOUT) * REGULATOR_VOUT_SCALE;
-    m_loop.flags &= ~ROW_FLAG_REGULATION;
 
     // One control-loop iteration every M ADC samples. M (m_active_divider) is
     // maintained by Regulator_ApplyConfig() at 100 Hz.
-    if (++m_sample_count >= m_active_divider)
+    const bool regulation_sample = (++m_sample_count >= m_active_divider);
+    if (regulation_sample)
     {
         m_sample_count = 0;
-        if (m_enabled)
-        {
-            Regulator_Update();
-        }
-        else
-        {
-            // Loop off: the loop terms and the flags are 0.
-            m_loop = (loop_values_t){ .vin = m_loop.vin, .vout = m_loop.vout };
-        }
+        Regulator_Update();     // does nothing while the loop is off
+    }
+
+    Regulator_ValuesUpdate(regulation_sample);
+
+    // LAST: the reference for the NEXT iteration. It must stay after
+    // Regulator_ValuesUpdate(), because it overwrites vout_ref and its source,
+    // and the published reference must be the one of this iteration. It is also
+    // out of the ADC-to-duty path here (Regulator_Enable primes the first point).
+    if (regulation_sample && m_enabled)
+    {
+        Regulator_AdvanceSetpoint();
     }
 
     *out = m_loop;
@@ -486,6 +610,20 @@ void Regulator_ApplyConfig(void)
     float ts = (adc_rate > 0.0f) ? ((float)divider / adc_rate)
                                  : REGULATOR_DEFAULT_TS_S;
     controller_set_ts(&m_controller, ts);
+
+    // How long the ADC readings can stop before the loop stops: the minimum,
+    // or some sample periods at a low ADC rate.
+    uint32_t timeout_ms = REGULATOR_ADC_TIMEOUT_MIN_MS;
+    if (adc_rate > 0.0f)
+    {
+        const uint32_t periods_ms =
+            (uint32_t)((float)REGULATOR_ADC_TIMEOUT_PERIODS * 1000.0f / adc_rate) + 1u;
+        if (periods_ms > timeout_ms)
+        {
+            timeout_ms = periods_ms;
+        }
+    }
+    m_adc_timeout_ms = timeout_ms;
 
     // Publish the actual control-loop sample period back to CM4 for monitoring.
     SHARED.regulator_ts = ts;

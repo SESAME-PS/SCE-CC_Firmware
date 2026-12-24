@@ -1,0 +1,11 @@
+ana: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS ANA_I2C_STATUS 1: the board does not answer (1) or the bus is stuck (3)
+PASS INTERLOCK with bit 16: INTERLOCKS 0x70000, FIRST 0x40000
+PASS command 2 refused
+PASS command 3 refused
+PASS after the Reset the interlock is set again: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS interlock disabled in the mask, Reset -> OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+PASS interlock disabled: STANDBY accepted
+PASS no ADC readings: ON refused
+PASS mask written back: 0xFFFFFDFF
+PASS the interlock is active again: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4

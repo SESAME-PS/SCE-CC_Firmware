@@ -303,6 +303,11 @@ uint32_t flash_store_boot_warnings(void)
     return m_boot_warnings;
 }
 
+bool flash_store_boot_on_defaults(void)
+{
+    return (m_boot_warnings & PARAMS_DEFAULTS_WARNING_BIT) != 0u;
+}
+
 uint32_t flash_store_active_set(void)
 {
     return m_active_set;

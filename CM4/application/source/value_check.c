@@ -22,6 +22,7 @@
 
 #include "application_config.h"
 #include "adc_store.h"
+#include "ana_board.h"
 #include "dsParameters.h"
 #include "dsRegisters.h"
 
@@ -52,6 +53,8 @@ static const float_span_t m_par_floats[] = {
     { PAR_WORD(ADC_GAIN),          PAR_WORDS(ADC_GAIN) },
     { PAR_WORD(FILTER_COEFFS),     PAR_WORDS(FILTER_COEFFS) },
     { PAR_WORD(ADC_CAL_REFERENCE), PAR_WORDS(ADC_CAL_REFERENCE) },
+    // DC_LINK_LOW_WARNING_VAL .. ANA_FAULT_TIME: 7 consecutive floats
+    { PAR_WORD(DC_LINK_LOW_WARNING_VAL), (uint16_t)(PAR_WORD(ANA_FAULT_TIME) - PAR_WORD(DC_LINK_LOW_WARNING_VAL) + 1u) },
 };
 
 static const float_span_t m_reg_floats[] = {
@@ -85,6 +88,13 @@ static float as_float(uint32_t value)
 
 bool value_check_parameter(uint16_t address, uint32_t value)
 {
+    // Too short gives false interlocks, too long hides a missing board. The
+    // comparison is false for a value that is not a number.
+    if (address == PAR_WORD(ANA_FAULT_TIME))
+    {
+        return (as_float(value) >= ANA_FAULT_TIME_MIN_S) && (as_float(value) <= ANA_FAULT_TIME_MAX_S);
+    }
+
     // Floats: finite only.
     if (in_spans(m_par_floats, sizeof(m_par_floats) / sizeof(m_par_floats[0]), address))
     {

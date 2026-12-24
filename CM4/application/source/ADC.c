@@ -119,7 +119,57 @@ float read_ADC(uint32_t channel, uint32_t average_samples)
     return validValue;
 }
 
-float read_I_ps(void)   {return (read_ADC(PARS.byName.I_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_PS_scale);}
+float read_I_ps(void)
+{
+    // The scale from the live parameter, so a change is in force at once.
+    return read_ADC(PARS.byName.I_PS_ADC_CH, PARS.byName.ADC_AVERAGE_SAMPLES) *
+           (PARS.byName.I_PS_MAX / (float)ADC_SCALE_REFERENCE_10V);
+}
+
+/* Written only by the Supervisor (ADC_CheckReadings()). */
+static volatile bool m_readings_ok = false;
+
+bool ADC_readings_ok(void)
+{
+    return m_readings_ok;
+}
+
+bool ADC_CheckReadings(void)
+{
+    static uint32_t   seen  = 0u;       /* live_count at the last change */
+    static TickType_t since = 0u;       /* tick of the last change (boot: 0) */
+    const uint32_t    count = ADC_STORE.ctrl.live_count;
+    const TickType_t  now   = xTaskGetTickCount();
+
+    if (count != seen)
+    {
+        seen          = count;
+        since         = now;
+        m_readings_ok = true;
+        return true;
+    }
+
+    // The permitted time: long before the first reading and while CM7 programs
+    // the chip (it stops the conversions), else short. At a low ADC rate it is
+    // at least four sample periods.
+    uint32_t limit_ms = ADC_STOPPED_MS;
+    if ((seen == 0u) || (SHARED.adc_config_request != SHARED.adc_config_handled))
+    {
+        limit_ms = ADC_FIRST_READING_MS;
+    }
+    else if (SHARED.adc_frequency > 0.0f)
+    {
+        const uint32_t periods_ms = (uint32_t)(4000.0f / SHARED.adc_frequency) + 10u;
+        limit_ms = (periods_ms > limit_ms) ? periods_ms : limit_ms;
+    }
+
+    if ((now - since) >= pdMS_TO_TICKS(limit_ms))
+    {
+        m_readings_ok = false;
+        return false;
+    }
+    return true;    // not stopped (yet)
+}
 float read_V_ps(void)   {return (read_ADC(PARS.byName.V_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_V_PS_scale);}
 float read_I_GUN(void)   {return (read_ADC(PARS.byName.I_GUN_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_GUN_scale);}
 /*

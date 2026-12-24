@@ -1,0 +1,32 @@
+2026-12-24T22:07:31Z
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,PARAMS_SET,PARAMS_SET_ACTIVE,PARAMS_SETS_VALID,PARAMS_SAVE_TIME,PARAMS_STORE_STATUS
+0.01,0,0,0,256,4,2,4,7,7,193,1798099690,4
+FW:STATUS
+state 4, progress 0, error 0, active bank 2, staged 0x0000, other 0x0010, last result 4, last step 2026-12-24T13:27:48Z
+FW:CRASH
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+
+M7
+5200201C = 0B46AAF0 
+E000EDF0 = 01010001 
+40017794 = 00000008 
+M4
+5200201C = 0B46AAF0 
+E000EDF0 = 01010001 
+40017794 = 00000008 
+PARS:LIST
+Set  Stored  Name
+  1  yes     (no name)
+  2  empty   -
+  3  empty   -
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+
+bank 1 before: 1 MB md5 119995d7e560733dfe05f6c718cfbdf1 , last used byte 0xE0480 , used bytes 823300

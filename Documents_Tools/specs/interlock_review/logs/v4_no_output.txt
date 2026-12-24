@@ -1,0 +1,54 @@
+t,MACHINE_STATE,INTERLOCKS,FIRST_INTERLOCK,WARNINGS,CRASH_COUNT,PARAMS_SET_ACTIVE,PARAMS_SETS_VALID,PARAMS_STORE_STATUS
+0.00,20,458752,262144,256,4,7,193,4
+PASS 125 old parameters equal
+p:125 (3, 125, 1085276160) 5.5
+p:126 (3, 126, 1084227584) 5.0
+p:127 (3, 127, 1087373312) 6.5
+p:128 (3, 128, 1088421888) 7.0
+p:129 (3, 129, 1114636288) 60.0
+p:130 (3, 130, 1116471296) 70.0
+p:131 (3, 131, 1077936128) 3.0
+== refused values: ANA_FAULT_TIME 0.1, 61, NaN; DC link NaN (status < 0)
+ctl (5, 0, 0)
+wp:131=0.1 (-10, 131, 0)
+wp:131=61.0 (-10, 131, 0)
+wp:131=0x7FC00000 (-10, 131, 0)
+wp:127=0x7FC00000 (-10, 127, 0)
+p:131 (3, 131, 1077936128) 3.0
+p:127 (3, 127, 1087373312) 6.5
+STATE:GENERAL:S
+Machine:    INTERLOCK 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: INTERLOCK 
+Interlocks: 0x00070000
+  bit 16  ANA board
+  bit 17  ADC readings stopped
+  bit 18  ADC setup
+First:      ADC setup, time not known
+Second:     ADC readings stopped, time not known
+Disabled:   none
+Warnings:   0x00000100
+  bit  8  ANA board I2C
+
+ctl (5, 0, 0)
+wp:16=0xFFF8FDFF (4, 16, 4294508031)
+sys:5 (0, 5, 0)
+lim: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS V_PS_MEAS 0.000, V_PS_INTERLOCK_VAL 6.000 -> -1.000 (status 4): INTERLOCKS 0x4, FIRST 0x4, machine INTERLOCK, loop 0
+PASS V_PS_INTERLOCK_VAL written back: 6.000
+PASS Reset -> OFF, INTERLOCKS 0
+PASS I_PS_MEAS 0.000, I_PS_INTERLOCK_VAL 8.500 -> -1.000 (status 4): INTERLOCKS 0x2, FIRST 0x2, machine INTERLOCK, loop 0
+PASS I_PS_INTERLOCK_VAL written back: 8.500
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+exit 0
+ctl (5, 0, 0)
+wp:16=0xFFFFFDFF (4, 16, 4294966783)
+sys:5 (0, 5, 0)
+p:12 (3, 12, 1091043328) 8.5
+p:13 (3, 13, 1086324736) 6.0
+p:16 (3, 16, 4294966783) nan
+t,MACHINE_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT
+0.00,20,458752,256,4

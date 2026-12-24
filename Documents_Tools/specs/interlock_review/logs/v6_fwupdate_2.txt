@@ -1,0 +1,29 @@
+24cc07447ca1b08210f65cdc11ead913  $TMPDIR/v6.bin
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,FW_UPDATE_ERROR,FW_LAST_RESULT,PARAMS_SET_ACTIVE
+0.01,20,0,458752,256,4,1,4,0,4,7
+Image: version 0x0010, 822720 bytes, CRC 0xC9E5C651, git c3082710
+STAGED in 7.6 s.
+Send the apply command (fw_update.py IP --apply) to install it.
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,FW_UPDATE_ERROR,FW_LAST_RESULT,PARAMS_SET_ACTIVE
+0.01,20,0,458752,256,4,1,1,0,4,7
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state STAGED, error NONE, last result INSTALLED
+  after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+t,MACHINE_STATE,REGULATOR_STATE,INTERLOCKS,WARNINGS,CRASH_COUNT,FW_ACTIVE_BANK,FW_UPDATE_STATE,FW_UPDATE_ERROR,FW_LAST_RESULT,PARAMS_SET_ACTIVE
+0.01,20,0,458752,256,4,2,4,0,4,7
+5200201C = 0B46AAF0 
+40017794 = 00000008 
+bank at lo address = V4 image
+bank at hi address = V4 image
+b_lo data bytes 246392 different 0 , other values in the gaps 0
+b_hi data bytes 246392 different 0 , other values in the gaps 0
+FW:STATUS
+state 4, progress 0, error 0, active bank 2, staged 0x0000, other 0x0010, last result 4, last step 2026-12-24T22:52:31Z
+FW:CRASH
+crash log: 4 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+

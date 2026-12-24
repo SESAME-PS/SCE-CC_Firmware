@@ -274,6 +274,10 @@ int main(void)
         // Runtime AD7606C reconfiguration requested by CM4, if any. Blocks for
         // a few milliseconds when it acts; the fast path runs in interrupts.
         ADC_ServiceConfigRequest();
+
+        // Last: this loop runs and follows the commands of CM4 (IR8). CM4 is
+        // not the writer, and CM7 has no other writer.
+        SHARED.cm7_heartbeat++;
     }
 
     // ~1 Hz heartbeat LED.
@@ -450,6 +454,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     HAL_IncTick();
   }
   /* USER CODE BEGIN Callback 1 */
+  // 1 kHz, also while the main loop is blocked: stop the outputs if the ADC
+  // readings stop (spec interlock_review, IR4).
+  if (htim->Instance == TIM5)
+  {
+    Regulator_OnTick();
+  }
 
   /* USER CODE END Callback 1 */
 }

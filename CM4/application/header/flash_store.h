@@ -36,6 +36,8 @@ void flash_store_boot_load(ds_parameters_t *pars);
 /* What boot did: PARAMS_STORE_STATUS value and WARNINGS bits. */
 flash_store_status_t flash_store_boot_status(void);
 uint32_t             flash_store_boot_warnings(void);
+/* True if the boot found no usable set, so the board runs on the defaults. */
+bool                 flash_store_boot_on_defaults(void);
 
 /* Active (boot) set, and the sets holding a valid copy (bit k = set k). */
 uint32_t flash_store_active_set(void);

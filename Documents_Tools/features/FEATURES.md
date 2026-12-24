@@ -49,7 +49,7 @@ The machine state controls the voltage loop. The operator changes it with system
 | State | How to get there | Voltage loop |
 |---|---|---|
 | OFF | at start; command Off (1) from STANDBY or ON; Reset (5) from INTERLOCK | off |
-| STANDBY | command Standby (2) from OFF, only with no interlock and no calibration; or from ON | off (ready) |
+| STANDBY | command Standby (2) from OFF, only with no interlock, no analog board fault and no calibration; or from ON | off (ready) |
 | ON | command On (3) from STANDBY | on |
 | INTERLOCK | any interlock, or the soft interlock (4) | off |
 
@@ -106,19 +106,22 @@ The machine state controls the voltage loop. The operator changes it with system
 ### Interlocks
 The firmware stops the voltage loop when an interlock trips, and the machine goes to INTERLOCK. Measured: the INTERLOCK state about 5 ms after a limit change, and the loop off within the next 10 ms supervisor cycle. The interlocks are checked from the start. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
 - external interlock input (checked when the CC board pins are assigned);
-- power supply current and voltage limits;
-- gun current and gun spark detection;
-- standby and trigger emission interlocks;
-- load resistance too high or too low;
-- power stage timeout and power stage fault (the fault input is checked when the CC board pins are assigned);
-- mains (VAC) interlock;
+- power supply voltage limit, and current limit on a selectable ADC channel (`I_PS_ADC_CH`);
+- analog board absent, I2C fault with no recovery for a set time (`ANA_FAULT_TIME`, default 3 s), or a power loss of the analog board;
+- ADC readings stopped (the regulation core stops its outputs by itself), ADC setup failed, or a measurement that is not a number;
+- DC link too low (in ON) or too high, and analog board temperature too high, each with its own warning limit;
+- each core checks that the other one runs: if one stops, the outputs go off in about 0.1 s;
+- the default parameters are in use after a start: one Reset accepts them;
+- power stage fault input (checked when the CC board pins are assigned);
 - software interlock (on command).
 
 ### Warnings
 The firmware reports conditions that need the attention of the operator:
-- DAC timeout, gun sparks, trigger problems and rate limit active;
+- an interlock is disabled by the mask;
+- DC link or analog board temperature near its limit;
 - parameter store events (a set was restored from its second copy, the defaults are in use, or a flash fault);
-- analog board I2C fault;
+- analog board I2C fault, and a separate warning for its temperature sensor;
+- PWM or ADC timing parameter refused, the default is in use;
 - firmware update fault;
 - a crash at the last run, and a memory allocation failure.
 

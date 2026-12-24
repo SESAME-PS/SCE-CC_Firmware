@@ -81,9 +81,9 @@ Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/pset_names.py` (P4), `te
 | # | Check | Pass |
 |---|---|---|
 | C1 | `help`, `sys-stats`, `task-stats` on the USB console and the TCP CLI | complete output, no "not recognised" |
-| C2 | `tcpsrv_test.py emptyline` and `longline` | as in the spec tcp_servers |
+| C2 | `tcpsrv_test.py emptyline` and `longline`. Put `[nopoll]` in the dashboard step line: its poll takes the TCP CLI session over | as in the spec tcp_servers |
 | C3 | `check_bit_names.py` (no rig), after a change of an interlock or warning bit or name | PASS: the same bits and names in `apptypes.h`, `interlock_text.c` and `sce2_profile.rs` |
-| C4 | `state_text.py help seq` (machine in OFF, RTC set; it sets two interlocks and sends the Reset; a live limit, not saved) | 0 checks failed: `STATE:GENERAL`, `STATE:GENERAL:S` and the info page agree with the registers; both interlock times within 1 s |
+| C4 | `state_text.py help seq` (machine in OFF, RTC set, `[nopoll]` in the dashboard step line; it sets two interlocks and sends the Reset; a live limit, not saved) | 0 checks failed: `STATE:GENERAL`, `STATE:GENERAL:S` and the info page agree with the registers; both interlock times within 1 s |
 
 ## Memory layout (linker scripts, sections, MPU)
 | # | Check | Pass |
@@ -106,12 +106,17 @@ Scripts: `scripts/con.py`, `scripts/dsreg.py`, `scripts/swdstate.sh`; `Done/fail
 
 
 ## Machine states and system commands (machine task, supervisor, application commands)
-Scripts: `test_scripts/check_notify.py`; `Pending/machine_task/` (`mt_test.py`, `mb_test.py`). Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
+Scripts: `test_scripts/check_notify.py`, `test_scripts/mt_test.py`, `test_scripts/mb_test.py`. Register and parameter numbers come from the headers. The tests switch the voltage loop on (state ON).
 
 | # | Check | Pass |
 |---|---|---|
 | S1 | `check_notify.py` (no board) | 0 raw notifies to a task that is not created |
 | S2 | `mt_test.py t1 tcp`, `mt_test.py t1 udp`; `SYS:COM 1`–`7`, `12`–`17` on the USB console and the TCP CLI | no crash; `CRASH_COUNT` does not change; the board answers after each command |
-| S3 | `mt_test.py t3` | all checks pass: OFF → STANDBY → ON → STANDBY → OFF; refusals; soft interlock → INTERLOCK and the loop off; Reset → OFF, `INTERLOCKS` and `WARNINGS` 0 |
+| S3 | `mt_test.py t3` | all checks pass: OFF → STANDBY → ON → STANDBY → OFF; refusals; soft interlock → INTERLOCK and the loop off; Reset → OFF, `INTERLOCKS` 0, and `WARNINGS` 0 without the bits whose cause is still there (8, 12, 13, 14) |
 | S4 | `mb_test.py mb4` (a live interlock limit, not saved; the old value is written back) | the interlock bit and `FIRST_INTERLOCK`; INTERLOCK; `REGULATOR_STATE` 0 |
 | S5 | `mb_test.py mb6` and `mb_test.py mb3` | in ON: commands 8 and 18 refused, the ADC ranges unchanged; commands 20 and 21 refused with `FW_UPDATE_ERROR` 19 in STANDBY and ON |
+| S6 | `mb_test.py ana`, on a board without the ANA board | all checks pass: "ANA board" interlock (bit 16) about 3 s after the boot; commands 2 and 3 refused; a Reset gives it again; with the mask bits 16–18 off, OFF and STANDBY are possible, and ON is refused (no ADC readings) |
+| S7 | `ilk_test.py boots 20`, on a board without the ANA board, after a change of an interlock or a warning | 20 starts, 20 Resets and 3 ADC configurations: only the interlocks 16–18 and warning 8 of the missing board |
+| S8 | `ilk_test.py v3`, `v4 ELF`, `time` and `hold 600` with the test build (`git apply Documents_Tools/test_scripts/ilk_test.patch`, build, `git apply -R`). It switches the output on: nothing must be connected | 0 checks failed: over-voltage, DC link, temperature, stopped readings and a stop of each core turn the outputs off; no trip in 10 minutes in ON |
+
+S3–S5 go to ON, so they need ADC readings: the ANA board, or the test build of S8 with the simulated readings on.

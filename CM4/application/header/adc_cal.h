@@ -49,4 +49,8 @@ bool adc_cal_request_setup(void);
  * has finished. */
 bool adc_cal_is_running(void);
 
+/* True if the ADC setup after an ANA board power loss failed, and no later
+ * configure passed. No wait and no lock. */
+bool adc_cal_setup_failed(void);
+
 #endif /* ADC_CAL_H_ */

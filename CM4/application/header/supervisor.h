@@ -14,12 +14,18 @@
 #include <FreeRTOS.h>
 #include <task.h>
 
+#include <stdbool.h>
+
 #include "apptypes.h"
 
 // Task handle
 extern TaskHandle_t        xCreatedSupervisorTask;
 
 void                setInterlock( uint32_t interlock );
+
+/* True if the DC link is high enough for ON: not below DC_LINK_LOW_INTERLOCK_VAL,
+ * or this interlock is disabled (limit 0, or INTERLOCKS_MASK). */
+bool                supervisor_dc_link_ok(void);
 
 void                task_app_supervisor_create(void);
 

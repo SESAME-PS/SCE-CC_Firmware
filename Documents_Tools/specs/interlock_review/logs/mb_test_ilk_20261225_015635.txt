@@ -1,0 +1,6 @@
+ilk: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+PASS 600 s in ON, no interlock, no new warning: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS mask written back: 0xFFFFFDFF
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x4100, CRASH_COUNT 4
+0 checks failed

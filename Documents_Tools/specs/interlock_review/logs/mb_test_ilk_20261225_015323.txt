@@ -1,0 +1,6 @@
+ilk: machine INTERLOCK, regulator 0, INTERLOCKS 0x2070000, WARNINGS 0x2140, CRASH_COUNT 4
+PASS start on defaults: interlock 25, warning 6: machine INTERLOCK, regulator 0, INTERLOCKS 0x2070000, WARNINGS 0x2140, CRASH_COUNT 4
+PASS PWM value refused by CM7: warning 13
+PASS STANDBY refused
+PASS one Reset accepts the defaults: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x2100, CRASH_COUNT 4
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x2100, CRASH_COUNT 4

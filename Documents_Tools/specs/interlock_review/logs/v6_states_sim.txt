@@ -1,0 +1,16 @@
+40017794 = 00000008 
+p:16 (3, 16, 4294639103) nan
+== mt_test.py t3 tcp
+start: machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 4
+exit 0
+== mb_test.py mb4
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+exit 0
+== mb_test.py mb6
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+exit 0
+== mb_test.py mb3
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+exit 0
+40017794 = 00000008 
+p:16 (3, 16, 4294966783) nan

@@ -20,6 +20,7 @@
 #include "application_config.h"
 #include "apptypes.h"
 #include "dsRegisters.h"
+#include "dsParameters.h"
 #include "adc_cal.h"
 #include "crash_record.h"
 #include "shared_data.h"
@@ -62,6 +63,15 @@ TaskHandle_t xCreatedAnaBoardTask;
 static uint32_t m_errors        = 0u;
 static uint32_t m_recoveries    = 0u;
 static uint32_t m_status        = (uint32_t)ana_i2c_status_OK;
+
+/* For the Supervisor and the Machine (spec interlock_review). Only the ANA
+ * board task writes them; each is one 32-bit word or less. m_fault_tick is
+ * written before m_fault. */
+static volatile bool        m_ready         = false;    /* the board answers and is set up */
+static volatile bool        m_setup_pending = false;    /* board power came back, ADC setup to do */
+static volatile bool        m_fault         = false;    /* the expander does not answer, or the bus is stuck */
+static volatile TickType_t  m_fault_tick    = 0u;       /* start of the present fault */
+static volatile uint32_t    m_power_losses  = 0u;       /* board power losses that the task found */
 
 /* ANA board task state. Static, not on the task stack: the stack is small
  * (machine_task.md section 1.1), and the HAL I2C calls use most of it. */
@@ -305,9 +315,62 @@ void ana_board_init(void)
     m_status = ok ? (uint32_t)ana_i2c_status_OK : (uint32_t)ana_i2c_status_EXPANDER;
 }
 
+/* The warning bit for the present I2C state (IR3): the temperature sensor
+ * alone has its own bit, because the loop does not need it. */
+static uint32_t ana_board_warning(void)
+{
+    switch ((ana_i2c_status_t)m_status)
+    {
+        case ana_i2c_status_OK:
+            return NO_WARNINGS;
+        case ana_i2c_status_TMP117:
+            return ANA_TEMP_WARNING_BIT;
+        default:
+            return ANA_I2C_WARNING_BIT;
+    }
+}
+
+/* Give the board state to the Supervisor and the Machine. Runs at the end of
+ * each pass of the task. */
+static void ana_board_update_state(void)
+{
+    const bool fault = m_task.bus_stuck || !m_task.expander_ok;
+
+    // The start of a new fault: the time first, then the flag.
+    if (fault && !m_fault)
+    {
+        m_fault_tick = xTaskGetTickCount();
+    }
+    m_fault         = fault;
+    m_setup_pending = m_task.adc_setup_pending;
+    m_ready         = !fault && !m_task.adc_setup_pending;
+}
+
 uint32_t ana_board_boot_warnings(void)
 {
-    return (m_status != (uint32_t)ana_i2c_status_OK) ? ANA_I2C_WARNING_BIT : NO_WARNINGS;
+    return ana_board_warning();
+}
+
+bool ana_board_ready(void)
+{
+    return m_ready;
+}
+
+bool ana_board_interlock(void)
+{
+    /* Only the Supervisor task calls this. */
+    static uint32_t losses_seen = 0u;
+    const uint32_t  losses      = m_power_losses;
+
+    // A power loss counts also if the ADC setup finished before this poll.
+    const bool new_loss = (losses != losses_seen);
+    losses_seen = losses;
+
+    // A short I2C error is only a warning; a fault that stays interlocks.
+    const bool long_fault = m_fault &&
+        ((xTaskGetTickCount() - m_fault_tick) >= pdMS_TO_TICKS((uint32_t)(PARS.byName.ANA_FAULT_TIME * 1000.0f)));
+
+    return new_loss || m_setup_pending || long_fault;
 }
 
 uint32_t ana_board_i2c_status(void)
@@ -508,6 +571,7 @@ static inline __attribute__((always_inline)) bool ana_board_expander_restore(uin
         return false;
     }
     m_task.adc_setup_pending = true;
+    m_power_losses++;
     return true;
 }
 
@@ -531,7 +595,7 @@ static void ana_board_publish(uint32_t applied)
     if (m_status != (uint32_t)ana_i2c_status_OK)
     {
         taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= ANA_I2C_WARNING_BIT;
+        REGS.byName.WARNINGS |= ana_board_warning();
         taskEXIT_CRITICAL();
     }
 }
@@ -679,6 +743,7 @@ static void prvAnaBoardTask(void *pvParameters)
         {
             m_status = (uint32_t)ana_i2c_status_OK;
         }
+        ana_board_update_state();
         ana_board_publish(m_task.expander_ok ? (uint32_t)m_task.outputs_applied : ANA_GPIO_APPLIED_NONE);
 
         /* Wait for the poll period, or less if a request comes
