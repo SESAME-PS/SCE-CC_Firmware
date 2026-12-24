@@ -1,6 +1,6 @@
 # Spec: detection of a short Ethernet link loss
 
-**Status:** implemented on 2026-12-24, with the open items of section 7.5; active since 2026-12-24 (created 2026-12-05, from follow-up D3 of [dump_cable_stall](../Done/dump_cable_stall/dump_cable_stall.md), section 8). Branch `net/link-loss-detection`, from master `04c6792`. Decisions LL1–LL6: (a) for each.
+**Status:** Pending: merged on 2026-12-24 (commit `f66c3b7`), with the open items of section 7.5 (created 2026-12-05, from follow-up D3 of [dump_cable_stall](../../Done/dump_cable_stall/dump_cable_stall.md), section 8). Branch `net/link-loss-detection`, from master `04c6792`. Decisions LL1–LL6: (a) for each.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 

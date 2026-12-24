@@ -25,7 +25,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
 | [datastream_reply_batching](Done/datastream_reply_batching/datastream_reply_batching.md) | Done | 2026-12-05 | 2026-12-06 | One TCP segment for 96 replies; a lost client no longer stops other TCP sockets |
-| [link_loss_detection](link_loss_detection/link_loss_detection.md) | Active | 2026-12-05 | 2026-12-24 (not merged) | Each link loss longer than 1.1 s is seen (before: 11 of 40); LED1 shows the link state again after a loss |
+| [link_loss_detection](Pending/link_loss_detection/link_loss_detection.md) | Pending | 2026-12-05 | 2026-12-24 | Each link loss longer than 1.1 s is seen (before: 11 of 40); LED1 shows the link state again after a loss |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
 | [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases passed in machine_task, 2026-12-17) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
@@ -48,6 +48,17 @@ One line for each spec, then a short record. Read the spec itself for the detail
 ## Pending specs
 
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
+
+### link_loss_detection — Pending, merged 2026-12-24
+The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and it does not cut a good link again.
+- **Benefits:**
+  - Losses of 2 to 15 s seen while the link is out: 11 of 40 → 40 of 40, 1.0 s or less after the loss. Two pulls by hand: 0 of 2 → 2 of 2.
+  - False `link down` events after a loss: 5 of 20 → 0 of 20 (no traffic).
+  - Extra cut of the good link after a seen loss or a flash: 1.6 s → none.
+  - LED1 shows "connected" again after a loss; before, only a reset corrected it.
+- **Cost:** UDP replies 2.0 s (mean) after the link return, because each loss is now seen (before: 0.03–1.9 s for most losses that were not seen).
+- **Remaining tests:** the stream data after a link loss (needs the ANA board); the full `stackrun.py` (it saves parameters; the EMAC task was measured under load, 57 of 128 words free).
+- **Open items:** 1 of 40 losses gave two events, both true; about 0.02 ms/s more idle CPU time in the EMAC task; one start of master failed after a J-Link flash, cause not known (OI4).
 
 ### rtc_timestamps — Pending, merged 2026-12-24
 - **Brief:** the RTC time (UTC) in the records of the firmware: crash records of both cores, six new registers (the first and second interlock, the last Save, the last update step, an ADC time anchor), `FW:CRASH`, `FW:STATUS`, the debug log, the USB info page and the SD card. "Not set" is 0 or the uptime, never a false date.
@@ -263,14 +274,8 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
-- **link_loss_detection** (implemented, waits for the merge)**:** the board sees short link losses, and it does not cut a good link again.
-  - **Benefits:**
-    - Losses of 2 to 15 s seen while the link is out: 11 of 40 → 40 of 40, 1.0 s or less after the loss. Two pulls by hand: 0 of 2 → 2 of 2.
-    - False `link down` events after a loss: 5 of 20 → 0 of 20 (no traffic).
-    - Extra cut of the good link after a seen loss or a flash: 1.6 s → none.
-    - LED1 shows "connected" again after a loss; before, only a reset corrected it.
-  - **Cost:** UDP replies 2.0 s (mean) after the link return, because each loss is now seen (before: 0.03–1.9 s for most losses that were not seen).
-  - **Open items:** the stream data after a loss (needs the ANA board); 1 of 40 losses gave two events, both true; about 0.02 ms/s more idle CPU time in the EMAC task; one start of master failed after a J-Link flash, cause not known (OI4).
+
+None.
 
 ## Draft specs
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
