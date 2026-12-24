@@ -7,7 +7,7 @@ How to use this spec: implement one target at a time. Tick a target only when it
 ## 1. Problem
 
 - **Facts (master 74c0597):**
-  - The QSPI flash holds 8 parameter sets (`FLASH_STORE_SET_COUNT`), each as an A/B pair of 4 KB sectors (`ab_record.c`). Spec: [parameter_sets_qspi](../Done/parameter_sets_qspi/parameter_sets_qspi.md).
+  - The QSPI flash holds 8 parameter sets (`FLASH_STORE_SET_COUNT`), each as an A/B pair of 4 KB sectors (`ab_record.c`). Spec: [parameter_sets_qspi](../parameter_sets_qspi/parameter_sets_qspi.md).
   - Map (`flash_store.c`, from `FLASH_STORE_QSPI_BASE` 0x00E00000): 0x0000 the system record (active set and board name), 0x2000 + k × 0x2000 set k.
   - A set record holds only a `ds_parameters_t` snapshot. Its layout word is `FS_SET_LAYOUT` = (`PARAMETERS_LAYOUT_VERSION` << 16) | size. A record with another layout reads as `SET_EMPTY`.
   - The operator sees a set only as a number 0–7 (`PARAMS_SET`, `PARAMS_SET_ACTIVE`) and a bit mask (`PARAMS_SETS_VALID`). Nothing tells what a set is for.

@@ -32,7 +32,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [task_stats_overflow](Done/task_stats_overflow/task_stats_overflow.md) | Done | 2026-12-08 | 2026-12-08 | 19 tasks no longer stop CM4; stats output never passes its buffer |
 | [register_parameter_duplicates](Done/register_parameter_duplicates/register_parameter_duplicates.md) | Done | 2026-12-13 | 2026-12-13 | 13 registers that copied a parameter removed; a parameter write or Load is in force in < 0.5 s |
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
-| [parameter_set_names](parameter_set_names/parameter_set_names.md) | Closed | 2026-12-13 | 2026-12-25 | A name for each stored parameter set, on USB and TCP; stored sets still load when the firmware gets new parameters |
+| [parameter_set_names](Done/parameter_set_names/parameter_set_names.md) | Closed | 2026-12-13 | 2026-12-25 | A name for each stored parameter set, on USB and TCP; stored sets still load when the firmware gets new parameters |
 | [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 passed in machine_task, 2026-12-17) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
 | [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
 | [cm7_hal_tick](Done/cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
@@ -300,7 +300,7 @@ None.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **interlock_review:** analyse all fault conditions, then add, change or remove interlocks and warnings (a missing ANA board and an I2C fault with no recovery become interlocks; only 2 of the 11 interlocks can trip today). Safety. Starts after interlock_print.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M20 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
+- **misc_issues:** an open list of small issues, M1–M21 (for example M4 the ADC Cal stack below 25 %, M7 the old `V_PS_MEAS` while the loop is off, a safety item).
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

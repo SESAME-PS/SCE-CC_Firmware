@@ -33,6 +33,7 @@ How to use this spec:
 | M18 | 2026-12-24 | Old text: comments, `FEATURES.md`, REGRESSION numbers, script notes | code review, link_loss_detection | Open |
 | M19 | 2026-12-24 | Unused tasks and 14 `.bak` files in git | code review | Open |
 | M20 | 2026-12-24 | A new worktree cannot build at once | link_loss_detection | Open |
+| M21 | 2026-12-25 | The register description table has no line for `RTC_SET_TIME` | parameter_set_names | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -124,8 +125,9 @@ How to use this spec:
 ### M13 – `build_flash_jlink.sh` prints "flash done" when nothing was written
 
 - **Facts:** the script prints "flash done" always. It does not check the result of `loadfile` and does not compare the flash with the hex file (`Documents_Tools/scripts/build_flash_jlink.sh:10-14`). In link_loss_detection (2026-12-24), one flash of about 39 wrote nothing, and one more probably did the same. Both came a few seconds after another flash. That spec used its own script, which hid the J-Link output. Source: `Pending/link_loss_detection/link_loss_detection.md`, OI4.
+- **Possible cause (not proved):** `JLinkExe` crashed (segmentation fault) during one flash in interlock_review on 2026-12-25 and wrote nothing. The compare with the hex file found it, and the next flash was correct.
 - **Risk:** a test runs on the wrong build, and its result is wrong.
-- **Proposed action:** compare the flash with the hex file after each flash, and stop with an error if they differ. Print the J-Link error lines. `parameter_set_names` has a script that does this comparison: move its method into the shared script. Check `flash_stlink.sh` in the same way.
+- **Proposed action:** compare the flash with the hex file after each flash, and stop with an error if they differ. Print the J-Link error lines. The flash logs in `Done/parameter_set_names/logs/flash_*.txt` show this comparison (`savebin`, then compare): put the method into the shared script. Check `flash_stlink.sh` in the same way.
 - **Test:** before: run the script with a hex file that cannot be written (for example with the J-Link disconnected): it prints "flash done" (confirms). After: an error and a return code that is not 0; a good flash passes 20 of 20 times, also two flashes with no pause.
 
 ### M14 – A J-Link session that ends without `exit` leaves the CM4 halted
@@ -181,3 +183,10 @@ How to use this spec:
 - **Risk:** lost time in each spec session, and a build that uses files of another checkout if one path stays.
 - **Proposed action:** a script `Documents_Tools/scripts/worktree_setup.sh` that sets up the submodule and the two folders, and checks that no path of another checkout stays.
 - **Test:** before: `build.sh clean` in a new worktree fails (confirms). After: the script, then `build.sh clean`: the same warnings and the same hex file as in the main checkout.
+
+### M21 – The register description table has no line for `RTC_SET_TIME`
+
+- **Facts:** `ds_sce2_cc_register_descriptions.csv` has no line for the register `RTC_SET_TIME`.
+- **Risk:** a reader of the table does not find the register that sets the clock.
+- **Proposed action:** add the line. Compare all names of `ds_sce2_cc_registers.h` with the table.
+- **Test:** before: the compare shows `RTC_SET_TIME` as missing (confirms). After: no name is missing.
