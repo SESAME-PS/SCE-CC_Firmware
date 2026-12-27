@@ -60,7 +60,7 @@ All tests need a board with an SD card socket and a FAT32 card.
 
 **Tests from other specs**
 
-Moved here from [rtc_timestamps](../Pending/rtc_timestamps/rtc_timestamps.md) by the user on 2026-12-27. That spec wrote the code (its target S2f), but no test with a card was done. All three tests need an SD card that starts (misc_issues M22). RS1 and RS2 also need a board with a working RTC. The shared script `test_scripts/rtc_stamps.py` has no SD step yet.
+Moved here from [rtc_timestamps](../Done/rtc_timestamps/rtc_timestamps.md) by the user on 2026-12-27. That spec wrote the code (its target S2f), but no test with a card was done. All three tests need an SD card that starts (misc_issues M22). RS1 and RS2 also need a board with a working RTC. The shared script `test_scripts/rtc_stamps.py` has no SD step yet.
 
 | ID | Source | Test | Passes if |
 |---|---|---|---|
