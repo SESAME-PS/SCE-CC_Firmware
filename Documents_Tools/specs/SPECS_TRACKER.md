@@ -40,7 +40,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 | [regulation_store](Done/regulation_store/regulation_store.md) | Done | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
 | [rtc_enable](Pending/rtc_enable/rtc_enable.md) | Pending | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; T4 (VBAT) open |
-| [rtc_timestamps](Pending/rtc_timestamps/rtc_timestamps.md) | Pending | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; SD card and ADC anchor tests open |
+| [rtc_timestamps](Pending/rtc_timestamps/rtc_timestamps.md) | Pending | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; ADC anchor test open |
 | [interlock_print](Done/interlock_print/interlock_print.md) | Closed | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
 | [ps_commands](ps_commands/ps_commands.md) | Draft | 2026-12-24 | — | — |
 | [interlock_review](Pending/interlock_review/interlock_review.md) | Pending | 2026-12-24 | 2026-12-25 | 13 of 15 interlocks can trip (before: 2 of 11); outputs off about 0.1 s after a core stops |
@@ -76,7 +76,7 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - Interlock, Save and update times: none → registers within 1 s; the Save and update times survive a reboot (stored in the A/B header, no layout change).
   - Debug log lines: no time → ISO UTC with ms.
   - Findings fixed: a false ADC anchor without readings (F1); a float in the timer task took Tmr Svc to 7 of 96 words free (F2; now 40, 35 after N5); the update record at the boot had no time (F3); the debug log time took the SD logger stack to 23.6 % free (F4; stack 576 → 608 words, now 27.6 %); a wait for the RTC lock could delay the interlock stop (F5; now a lock-free read).
-- **Remaining tests:** T2, T3 (SD card; postponed by the user), T6 anchor (needs a board with the ANA board and a working RTC). `stackrun.py` and A1/A4/A5 ran on 2026-12-27.
+- **Remaining tests:** T6 anchor (needs a board with the ANA board and a working RTC). T2 and T3 (SD card) moved to `sd_logger` on 2026-12-27 (user). `stackrun.py` and A1/A4/A5 ran on 2026-12-27.
 
 ### rtc_enable — Pending, merged 2026-12-24
 The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LSE in bypass mode) and gives the UTC time: registers `RTC_TIME`, `RTC_STATUS`, `RTC_SET_TIME`, command 22, console `RTC:GET` and `RTC:SET`. One time function `rtc_time_get()` for the spec rtc_timestamps.

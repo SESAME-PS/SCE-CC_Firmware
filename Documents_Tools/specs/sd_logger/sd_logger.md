@@ -55,8 +55,20 @@ All tests need a board with an SD card socket and a FAT32 card.
 | T5 | Cut the power 20 times during the log | — | the file system is readable; at most the time of SD4 is lost |
 | T6 | A soft interlock during the log | no line at the interlock | a line with the name and the time |
 | T7 | N5 and a Save of a set with the logger on | — | 0 errors; the stack keeps at least 25 % free |
-| T8 | T2 and T3 of `rtc_timestamps` (file names, FAT dates) | — | pass; record the result in that spec |
+| T8 | RS1–RS3 from `rtc_timestamps` (section "Tests from other specs") | — | pass; record the result in that spec too |
 | T9 | REGRESSION Base, Machine states, Parameters, RTC | — | pass |
+
+**Tests from other specs**
+
+Moved here from [rtc_timestamps](../Pending/rtc_timestamps/rtc_timestamps.md) by the user on 2026-12-27. That spec wrote the code (its target S2f), but no test with a card was done. All three tests need an SD card that starts (misc_issues M22). RS1 and RS2 also need a board with a working RTC. The shared script `test_scripts/rtc_stamps.py` has no SD step yet.
+
+| ID | Source | Test | Passes if |
+|---|---|---|---|
+| RS1 | T2 | Write a new file, read its date on a computer | the FAT date agrees with the UTC time, ± 2 s |
+| RS2 | T3 | Read a new log line and the file name | the time in each line is correct, ± 1 s; the file name is `YYYYMMDD_HHMMSS.csv` |
+| RS3 | T7, SD part | The same files with the time not set | the file name is `NOTSET_<uptime>.csv`, each line starts with `NOTSET +<uptime>`, the FAT date is 0 (1980-01-01) |
+
+If a decision of this spec changes the file name or the line format (SD2, SD6), change the limits of RS2 and RS3 too.
 
 ## 5. Targets
 
@@ -66,7 +78,7 @@ All tests need a board with an SD card socket and a FAT32 card.
 - [ ] **S3 – Data, header and files.** *Accept:* T1, T5, T6, T8.
 - [ ] **S4 – State for the operator** (R7). *Accept:* T4.
 - [ ] **S5 – Records.** Tracker, `FEATURES.md`, the datasheet, `REGRESSION.md`, the heap diagram. *Accept:* T7, T9.
-- [ ] **S6 – Removal** (only for SD1 b). Remove the task and the timers, and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` (its T2 and T3 no longer apply). *Accept:* a clean build, T9, and the heap gain is measured.
+- [ ] **S6 – Removal** (only for SD1 b). Remove the task and the timers, and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` (RS1–RS3 no longer apply). *Accept:* a clean build, T9, and the heap gain is measured.
 
 ## 6. Files
 
