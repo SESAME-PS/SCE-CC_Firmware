@@ -14,6 +14,7 @@
 
 Test source: 5 V, floating, as a differential input on ADC7 (J1 B16 +, B17 -),
 that is REGS.ADC[6] and the expander bit ADC7_SE (bit 7). Machine state OFF.
+For a source on another input, set ADC_INPUT to its hardware number (1-8, default 7): ADC_INPUT=8 is REGS.ADC[7].
 The register and parameter numbers come from the headers of this checkout:
 use the headers of the build that is on the board. Bit 0 (ADC_RST) is
 always written 0. Set 6 is the spare set: the script stops if it holds data.
@@ -31,8 +32,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / "CM4").is_dir())
 # Records go into logs/ of the current folder: run the test from the spec folder.
 LOGS = Path.cwd() / "logs"
-CH = 6                      # REGS.ADC[6] = hardware ADC7
-SE_BIT = 1 << 7             # ANA_GPIO_ADC7_SE
+HW = int(__import__("os").environ.get("ADC_INPUT", "7"))    # hardware input 1-8 with the source; ADC_INPUT=8 for ADC8
+if not 1 <= HW <= 8:
+    sys.exit("ADC_INPUT must be 1 to 8")
+CH = HW - 1                 # REGS.ADC[6] = hardware ADC7
+SE_BIT = 1 << HW            # ANA_GPIO_ADC7_SE
 CAL_GND = 1 << 9            # ANA_GPIO_ADC_CAL_2V5_GND
 CAL = 1 << 10               # ANA_GPIO_ADC_CAL
 SPARE = 6                   # an empty set (PARAMS_SETS_VALID 0xA7 on 2026-12-16)
@@ -170,7 +174,7 @@ def row(label, v):
 
 
 def bits(g):
-    return "CAL=%d CAL_2V5_GND=%d ADC7_SE=%d" % (bool(g & CAL), bool(g & CAL_GND), bool(g & SE_BIT))
+    return "CAL=%d CAL_2V5_GND=%d ADC%d_SE=%d" % (bool(g & CAL), bool(g & CAL_GND), HW, bool(g & SE_BIT))
 
 
 def t_boot(ds):
@@ -350,7 +354,7 @@ def change(ds, code):
         now = (ds.reg("ANA_GPIO_APPLIED") & SE_BIT != 0, ds.reg("ADC_RANGE_APPLIED", CH),
                ds.reg("ADC_INPUT_SETTLING") >> CH & 1)
         if now != last:
-            trace.append("%.3f s: ADC7_SE=%d code=%d settling=%d" % ((time.time() - t0,) + tuple(int(x) for x in now)))
+            trace.append("%.3f s: ADC%d_SE=%d code=%d settling=%d" % ((time.time() - t0, HW) + tuple(int(x) for x in now)))
             last = now
     time.sleep(SETTLE_S)
     out("code %d: cmd 18 reply=%d after %.3f s, ADC_CONFIG_STATUS=%d" % (code, reply, t_reply, ds.reg("ADC_CONFIG_STATUS")))
@@ -409,15 +413,15 @@ def a_store_after(ds):
 
 
 def a_codes(ds):
-    out("T5: codes %s on ADC7 (codes 0-7: source minus on AGND, B17 to B18; codes 8-11: floating differential source, B16 +, B17 -)" % (sys.argv[3:] or "0-11"))
+    out("T5: codes %s on ADC%d (codes 0-7: source minus on AGND; codes 8-11: floating differential source)" % (sys.argv[3:] or "0-11", HW))
     old = ds.par("AD7606_RANGE", CH)
     codes = [int(c) for c in sys.argv[3:]] or list(range(12))
     for code in codes:
         ds.set_par("AD7606_RANGE", CH, code)
         reply, cfg = ds.configure()
         v = ds.adc()
-        out("code %2d: reply=%d status=%d applied=%d ADC7_SE=%d settling=0x%02X ADC[%d]=%+8.4f V" %
-            (code, reply, cfg, ds.reg("ADC_RANGE_APPLIED", CH), ds.reg("ANA_GPIO_APPLIED") & SE_BIT != 0,
+        out("code %2d: reply=%d status=%d applied=%d ADC%d_SE=%d settling=0x%02X ADC[%d]=%+8.4f V" %
+            (code, reply, cfg, ds.reg("ADC_RANGE_APPLIED", CH), HW, ds.reg("ANA_GPIO_APPLIED") & SE_BIT != 0,
              ds.reg("ADC_INPUT_SETTLING"), CH, v[CH]))
     ds.set_par("AD7606_RANGE", CH, old)
     reply, cfg = ds.configure()

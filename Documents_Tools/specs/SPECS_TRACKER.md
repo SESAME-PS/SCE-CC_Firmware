@@ -93,7 +93,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - No mixed values (before: 9.1 % of the register sets). Flags show the regulation samples, the duty limits and the source of the setpoint.
   - Less code: `adc_store_cm7.c` 251 → 104 lines. The regulator takes 248 cycles (before 297); the whole ADC interrupt 91 cycles more.
 - **Open:** finding F1, false modulator underruns, is misc_issues M11.
-- **Remaining tests:** REGRESSION A6 only (cannot run now: no source on ADC7). The duty-maximum flag, the block copy time and `stackrun.py` T3d/T3g passed on 2026-12-27.
+- **Remaining tests:** none. REGRESSION A6 passed on 2026-12-27 on input ADC8. The duty-maximum flag, the block copy time and `stackrun.py` T3d/T3g passed on 2026-12-27.
 
 ### udp_streaming — Pending, merged 2026-12-23
 - **Brief:** a data stream in the datastream library (v0.4.0.0, protocol v1, UDP 2012, one subscriber with a lease, PICK or MEAN decimation). The SCE source sends each row of the ADC store: 8 ADC counts, 7 loop values and the flags, at 48 kHz. The stream reads the live ring of 8 blocks in AXI SRAM (D16).
@@ -102,8 +102,8 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - The control loop is not disturbed: ADC interrupt 872.0 against 871.6 cycles on master, 0 underruns, regulation 1.00000 V ± 0.4 mV with the stream and a flood.
   - Gaps under a UDP flood 12 % → 0 (live ring of 8 blocks); ANA I2C errors under a flood +33 → about 0 (stream priority 1).
   - Found and recorded: false modulator underruns (M11), the slow SDRAM read path, and a client and a test dashboard for all specs.
-- **Open:** O7, ANA I2C errors +0 to +4 under heavy load (mostly also on master, misc M5/M6); REGRESSION A6 (no source on ADC7); the DSHub receiver (planned in the DSHub repository).
-- **Remaining tests:** REGRESSION A6 only (cannot run now: no source on ADC7). `stackrun.py` T3d/T3g ran on 2026-12-27.
+- **Open:** O7, ANA I2C errors +0 to +4 under heavy load (mostly also on master, misc M5/M6); the DSHub receiver (planned in the DSHub repository).
+- **Remaining tests:** none. REGRESSION A6 passed on 2026-12-27 on input ADC8. `stackrun.py` T3d/T3g ran on 2026-12-27.
 
 ## Finished specs
 

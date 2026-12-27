@@ -1,0 +1,49 @@
+=== 2026-12-27 10:21:53 a_boot
+T2 after: boot, no write
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[7]=9
+AD7606_RANGE: [9, 9, 9, 9, 9, 9, 9, 9]
+boot (CAL=0 CAL_2V5_GND=1 ADC8_SE=0) ADC[7]= +3.7774 V | all:  +5.996  +0.000  +0.000  +1.092  +0.003  -0.004  +0.003  +3.777
+=== 2026-12-27 10:21:54 a_t3
+T3 after: the switch follows the code; no register sets the switch
+MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[7]=9
+code 3: cmd 18 reply=0 after 0.005 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC8_SE=1 code=9 settling=1
+  0.014 s: ADC8_SE=1 code=3 settling=1
+  0.102 s: ADC8_SE=1 code=3 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0300 ADC_RANGE_APPLIED[7]=3
+  reading                          ADC[7]= +1.9440 V | all:  +5.996  +0.000  +0.000  +1.062  +0.003  -0.004  +0.003  +1.944
+code 9: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.003 s: ADC8_SE=1 code=3 settling=1
+  0.011 s: ADC8_SE=1 code=9 settling=1
+  0.016 s: ADC8_SE=0 code=9 settling=1
+  0.112 s: ADC8_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[7]=9
+  reading                          ADC[7]= +3.7774 V | all:  +5.996  +0.000  +0.000  +1.064  +0.003  -0.004  +0.003  +3.777
+code 0: cmd 18 reply=0 after 0.005 s, ADC_CONFIG_STATUS=1
+  0.007 s: ADC8_SE=1 code=9 settling=1
+  0.018 s: ADC8_SE=1 code=0 settling=1
+  0.101 s: ADC8_SE=1 code=0 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0300 ADC_RANGE_APPLIED[7]=0
+  reading                          ADC[7]= +1.2643 V | all:  +5.996  +0.000  +0.000  +1.076  +0.003  -0.004  +0.003  +1.264
+code 11: cmd 18 reply=0 after 0.001 s, ADC_CONFIG_STATUS=1
+  0.002 s: ADC8_SE=1 code=0 settling=1
+  0.007 s: ADC8_SE=0 code=11 settling=1
+  0.108 s: ADC8_SE=0 code=11 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[7]=11
+  reading                          ADC[7]= +3.7771 V | all:  +5.996  +0.000  +0.000  +1.087  +0.003  -0.004  +0.003  +3.777
+code 9: cmd 18 reply=0 after 0.000 s, ADC_CONFIG_STATUS=1
+  0.002 s: ADC8_SE=0 code=11 settling=0
+  0.010 s: ADC8_SE=0 code=9 settling=0
+  MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[7]=9
+  reading                          ADC[7]= +3.7775 V | all:  +5.996  +0.000  +0.000  +1.104  +0.003  -0.004  +0.003  +3.778
+write ANA_GPIO_APPLIED=0x0300: status -5, register now 0x0200 (was 0x0200)
+=== 2026-12-27 10:22:10 a_t5
+T5: codes ['8', '9', '10', '11'] on ADC8 (codes 0-7: source minus on AGND; codes 8-11: floating differential source)
+code  8: reply=0 status=1 applied=8 ADC8_SE=0 settling=0x00 ADC[7]= +3.7759 V
+code  9: reply=0 status=1 applied=9 ADC8_SE=0 settling=0x00 ADC[7]= +3.7775 V
+code 10: reply=0 status=1 applied=10 ADC8_SE=0 settling=0x00 ADC[7]= +3.7774 V
+code 11: reply=0 status=1 applied=11 ADC8_SE=0 settling=0x00 ADC[7]= +3.7770 V
+restored code 9: reply=0 status=1; MACHINE_STATE=0 WARNINGS=0x0 INTERLOCKS=0x0 ANA_I2C_STATUS=0 ADC_INPUT_SETTLING=0x00 ANA_GPIO_APPLIED=0x0200 ADC_RANGE_APPLIED[7]=9
+end state:
+all live parameters equal
+  1 MACHINE_STATE = 0 (0x0)|  8 INTERLOCKS = 0 (0x0)| 11 WARNINGS = 0 (0x0)| 63 PARAMS_SET_ACTIVE = 0 (0x0)| 68 ANA_GPIO_APPLIED = 512 (0x200)| 77 CRASH_COUNT = 19 (0x13)
