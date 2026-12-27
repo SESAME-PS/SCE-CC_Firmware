@@ -18,14 +18,14 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [dump_cable_stall](Done/dump_cable_stall/dump_cable_stall.md) | Done | 2026-12-05 | 2026-12-05 | No 60 s TCP stall after a cable pull during a log dump; dumps 8–68 × faster |
 | [adc_sdram_storage](Done/adc_sdram_storage/adc_sdram_storage.md) | Done | 2026-12-02 | 2026-12-17 | Every ADC reading kept for 4.0 s in SDRAM; 0 drops; regulation unchanged |
 | [udp_streaming](Pending/udp_streaming/udp_streaming.md) | Pending | 2026-12-02 | 2026-12-23 | 16 channels (ADC + loop values) streamed at 48 kHz on UDP 2012 with 0 loss; the control loop is not disturbed |
-| [i2c_bus_recovery](Pending/i2c_bus_recovery/i2c_bus_recovery.md) | Pending | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
+| [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Done | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
-| [machine_task](Pending/machine_task/machine_task.md) | Pending | 2026-12-03 | 2026-12-17 | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
+| [machine_task](Done/machine_task/machine_task.md) | Done | 2026-12-03 | 2026-12-17 | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
 | [firmware_download](Done/firmware_download/firmware_download.md) | Done | 2026-12-04 | 2026-12-07 | Unused TCP download server removed (FD1 = A); binaries unchanged |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
 | [datastream_reply_batching](Done/datastream_reply_batching/datastream_reply_batching.md) | Done | 2026-12-05 | 2026-12-06 | One TCP segment for 96 replies; a lost client no longer stops other TCP sockets |
-| [link_loss_detection](Pending/link_loss_detection/link_loss_detection.md) | Pending | 2026-12-05 | 2026-12-24 | Each link loss longer than 1.1 s is seen (before: 11 of 40); LED1 shows the link state again after a loss |
+| [link_loss_detection](Done/link_loss_detection/link_loss_detection.md) | Done | 2026-12-05 | 2026-12-24 | Each link loss longer than 1.1 s is seen (before: 11 of 40); LED1 shows the link state again after a loss |
 | [log_dump_source](log_dump_source/log_dump_source.md) | Draft | 2026-12-05 | — | — |
 | [udp_multi_request](udp_multi_request/udp_multi_request.md) | Draft | 2026-12-05 | — | — |
 | [firmware_update](Done/firmware_update/firmware_update.md) | Closed | 2026-12-07 | 2026-12-13 (INTERLOCK cases passed in machine_task, 2026-12-17) | Firmware update over Ethernet in about 25 s; a power cut at any step leaves a bootable image |
@@ -67,17 +67,6 @@ These specs are merged. They wait for the remaining tests, or for the decision o
 - **Open for a decision:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27).
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
-### link_loss_detection — Pending, merged 2026-12-24
-The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and it does not cut a good link again.
-- **Benefits:**
-  - Losses of 2 to 15 s seen while the link is out: 11 of 40 → 40 of 40, 1.0 s or less after the loss. Two pulls by hand: 0 of 2 → 2 of 2.
-  - False `link down` events after a loss: 5 of 20 → 0 of 20 (no traffic).
-  - Extra cut of the good link after a seen loss or a flash: 1.6 s → none.
-  - LED1 shows "connected" again after a loss; before, only a reset corrected it.
-- **Cost:** UDP replies 2.0 s (mean) after the link return, because each loss is now seen (before: 0.03–1.9 s for most losses that were not seen).
-- **Remaining tests:** none. The stream after a cable pull and the full `stackrun.py` ran on 2026-12-27 and pass for this spec.
-- **Open items:** 1 of 40 losses gave two events, both true; about 0.02 ms/s more idle CPU time in the EMAC task; one start of master failed after a J-Link flash, cause not known (OI4).
-
 ### rtc_timestamps — Pending, merged 2026-12-24
 - **Brief:** the RTC time (UTC) in the records of the firmware: crash records of both cores, six new registers (the first and second interlock, the last Save, the last update step, an ADC time anchor), `FW:CRASH`, `FW:STATUS`, the debug log, the USB info page and the SD card. "Not set" is 0 or the uptime, never a false date.
 - **Benefits:**
@@ -94,28 +83,6 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - A failed LSE no longer stops the boot (the CubeMX code would call `Error_Handler` and reset in a loop): the board runs on and `RTC_STATUS` shows it (F3 fixed a hang of the wait).
 - Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
 - **Remaining tests:** T4, the time through a power cut (battery on VBAT); RT1/RT2 on the second board (it has a supply fault now). A1/A4/A5 ran on 2026-12-27.
-
-### machine_task — Pending, merged 2026-12-17
-
-- A minimal CM4 Machine task (OFF, STANDBY, ON, INTERLOCK; ON was TRIGON) and a guard on each task message. The Supervisor checks the interlocks from boot and stops the CM7 loop by itself. `REGULATOR_ENABLE` removed: the loop runs only in ON (commands 2, then 3). Register numbers: only `PARAMS_SET` moves, 95 → 94.
-- Benefits:
-  - No system command stops CM4 (before: commands 1–3, 5–7, 12–17 crashed the board; after: 0 crashes in 52 commands over 4 interfaces). Raw notifies to tasks that do not exist: 12 → 0 (`check_notify.py`).
-  - Interlocks work (before: not checked at all, the Supervisor stayed UNDEFINED). An interlock puts the machine in INTERLOCK in about 5 ms and stops the CM7 loop.
-  - The state gates work (before: `MACHINE_STATE` was always OFF): firmware install, Load, ADC configure and calibration are refused while the loop runs.
-  - The operator Reset works and is the only way to clear the latched warnings (MB1, MB2).
-  - Blocked tests MB1–MB6 of five specs ran and pass.
-- **Open:** Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety; corrected in interlock_review); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
-- **Remaining tests:** none. MB4 with the supply on passed on 2026-12-27.
-
-### i2c_bus_recovery — Pending, merged 2026-12-06
-- **Brief:** recover the ANA board I2C1 bus at boot and at run time, report the I2C state, and program the AD7606C again after a board power loss.
-- **Benefits:**
-  - A slave-held SDA clears at once (master: about 5 s with no report); at boot it clears before the first transfer (1 recovery, 0 failed transfers).
-  - New registers `ANA_I2C_STATUS`, `_ERRORS`, `_RECOVERIES`, `ANA_GPIO_APPLIED` and `WARNINGS` bit 8 show the faults (master: `WARNINGS` 0).
-  - A calibration on a stuck bus ends with FAILED_I2C in less than 0.5 s and keeps the trims (master: DONE_LIMITS, all trims −128).
-  - After a board power loss, CM4 pulses ADC_RST and CM7 programs the AD7606C again (master: the chip stays at its power-on defaults).
-- **Open:** The ANA Board task stack got +32 words after the merge (160 words; the N5 margin is calculated, not measured). The I2C warning latches (user rule); the operator Reset works since machine_task (MB1, 2026-12-17).
-- **Remaining tests:** none. The board power loss in ON passed on 2026-12-27: it gives INTERLOCK now, so the set-up runs at once.
 
 ### regulation_store — Pending, merged 2026-12-22
 - **Brief:** one row in SDRAM for each ADC reading: the 8 ADC counts, the values of the voltage loop at that reading, and flags. The history is 2.5 s (before: 4.0 s, ADC only).
@@ -138,6 +105,39 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - **Remaining tests:** REGRESSION A6 only (cannot run now: no source on ADC7). `stackrun.py` T3d/T3g ran on 2026-12-27.
 
 ## Finished specs
+
+### machine_task — Done 2026-12-27 (merged 2026-12-17)
+
+- A minimal CM4 Machine task (OFF, STANDBY, ON, INTERLOCK; ON was TRIGON) and a guard on each task message. The Supervisor checks the interlocks from boot and stops the CM7 loop by itself. `REGULATOR_ENABLE` removed: the loop runs only in ON (commands 2, then 3). Register numbers: only `PARAMS_SET` moves, 95 → 94.
+- Benefits:
+  - No system command stops CM4 (before: commands 1–3, 5–7, 12–17 crashed the board; after: 0 crashes in 52 commands over 4 interfaces). Raw notifies to tasks that do not exist: 12 → 0 (`check_notify.py`).
+  - Interlocks work (before: not checked at all, the Supervisor stayed UNDEFINED). An interlock puts the machine in INTERLOCK in about 5 ms and stops the CM7 loop.
+  - The state gates work (before: `MACHINE_STATE` was always OFF): firmware install, Load, ADC configure and calibration are refused while the loop runs.
+  - The operator Reset works and is the only way to clear the latched warnings (MB1, MB2).
+  - Blocked tests MB1–MB6 of five specs ran and pass.
+- **Open:** Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety; corrected in interlock_review); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
+- **Last tests:** MB4 with the supply on passed on 2026-12-27.
+
+### i2c_bus_recovery — Done 2026-12-27 (merged 2026-12-06)
+- **Brief:** recover the ANA board I2C1 bus at boot and at run time, report the I2C state, and program the AD7606C again after a board power loss.
+- **Benefits:**
+  - A slave-held SDA clears at once (master: about 5 s with no report); at boot it clears before the first transfer (1 recovery, 0 failed transfers).
+  - New registers `ANA_I2C_STATUS`, `_ERRORS`, `_RECOVERIES`, `ANA_GPIO_APPLIED` and `WARNINGS` bit 8 show the faults (master: `WARNINGS` 0).
+  - A calibration on a stuck bus ends with FAILED_I2C in less than 0.5 s and keeps the trims (master: DONE_LIMITS, all trims −128).
+  - After a board power loss, CM4 pulses ADC_RST and CM7 programs the AD7606C again (master: the chip stays at its power-on defaults).
+- **Open:** The ANA Board task stack got +32 words after the merge (160 words; the N5 margin is calculated, not measured). The I2C warning latches (user rule); the operator Reset works since machine_task (MB1, 2026-12-17).
+- **Last tests:** The board power loss in ON passed on 2026-12-27: it gives INTERLOCK now, so the set-up runs at once.
+
+### link_loss_detection — Done 2026-12-27 (merged 2026-12-24)
+The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and it does not cut a good link again.
+- **Benefits:**
+  - Losses of 2 to 15 s seen while the link is out: 11 of 40 → 40 of 40, 1.0 s or less after the loss. Two pulls by hand: 0 of 2 → 2 of 2.
+  - False `link down` events after a loss: 5 of 20 → 0 of 20 (no traffic).
+  - Extra cut of the good link after a seen loss or a flash: 1.6 s → none.
+  - LED1 shows "connected" again after a loss; before, only a reset corrected it.
+- **Cost:** UDP replies 2.0 s (mean) after the link return, because each loss is now seen (before: 0.03–1.9 s for most losses that were not seen).
+- **Last tests:** The stream after a cable pull and the full `stackrun.py` ran on 2026-12-27 and pass for this spec.
+- **Open items:** 1 of 40 losses gave two events, both true; about 0.02 ms/s more idle CPU time in the EMAC task; one start of master failed after a J-Link flash, cause not known (OI4).
 
 ### parameter_set_names — Closed 2026-12-25
 - **Brief:** a text name of up to 31 characters for each of the 8 parameter sets, stored with its set. The consoles show and change it (`PARS:LIST`, `PARS:NAME`).

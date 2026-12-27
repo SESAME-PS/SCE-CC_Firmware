@@ -257,6 +257,6 @@ Logs: `logs/2026-12-05_n7_regression.log`, `logs/2026-12-05_n7_netstress_1800.lo
 ## Scripts
 
 The scripts for this spec are in this folder, and their output logs are in `logs/`, with dated file names.
-- `tcpsrv_test.py`, `con.py`, `stats.py` and `jf.sh`: copies from [tcp_servers](../Done/tcp_servers/) (TCP server tests, USB console, CLI stats, build and flash).
-- `tcptest.py` and `netstress.py`: copies from tcp_servers, which copied them from [datastream_tcp](../Done/datastream_tcp/) (datastream tests and the load test).
+- `tcpsrv_test.py`, `con.py`, `stats.py` and `jf.sh`: copies from [tcp_servers](../tcp_servers/) (TCP server tests, USB console, CLI stats, build and flash).
+- `tcptest.py` and `netstress.py`: copies from tcp_servers, which copied them from [datastream_tcp](../datastream_tcp/) (datastream tests and the load test).
 - `nitest.py MODE`: the tests of this spec (modes `stat`, `csum`, `frag`, `mcast`, `fault`, `txwait`, `burst`, `mutex`, `pull`). See the script header. `csum` and `frag` need `sudo`.

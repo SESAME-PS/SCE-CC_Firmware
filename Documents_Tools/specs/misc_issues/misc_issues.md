@@ -78,7 +78,7 @@ How to use this spec:
 
 ### M6 – WARNINGS bit 8 (ANA I2C) set during the stack run and N5
 
-- **Facts:** at the end of the machine_task stack run and N5 (2026-12-17), WARNINGS bit 8 (ANA board I2C) was set with no operator action and no wiring change. It stayed latched until the Reset, which is correct. Source: `Pending/machine_task/machine_task.md`, F12.
+- **Facts:** at the end of the machine_task stack run and N5 (2026-12-17), WARNINGS bit 8 (ANA board I2C) was set with no operator action and no wiring change. It stayed latched until the Reset, which is correct. Source: `Done/machine_task/machine_task.md`, F12.
 - **Risk:** an I2C fault under network load can stop the ANA board task from applying a switch change or reading the temperature for a short time.
 - **Proposed action:** log `ANA_I2C_STATUS`, `ANA_I2C_ERRORS` and `ANA_I2C_RECOVERIES` during N5. Find the status (1 expander, 2 TMP117, 3 bus stuck) and the time of the error. See also M5.
 - **Test:** N5 and the stack run with the I2C registers read once a second. Confirms if `ANA_I2C_ERRORS` increases. After the action: no error in N5, or a known cause and a recorded decision.
@@ -86,7 +86,7 @@ How to use this spec:
 ### M7 – `V_PS_MEAS` is old while the CM7 loop is off
 
 - **Done:** interlock_review (`903b73b`): CM7 publishes both values for each ADC sample, in all states. Before: 8 V in OFF gave no interlock. After: interlock 2.
-- **Facts:** CM7 writes `vout_measured` only in `Regulator_Update()`, which runs only while the loop is on (`CM7/application/source/regulator.c`). With the loop off, `V_PS_MEAS` keeps its last value: with no supply it read exactly 2.000 V. The Supervisor compares this value with the V_PS interlock limit. Source: `Pending/machine_task/machine_task.md`, F13.
+- **Facts:** CM7 writes `vout_measured` only in `Regulator_Update()`, which runs only while the loop is on (`CM7/application/source/regulator.c`). With the loop off, `V_PS_MEAS` keeps its last value: with no supply it read exactly 2.000 V. The Supervisor compares this value with the V_PS interlock limit. Source: `Done/machine_task/machine_task.md`, F13.
 - **Risk (safety):** in OFF and STANDBY, an overvoltage on the output is not seen by the V_PS interlock. An old high value can also hold an interlock after the cause is gone.
 - **Proposed action:** CM7 publishes `vin_measured` and `vout_measured` from each ADC sample (or at its 100 Hz housekeeping) also when the loop is off. Check the same for `I_PS_MEAS`. Because this touches safety, the misc_issues rules say to move it to a spec of its own; the user decides.
 - **Test:** loop off (OFF), change the input on the V_PS channel. Confirms if `V_PS_MEAS` does not follow. After the action: `V_PS_MEAS` follows within 10 ms in OFF, STANDBY and ON; an interlock limit below the value trips in OFF.
@@ -130,7 +130,7 @@ How to use this spec:
 
 ### M13 – `build_flash_jlink.sh` prints "flash done" when nothing was written
 
-- **Facts:** the script prints "flash done" always. It does not check the result of `loadfile` and does not compare the flash with the hex file (`Documents_Tools/scripts/build_flash_jlink.sh:10-14`). In link_loss_detection (2026-12-24), one flash of about 39 wrote nothing, and one more probably did the same. Both came a few seconds after another flash. That spec used its own script, which hid the J-Link output. Source: `Pending/link_loss_detection/link_loss_detection.md`, OI4.
+- **Facts:** the script prints "flash done" always. It does not check the result of `loadfile` and does not compare the flash with the hex file (`Documents_Tools/scripts/build_flash_jlink.sh:10-14`). In link_loss_detection (2026-12-24), one flash of about 39 wrote nothing, and one more probably did the same. Both came a few seconds after another flash. That spec used its own script, which hid the J-Link output. Source: `Done/link_loss_detection/link_loss_detection.md`, OI4.
 - **Possible cause (not proved):** `JLinkExe` crashed (segmentation fault) during one flash in interlock_review on 2026-12-25 and wrote nothing. The compare with the hex file found it, and the next flash was correct.
 - **Risk:** a test runs on the wrong build, and its result is wrong.
 - **Proposed action:** compare the flash with the hex file after each flash, and stop with an error if they differ. Print the J-Link error lines. The flash logs in `Done/parameter_set_names/logs/flash_*.txt` show this comparison (`savebin`, then compare): put the method into the shared script. Check `flash_stlink.sh` in the same way.

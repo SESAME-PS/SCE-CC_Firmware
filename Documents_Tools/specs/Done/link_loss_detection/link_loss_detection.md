@@ -1,6 +1,6 @@
 # Spec: detection of a short Ethernet link loss
 
-**Status:** Pending: merged on 2026-12-24 (commit `f66c3b7`), with the open items of section 7.5 (created 2026-12-05, from follow-up D3 of [dump_cable_stall](../../Done/dump_cable_stall/dump_cable_stall.md), section 8). Branch `net/link-loss-detection`, from master `04c6792`. Decisions LL1–LL6: (a) for each.
+**Status:** Done 2026-12-27, merged on 2026-12-24 (commit `f66c3b7`). No test remains; OI4 of section 7.5 stays as a note (created 2026-12-05, from follow-up D3 of [dump_cable_stall](../../Done/dump_cable_stall/dump_cable_stall.md), section 8). Branch `net/link-loss-detection`, from master `04c6792`. Decisions LL1–LL6: (a) for each.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it.
 
@@ -100,7 +100,7 @@ The pulls by hand of section 7.2 stay valid: LL6 does not change the detection o
 |---|---|---|
 | B1 | Clean build: CM7 2 and CM4 41 warnings, the same as master. CM4 text +80 B; data and bss do not change. | — |
 | B2, B6 | Ping 100 of 100. Tick ratio 0.9998. | `t3_short_lists.log` |
-| B3, B5 | Error counters 0. No new crash record. EMAC task: 57 of 128 words free after N5 and N6 (45 %). Lowest free main stack 644 of 1536 bytes (42 %). The full `stackrun.py` was not run, because its steps do a parameter Save. **Run 2026-12-27:** EMAC-task 66 of 128 words free, 57 after N5 ([interlock_review](../interlock_review/interlock_review.md) section 7.12, B3). | `t3_short_lists.log`, `t3_n5_stress.log` |
+| B3, B5 | Error counters 0. No new crash record. EMAC task: 57 of 128 words free after N5 and N6 (45 %). Lowest free main stack 644 of 1536 bytes (42 %). The full `stackrun.py` was not run, because its steps do a parameter Save. **Run 2026-12-27:** EMAC-task 66 of 128 words free, 57 after N5 ([interlock_review](../../Pending/interlock_review/interlock_review.md) section 7.12, B3). | `t3_short_lists.log`, `t3_n5_stress.log` |
 | B4 | All test switches are 0. | — |
 | N1–N4 | 300 of 300 first attempts; the connect after 200 aborted connects works; 60 of 60 complete outputs; 0 of 20 sessions failed; 200 of 200; 73 000–86 000 reads/s pipelined, 1562 reads/s single. | `t3_short_lists.log` |
 | N5 | 30 minutes: 357 744 pings with 0 lost, 4754 of 4754 UDP bursts full, 0 errors, 0 lost frames. Lowest free heap 125 KB. | `t3_n5_stress.log` |

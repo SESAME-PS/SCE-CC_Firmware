@@ -1,6 +1,6 @@
 # Spec: fast recovery of the network after a link loss
 
-**Status:** draft 2026-12-24. Decisions NR1–NR5 are open. No target has started. Follow-up of [link_loss_detection](../Pending/link_loss_detection/link_loss_detection.md).
+**Status:** draft 2026-12-24. Decisions NR1–NR5 are open. No target has started. Follow-up of [link_loss_detection](../Done/link_loss_detection/link_loss_detection.md).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 

@@ -72,7 +72,7 @@ Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/pset_names.py` (P4), `te
 | # | Check | Pass |
 |---|---|---|
 | P1 | Save a set, reboot, load it | the values are the same after the reboot |
-| P2 | `test_scripts/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Pending/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
+| P2 | `test_scripts/p2.py IP` (bad values over datastream: NaN, infinity; writes to read-only registers). It gets each register number from `ds_sce2_cc_registers.h` by name. Do not use the old `Done/i2c_bus_recovery/ds_p2.py` or `Done/parameter_sets_qspi/ds.py`: their register numbers are fixed and out of date | each bad value is refused; the stored value does not change; a good value is accepted |
 | P3 | `PARAMS_SET` select, save and load over the TCP CLI | as in the spec parameter_sets_qspi, T4 |
 | P4 | `pset_names.py list names:SET empty:SET` from the spec folder (SET 1-8; `names` writes the name of a stored set and puts the old name back) | 0 checks failed |
 | P5 | `ab_host_test.sh` (no rig), after a change of `ab_record.c` or of the parameter list. New parameters go only at the end of `ds_sce2_cc_parameters.h`; `PARAMETERS_LAYOUT_VERSION` stays | 0 checks failed; the sets of the earlier firmware still load |

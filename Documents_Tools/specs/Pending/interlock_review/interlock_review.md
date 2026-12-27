@@ -187,7 +187,7 @@ T2–T8 need a board with the ANA board. T1 needs a board without it.
 - No wait and no lock in the interlock path before the loop stops (rtc_timestamps F5).
 - A new parameter changes the stored parameter layout. Check how old sets load.
 
-**Other specs:** `interlock_print` (the name table; must be merged first), `ps_commands` (the state commands show why a state is refused), misc_issues M5, M6 and M7, `Pending/i2c_bus_recovery` (its remaining test R8 in a running state is T3 here), `Pending/machine_task`.
+**Other specs:** `interlock_print` (the name table; must be merged first), `ps_commands` (the state commands show why a state is refused), misc_issues M5, M6 and M7, `Done/i2c_bus_recovery` (its remaining test R8 in a running state is T3 here), `Done/machine_task`.
 
 ## 7. Results
 

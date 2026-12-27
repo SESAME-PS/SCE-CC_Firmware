@@ -112,7 +112,7 @@ Two rigs, the same build: the work rig (2026-12-03) and the home Portenta (2026-
 
 - Single requests are as fast as before. The rate changes from run to run by about 10–20 % on both rigs, with the old and the new code.
 - **ESP32 (R5):** the library builds with no warnings in an ESP-IDF 5.5.2 project for the ESP32-S3 (`DS_PLATFORM ESP32`, a copy of `~/esp/projects/tcp_server` in the scratchpad). Not run on an ESP32.
-- **Stack of `[DS] TCP`** (`task-stats`, free words of 128): 57 after boot, 51 after all the tests above. The home board showed 17 free words before these tests, after the binary-protocol tests of another session (writes refused with `VALUE_ERROR`, read-only and control commands). So a packet-processing path, not the new socket code, uses most of the stack. This is moved to [machine_task.md](../../Pending/machine_task/machine_task.md), target T4.
+- **Stack of `[DS] TCP`** (`task-stats`, free words of 128): 57 after boot, 51 after all the tests above. The home board showed 17 free words before these tests, after the binary-protocol tests of another session (writes refused with `VALUE_ERROR`, read-only and control commands). So a packet-processing path, not the new socket code, uses most of the stack. This is moved to [machine_task.md](../../Done/machine_task/machine_task.md), target T4.
 - **30-minute stress test (home rig):** see 6.4.
 
 ### 6.4 Stress test (T3)
