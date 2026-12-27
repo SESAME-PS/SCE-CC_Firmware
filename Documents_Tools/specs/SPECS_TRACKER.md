@@ -76,7 +76,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - RTC rate: no RTC → **+4.8 ppm** against the HSE over 41 min.
 - Time through a pin reset, command 255, `FW:RESET` and a firmware update with a bank swap: changed by **≤ 3 ms**.
 - A failed LSE no longer stops the boot (the CubeMX code would call `Error_Handler` and reset in a loop): the board runs on and `RTC_STATUS` shows it (F3 fixed a hang of the wait).
-- Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
+- Findings: the LSE is an oscillator, so bypass mode (F2); one board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
 - Time through a power cut: with a 3 V cell on VBAT, changed by **≤ 2 ms** (cuts of 12 s and 16 s); without a cell it shows "not set", never a false date.
 - **Last tests:** T4, and RT1/RT2 on a third board, passed on 2026-12-27. **Not tested:** a long power cut.
 
