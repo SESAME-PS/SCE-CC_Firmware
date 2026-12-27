@@ -51,6 +51,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
 | [tcp_control_panel](tcp_control_panel/tcp_control_panel.md) | Draft | 2026-12-26 | — | — |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Draft | 2026-12-27 | — | — |
+| [control_release](control_release/control_release.md) | Draft | 2026-12-27 | — | — |
 
 ## Pending specs
 
@@ -313,6 +314,7 @@ None.
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **vps_signal_loss (safety):** a lost V_PS signal in ON gives no interlock, and the output can go to almost the full supply voltage. Detect it and turn the outputs off, with no false trips.
+- **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; start it after tcp_control_panel.
 - **tcp_control_panel:** a control panel in a text terminal over TCP, with arrow keys and entry fields, for basic control of the power supply. The session first presents mocks, a plan and the decisions.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M21 (for example M4 the ADC Cal stack below 25 %).
