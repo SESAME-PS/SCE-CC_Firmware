@@ -39,7 +39,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
 | [regulation_store](Done/regulation_store/regulation_store.md) | Done | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
-| [rtc_enable](Pending/rtc_enable/rtc_enable.md) | Pending | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; time kept through a power cut with a cell on VBAT |
+| [rtc_enable](Done/rtc_enable/rtc_enable.md) | Done | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; time kept through a power cut with a cell on VBAT |
 | [rtc_timestamps](Done/rtc_timestamps/rtc_timestamps.md) | Done | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; ADC anchor error below 2.4 ms |
 | [interlock_print](Done/interlock_print/interlock_print.md) | Closed | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
 | [ps_commands](ps_commands/ps_commands.md) | Draft | 2026-12-24 | — | — |
@@ -69,16 +69,16 @@ These specs are merged. They wait for the remaining tests, or for the decision o
 - **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `vps_signal_loss` has the fix.
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
-### rtc_enable — Pending, merged 2026-12-24
+## Finished specs
+
+### rtc_enable — Done 2026-12-27 (merged 2026-12-24)
 The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LSE in bypass mode) and gives the UTC time: registers `RTC_TIME`, `RTC_STATUS`, `RTC_SET_TIME`, command 22, console `RTC:GET` and `RTC:SET`. One time function `rtc_time_get()` for the spec rtc_timestamps.
 - RTC rate: no RTC → **+4.8 ppm** against the HSE over 41 min.
 - Time through a pin reset, command 255, `FW:RESET` and a firmware update with a bank swap: changed by **≤ 3 ms**.
 - A failed LSE no longer stops the boot (the CubeMX code would call `Error_Handler` and reset in a loop): the board runs on and `RTC_STATUS` shows it (F3 fixed a hang of the wait).
 - Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
 - Time through a power cut: with a 3 V cell on VBAT, changed by **≤ 2 ms** (cuts of 12 s and 16 s); without a cell it shows "not set", never a false date.
-- **Remaining tests:** none since 2026-12-27 (T4, and RT1/RT2 on a third board, passed). The user decides about Done.
-
-## Finished specs
+- **Last tests:** T4, and RT1/RT2 on a third board, passed on 2026-12-27. **Not tested:** a long power cut.
 
 ### rtc_timestamps — Done 2026-12-27 (merged 2026-12-24)
 - **Brief:** the RTC time (UTC) in the records of the firmware: crash records of both cores, six new registers (the first and second interlock, the last Save, the last update step, an ADC time anchor), `FW:CRASH`, `FW:STATUS`, the debug log, the USB info page and the SD card. "Not set" is 0 or the uptime, never a false date.

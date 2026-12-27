@@ -51,7 +51,7 @@ Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 | A6 | Input switches (ANA board): `test_scripts/t_range.py IP a_boot`, then `a_t3`. It needs a floating DC source on ADC7 as a differential input (for another input, set `ADC_INPUT` to its number 1-8); it changes the code of that input and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
 ## RTC (real-time clock, `rtc_time.c`, the LSE, the backup domain, the time stamps; also for changes to the clocks, the boot, the timer task, the crash records, the A/B records or the debug log)
-Scripts: `scripts/rtcstate.sh`, `test_scripts/rtc_resets.py`, `test_scripts/rtc_rate.py`, `test_scripts/rtc_stamps.py`, `scripts/dsreg.py`, `scripts/stats.py`. Spec: `specs/Pending/rtc_enable/rtc_enable.md`. Register numbers come from `ds_sce2_cc_registers.h` by name (`fw_update.register_index`).
+Scripts: `scripts/rtcstate.sh`, `test_scripts/rtc_resets.py`, `test_scripts/rtc_rate.py`, `test_scripts/rtc_stamps.py`, `scripts/dsreg.py`, `scripts/stats.py`. Spec: `specs/Done/rtc_enable/rtc_enable.md`. Register numbers come from `ds_sce2_cc_registers.h` by name (`fw_update.register_index`).
 
 **Caution:** do not use an SWD debugger during an RTC rate test. Each debugger connection adds counts to the RTC (spec rtc_enable, finding F4).
 
