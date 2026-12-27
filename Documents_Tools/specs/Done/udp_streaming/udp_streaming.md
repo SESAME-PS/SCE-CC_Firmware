@@ -1,6 +1,6 @@
 # Spec: continuous data streaming over UDP (datastream library)
 
-**Status:** Pending (merged 2026-12-23; tests remain: A6, `stackrun.py` T3d and T3g). First version approved 2026-12-02 (S0). Revised 2026-12-20 for the SDRAM ADC store; the user approved decisions D0–D13 and the plan on 2026-12-20. S1–S7 are open.
+**Status:** Done 2026-12-27 (merged 2026-12-23). No test remains. S7, the DSHub receiver, is work for the DSHub repository. First version approved 2026-12-02 (S0). Revised 2026-12-20 for the SDRAM ADC store; the user approved decisions D0–D13 and the plan on 2026-12-20.
 
 **Script move (2026-12-23, at the merge):** `t4_match.py` (ST4) and `fs2_flood.sh` (ST5) moved to `Documents_Tools/test_scripts/`. Run them from a spec folder; they write into `logs/` of the current folder. The logs in this folder were made with the old copies.
 
@@ -291,9 +291,9 @@ Each target builds clean (CM7, then CM4, no new warnings).
       - ADC store: 0 drops, 0 MDMA errors; the longest block copy is 198 µs (60 µs with no stream), because CM4 reads the SDRAM at the same time. The limit is 5.2 ms.
       - No restart, `WARNINGS` 0, no new crash record.
     - **Board state at the end:** this build, `ADC:STORE` RUNNING, machine OFF, parameters not changed.
-- [ ] **S3 – Protection on the rig:** the reserve and its counters. (Tests pass 2026-12-20; see the S3/S4 record below.)
+- [x] **S3 – Protection on the rig:** the reserve and its counters. (Tests pass 2026-12-20; see the S3/S4 record below.)
   - *Accept:* T3, T8, T9.
-- [ ] **S4 – Performance on the rig:** T5, T6, T7, T10. Set the task priority, the stack, `DS_STREAM_FLUSH_MS` and `DS_STREAM_TX_RESERVE` from the results, and record them here. The user measures `sys-stats` and `task-stats` after the boot and after N5 for the heap diagram.
+- [x] **S4 – Performance on the rig:** T5, T6, T7, T10. Set the task priority, the stack, `DS_STREAM_FLUSH_MS` and `DS_STREAM_TX_RESERVE` from the results, and record them here. The user measures `sys-stats` and `task-stats` after the boot and after N5 for the heap diagram.
   - *S3/S4 rig record 2026-12-20 and 2026-12-22* (normal build: S2 + F-S1, `DS_STREAM_TX_RESERVE` 16, switches 0; logs `logs/s3_*`, `logs/s4_*`). **The user stopped the tests on 2026-12-22 at A5**, because the ADC store layout changes (regulation_store: one store with 64 B rows). The tests below then run again on the new layout.
 
     | Test | Result |
@@ -382,7 +382,7 @@ Each target builds clean (CM7, then CM4, no new warnings).
       - **Pass criteria:** net lost 0: **pass**. Latest check at least 50 counts before 2 000 (1 802): **pass**. A4: not measured.
     - *Normal image after the fix:* T2 16 ch 120 s, 5 760 018 frames, 0 lost; T4 120 000 rows equal to the SDRAM ring (the rows from the ping-pong are the same data); T11 one gap of 4 942 blocks. **Pass** (`logs/s1b_fix_t2_*`, `logs/t4_t11_2026-12-22_*`).
     - **Open:** T16-P (profiling build, A4), a 10-minute A5 with the stream, F-S2.
-- [ ] **S5 – Documents and merge check:**
+- [x] **S5 – Documents and merge check:**
   - the protocol (section 5) in the library repository, `CHANGELOG.md`;
   - `Documents_Tools/scripts/ds_stream.py` (wrapper) and its `README.md` line;
   - the datasheet (port 2012, the feature, the options), `FEATURES.md`;
@@ -398,7 +398,7 @@ Each target builds clean (CM7, then CM4, no new warnings).
     - `heap_section.py`: task `[DS] Stream` (320 words; 197 free at boot, calculated; 119 under load, measured with a 16-ch stream), 7 listening sockets, the heap values calculated from the latest measurements and marked "c"; section 5 of `memory_map.html` generated again. `memory_map.html`: CM4 flash 579 KB free, D2 RAM 35.8 KB free, `.bss` 248.5 KB (11.6 KB of it for the stream).
     - **To do in the merge check:** measure `sys-stats` and `task-stats` after the boot and after N5 with the final build, and put the measured values into `heap_section.py` (rule "CM4 heap diagram").
 - [x] **S6 – Regulation source:** replaced by D12 (2026-12-22): the loop values are channels 8–15 of source 1, from the same rows. T15 (loop values against the registers): VIN, VOUT and DUTY agree (S2b and T16 records).
-- [ ] **S7 – DSHub receiver:** write the separate DSHub spec from section 7 (D7). No change in the DSHub repository from this session.
+- [ ] **S7 – DSHub receiver** (outside this spec since 2026-12-27)**:** write the separate DSHub spec from section 7 (D7). No change in the DSHub repository from this session.
 
 ### 9.1 Shared files that this spec changes
 - `CM4/application/header/ds_app_config.h` (S2)
@@ -444,7 +444,7 @@ Final build: the full build of step 0 on master 88e4c86 (S2b, the ping-pong read
 - **F-S4 retest part 2 (2026-12-23 07:39, `logs/fs4_retest2_2026-12-23_0739.log`):** the board had restarted during the night (no new crash record); the D15 image flashed again and verified. T2: 16 ch, 120 s, 5 760 216 rows, 0 lost, 0 gaps. T4: 120 000 rows equal to the ring. T11: the freeze behaviour is unchanged with D15: no rows while FROZEN (the read needs RUNNING; STATUS gives FROZEN), and exactly one gap after REARM (4 866 blocks). **F-S4 fixed** (ST5 underruns 0).
 - **Test note:** in step 3 the TCP part of `netstress.py` failed (573 connections), because `s2_read.py` held the datastream TCP port 2009 (one client); not a board fault.
 - **Open item O7:** `ANA_I2C_ERRORS` +4 during the 30-minute N5 with the stream (the 5-minute floods at priority 1 gave 0 with and without the stream).
-- **A6:** not run before the merge (no source on ADC7, user decision). **Run 2026-12-27, pass, on hardware input ADC8** (the user connected a floating battery there, not to ADC7, and accepted this result for A6 on 2026-12-27): after a boot the inputs are on the ADC (`ANA_GPIO_APPLIED` 0x0200). `ADC8_SE` is 1 for codes 3 and 0, and 0 for codes 8 to 11. The settling bit clears in about 0.1 s. The battery reads 3.7759 to 3.7775 V in the codes 8, 9, 10 and 11. The bit `ADC7_SE` followed codes 3 and 9 in A2 on the same day. `logs/a6_adc8_2026-12-27.txt`. **T3d and T3g ran on 2026-12-27:** `[DS] Stream` 257 of 320 words free, but without a subscriber ([interlock_review](../interlock_review/interlock_review.md) section 7.12, B3).
+- **A6:** not run before the merge (no source on ADC7, user decision). **Run 2026-12-27, pass, on hardware input ADC8** (the user connected a floating battery there, not to ADC7, and accepted this result for A6 on 2026-12-27): after a boot the inputs are on the ADC (`ANA_GPIO_APPLIED` 0x0200). `ADC8_SE` is 1 for codes 3 and 0, and 0 for codes 8 to 11. The settling bit clears in about 0.1 s. The battery reads 3.7759 to 3.7775 V in the codes 8, 9, 10 and 11. The bit `ADC7_SE` followed codes 3 and 9 in A2 on the same day. `logs/a6_adc8_2026-12-27.txt`. **T3d and T3g ran on 2026-12-27:** `[DS] Stream` 257 of 320 words free, but without a subscriber ([interlock_review](../../Pending/interlock_review/interlock_review.md) section 7.12, B3).
 
 ## T17: investigation of the gaps and the ANA I2C errors (2026-12-23)
 

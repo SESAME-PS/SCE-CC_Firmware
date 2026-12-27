@@ -17,7 +17,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_interface](Done/network_interface/network_interface.md) | Done | 2026-12-04 | 2026-12-05 | FreeRTOS+TCP V4.4.2; 13 driver defects fixed |
 | [dump_cable_stall](Done/dump_cable_stall/dump_cable_stall.md) | Done | 2026-12-05 | 2026-12-05 | No 60 s TCP stall after a cable pull during a log dump; dumps 8–68 × faster |
 | [adc_sdram_storage](Done/adc_sdram_storage/adc_sdram_storage.md) | Done | 2026-12-02 | 2026-12-17 | Every ADC reading kept for 4.0 s in SDRAM; 0 drops; regulation unchanged |
-| [udp_streaming](Pending/udp_streaming/udp_streaming.md) | Pending | 2026-12-02 | 2026-12-23 | 16 channels (ADC + loop values) streamed at 48 kHz on UDP 2012 with 0 loss; the control loop is not disturbed |
+| [udp_streaming](Done/udp_streaming/udp_streaming.md) | Done | 2026-12-02 | 2026-12-23 | 16 channels (ADC + loop values) streamed at 48 kHz on UDP 2012 with 0 loss; the control loop is not disturbed |
 | [i2c_bus_recovery](Done/i2c_bus_recovery/i2c_bus_recovery.md) | Done | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
 | [machine_task](Done/machine_task/machine_task.md) | Done | 2026-12-03 | 2026-12-17 | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
@@ -38,7 +38,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [cm7_hal_tick](Done/cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
-| [regulation_store](Pending/regulation_store/regulation_store.md) | Pending | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
+| [regulation_store](Done/regulation_store/regulation_store.md) | Done | 2026-12-20 | 2026-12-22 | The voltage-loop values and flags are stored with each ADC reading (2.5 s of history); the store code is smaller than before |
 | [rtc_enable](Pending/rtc_enable/rtc_enable.md) | Pending | 2026-12-23 | 2026-12-24 | RTC on the LSE (bypass), +4.8 ppm; time kept through resets and updates; set/read on all interfaces; T4 (VBAT) open |
 | [rtc_timestamps](Pending/rtc_timestamps/rtc_timestamps.md) | Pending | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; SD card and ADC anchor tests open |
 | [interlock_print](Done/interlock_print/interlock_print.md) | Closed | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
@@ -85,7 +85,9 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
 - **Remaining tests:** T4, the time through a power cut (battery on VBAT); RT1/RT2 on the second board (it has a supply fault now). A1/A4/A5 ran on 2026-12-27.
 
-### regulation_store — Pending, merged 2026-12-22
+## Finished specs
+
+### regulation_store — Done 2026-12-27 (merged 2026-12-22)
 - **Brief:** one row in SDRAM for each ADC reading: the 8 ADC counts, the values of the voltage loop at that reading, and flags. The history is 2.5 s (before: 4.0 s, ADC only).
 - **Benefits:**
   - Each regulation sample is recorded (before: a reader saw 1 in 252), at each M (tested at 1, 2 and 4).
@@ -93,9 +95,9 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - No mixed values (before: 9.1 % of the register sets). Flags show the regulation samples, the duty limits and the source of the setpoint.
   - Less code: `adc_store_cm7.c` 251 → 104 lines. The regulator takes 248 cycles (before 297); the whole ADC interrupt 91 cycles more.
 - **Open:** finding F1, false modulator underruns, is misc_issues M11.
-- **Remaining tests:** none. REGRESSION A6 passed on 2026-12-27 on input ADC8. The duty-maximum flag, the block copy time and `stackrun.py` T3d/T3g passed on 2026-12-27.
+- **Last tests:** REGRESSION A6 passed on 2026-12-27 on input ADC8. The duty-maximum flag, the block copy time and `stackrun.py` T3d/T3g passed on 2026-12-27.
 
-### udp_streaming — Pending, merged 2026-12-23
+### udp_streaming — Done 2026-12-27 (merged 2026-12-23)
 - **Brief:** a data stream in the datastream library (v0.4.0.0, protocol v1, UDP 2012, one subscriber with a lease, PICK or MEAN decimation). The SCE source sends each row of the ADC store: 8 ADC counts, 7 loop values and the flags, at 48 kHz. The stream reads the live ring of 8 blocks in AXI SRAM (D16).
 - **Benefits:**
   - Every ADC reading and every loop value can be seen live on a host (before: about 1 600 register reads/s, 1 iteration in 252). 16 channels for 600 s: 0 lost packets; the stream equals the SDRAM ring bit for bit.
@@ -103,9 +105,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - Gaps under a UDP flood 12 % → 0 (live ring of 8 blocks); ANA I2C errors under a flood +33 → about 0 (stream priority 1).
   - Found and recorded: false modulator underruns (M11), the slow SDRAM read path, and a client and a test dashboard for all specs.
 - **Open:** O7, ANA I2C errors +0 to +4 under heavy load (mostly also on master, misc M5/M6); the DSHub receiver (planned in the DSHub repository).
-- **Remaining tests:** none. REGRESSION A6 passed on 2026-12-27 on input ADC8. `stackrun.py` T3d/T3g ran on 2026-12-27.
-
-## Finished specs
+- **Last tests:** REGRESSION A6 passed on 2026-12-27 on input ADC8. `stackrun.py` T3d/T3g ran on 2026-12-27.
 
 ### machine_task — Done 2026-12-27 (merged 2026-12-17)
 

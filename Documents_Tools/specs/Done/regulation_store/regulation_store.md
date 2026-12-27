@@ -1,6 +1,6 @@
 # Spec: voltage-loop values in the ADC store
 
-**Status:** Pending (merged 2026-12-22; tests remain, see section 9). Branch `adc/regulation-store`.
+**Status:** Done 2026-12-27 (merged 2026-12-22). No test remains, see section 9. Branch `adc/regulation-store`.
 
 User request (2026-12-20): "store the regulation values (error, integrator output, proportional output, feedforward output and filtered measurements, etc.) into the external RAM along with the ADC values."
 
@@ -153,9 +153,9 @@ Build of this branch on master 4e86d04, 2026-12-22. Lists: Base, ADC, Memory lay
 | — | Host test of the waveform generator: 1 969 checks pass |
 
 ## 9. Open items
-- **The duty-maximum flag** (`ROW_FLAG_DUTY_MAX`) was not tested on the board: it needs about 5.7 V at the output (T12). **Tested 2026-12-27, pass:** setpoint 5.9 V for 3 s, duty 0.95, output 5.65 V. The flag was set in all 144 480 samples at 0.95 duty and in no other sample ([interlock_review](../interlock_review/interlock_review.md) section 7.12, `logs/pending_ana_dmax_flags.txt` there).
+- **The duty-maximum flag** (`ROW_FLAG_DUTY_MAX`) was not tested on the board: it needs about 5.7 V at the output (T12). **Tested 2026-12-27, pass:** setpoint 5.9 V for 3 s, duty 0.95, output 5.65 V. The flag was set in all 144 480 samples at 0.95 duty and in no other sample ([interlock_review](../../Pending/interlock_review/interlock_review.md) section 7.12, `logs/pending_ana_dmax_flags.txt` there).
 - **REGRESSION A6** did not run before the merge: there was no source on ADC7 (user decision 2026-12-17). **Run 2026-12-27, pass, on hardware input ADC8** (the user connected a floating battery there, not to ADC7, and accepted this result for A6 on 2026-12-27): see [udp_streaming](../udp_streaming/udp_streaming.md), `logs/a6_adc8_2026-12-27.txt` there.
-- **T3d and T3g of `stackrun.py`** were not run: they write a parameter set and a firmware image, and this spec does not change that code. **Run 2026-12-27** ([interlock_review](../interlock_review/interlock_review.md) section 7.12, B3).
+- **T3d and T3g of `stackrun.py`** were not run: they write a parameter set and a firmware image, and this spec does not change that code. **Run 2026-12-27** ([interlock_review](../../Pending/interlock_review/interlock_review.md) section 7.12, B3).
 - **With a stream subscriber:** measure the block copy time again after udp_streaming is merged (request of the orchestrator). **Measured 2026-12-27:** last copy 120 µs; the longest was 383 µs before the stream and did not rise in 3 minutes of a 16-channel stream with the loop on. 0 blocks dropped.
 - **Parameter set 4** holds the test values (M = 1). It was empty before; no set is empty now.
 - `Done/register_parameter_duplicates/t_dup.py` has the old address of `SHARED`.

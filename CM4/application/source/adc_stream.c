@@ -3,7 +3,7 @@
  *
  * The ADC store as source 1 of the datastream stream: each row of the store
  * is one frame of 16 channels (decision D12).
- * Spec: Documents_Tools/specs/Pending/udp_streaming/udp_streaming.md, section 6.
+ * Spec: Documents_Tools/specs/Done/udp_streaming/udp_streaming.md, section 6.
  *
  *   channels 0..7    ADC0..ADC7   I32 raw counts; scale and offset give the volts of read_ADC()
  *   channels 8..14   VIN, VOUT, VOUT_REF, P, I, FF, DUTY   F32 loop values

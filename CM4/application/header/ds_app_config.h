@@ -47,7 +47,7 @@
 #define DS_UDP_PORT             2011
 
 // Data stream over UDP (dsStream.h). Source 1 = the ADC store (adc_stream.c).
-// Spec: Documents_Tools/specs/Pending/udp_streaming/udp_streaming.md
+// Spec: Documents_Tools/specs/Done/udp_streaming/udp_streaming.md
 #define DS_STREAM_ENABLE        1
 #define DS_STREAM_PORT          2012
 #define DS_STREAM_TASK_PRIORITY 1               // below the ANA board task (2): finding F-S2, user decision 2026-12-22 (D6 was 5)

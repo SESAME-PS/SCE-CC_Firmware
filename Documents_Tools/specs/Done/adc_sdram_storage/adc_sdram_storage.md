@@ -111,7 +111,7 @@ Build `2df7854` plus the finish changes, test switches 0 (the firmware is the sa
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass, and note the date and commit next to it.
 
-Based on the design note *ADC Streaming, Scope and Post-Mortem* (2026-12-02). This spec implements only its **storage** part: every ADC reading goes into a large SDRAM ring that the oscilloscope, post-mortem and streaming services will read later. Those services are not built here; their interfaces are prepared. The streamer is specified in [udp_streaming.md](../../Pending/udp_streaming/udp_streaming.md).
+Based on the design note *ADC Streaming, Scope and Post-Mortem* (2026-12-02). This spec implements only its **storage** part: every ADC reading goes into a large SDRAM ring that the oscilloscope, post-mortem and streaming services will read later. Those services are not built here; their interfaces are prepared. The streamer is specified in [udp_streaming.md](../../Done/udp_streaming/udp_streaming.md).
 
 ## 1. Context
 - **Today:**
@@ -322,7 +322,7 @@ Each target builds cleanly: CM7 first, then CM4, no new warnings.
 ## 5. Later (separate specs, using what this one prepares)
 - **Capture engine:** M7 trigger evaluation per sample; the interlock input on an M7 timer capture or EXTI for an exact trip sample; scope and post-mortem modes ("interlock always wins"); post-trigger countdown into FREEZE; post-mortem locked until acknowledged.
 - **CM4 block consumer:** the HSEM interrupt → a task notification; `stream_read_slot`; reading frozen captures.
-- **Streamer:** [udp_streaming.md](../../Pending/udp_streaming/udp_streaming.md), adapted to read SDRAM blocks.
+- **Streamer:** [udp_streaming.md](../../Done/udp_streaming/udp_streaming.md), adapted to read SDRAM blocks.
 - **Post-mortem persistence:** copy a frozen capture to QSPI flash.
 - **Optional:** pack 18-bit samples into 3 bytes for streaming.
 
