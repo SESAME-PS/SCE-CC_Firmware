@@ -34,6 +34,8 @@ How to use this spec:
 | M19 | 2026-12-24 | Unused tasks and 14 `.bak` files in git | code review | Open |
 | M20 | 2026-12-24 | A new worktree cannot build at once | link_loss_detection | Open |
 | M21 | 2026-12-25 | The register description table has no line for `RTC_SET_TIME` | parameter_set_names | Open |
+| M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Open |
+| M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -56,6 +58,7 @@ How to use this spec:
 - **Risk:** the task can be near the 25 % limit, or below it, in a sequence that no test covers.
 - **Proposed action:** add command 18, the parameter Load and the calibration commands over the datastream to `stackrun.py`. Find the sequence that gives the low value. Then set the stack size from the measured value.
 - **Test:** `stackrun.py` with the new steps, the N5 stress test and a DSHub connection. Confirms if a value below 48 words free occurs. After the action: at least 25 % free in all steps.
+- **Seen again 2026-12-27** (master eb03eca2): 35 of 192 words free (18.2 %) after the 30-minute N5; 71 before it. `Pending/interlock_review/logs/pending_ana_n5_stats.txt`.
 
 ### M4 – `[A] ADC Cal` stack is below the 25 % limit
 
@@ -64,6 +67,7 @@ How to use this spec:
 - **Risk:** a small change in the calibration path can take the task below 25 %.
 - **Proposed action:** increase the stack to 208 words (or 224), and update the heap diagram (`heap_section.py`).
 - **Test:** calibration commands 10 and 11, then `task-stats`. Confirms 42–48 words free (below or at 25 %). After the action: more than 25 % free.
+- **2026-12-27** (master eb03eca2, a calibration with the ANA board): 47 of 192 words free (24.5 %). `Pending/interlock_review/logs/pending_ana_stackrun_out.txt`.
 
 ### M5 – ANA board I2C errors during wiring changes
 
@@ -115,6 +119,7 @@ How to use this spec:
 - **Risk:** the counter is the main health value of the modulator. False counts hide real underruns and give false alarms.
 - **Proposed action:** count the net deficit (expected − elapsed, summed) over many iterations, or check at a point far from the period boundary. Keep a separate count of the surplus for diagnostics.
 - **Test (after):** the experiment build with the 290-cycle delay gives a net deficit of 0 ± 1; a real lost period (forced) is still counted.
+- **2026-12-27** (master eb03eca2, M = 2): 1 underrun in 10 minutes of ON, in the same second as the console command `ADC:STORE`. The profiling build counted about 2 500 each second (150 206 in 60 s). The ADC interrupt is 69 cycles longer than on 2026-12-23, so the margin to the period boundary is smaller. The regulation was correct (1.0001 V). The surplus was not counted, so it is not proved that these counts are false. `Pending/interlock_review/logs/pending_ana_a4.txt`.
 
 ### M12 – A full CubeMX generation of master breaks the build
 
@@ -191,3 +196,17 @@ How to use this spec:
 - **Risk:** a reader of the table does not find the register that sets the clock.
 - **Proposed action:** add the line. Compare all names of `ds_sce2_cc_registers.h` with the table.
 - **Test:** before: the compare shows `RTC_SET_TIME` as missing (confirms). After: no name is missing.
+
+### M22 – With an SD card, the board does not start
+
+- **Facts:** 2026-12-27, second work board, master eb03eca2, an SD card installed for the first time, MCU supply 3.24 V. CM4 stayed in `SD_PowerON()` (`HAL_SD_Init()`): the card answered ACMD41 with OCR 0x00FF8000 (not ready) for up to 65 535 trials, about 37 s. CM7 waits only 10 s for CM4, then calls `Error_Handler()`: a reset loop. One card, one board. The cause of the "not ready" answer is not known.
+- **Risk:** a bad or slow SD card stops the full board, also the interlocks and the network.
+- **Proposed action:** start the card in the SD logger task, after the scheduler starts, with a time limit. A card fault gives only a warning.
+- **Test:** before: the start with this card fails (confirmed). After: the board starts with it, and with no card.
+
+### M23 – A failed `HAL_RTC_Init()` stops the CM4 start
+
+- **Facts:** the same board and day. After the card wait, CM4 stopped in `MX_RTC_Init()` (`rtc.c`) at 39.5 s: `LSERDY` was 1 in bypass mode, but `HAL_RTC_Init()` failed and called `Error_Handler()`. Seen one time. A battery was possibly on VBAT. rtc_enable removed `Error_Handler()` only for a failed LSE.
+- **Risk:** an RTC fault stops the board, although the firmware can run without the RTC.
+- **Proposed action:** on a failure, set the RTC failure bits in `RTC_STATUS` and continue. Find the cause on a board with a correct supply.
+- **Test:** force the failure in a test build. Before: the board does not start. After: it starts, and `RTC_STATUS` shows the fault.

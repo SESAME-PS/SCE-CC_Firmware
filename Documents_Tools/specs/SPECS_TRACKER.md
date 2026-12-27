@@ -20,7 +20,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [udp_streaming](Pending/udp_streaming/udp_streaming.md) | Pending | 2026-12-02 | 2026-12-23 | 16 channels (ADC + loop values) streamed at 48 kHz on UDP 2012 with 0 loss; the control loop is not disturbed |
 | [i2c_bus_recovery](Pending/i2c_bus_recovery/i2c_bus_recovery.md) | Pending | 2026-12-03 | 2026-12-06 | ANA board I2C faults recovered and reported; ADC programmed again after a board power loss |
 | [isr_order](isr_order/isr_order.md) | Draft | 2026-12-03 | — | — |
-| [machine_task](Pending/machine_task/machine_task.md) | Pending | 2026-12-03 | 2026-12-17 (MB4 with supply open) | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
+| [machine_task](Pending/machine_task/machine_task.md) | Pending | 2026-12-03 | 2026-12-17 | No system command can stop CM4; states OFF/STANDBY/ON/INTERLOCK drive the CM7 loop; interlocks checked from boot |
 | [firmware_download](Done/firmware_download/firmware_download.md) | Done | 2026-12-04 | 2026-12-07 | Unused TCP download server removed (FD1 = A); binaries unchanged |
 | [network_driver_unified](network_driver_unified/network_driver_unified.md) | Draft | 2026-12-05 | — | — |
 | [udp_request_bursts](Done/udp_request_bursts/udp_request_bursts.md) | Done | 2026-12-05 | 2026-12-05 | Client rule (100 µs gap): all UDP replies, 0 frames lost |
@@ -63,7 +63,8 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - A core stops in ON: the outputs stayed on → outputs off in 90 to 109 ms.
   - `V_PS_MEAS` and `V_DC_LINK` are live in all states: an over-voltage in OFF trips, and the Reset works after it is gone.
   - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
-- **Remaining tests:** ANA board (cable or power loss, I2C faults, limits with real signals, ADC configuration and calibration, A1, A2, A4, A5); an SD card fault; a lost V_PS signal with a safe load; P3, P4 names and `stackrun.py` T3d (more Saves). List: section 7.11 of the spec.
+- **Remaining tests:** an SD card fault (postponed by the user). The interlock tests with the ANA board ran on 2026-12-27 and pass. Two regression checks do not meet their limits: B3 (stack of `[DS] TCP` and `[A] ADC Cal`, M3 and M4) and A4 (the ADC interrupt is 69 cycles longer) (section 7.12).
+- **Open for a decision:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27).
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
 ### link_loss_detection — Pending, merged 2026-12-24
@@ -74,7 +75,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
   - Extra cut of the good link after a seen loss or a flash: 1.6 s → none.
   - LED1 shows "connected" again after a loss; before, only a reset corrected it.
 - **Cost:** UDP replies 2.0 s (mean) after the link return, because each loss is now seen (before: 0.03–1.9 s for most losses that were not seen).
-- **Remaining tests:** the stream data after a link loss (needs the ANA board); the full `stackrun.py` (it saves parameters; the EMAC task was measured under load, 57 of 128 words free).
+- **Remaining tests:** none. The stream after a cable pull and the full `stackrun.py` ran on 2026-12-27 and pass for this spec.
 - **Open items:** 1 of 40 losses gave two events, both true; about 0.02 ms/s more idle CPU time in the EMAC task; one start of master failed after a J-Link flash, cause not known (OI4).
 
 ### rtc_timestamps — Pending, merged 2026-12-24
@@ -84,7 +85,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
   - Interlock, Save and update times: none → registers within 1 s; the Save and update times survive a reboot (stored in the A/B header, no layout change).
   - Debug log lines: no time → ISO UTC with ms.
   - Findings fixed: a false ADC anchor without readings (F1); a float in the timer task took Tmr Svc to 7 of 96 words free (F2; now 40, 35 after N5); the update record at the boot had no time (F3); the debug log time took the SD logger stack to 23.6 % free (F4; stack 576 → 608 words, now 27.6 %); a wait for the RTC lock could delay the interlock stop (F5; now a lock-free read).
-- **Remaining tests:** T2, T3 (no SD card), T6 anchor (needs the ANA board), `stackrun.py` T3d/T3e/T3g, REGRESSION A1/A4/A5.
+- **Remaining tests:** T2, T3 (SD card; postponed by the user), T6 anchor (needs a board with the ANA board and a working RTC). `stackrun.py` and A1/A4/A5 ran on 2026-12-27.
 
 ### rtc_enable — Pending, merged 2026-12-24
 The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LSE in bypass mode) and gives the UTC time: registers `RTC_TIME`, `RTC_STATUS`, `RTC_SET_TIME`, command 22, console `RTC:GET` and `RTC:SET`. One time function `rtc_time_get()` for the spec rtc_timestamps.
@@ -92,7 +93,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
 - Time through a pin reset, command 255, `FW:RESET` and a firmware update with a bank swap: changed by **≤ 3 ms**.
 - A failed LSE no longer stops the boot (the CubeMX code would call `Error_Handler` and reset in a loop): the board runs on and `RTC_STATUS` shows it (F3 fixed a hang of the wait).
 - Findings: the LSE is an oscillator, so bypass mode (F2); a work board has no clock on PC14 (hardware); an SWD debugger adds RTC counts (F4); a full CubeMX generation of master breaks the build (F1, misc_issues M12).
-- **Remaining tests:** T4, the time through a power cut (needs a battery on VBAT); REGRESSION A1/A4/A5 (need the ANA board); RT1/RT2 on the second board (its LSE was in crystal mode).
+- **Remaining tests:** T4, the time through a power cut (battery on VBAT); RT1/RT2 on the second board (it has a supply fault now). A1/A4/A5 ran on 2026-12-27.
 
 ### machine_task — Pending, merged 2026-12-17
 
@@ -103,8 +104,8 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - The state gates work (before: `MACHINE_STATE` was always OFF): firmware install, Load, ADC configure and calibration are refused while the loop runs.
   - The operator Reset works and is the only way to clear the latched warnings (MB1, MB2).
   - Blocked tests MB1–MB6 of five specs ran and pass.
-- **Open:** MB4 with the supply on (the supply output stops). Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety; corrected in interlock_review); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
-- **Remaining tests:** MB4 with the supply on (the supply output stops).
+- **Open:** Follow-ups: WARNINGS bit 8 set once during the stack run and N5 with no operator action (F12, misc_issues M6); `V_PS_MEAS` is old while the loop is off, so the V_PS interlock then compares an old value (F13, misc_issues M7, safety; corrected in interlock_review); the pin-based interlocks wait for the CC board pins (`PS_PINS_ASSIGNED` 0).
+- **Remaining tests:** none. MB4 with the supply on passed on 2026-12-27.
 
 ### i2c_bus_recovery — Pending, merged 2026-12-06
 - **Brief:** recover the ANA board I2C1 bus at boot and at run time, report the I2C state, and program the AD7606C again after a board power loss.
@@ -113,8 +114,8 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - New registers `ANA_I2C_STATUS`, `_ERRORS`, `_RECOVERIES`, `ANA_GPIO_APPLIED` and `WARNINGS` bit 8 show the faults (master: `WARNINGS` 0).
   - A calibration on a stuck bus ends with FAILED_I2C in less than 0.5 s and keeps the trims (master: DONE_LIMITS, all trims −128).
   - After a board power loss, CM4 pulses ADC_RST and CM7 programs the AD7606C again (master: the chip stays at its power-on defaults).
-- **Open:** R8 in a running state (setup waits for OFF) is checked by code review only. The ANA Board task stack got +32 words after the merge (160 words; the N5 margin is calculated, not measured). The I2C warning latches (user rule); the operator Reset works since machine_task (MB1, 2026-12-17).
-- **Remaining tests:** R8 in a running state (the set-up waits for OFF): checked by code review only, needs the supply on.
+- **Open:** The ANA Board task stack got +32 words after the merge (160 words; the N5 margin is calculated, not measured). The I2C warning latches (user rule); the operator Reset works since machine_task (MB1, 2026-12-17).
+- **Remaining tests:** none. The board power loss in ON passed on 2026-12-27: it gives INTERLOCK now, so the set-up runs at once.
 
 ### regulation_store — Pending, merged 2026-12-22
 - **Brief:** one row in SDRAM for each ADC reading: the 8 ADC counts, the values of the voltage loop at that reading, and flags. The history is 2.5 s (before: 4.0 s, ADC only).
@@ -123,8 +124,8 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - Exact time alignment: the filter computed again from the ADC counts gives the stored values bit for bit, in 114 749 of 114 749 rows.
   - No mixed values (before: 9.1 % of the register sets). Flags show the regulation samples, the duty limits and the source of the setpoint.
   - Less code: `adc_store_cm7.c` 251 → 104 lines. The regulator takes 248 cycles (before 297); the whole ADC interrupt 91 cycles more.
-- **Open:** the duty-maximum flag is not tested on the board (needs about 5.7 V); REGRESSION A6 (no source on ADC7); the block copy time with a stream subscriber (after udp_streaming). Finding F1, false modulator underruns, is misc_issues M11.
-- **Remaining tests:** the duty-maximum flag (needs about 5.7 V at the output); the block copy time with a stream subscriber; `stackrun.py` T3d/T3g; REGRESSION A6 (cannot run now: no source on ADC7).
+- **Open:** finding F1, false modulator underruns, is misc_issues M11.
+- **Remaining tests:** REGRESSION A6 only (cannot run now: no source on ADC7). The duty-maximum flag, the block copy time and `stackrun.py` T3d/T3g passed on 2026-12-27.
 
 ### udp_streaming — Pending, merged 2026-12-23
 - **Brief:** a data stream in the datastream library (v0.4.0.0, protocol v1, UDP 2012, one subscriber with a lease, PICK or MEAN decimation). The SCE source sends each row of the ADC store: 8 ADC counts, 7 loop values and the flags, at 48 kHz. The stream reads the live ring of 8 blocks in AXI SRAM (D16).
@@ -134,7 +135,7 @@ The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LS
   - Gaps under a UDP flood 12 % → 0 (live ring of 8 blocks); ANA I2C errors under a flood +33 → about 0 (stream priority 1).
   - Found and recorded: false modulator underruns (M11), the slow SDRAM read path, and a client and a test dashboard for all specs.
 - **Open:** O7, ANA I2C errors +0 to +4 under heavy load (mostly also on master, misc M5/M6); REGRESSION A6 (no source on ADC7); the DSHub receiver (planned in the DSHub repository).
-- **Remaining tests:** `stackrun.py` T3d/T3g; REGRESSION A6 (cannot run now: no source on ADC7).
+- **Remaining tests:** REGRESSION A6 only (cannot run now: no source on ADC7). `stackrun.py` T3d/T3g ran on 2026-12-27.
 
 ## Finished specs
 

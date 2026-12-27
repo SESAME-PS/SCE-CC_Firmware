@@ -1,0 +1,18 @@
+Sun Dec 27 09:30:56 AM +03 2026
+P1, P3 by command (set 4 holds data; the user permitted the Save)
+start:   1 MACHINE_STATE = 0 (0x0)|  8 INTERLOCKS = 0 (0x0)| 62 PARAMS_STORE_STATUS = 4 (0x4)| 63 PARAMS_SET_ACTIVE = 0 (0x0)|102 PARAMS_SET = 0 (0x0)| 75 REGULATION_FREQ_DIVIDER = 2 (0x2)
+w:102=4 (2, 102, 4)
+p3: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+REGULATION_FREQ_DIVIDER = 1 (live) (4, 75, 1)
+CLI CONTROL -> OK
+CLI SYS:COM 9 -> OK
+after the Save:   1 MACHINE_STATE = 0 (0x0)|  8 INTERLOCKS = 0 (0x0)| 62 PARAMS_STORE_STATUS = 2 (0x2)| 63 PARAMS_SET_ACTIVE = 0 (0x0)|102 PARAMS_SET = 4 (0x4)| 75 REGULATION_FREQ_DIVIDER = 1 (0x1)
+after the reboot (boot set):   1 MACHINE_STATE = 0 (0x0)|  8 INTERLOCKS = 0 (0x0)| 62 PARAMS_STORE_STATUS = 4 (0x4)| 63 PARAMS_SET_ACTIVE = 0 (0x0)|102 PARAMS_SET = 0 (0x0)| 75 REGULATION_FREQ_DIVIDER = 2 (0x2)
+w:102=4 (2, 102, 4)
+CLI CONTROL -> OK
+CLI SYS:COM 8 -> OK
+after the Load of set 4:   1 MACHINE_STATE = 0 (0x0)|  8 INTERLOCKS = 0 (0x0)| 62 PARAMS_STORE_STATUS = 4 (0x4)| 63 PARAMS_SET_ACTIVE = 4 (0x4)|102 PARAMS_SET = 4 (0x4)| 75 REGULATION_FREQ_DIVIDER = 1 (0x1)
+PASS set 4 is equal to its content before all tests
+sys:8 (0, 8, 0)
+after the Load of set 0:   1 MACHINE_STATE = 0 (0x0)|  8 INTERLOCKS = 0 (0x0)| 62 PARAMS_STORE_STATUS = 4 (0x4)| 63 PARAMS_SET_ACTIVE = 0 (0x0)|102 PARAMS_SET = 0 (0x0)| 75 REGULATION_FREQ_DIVIDER = 2 (0x2)
+PASS set 0 is equal to the values before the tests

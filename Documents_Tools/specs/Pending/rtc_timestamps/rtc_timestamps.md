@@ -130,8 +130,8 @@ Logs `t8_*.txt`, `rtc_resets_*.txt`.
 
 ### Open items
 
-- **OI1 – T2, T3 (SD card) not run:** the test board has no SD card. Run them on a board with an SD card.
-- **OI2 – T6 (ADC anchor) not run:** the ADC does not convert without the ANA board. Run `rtc_stamps.py anchor:20` on a board with the ANA board.
-- **OI3 – USB console checks:** done 2026-12-24. The info page line (T7) and C1 pass. B3 `stackrun.py` found F4, fixed and tested (PASS). T3d, T3e and T3g of `stackrun.py` were not run (no Save, no flash in this run).
+- **OI1 – T2, T3 (SD card) not run:** the test board has no SD card. Run them on a board with an SD card. 2026-12-27: postponed by the user. With an SD card in the second work board, the board did not start (misc_issues M22).
+- **OI2 – T6 (ADC anchor) not run:** the ADC does not convert without the ANA board. Run `rtc_stamps.py anchor:20` on a board with the ANA board. 2026-12-27: not possible, because the board with the ANA board has no clock on PC14 (rtc_enable OI4). It needs a board with both.
+- **OI3 – USB console checks:** done 2026-12-24. The info page line (T7) and C1 pass. B3 `stackrun.py` found F4, fixed and tested (PASS). T3d, T3e and T3g of `stackrun.py` were not run (no Save, no flash in this run). They ran on 2026-12-27 ([interlock_review](../interlock_review/interlock_review.md) section 7.12, B3).
 - **OI4 – `SECOND_INTERLOCK_TIME`: closed, PASS on 2026-12-24** in the spec [interlock_print](../../Done/interlock_print/interlock_print.md): the soft interlock, then the V_PS interlock from a live limit; −0.091 s from the host; command 5 clears both times.
-- **OI5 – REGRESSION A1, A4, A5 not run:** they need the ANA board.
+- **OI5 – REGRESSION A1, A4, A5:** run on 2026-12-27 on master ([interlock_review](../interlock_review/interlock_review.md) section 7.12), with the RTC stopped.

@@ -1,0 +1,7 @@
+lost_vps_dmax: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+ON, 1.0 V                  V_PS_MEAS 1.0005, duty 0.1678, ERROR -0.0005, V_DC_LINK 5.994, I_PS_MEAS 4.796, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+setpoint 5.9 V, 3 s        V_PS_MEAS 5.6476, duty 0.9500, ERROR 0.2524, V_DC_LINK 5.974, I_PS_MEAS 4.779, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+PASS duty at its limit 0.95 (largest 0.9500), still ON, no interlock
+setpoint back to 1.0 V     V_PS_MEAS 1.0000, duty 0.1679, ERROR 0.0000, V_DC_LINK 5.994, I_PS_MEAS 4.795, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+PASS regulates again
+end, output off            V_PS_MEAS 0.0002, duty 0.1678, ERROR -0.0001, V_DC_LINK 5.995, I_PS_MEAS 4.796, machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19

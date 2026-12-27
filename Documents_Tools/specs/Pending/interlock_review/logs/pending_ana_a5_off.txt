@@ -1,0 +1,12 @@
+ctl (5, 0, 0)
+sys:2 (0, 2, 0)
+sys:1 (0, 1, 0)
+MACHINE_STATE          0
+REGULATOR_STATE        0
+INTERLOCKS             0
+V_PS_MEAS              0.000182996
+V_DC_LINK              5.9948
+ERROR                  -0.000209093
+PWM_DUTY               0.167808
+REGULATION_FREQUENCY   24000
+MODULATOR_UNDERRUNS    1

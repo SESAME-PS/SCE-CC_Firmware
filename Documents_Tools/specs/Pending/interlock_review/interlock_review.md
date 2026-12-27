@@ -395,11 +395,34 @@ Release build eb03eca2, no ANA board. The test code is not in the firmware: it i
 ### 7.11 Open tests
 | Test | Needs |
 |---|---|
-| T2, T3: the ANA board cable or power is lost in ON | ANA board, current-limited supply |
-| T4 and the I2C error rate in N5 (IR2: is 3 s correct?) | ANA board |
-| T8, T5, T7, DC link and temperature limits with real signals; warning 12 | ANA board |
-| N6: a failed ADC setup after a power loss of the ANA board | ANA board |
-| T12: ADC configuration and calibration with no false trip; A1, A2, A5 with real readings; A4 worst case | ANA board |
-| N4, IR12: an SD card fault does not stop the interlock checks | SD card |
-| N5 (finding), IR13: a lost V_PS signal, the regulation error | supply with a safe load |
-| P3 over the TCP CLI, P4 names and `stackrun.py` T3d: they need more Saves than the one that was permitted | rig, permission |
+| N4, IR12: an SD card fault does not stop the interlock checks | SD card. Postponed by the user on 2026-12-27. See also misc_issues M22: with an SD card, the board did not start |
+| IR13: a lost V_PS signal is not detected (confirmed, section 7.12) | decision of the user |
+| T7: a value that is not a number, with a real signal | not possible with a real signal; passed with simulated readings (section 7.6) |
+
+### 7.12 Tests with the ANA board, 2026-12-27
+Build: master eb03eca2, flash compared with the hex file (246 392 bytes, 0 different). Supply 6.0 V, load connected. Firmware not changed. The user approved the plan, each step with the output on, and the Saves into parameter set 4.
+
+| Test | Result | Record in `logs/` |
+|---|---|---|
+| T2: ANA board cable removed in ON (1.0 V) | **Pass.** INTERLOCK, `FIRST_INTERLOCK` 0x100000 (DC link low), then 17 and 16. `OENR` 0x0B → 0x08. The first Reset of the script came during a second loss of contact and gave interlock 17 again. The Reset with the cable connected gave OFF | `mb_test_ana_loss_T2_cable_*`, `pending_ana_t2_reset.txt` |
+| T3, and R8 of i2c_bus_recovery: ANA board power removed in ON | **Pass.** INTERLOCK (0x100000 first), `OENR` 0x08. The ADC setup ran in INTERLOCK (`ADC_CONFIG_COUNT` 3 → 4). After the return, the Reset gave OFF. A new setup (command 18) did not change the readings | `mb_test_ana_loss_T3_power_*`, `pending_ana_t3_adc_after.txt` |
+| T3, the loop at 48 kHz | The readings were wrong before they stopped. The loop was off 4.3 ms after the first change. In this time the duty was between 0.05 and 0.95 (0.95 for 2 samples) | `pending_ana_t3_loop.csv` |
+| T4: I2C fault, output off | **Pass.** 2.15 s: warning 8 only. 5.3 s: warning 8 at once, interlock 16 after 3.00 s. Difference from section 6: PB6 and PB7 lost the I2C function over SWD, so the lines stayed high (SDA was not low). In the first run the short fault (0.8 s) fell between two checks of the board and was not seen | `mb_test_i2c_fault_*` |
+| T5: readings stop in ON, real signals | **Pass** in T2 and T3: interlock 17, the loop stays off when the readings return | as T2, T3 |
+| T7 (over-voltage), T8, DC link high, ANA temperature, output off | **Pass.** Each limit was set below the real value: interlocks 2, 1, 21, 22 and warnings 16, 17 in 10 ms or less | `mb_test_lim_real_*` |
+| DC link low in ON | **Pass.** Warning 15 after 5 ms (still ON). Interlock 20 after 3 ms, output 0.0002 V | `mb_test_lim_on_*` |
+| MB4 with the supply on | **Pass.** INTERLOCK 4 ms after the limit change, the loop stopped | `mb_test_mb4_20261227_*` |
+| N6: the ADC setup fails after a power loss | **Pass.** The ADC data pin PC2 was blocked over SWD. `ADC_CONFIG_STATUS` 3 and interlock 18. A Reset does not clear it while the setup is bad. After command 18 and a Reset: OFF | `mb_test_n6_*` |
+| T12, A2: ADC setup and calibration, ADC7 at codes 3 and 9 | **Pass.** Commands 18, 10 and 11: no interlock, no warning, `ANA_GPIO_APPLIED` the same | `after_t7.txt`, `pending_ana_after_stackrun.txt` |
+| A1 | ADC0 and ADC1 within 1 mV of the earlier build on the board. The other inputs are open and were not compared | `pending_ana_final.txt` |
+| A5: 10 minutes at 1.0 V, stream for 3 minutes | **Pass.** Mean 1.00002 V, sd 0.135 mV, 0.99949 to 1.00051 V, no interlock. Stream: 0 lost, 0 gaps. `MODULATOR_UNDERRUNS` 1, in the same second as `ADC:STORE` (misc_issues M11) | `pending_ana_a5*` |
+| A4: profiling build (never committed), 60 s at 1.0 V | Mean / worst cycles: `sample_publish` 162.2/212, `adc_filter` 128.0/159, `regulator` 149.0/149, `dma1_s0` 940.2/1392, `exti1` 327.3/384. Master of 2026-12-23 (before this spec): `dma1_s0` 871.6/1367. **The interrupt is 69 cycles longer (mean).** The profiling build counted 150 206 underruns in about 60 s, see M11 | `pending_ana_a4.txt` |
+| B3: full `stackrun.py` (with T3d, T3e, T3g), then N5 | All steps ran. N5: 30 minutes, 0 errors, 0 of 355 910 pings lost, minimum free heap 123 888 B. **Two tasks are below 25 %:** `[DS] TCP` 35 of 192 words (18.2 %, after N5) and `[A] ADC Cal` 47 of 192 (24.5 %, after T3e). See M3 and M4 | `pending_ana_stack*`, `pending_ana_n5*` |
+| IR2: I2C errors in N5 | 1 failed transfer in 36 minutes (the temperature sensor), no expander fault. So 3 s gave no false interlock in this run | `pending_ana_after_n5.txt` |
+| Warning 12 | **Seen.** The one failed read of the sensor in N5 set it. It stayed until the Reset | `pending_ana_after_n5.txt` |
+| P1, P3 (TCP CLI), P4 (names), T3d | **Pass.** `pset.py save` refuses a set with data, so the same steps ran by command. Set 4 has its old content again (132 values equal) | `pending_ana_p1_p3_p4.txt`, `pending_ana_p3.txt`, `pset_names_*` |
+| N5 (finding), IR13: V_PS signal lost in ON | **Finding confirmed.** The V_PS wire was open for 23 s: no interlock and no warning. The open input read 1.1 to 1.5 V, above the setpoint, so the duty went to 5 %. With a setpoint above the value of the open input, the loop would go to 95 % duty (by reasoning, not tested) | `pending_ana_lost_vps_ch1.txt`, `mb_test_lost_vps_hand_*` |
+| DC link signal lost in ON (not planned) | Interlock 20 stopped the loop 8.5 ms after the first change. Before that, the output went from 1.0 V to 2.55 V, because the loop uses the DC link value | `mb_test_lost_dc_link_*`, `pending_ana_lost_dc_link_loop.csv` |
+
+- **Scripts for these tests:** `ana_loss.py`, `n6_setup.py`, `lost_vps.py`, `i2c_fault.py`, `lim_real.py`, `lim_on.py`, `stream_loss.py` in this folder.
+- **Board at the end:** master eb03eca2, OFF, live parameters equal to the values before the tests, no new crash record, the other bank not changed. The master image is staged in the QSPI (T3g), not installed.

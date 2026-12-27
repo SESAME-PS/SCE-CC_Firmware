@@ -1,0 +1,2 @@
+FLAGS 6: 7 frames; FLAGS 7: 7 frames; FLAGS 10: 72240 frames; FLAGS 11: 72240 frames; FLAGS 0: 368470 frames; FLAGS 2: 31433 frames; FLAGS 3: 31433 frames; 
+duty-maximum flag: index 18620459 to 18764938 = 3.00998 s, largest VOUT 5.82299280166626 V, frames with the flag and duty 0.95: 144480, other duty: 0; duty 0.95 with no flag: 0

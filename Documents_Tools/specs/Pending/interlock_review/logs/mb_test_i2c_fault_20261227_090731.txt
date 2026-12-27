@@ -1,0 +1,11 @@
+i2c_fault: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+start: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19, AFRL 0x44A990AA, ANA_FAULT_TIME 3.0 s
+short fault: ANA_I2C_STATUS seen [0], OK again never, warning 8 never, interlock never, errors +0, ADC_CONFIG_COUNT +0
+  machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19, FIRST_INTERLOCK 0x0
+FAIL short fault (never): warning only, machine OFF
+PASS Reset: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+long fault: ANA_I2C_STATUS seen [0, 1], OK again +5.25 s, warning 8 +0.00 s, interlock +3.01 s, errors +11, ADC_CONFIG_COUNT +0
+  machine INTERLOCK, regulator 0, INTERLOCKS 0x10000, WARNINGS 0x100, CRASH_COUNT 19, FIRST_INTERLOCK 0x10000
+PASS long fault: warning, then interlock 16 at 3 s
+PASS Reset: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+PASS AFRL written back: 0x44A990AA

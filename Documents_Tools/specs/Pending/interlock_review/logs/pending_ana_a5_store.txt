@@ -1,0 +1,14 @@
+Sun Dec 27 09:10:39 AM +03 2026
+before the stream
+state RUNNING  live_count 121937884  live_pos 1883
+blocks written 487034  dropped 0  mdma errors 0  write_slot 314
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 383 us
+
+Sun Dec 27 09:13:41 AM +03 2026
+after the stream
+state RUNNING  live_count 130670657  live_pos 656
+blocks written 521965  dropped 0  mdma errors 0  write_slot 205
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 383 us
+

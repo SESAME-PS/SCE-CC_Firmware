@@ -1,0 +1,6 @@
+lost_vps_hand: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+ON, 1.0 V                  V_PS_MEAS 1.0002, duty 0.1678, ERROR -0.0002, V_DC_LINK 5.994, I_PS_MEAS 4.795, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+>>> DISCONNECT the V_PS signal
+end of the wait            V_PS_MEAS 1.7979, duty 0.3144, ERROR -0.7896, V_DC_LINK 1.732, I_PS_MEAS 1.415, machine INTERLOCK, regulator 3, INTERLOCKS 0x100000, WARNINGS 0x8000, CRASH_COUNT 19
+interlock from the firmware: yes
+end, output off            V_PS_MEAS 0.0005, duty 0.4256, ERROR -1.5536, V_DC_LINK -0.135, I_PS_MEAS -0.113, machine INTERLOCK, regulator 0, INTERLOCKS 0x100000, WARNINGS 0x8000, CRASH_COUNT 19

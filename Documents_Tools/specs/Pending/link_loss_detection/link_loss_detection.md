@@ -100,7 +100,7 @@ The pulls by hand of section 7.2 stay valid: LL6 does not change the detection o
 |---|---|---|
 | B1 | Clean build: CM7 2 and CM4 41 warnings, the same as master. CM4 text +80 B; data and bss do not change. | — |
 | B2, B6 | Ping 100 of 100. Tick ratio 0.9998. | `t3_short_lists.log` |
-| B3, B5 | Error counters 0. No new crash record. EMAC task: 57 of 128 words free after N5 and N6 (45 %). Lowest free main stack 644 of 1536 bytes (42 %). The full `stackrun.py` was not run, because its steps do a parameter Save. | `t3_short_lists.log`, `t3_n5_stress.log` |
+| B3, B5 | Error counters 0. No new crash record. EMAC task: 57 of 128 words free after N5 and N6 (45 %). Lowest free main stack 644 of 1536 bytes (42 %). The full `stackrun.py` was not run, because its steps do a parameter Save. **Run 2026-12-27:** EMAC-task 66 of 128 words free, 57 after N5 ([interlock_review](../interlock_review/interlock_review.md) section 7.12, B3). | `t3_short_lists.log`, `t3_n5_stress.log` |
 | B4 | All test switches are 0. | — |
 | N1–N4 | 300 of 300 first attempts; the connect after 200 aborted connects works; 60 of 60 complete outputs; 0 of 20 sessions failed; 200 of 200; 73 000–86 000 reads/s pipelined, 1562 reads/s single. | `t3_short_lists.log` |
 | N5 | 30 minutes: 357 744 pings with 0 lost, 4754 of 4754 UDP bursts full, 0 errors, 0 lost frames. Lowest free heap 125 KB. | `t3_n5_stress.log` |
@@ -111,7 +111,7 @@ The task list, the stacks and the heap do not change, so the heap diagram and th
 ### 7.5 Open items
 | ID | Item | Reason |
 |---|---|---|
-| OI1 | T5: the stream data (`ds_stream.py`) after a link loss | There is no stream data without the ANA board. The subscription works after the losses. |
+| OI1 | T5: the stream data (`ds_stream.py`) after a link loss | There is no stream data without the ANA board. The subscription works after the losses. **Closed 2026-12-27, pass** on a board with the ANA board: a pull by hand of 9.9 s, one `link down` event, ping 4.0 s after the link return, then a new stream of 30 s at 48 kHz with 0 lost packets. A stream client that runs during the loss does not subscribe again (`oi1_stream.sh`, `logs/oi1_stream.txt`). |
 | OI2 | T1: 1 of 40 losses gave two events | Both events are true (F5). No correction is planned. |
 | OI3 | T2, idle: about 0.02 ms/s more CPU time in the EMAC task | The cost of one PHY read each second (LL1). |
 | OI4 | **Start and flash faults with the J-Link**, in about 39 flash runs on 2026-12-24 (counted from the commands; not each start was checked). **Cause not known.** Details below. | It occurred with master, so the change of this spec does not cause it. It was not examined: the core state (DHCSR, PC, fault registers) was not read. |

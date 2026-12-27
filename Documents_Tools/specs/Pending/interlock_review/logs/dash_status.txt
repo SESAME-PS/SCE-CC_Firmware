@@ -1,1 +1,22 @@
 V6 tests done, rig released. Board OFF, master b3a8284a
+08:28:17 [rig] [nopoll] pending tests: restart, then the full stackrun.py (B3, T3d, T3e, T3g)
+08:31:34 [rig] [nopoll] A2: calibration with ADC7 at code 3, then 9
+08:32:10 [rig] [nopoll] N5 stress test, 30 minutes (flood from 1530 s), output off
+09:02:32 [rig] N5 finished; read the state, 60 s stream with no fault
+09:03:37 [rig] [nopoll] OI1: the user pulls the Ethernet cable, then the stream runs again
+09:06:53 [rig] [nopoll] limits with real signals, output off
+09:07:31 [rig] [nopoll] T4: short and long I2C fault, output off
+09:09:15 [rig] [nopoll] OUTPUT ON: 1.0 V check, then MB4
+09:09:43 [rig] [nopoll] OUTPUT ON: 1.0 V, A5 10 minutes, stream from 1 to 4 minutes
+09:20:03 [rig] [nopoll] A4: profiling build (never committed), OUTPUT ON 1.0 V for 1 minute, then master
+09:22:57 [rig] [nopoll] OUTPUT ON 1.0 V: T2, the user pulls the ANA board cable
+09:24:09 [rig] [nopoll] OUTPUT ON 1.0 V: T3, the user removes the ANA board power
+09:26:14 [rig] [nopoll] N6: ADC data pin blocked, output off, the user removes the ANA board power
+09:28:14 [rig] [nopoll] OUTPUT ON up to 5.7 V: duty-maximum test, 3 s
+09:28:35 [rig] [nopoll] OUTPUT ON: the user disconnects the V_PS signal, up to 5.7 V
+09:29:55 [rig] [nopoll] P1, P3, P4 in parameter set 4 (console number 5), output off
+09:32:13 [rig] [nopoll] OUTPUT ON: V_PS signal test again, with a recording
+09:34:03 [rig] output OFF, wait for the user
+09:34:44 [rig] [nopoll] OUTPUT ON: loss of the V_PS signal (channel 1), up to 5.7 V
+09:36:35 [rig] [nopoll] final check, output off
+Pending tests done, rig released. Board OFF, master eb03eca2

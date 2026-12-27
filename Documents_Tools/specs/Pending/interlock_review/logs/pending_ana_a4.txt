@@ -1,0 +1,40 @@
+Sun Dec 27 09:20:03 AM +03 2026
+## profiling build
+Download verified successfully
+1
+hex range 0x08100000-0x081C9448: compared 248064, different 0, outside 0
+r:1 (1, 1, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:44 (1, 44, 1)
+MACHINE_STATE          4
+REGULATOR_STATE        3
+INTERLOCKS             0
+V_PS_MEAS              0.999582
+MODULATOR_UNDERRUNS    2495
+dwt_ok [1] overhead_cycles [46]
+site                  count     mean     max elapsed_max
+sample_publish      3391257    162.2     212         212
+adc_filter          3393816    128.0     159         159
+regulator           1473072    149.0     149         149
+dma1_s0             3399051    940.2    1392        1475
+exti1               3401662    327.3     384         463
+MACHINE_STATE          4
+REGULATOR_STATE        3
+INTERLOCKS             0
+V_PS_MEAS              1.00007
+MODULATOR_UNDERRUNS    152701
+off:
+MACHINE_STATE          0
+REGULATOR_STATE        0
+V_PS_MEAS              0.000105375
+## master again
+Download verified successfully
+1
+hex range 0x08100000-0x081C8DC0: compared 246392, different 0, outside 0
+r:1 (1, 1, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:44 (1, 44, 1)
+r:65 (1, 65, 0)
+r:77 (1, 77, 19)

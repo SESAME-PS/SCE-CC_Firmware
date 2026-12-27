@@ -1,0 +1,19 @@
+Sun Dec 27 09:03:37 AM +03 2026
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Time since startup [s]: 		2227.6108
+09:03:39.399 ready: pull the cable
+09:06:00.914 link down
+09:06:10.797 link up: carrier 1
+09:06:14.772 ping answers
+old client, last lines:
+t=  153 s  pkts/s     0  frames/s       0  lost pkts 1149  gap frames 0  index errors 0
+t=  154 s  pkts/s     0  frames/s       0  lost pkts 1149  gap frames 0  index errors 0
+t=  155 s  pkts/s     0  frames/s       0  lost pkts 1149  gap frames 0  index errors 0
+SUMMARY: {"packets": 65453, "frames": 1439966, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 30.0, "index_span": 1439966, "frame_rate_hz": 47995.9, "nominal_rate_hz": 48000.0} CLEAN
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Time since startup [s]: 		2424.4575
+09:06:46.620 result: exit 0 (0 = clean stream after the pull)

@@ -1,0 +1,6 @@
+lim_on: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19
+PASS V_DC_LINK 5.993, DC_LINK_LOW_WARNING_VAL 5.50 -> 6.29 (status 4): bit 15 of WARNINGS after 5 ms; machine ON, loop 3, V_PS_MEAS 1.0000 V
+PASS DC_LINK_LOW_WARNING_VAL written back: 5.50
+PASS V_DC_LINK 5.994, DC_LINK_LOW_INTERLOCK_VAL 5.00 -> 6.29 (status 4): bit 20 of INTERLOCKS after 3 ms; machine INTERLOCK, loop 0, V_PS_MEAS 0.0002 V
+PASS DC_LINK_LOW_INTERLOCK_VAL written back: 5.00
+PASS Reset: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 19

@@ -1,0 +1,28 @@
+## list
+Set  Stored  Name
+  1  yes     (no name)  [active]  [selected]
+  2  yes     (no name)
+  3  yes     (no name)
+  4  yes     (no name)
+  5  yes     (no name)
+  6  yes     (no name)
+  7  yes     (no name)
+  8  yes     (no name)
+
+PASS  8 sets in the list
+PASS  one active set
+PASS  USB console and TCP CLI give the same list
+## names:5
+PASS  not in control: 'Not in Control'
+PASS  32 characters: 'Error: a name has at most 31 printable ASCII characters. Nothing is written.'
+PASS  no quotes: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  one quote: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  no text: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  set 0: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  set 9: 'Error: use PARS:NAME <SET 1-8> "<TEXT>"'
+PASS  31 characters: 'Set 5: name stored'
+PASS  empty text removes the name: 'Set 5: name stored'
+PASS  short name: 'Set 5: name stored'
+PASS  the same name again: 'Set 5: the name is the same, nothing is written'
+PASS  old name back: 'Set 5: name stored'
+0 checks failed

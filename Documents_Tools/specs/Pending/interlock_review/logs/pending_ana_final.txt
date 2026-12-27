@@ -1,0 +1,27 @@
+Sun Dec 27 09:36:35 AM +03 2026
+Data read successfully
+hex range 0x08100000-0x081C8DC0: compared 246392, different 0, outside 0
+inactive bank not changed
+all live parameters equal
+  1 MACHINE_STATE = 0 (0x0)
+  8 INTERLOCKS = 0 (0x0)
+ 11 WARNINGS = 0 (0x0)
+ 30 V_PS_MEAS = 0.0002159428
+ 44 ADC_CONFIG_STATUS = 1 (0x1)
+ 63 PARAMS_SET_ACTIVE = 0 (0x0)
+ 65 ANA_I2C_STATUS = 0 (0x0)
+ 66 ANA_I2C_ERRORS = 0 (0x0)
+ 70 FW_UPDATE_STATE = 1 (0x1)
+ 73 FW_ACTIVE_BANK = 1 (0x1)
+ 74 FW_STAGED_VERSION = 16 (0x10)
+ 77 CRASH_COUNT = 19 (0x13)
+ 87 V_PS_SETPOINT = 2
+  5 V_PS_SETPOINT = 2
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		358.3305
+state 1, progress 0, error 0, active bank 1, staged 0x0010, other 0x0010, last result 4, last step time not known
+state RUNNING  live_count 16475149  live_pos 1148
+blocks written 65900  dropped 0  mdma errors 0  write_slot 140
