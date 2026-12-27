@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">903b73b</span> · 2026-12-25</div>
+    <div class="meta">Datasheet and operator reference · master <span class="mono">d5c9575</span> · 2026-12-27</div>
   </div>
   <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -622,7 +622,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
     </div>
     <div class="card">
       <h3 style="margin-top:0">ADC time anchor: the UTC time of each sample</h3>
-      <div class="warn"><b>NOTE:</b> the anchor is not yet tested on a board with the ANA board. Without ADC readings it reads 0.</div>
+      <div class="warn"><b>NOTE:</b> without ADC readings (no ANA board) the anchor reads 0. Measured error against the RTC: less than 3 ms.</div>
       <p style="margin:0 0 8px">Each second, CM4 writes a UTC second to <code>ADC_ANCHOR_TIME</code> (85) and the sample number at the start of that second to <code>ADC_ANCHOR_SAMPLE</code> (86). The sample number is the one in the ADC store block headers and in the stream packets (<code>first_index</code>), low 32 bits. CM7 and the voltage loop do not change.</p>
       <ol class="steps">
         <li><div>Read 85 and 86 in one request: <code>dsreg.py r:85 r:86</code>.</div></li>
@@ -735,7 +735,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">903b73b</span> · 2026-12-25. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE-CC controller firmware · master <span class="mono">d5c9575</span> · 2026-12-27. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

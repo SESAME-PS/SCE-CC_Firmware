@@ -63,7 +63,7 @@ Scripts: `scripts/rtcstate.sh`, `test_scripts/rtc_resets.py`, `test_scripts/rtc_
 | RT4 | `rtc_rate.py 1800 30` from the spec folder, on a host with NTP and with no other SWD access | rate 1.0000 ± 50 ppm; a fit residual of a few ms (a step of the host clock or a debugger connection shows as a jump) |
 | RT5 | Time set (RT2). `rtc_stamps.py regs crash dbglog` from the spec folder; for the crash part a `FAULT_TEST` build with `FAULT:TEST ASSERT` and `HARDFAULT7` (power cycle after a debugger, see F) | each time register = 0 or a time ≤ now; a new crash record shows "at <UTC>" ± 1 s; older records "time not known"; each debug log line starts with the ISO time, ± 1 s |
 | RT6 | `rtc_stamps.py interlock save fwstatus` (and `fw_update.py --apply`: `FW_UPDATE_TIME` and `FW:STATUS` "last step"); reboot (command 255) and `rtc_stamps.py regs` | the interlock, Save and update times ± 1 s of the host; command 5 clears the interlock times; after the reboot the Save and update times are the same |
-| RT7 | `rtc_stamps.py anchor:20` | about 20 anchors; fit residuals ≤ 10 ms; slope within 100 ppm of `ADC_FREQUENCY`; the stream index fits the anchor (± 3 s) |
+| RT7 | `rtc_stamps.py anchor:20 anchorabs:40` (with the ANA board) | about 20 anchors; fit residuals ≤ 10 ms; slope within 100 ppm of `ADC_FREQUENCY`; the stream index fits the anchor (± 3 s); error of the anchor against the RTC ms value ≤ 10 ms |
 | RT8 | Time not set: J-Link `w4 0x58004050 0` (`RTC_BKP0R`), then a reset; `rtc_stamps.py regs crash dbglog`; the USB info page | `RTC_STATUS` 0x3; each time register 0; the debug log lines start with `+<s>.<ms>s`; the info page shows "UTC time: not set"; then RT2 again |
 
 ## Parameters (QSPI parameter sets, value checks)

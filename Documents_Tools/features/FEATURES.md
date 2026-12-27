@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `903b73b` · **Date:** 2026-12-25
+**Firmware release:** master `d5c9575` · **Date:** 2026-12-27
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -174,6 +174,7 @@ The firmware reports conditions that need the attention of the operator:
   - the last Save of the active parameter set (`PARAMS_SAVE_TIME`) and the last firmware update step (`FW_UPDATE_TIME`, `FW:STATUS`), stored with the record, so they stay after a power loss;
   - each debug log message (TCP 2020), in ms;
   - a UTC line on the USB info page.
+- **ADC time anchor** (`ADC_ANCHOR_TIME`, `ADC_ANCHOR_SAMPLE`): the RTC time (UTC) of each stored or streamed ADC sample, within 3 ms of the RTC in the test.
 - **Never a false date.** When the time is not set, each record shows "not set" (0, or the uptime in the log).
 - **A failed oscillator does not stop the controller.** If the oscillator does not start within 5 s, or its clock security system sees it stop, the controller starts and runs without the clock, and the status shows the failure.
 
@@ -248,7 +249,6 @@ The firmware reports conditions that need the attention of the operator:
 ## In Development
 
 These features are in the specifications, and they are not yet available in this release:
-- **ADC time anchor** (`ADC_ANCHOR_TIME`, `ADC_ANCHOR_SAMPLE`): the UTC time of each stored or streamed ADC sample, within 10 ms. In the firmware; the test on a board with the analog board is open.
 - **SD card time stamps:** the FAT file date and the logger file names and lines in UTC. In the firmware; the test on a board with an SD card is open.
 - **Power supply control lines** (on/off, remote/local, external interlock and fault inputs) when the CC board pins are assigned.
 - **Oscilloscope and post-mortem capture** from the 2.5-second ADC store, with trigger, pre-trigger and post-trigger data.

@@ -1,0 +1,16 @@
+rtc_stamps.py regs  board 10.1.22.208  host 2026-12-27T12:29:32.531973+00:00
+--- regs
+regs at host 2026-12-27T12:29:32Z (1798374572.542)
+  RTC_TIME               1798374571  2026-12-27T12:29:31Z
+  RTC_STATUS             7  0x7
+  FIRST_INTERLOCK        33554432
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      0
+  PARAMS_SAVE_TIME       0  0 (not set / not known)
+  FW_LAST_RESULT         0
+  FW_UPDATE_TIME         0  0 (not set / not known)
+  ADC_ANCHOR_TIME        1798374571  2026-12-27T12:29:31Z
+  ADC_ANCHOR_SAMPLE      4966954
+  RTC_TIME - host = -1.542 s  (FAIL limit 1 s + 0.5 s read)

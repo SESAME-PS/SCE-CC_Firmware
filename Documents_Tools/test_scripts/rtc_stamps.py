@@ -18,6 +18,10 @@ STEP:
   anchor[:S]  the ADC anchor for S seconds (default 20): the anchor second against RTC_TIME, and
               the fit sample = a + rate * second (residuals in ms); also a stream first_index
               against the anchor (ds_stream.py)
+  anchorabs[:S]  the ADC anchor against the RTC ms value for S seconds (default 40), all on the
+              board: RTC:GET, ADC:STORE (live_count), RTC:GET. The anchor gives the time of
+              live_count, and the two RTC reads give its limits. This shows a constant offset,
+              which the fit of "anchor" cannot show
 Host time: time.time() of this host (NTP). A pass limit is in each line.
 """
 import datetime, os, re, socket, struct, subprocess, sys, time
@@ -309,6 +313,76 @@ def step_anchor(seconds=20.0):
         out(f"  stream: not run ({e})")
 
 
+def step_anchorabs(seconds=40.0):
+    step_ms = 1000.0 / 256              # RTC sub-second step (PREDIV_S 255): a read can be this late
+
+    def ask(s, line, pattern):
+        s.sendall(line.encode() + b"\r\n")
+        buf = b""
+        while True:                     # stop at the value, so that the two RTC reads stay close
+            m = re.search(pattern, buf)
+            if m:
+                return m
+            d = s.recv(8192)
+            if not d:
+                raise OSError("console closed")
+            buf += d
+
+    ds = Ds()
+    rate = struct.unpack("<f", struct.pack("<I", ds.reg("ADC_FREQUENCY")))[0]
+    for k in range(5):                  # one client at a time: the dashboard polls port 2008 too
+        try:
+            s = socket.create_connection((IP, 2008), timeout=3)
+            time.sleep(0.3)
+            s.recv(4096)
+            break
+        except OSError:
+            if k == 4:
+                raise
+            time.sleep(1.5)
+    rtc = rb"\.(\d{3})Z unix=(\d+)[^\n]*\n[^\n]*status[^\n]*\n"
+    rows, end = [], time.time() + seconds
+    while time.time() < end:
+        a = ask(s, "RTC:GET", rtc)
+        c = ask(s, "ADC:STORE", rb"live_count (\d+)[\s\S]*block copy[^\n]*\n")
+        b = ask(s, "RTC:GET", rtc)
+        r = ds.regs(["ADC_ANCHOR_TIME", "ADC_ANCHOR_SAMPLE"])
+        if not r["ADC_ANCHOR_TIME"]:
+            continue
+        n = (int(c.group(1)) - r["ADC_ANCHOR_SAMPLE"] + 2 ** 31) % 2 ** 32 - 2 ** 31    # signed
+        t0 = r["ADC_ANCHOR_TIME"]
+        est = n / rate * 1000           # ms from the anchor second
+        lo = (int(a.group(2)) - t0) * 1000 + int(a.group(1))
+        hi = (int(b.group(2)) - t0) * 1000 + int(b.group(1)) + step_ms
+        rows.append((est - hi, est - lo, hi - lo, t0, r["ADC_ANCHOR_SAMPLE"]))
+        time.sleep(0.05)
+    s.sendall(b"quit\r\n")
+    s.close()
+    ds.close()
+    if len(rows) < 20:
+        out(f"  FAIL: only {len(rows)} reads with a valid anchor")
+        return
+    # The error (anchor time - RTC time) of each read is between e_lo and e_hi.
+    worst = max(max(e_lo, -e_hi, 0.0) for e_lo, e_hi, *_ in rows)
+    w = sorted(x[2] for x in rows)
+    out(f"anchorabs: {len(rows)} reads in {seconds:.0f} s, width of the limits: min {w[0]:.1f}, median {w[len(w) // 2]:.1f} ms")
+    out(f"  error proved outside 0: {worst:.2f} ms at most")
+    lo, hi = max(x[0] for x in rows), min(x[1] for x in rows)
+    if lo <= hi:
+        out(f"  a constant error that fits all reads: {lo:+.2f} to {hi:+.2f} ms")
+        ok = -10 <= lo and hi <= 10
+    else:
+        # The error changes in the run: use the narrow reads for the limit
+        narrow = [x for x in rows if x[2] <= 10]
+        lo, hi = (min(x[0] for x in narrow), max(x[1] for x in narrow)) if narrow else (-999, 999)
+        out(f"  no constant error fits all reads; {len(narrow)} narrow reads: {lo:+.2f} to {hi:+.2f} ms")
+        ok = -10 <= lo and hi <= 10
+    out(f"  {'PASS' if ok else 'FAIL'} (limit 10 ms)")
+    seen = sorted({(x[3], x[4]) for x in rows})
+    d = [((b[1] - a[1]) & 0xFFFFFFFF) / (b[0] - a[0]) for a, b in zip(seen, seen[1:])]
+    out(f"  samples between anchors, for each second: min {min(d):.1f}, max {max(d):.1f}")
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -329,6 +403,8 @@ def main(argv):
             step_interlock()
         elif name == "save":
             step_save()
+        elif name == "anchorabs":
+            step_anchorabs(float(arg or 40))
         elif name == "anchor":
             step_anchor(float(arg or 20))
         else:

@@ -1,0 +1,7 @@
+rtc_stamps.py anchorabs:40  board 10.1.22.208  host 2026-12-27T12:30:35.897141+00:00
+--- anchorabs:40
+anchorabs: 700 reads in 40 s, width of the limits: min 3.9, median 3.9 ms
+  error proved outside 0: 1.38 ms at most
+  a constant error that fits all reads: -2.32 to -1.38 ms
+  PASS (limit 10 ms)
+  samples between anchors, for each second: min 47997.0, max 48003.0

@@ -13,3 +13,7 @@ Rig released: build 79a9663a on bank 2, RTC_STATUS 0x7, crash log 4
 2026-12-24T13:28:28Z F5 after: T7 RTC_BKP0R=0 over SWD, interlock with the time not set [rig]
 2026-12-24T13:28:56Z F5: RTC:SET on the USB console [rig]
 2026-12-24T13:29:11Z F5 after: T9, T7 PASS. Rig released: build 8d18b477 on bank 2, RTC_STATUS 0x7, crash log 4
+2026-12-27T12:29:32Z T6: read the state, third board [rig]
+2026-12-27T12:29:43Z T6: rtc_stamps.py regs anchor:20, third board [rig]
+2026-12-27T12:30:35Z T6: anchorabs, anchor against the RTC ms [rig] [nopoll]
+2026-12-27T12:31:26Z T6 PASS. Rig released: master eb03eca2 on bank 2, RTC_STATUS 0x7, INTERLOCK (default parameters) not changed

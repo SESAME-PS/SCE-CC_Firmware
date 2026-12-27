@@ -1,0 +1,43 @@
+rtc_stamps.py regs anchor:20  board 10.1.22.208  host 2026-12-27T12:29:44.036534+00:00
+--- regs
+regs at host 2026-12-27T12:29:44Z (1798374584.059)
+  RTC_TIME               1798374583  2026-12-27T12:29:43Z
+  RTC_STATUS             7  0x7
+  FIRST_INTERLOCK        33554432
+  FIRST_INTERLOCK_TIME   0  0 (not set / not known)
+  SECOND_INTERLOCK       0
+  SECOND_INTERLOCK_TIME  0  0 (not set / not known)
+  PARAMS_SET_ACTIVE      0
+  PARAMS_SAVE_TIME       0  0 (not set / not known)
+  FW_LAST_RESULT         0
+  FW_UPDATE_TIME         0  0 (not set / not known)
+  ADC_ANCHOR_TIME        1798374583  2026-12-27T12:29:43Z
+  ADC_ANCHOR_SAMPLE      5542954
+  RTC_TIME - host = -1.059 s  (PASS limit 1 s + 0.5 s read)
+--- anchor:20
+anchor: ADC_FREQUENCY 48000.000 Hz, 21 anchors in 20 s
+  fit: 48000.00 samples per RTC second (+0.0 ppm against ADC_FREQUENCY)
+  residuals: max |r| 0.00 ms, rms 0.00 ms (PASS, limit 10 ms)
+  largest |RTC_TIME - ADC_ANCHOR_TIME| at a read: 0 s (pass: 1 or less)
+    1798374583 2026-12-27T12:29:43Z sample 5542954 residual +0.00 ms
+    1798374584 2026-12-27T12:29:44Z sample 5590954 residual +0.00 ms
+    1798374585 2026-12-27T12:29:45Z sample 5638954 residual +0.00 ms
+    1798374586 2026-12-27T12:29:46Z sample 5686954 residual +0.00 ms
+    1798374587 2026-12-27T12:29:47Z sample 5734954 residual +0.00 ms
+    1798374588 2026-12-27T12:29:48Z sample 5782954 residual +0.00 ms
+    1798374589 2026-12-27T12:29:49Z sample 5830954 residual +0.00 ms
+    1798374590 2026-12-27T12:29:50Z sample 5878954 residual +0.00 ms
+    1798374591 2026-12-27T12:29:51Z sample 5926954 residual +0.00 ms
+    1798374592 2026-12-27T12:29:52Z sample 5974954 residual +0.00 ms
+    1798374593 2026-12-27T12:29:53Z sample 6022954 residual +0.00 ms
+    1798374594 2026-12-27T12:29:54Z sample 6070954 residual +0.00 ms
+    1798374595 2026-12-27T12:29:55Z sample 6118954 residual +0.00 ms
+    1798374596 2026-12-27T12:29:56Z sample 6166954 residual +0.00 ms
+    1798374597 2026-12-27T12:29:57Z sample 6214954 residual +0.00 ms
+    1798374598 2026-12-27T12:29:58Z sample 6262954 residual +0.00 ms
+    1798374599 2026-12-27T12:29:59Z sample 6310954 residual +0.00 ms
+    1798374600 2026-12-27T12:30:00Z sample 6358954 residual +0.00 ms
+    1798374601 2026-12-27T12:30:01Z sample 6406954 residual +0.00 ms
+    1798374602 2026-12-27T12:30:02Z sample 6454954 residual +0.00 ms
+    1798374603 2026-12-27T12:30:03Z sample 6502954 residual +0.00 ms
+  stream first_index 6581250: +0.631 s from the anchor second 1798374604 (PASS: the same counter)
