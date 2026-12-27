@@ -1,6 +1,6 @@
 # Spec: start the RTC of the STM32H747
 
-**Status:** Pending (merged 2026-12-24; tests remain, see Open items). K0–K4 done; T4 (VBAT through a power cut) is open, and some T5 checks need the ANA board (see Open items). The spec `rtc_timestamps` uses this RTC and starts after this spec is merged.
+**Status:** Pending, no test remains (merged 2026-12-24; T4, RT1 and RT2 passed 2026-12-27). The user decides about Done. K0–K4 done. The spec `rtc_timestamps` uses this RTC and starts after this spec is merged.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. Rule: present the plan to the user and get approval before any file change (`CLAUDE.md`, plan first).
 
@@ -52,7 +52,7 @@ How to use this spec: implement one target at a time. Tick a target only when it
 - [x] **K0 – Confirm.** (2026-12-23) T0 and T0b on master and a test build. Record the LSE and VBAT results.
 - [x] **K1 – Decisions** (2026-12-23; RT1 changed to the LSE in bypass mode after F2) RT1–RT5, with the K0 results.
 - [x] **K2 – RTC set-up.** (2026-12-24; T1 +4.8 ppm, T3 ≤ 3 ms) `.ioc`, `SystemClock_Config()` (LSE), the RTC initialization on CM4 with a check of the backup domain at boot (do not reset a running RTC). *Accept:* T1, T3.
-- [x] **K3 – Set and read.** (2026-12-24; T2 pass; T4 open) The registers, the system command and the console commands of RT2, and the status of RT3. *Accept:* T2, T4.
+- [x] **K3 – Set and read.** (2026-12-24, T2 pass; 2026-12-27, T4 pass) The registers, the system command and the console commands of RT2, and the status of RT3. *Accept:* T2, T4.
 - [x] **K4 – Records.** (2026-12-24; T5 pass for the checks that the home rig can run) The tracker, `FEATURES.md`, the datasheet (registers, command, console commands, status), the DSHub profile builder `Documents_Tools/dshub/sce2_profile.rs` (the register numbers move), REGRESSION (a new RTC check). *Accept:* T5.
 
 ## 6. Files
@@ -162,11 +162,29 @@ Logs `t5_base.txt`, `t5_c1_p2_n1n4.txt`, `t5_b6_cm7tick.txt`, `t5_n5_netstress.t
 
 The tracker, `FEATURES.md`, the datasheet (registers 79, 80 and 97, the moved numbers, command 22, `RTC:GET`, `RTC:SET`, a section "Real-time clock"), the DSHub profile (builder metadata, command 22, the group "Clock (RTC)"; the profile generated again, its checks pass), REGRESSION (new area RT1–RT4), the heap diagram (Tmr Svc measured; the mutex calculated), the README files (`rtcstate.sh`, `rtc_rate.py`, `rtc_resets.py`, `cm7tick.sh` with the J-Link).
 
+### Pending tests (2026-12-27, a third board, master bb20322, CM4 hex md5 eb03eca2)
+
+The board: a new board with an older firmware (no `RTC:GET`), MCU UID 00310017 3033510B 34323437, supply 3.26 V, option bytes already correct (`BCM4` 1, `BCM7` 0). A copy of its flash was kept outside the repository before the first write. The hex writes only 0x08100000–0x081C8DC0. No battery. The board has the ANA board (`ADC_ID` 50). Master finds no parameter set that it can use: it starts in INTERLOCK with "Default parameters" (`INTERLOCKS` bit 25, `WARNINGS` bit 6) until an operator Reset. The QSPI contents and the parameters of the old firmware were not read before the flash, so it is not known if the store was empty or had sets in an older format. The copy of the internal flash does not contain the QSPI. No Save was sent. Logs `b3w_*.txt`.
+
+**Note – the USB serial number does not identify a board.** `235689BC5566` comes from constants in `CM4/USB_DEVICE/App/usbd_desc.c:72-74`, so it is the same on every board. Use the MCU UID (0x1FF1E800).
+
+| Test | Result |
+|---|---|
+| RT1, before | `RCC_BDCR` 0x00008103: the old firmware left the LSE in crystal mode (`LSEBYP` 0) with the RTC on it. |
+| RT1, after the first boot of master | the backup domain was reset once ("other LSE set-up"); `RCC_BDCR` **0x00008127** (`LSEBYP` 1, `LSECSSON` 1, `LSECSSD` 0, `RTCSEL` LSE); `RTC_STATUS` 0x3. `MX_RTC_Init()` did not stop the boot (M23 did not occur). **PASS** |
+| RT2, datastream | without control: write and command 22 refused (−6); with control: `RTC_TIME` (79) = the host time, `RTC_STATUS` 0x7; 100: refused (−1), the time does not change. `RTC_SET_TIME` is 103 on this master. **PASS** |
+| RT2, TCP and USB console | `RTC:SET` without `CONTROL`: "Not in Control"; with `CONTROL`: set and valid; `RTC:SET 99`: refused; `RTC:GET` on the USB console: the same time. **PASS** |
+| T4 without a battery | the time was valid at the last reading, about 50 s before the cut (the reading directly before the cut returned no text); no ping reply for 18 s, supplies off for about 10 s of it (calculated from the uptime of 13.5 s after the boot); then `RTC_TIME` 0, `RTC_STATUS` 0x3, `RTC:GET` "NOT SET" (no false date); the LSE starts again in bypass mode. **PASS** for this half (R3: "not set" without a supply on VBAT) |
+| T4 with a battery, cut 1 | a 3 V cell on LICELL (J6), all supplies off for about **16 s**: offset to the host −0.801 → −0.799 s (**+2 ms**), `RTC_STATUS` 0x7 → 0x7, uptime 297 → 10 s. **PASS** |
+| T4 with a battery, cut 2 | supplies off for about **12 s**: offset −0.801 → −0.802 s (**−1 ms**), `RTC_STATUS` 0x7, uptime 30 → 7 s. **PASS** for T4 (about 10 s). The script printed FAIL, because it was started for a cut of 600 s: that long cut was an extra outside the spec, and the operator made a short one |
+
+**T4 PASS** (R3): with a cell on VBAT the time stays correct through a power cut; without it, the same board shows "not set". Not tested: a long time without supplies (only 12 s and 16 s were done), the current from the cell, and its life. Tool: `test_scripts/rtc_resets.py powercut:SECONDS` (new; it takes the off time from the uptime). No SWD access during the cuts (F4). Logs `b3w_t4_battery.txt`, `rtc_resets_20261227_*.txt`.
+
 ### Open items
 
 - **OI1 – An LSE failure stops the boot (fixed in this spec: `rtc_time.c`, no Error_Handler; F3 fixed the wait).** In the CubeMX code, `SystemClock_Config()` starts the LSE in the same `HAL_RCC_OscConfig()` call as the HSE and PLL1. If the LSE does not start within `LSE_STARTUP_TIMEOUT` (5 s), the board calls `Error_Handler()`, makes a crash record and resets in a loop. Causes: contamination or humidity on PC14/PC15, a cold start, a defect from production or repair, mechanical damage, ESD. The user decided to fix this in this spec (2026-12-23).
-- **OI2 – T4 not run:** the time through a power cut with a supply on VBAT. The test board has no battery. VBAT measured 3.09 V on USB power (PMIC VSNVS). Run T4 on a board with a battery or a coin cell on LICELL. 2026-12-27: not run, no board with a working RTC and a battery was available.
-- **OI3 – Work-rig checks not run:** REGRESSION A1, A4, A5 (need the ANA board), `stackrun.py` (B3) and C1 on the USB console (need the USB console), and RT1/RT2 on the second work board (an earlier firmware left its LSE in crystal mode: the boot reset of the backup domain must correct it). **2026-12-27:** A1, A4, A5 and `stackrun.py` ran ([interlock_review](../interlock_review/interlock_review.md) section 7.12), with the RTC stopped. C1 passed in rtc_timestamps (OI3). RT1 and RT2 did not run: the second work board has a supply fault in its carrier (about 2 V), and `MX_RTC_Init()` stopped its start one time (misc_issues M23).
+- **OI2 – closed 2026-12-27:** T4 passed with a 3 V cell on LICELL and without a battery (see Pending tests). A long power cut was not tested.
+- **OI3 – Work-rig checks not run:** REGRESSION A1, A4, A5 (need the ANA board), `stackrun.py` (B3) and C1 on the USB console (need the USB console), and RT1/RT2 on the second work board (an earlier firmware left its LSE in crystal mode: the boot reset of the backup domain must correct it). **2026-12-27:** A1, A4, A5 and `stackrun.py` ran ([interlock_review](../interlock_review/interlock_review.md) section 7.12), with the RTC stopped. C1 passed in rtc_timestamps (OI3). RT1 and RT2 did not run on the second board: it has a supply fault in its carrier (about 2 V), and `MX_RTC_Init()` stopped its start one time (misc_issues M23). They passed the same day on a third board, whose old firmware had also left the LSE in crystal mode (see Pending tests). **OI3 is closed.**
 - **OI4 – First work board: no clock on PC14** (hardware, F2). Y1 is missing, defective, or not connected. On that board `RTC_STATUS` shows the LSE failure and the board runs without the RTC.
 - **OI5 – F1:** a full CubeMX generation of master breaks the build (it removes the CM4 `SystemClock_Config()` and other changes by hand). Now misc_issues M12.
 - **OI6 – F4:** an SWD debugger adds counts to the RTC. No firmware change; REGRESSION RT4 has the caution.

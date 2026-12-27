@@ -1,0 +1,20 @@
+# board 3: flash master bb20322 (CM4 hex md5 eb03eca2ca1a03fa2083c7e08ac0a707)
+Download verified successfully
+rtt min/avg/max/mdev = 0.382/0.450/0.518/0.068 ms
+## RT1 after the first boot
+RCC_BDCR=0x00008127 RCC_CSR=0x00000000 RCC_RSR=0x00FE0000
+  LSEON=1 LSERDY=1 LSEBYP=1 LSEDRV=0 LSECSSON=1 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+2000-01-01T00:00:15.667Z unix=946684815 (NOT SET)
+status=0x3: running LSE not-set (backup domain reset at boot: other LSE set-up)
+--- Number of tasks: 			21
+--- Free Heap: 				136352
+--- Minimum Free Heap: 			133232
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 34, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 30, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		620 of 1536
+--- Time since startup [s]: 		17.9438

@@ -167,6 +167,7 @@ The firmware reports conditions that need the attention of the operator:
 ### Real-time clock (UTC)
 - The real-time clock of the Cortex-M4 runs from the external 32.768 kHz oscillator of the module (LSE in bypass mode). Measured rate: +4.8 ppm against the 25 MHz main oscillator over 41 minutes.
 - **The time stays through a reset.** A pin reset, a software reset, command 255 and a firmware update with a bank swap changed the time by 3 ms or less.
+- **The time stays through a power cut** when a 3 V cell is connected to the coin-cell input of the module. Measured: cuts of 12 s and 16 s changed the time by 2 ms or less. Without a cell, the clock starts as "not set".
 - **Set and read on every interface:** the registers `RTC_TIME` and `RTC_STATUS`, the register `RTC_SET_TIME` with system command 22, and the console commands `RTC:GET` and `RTC:SET`. A set needs the control interface; a value out of the range 2000–2099 is refused.
 - **Clear state.** `RTC_STATUS` shows when the clock runs, when its source is the oscillator, when the time is valid, and when the oscillator failed. A lost time reads as "not set", never as a false date.
 - **Time stamps everywhere (UTC):**
@@ -254,7 +255,6 @@ These features are in the specifications, and they are not yet available in this
 - **Oscilloscope and post-mortem capture** from the 2.5-second ADC store, with trigger, pre-trigger and post-trigger data.
 - **Multi-request UDP datagrams:** up to 184 register requests in one datagram.
 - **Faster cable-loss detection** (today about 15 s).
-- **The time through a power cut** with a supply on VBAT (the hardware path is there; not yet tested).
 
 ---
 

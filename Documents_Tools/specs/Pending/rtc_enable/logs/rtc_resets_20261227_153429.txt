@@ -1,0 +1,8 @@
+# rtc_resets.py powercut:600, 2026-12-27T15:33:36
+powercut:600: before offset -0.801 s status 0x7 uptime 30 s
+  CUT ALL SUPPLIES NOW, for about 600 s
+  board gone at 15:34:10
+  board back at 15:34:25
+  supplies off for about 12 s (ping loss to the start of the boot)
+powercut:600: before offset -0.801 s status 0x7 uptime 30 s | after offset -0.802 s status 0x7 uptime 7 s | change -0.001 s -> FAIL
+T3 -> FAIL

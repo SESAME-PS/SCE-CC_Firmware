@@ -1,0 +1,29 @@
+# board 3 (new), read-only identification 2026-12-27T15:24:59+03:00
+ST-LINK SN  : 000A002B3156501620323443
+Voltage     : 3.26V
+Device ID   : 0x450
+Revision ID : Rev V
+UID (0x1FF1E800):
+0x1FF1E800 : 00310017 3033510B 34323437
+option bytes:
+     RDP          : 0xAA (Level 0, no protection) 
+     IWDG1_SW     : 0x1 (Independent watchdog is controlled by software) 
+     IWDG2_SW     : 0x1 (Independent watchdog is controlled by software) 
+     NRST_STOP_D1 : 0x1 (STOP mode on Domain 1 is entering without reset) 
+     NRST_STBY_D1 : 0x1 (STANDBY mode on Domain 1 is entering without reset) 
+     FZ_IWDG_STOP : 0x1 (Independent watchdog is running in STOP mode) 
+     FZ_IWDG_SDBY : 0x1 (Independent watchdog is running in STANDBY mode) 
+     BCM4         : 0x1 (CM4 boot enabled) 
+     BCM7         : 0x0 (CM7 boot disabled) 
+     NRST_STOP_D2 : 0x1 (STOP mode on Domain 2 is entering without reset) 
+     NRST_STBY_D2 : 0x1 (STANDBY mode on Domain 2 is entering without reset) 
+     SWAP_BANK    : 0x0 (after boot loading, no swap for user sectors) 
+     BOOT_CM7_ADD0: 0x800  (0x8000000) 
+     BOOT_CM7_ADD1: 0x1FF0  (0x1FF00000) 
+     BOOT_CM4_ADD0: 0x810  (0x8100000) 
+     BOOT_CM4_ADD1: 0x1000  (0x10000000) 
+     DMEP1        : 0x0 (Flash Bank 1 PCROP zone is kept when RDP level regression (change from level 1 to 0) occurs) 
+     DMEP2        : 0x0 (Flash Bank 2 PCROP zone is kept when RDP level regression (change from level 1 to 0) occurs) 
+     nWRP0        : 0x1 (Write protection not active on this sector) 
+     nWRP1        : 0x1 (Write protection not active on this sector) 
+flash copy (before the first write): /home/sofian/UserWorkspace/portenta_backups/board3_00310017_3033510B_34323437/flash_0x08000000_2MB.bin md5 2def004e8d0e1245a2a80f8033384c89

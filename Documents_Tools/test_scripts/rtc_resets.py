@@ -9,6 +9,9 @@ and the uptime is new (the reset took place).
 RESET: pin (J-Link reset pin), cmd255 (system command 255 over the datastream),
        fwreset (console FW:RESET, NVIC_SystemReset), fwupdate (fw_update.py --apply with a
        new image of the build on the board: a bank swap). Records: logs/rtc_resets_<date>.txt.
+       powercut:SECONDS (T4: the operator turns off all supplies for about SECONDS; it needs a cell
+       on VBAT. The script waits for the loss of the ping, then for the board. The off time comes
+       from the uptime after the boot, and must be at least half of SECONDS).
 The RTC time must be set (RTC_STATUS 0x7) before the run. fwupdate also overwrites the inactive bank.
 The pin reset uses the J-Link; the other resets need only the network.
 """
@@ -78,6 +81,31 @@ def wait_board(timeout=90):
             time.sleep(1)
     return False
 
+def ping():
+    return subprocess.run(["ping", "-c1", "-W1", "-q", IP], capture_output=True).returncode == 0
+
+def wait_ping(state, timeout):
+    """Wait until the ping reply is there (True) or gone (False); return the time, or None."""
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        if ping() == state:
+            return time.time()
+        time.sleep(0.2)
+    return None
+
+def power_cut(seconds):
+    """Return (time of the ping loss, time of the first ping reply after it), or None."""
+    out("  CUT ALL SUPPLIES NOW, for about %d s" % seconds)
+    gone = wait_ping(False, 600)
+    if gone is None:
+        return None
+    out("  board gone at %s" % time.strftime("%H:%M:%S", time.localtime(gone)))
+    back = wait_ping(True, seconds + 900)
+    if back is None:
+        return None
+    out("  board back at %s" % time.strftime("%H:%M:%S", time.localtime(back)))
+    return gone, back
+
 def do_reset(kind):
     if kind == "pin":
         j = sorted(glob.glob("/opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.externaltools.jlink.linux64_*/tools/bin"))[-1]
@@ -109,8 +137,17 @@ out("# rtc_resets.py %s, %s" % (" ".join(sys.argv[1:]), datetime.datetime.now().
 for kind in sys.argv[1:]:
     off0, st0, up0 = measure()
     t0 = time.time()
-    do_reset(kind)
-    time.sleep(8)
+    cut = None
+    if kind.startswith("powercut:"):
+        out("%s: before offset %+.3f s status 0x%X uptime %.0f s" % (kind, off0, st0, up0))
+        cut = power_cut(int(kind.split(":")[1]))
+        if cut is None:
+            out("%s: no power cut seen, or the board did not come back -> FAIL" % kind)
+            ok_all = False
+            continue
+    else:
+        do_reset(kind)
+        time.sleep(8)
     if not wait_board():
         out("%s: the board does not answer -> FAIL" % kind)
         ok_all = False
@@ -118,6 +155,11 @@ for kind in sys.argv[1:]:
     off1, st1, up1 = measure()
     d = off1 - off0
     ok = abs(d) <= 1.0 and st1 == 0x7 and up1 < (time.time() - t0) + 5
+    if cut is not None:
+        # The boot starts at (now - uptime): the off time is from the ping loss to the boot.
+        off_time = (time.time() - up1) - cut[0]
+        ok = ok and off_time >= int(kind.split(":")[1]) / 2
+        out("  supplies off for about %.0f s (ping loss to the start of the boot)" % off_time)
     ok_all &= ok
     out("%s: before offset %+.3f s status 0x%X uptime %.0f s | after offset %+.3f s status 0x%X uptime %.0f s | change %+.3f s -> %s"
         % (kind, off0, st0, up0, off1, st1, up1, d, "PASS" if ok else "FAIL"))

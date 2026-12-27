@@ -1,0 +1,10 @@
+# T4 half without a battery, board 3 (no cell on LICELL), master eb03eca2
+before: 
+board gone at 15:27:37
+board back at 15:27:55 (off for about 18 s, ping based)
+after: 2000-01-01T00:00:11.429Z unix=946684811 (NOT SET) status=0x3: running LSE not-set --- Time since startup [s]: 		13.4880 
+RCC_BDCR=0x00008127 RCC_CSR=0x00000000 RCC_RSR=0x00FE0000
+  LSEON=1 LSERDY=1 LSEBYP=1 LSEDRV=0 LSECSSON=1 LSECSSD=0 RTCSEL=1 (LSE) RTCEN=1 BDRST=0
+r:79 (1, 79, 0)
+r:80 (1, 80, 3)
+note: 18 s is the time without a ping reply and includes the boot; from the uptime, the supplies were off for about 10 s. The 'before' reading returned no text; the last valid reading is in b3w_rt2.txt (12:26:47 UTC).

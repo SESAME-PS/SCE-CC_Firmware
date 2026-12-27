@@ -597,7 +597,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">2</td><td>Time valid: it was set and was not lost since. 0 = not set: <code>RTC_TIME</code> reads 0</td></tr>
         <tr><td class="n">3</td><td>LSE failure: the LSE did not start within 5 s, or its clock security system saw it stop. The board runs on without the RTC</td></tr>
       </tbody></table>
-      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Measured: rate +4.8 ppm against the 25 MHz HSE over 41 minutes; the time changes by 3 ms or less through a pin reset, command 255, <code>FW:RESET</code> and a firmware update. A lost time is a state, not a warning. Through a power cut, the time stays only with a supply on VBAT (not yet tested). A connected SWD debugger can add counts to the RTC.</p>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Measured: rate +4.8 ppm against the 25 MHz HSE over 41 minutes; the time changes by 3 ms or less through a pin reset, command 255, <code>FW:RESET</code> and a firmware update. A lost time is a state, not a warning. Through a power cut, the time stays only with a cell on VBAT (a 3 V cell on LICELL, J6): cuts of 12 s and 16 s changed it by 2 ms or less. Without a cell, the time is "not set" after the cut, and you must set it again. A connected SWD debugger can add counts to the RTC.</p>
     </div>
   </div>
 </section>

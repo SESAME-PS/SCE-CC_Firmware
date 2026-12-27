@@ -1,1 +1,1 @@
-K4 done; waiting for the commit approval (home board: clean rtc/enable build) [rig]
+T4 with a cell on LICELL: PASS; rig released; no test remains

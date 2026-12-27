@@ -1,0 +1,41 @@
+# RT2 board 3, master eb03eca2: RTC_TIME 79, RTC_STATUS 80, RTC_SET_TIME 103
+## datastream, no control
+w:103=1798374390 (-6, 103, 0)
+sys:22 (-6, 22, 0)
+r:80 (1, 80, 3)
+## datastream, control, host time
+ctl (5, 0, 0)
+w:103=1798374390 (2, 103, 1798374390)
+sys:22 (0, 22, 0)
+r:79 (1, 79, 1798374390)
+r:80 (1, 80, 7)
+host 1798374390 (set 1798374390)
+## datastream, out of range 100
+ctl (5, 0, 0)
+w:103=100 (2, 103, 100)
+sys:22 (-1, 22, 0)
+r:79 (1, 79, 1798374390)
+## console, no control
+Not in Control
+2026-12-27T12:26:31.695Z unix=1798374391 (valid)
+status=0x7: running LSE valid (backup domain reset at boot: other LSE set-up)
+## console, CONTROL, host time
+OK
+2026-12-27T12:26:33.000Z unix=1798374393 (valid)
+status=0x7: running LSE valid (backup domain reset at boot: other LSE set-up)
+2026-12-27T12:26:34.296Z unix=1798374394 (valid)
+status=0x7: running LSE valid (backup domain reset at boot: other LSE set-up)
+Traceback (most recent call last):
+  File "/home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/enable-0fd72e/Documents_Tools/scripts/stats.py", line 17, in <module>
+    s.sendall(b"quit\r\n"); s.close()
+    ~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+host 2026-12-27T12:26:37Z
+## console, bad value
+OK
+ERROR (UNIX seconds 946684800..4102444799, RTC running)
+## USB console
+RTC:GET
+2026-12-27T12:26:47.554Z unix=1798374407 (valid)
+status=0x7: running LSE valid (backup domain reset at boot: other LSE set-up)
+host 2026-12-27T12:26:52Z
