@@ -39,6 +39,7 @@ How to use this spec:
 | M24 | 2026-12-27 | `[A] Machine` stack: the first ON takes 34 words more, near the 25 % limit | tcp_control_panel | Done in tcp_control_panel (2026-12-28, `efd3824`) |
 | M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Open |
 | M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Open (investigated; the improvement is approved for later) |
+| M27 | 2026-12-28 | Two Portenta boards failed: find the cause and repair them | user | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -203,8 +204,8 @@ How to use this spec:
 
 ### M22 – With an SD card, the board does not start
 
-- **Facts:** 2026-12-27, board 2, master eb03eca2, an SD card installed for the first time, MCU supply 3.24 V. CM4 stayed in `SD_PowerON()` (`HAL_SD_Init()`): the card answered ACMD41 with OCR 0x00FF8000 (not ready) for up to 65 535 trials, about 37 s. CM7 waits only 10 s for CM4, then calls `Error_Handler()`: a reset loop. One card, one board. The cause of the "not ready" answer is not known.
-- **Note, 2026-12-28:** the user reports that this board (board 2, MCU UID 002E001F 31305107 30343339) is defective. The defect is possibly the cause of the fault. Do the "before" test again on a good board, before you change the firmware. The wait of up to 37 s for a card that is not ready is in the code for each board.
+- **Facts:** 2026-12-27, the first Lite replacement board (M27), master eb03eca2, an SD card installed for the first time, MCU supply 3.24 V. CM4 stayed in `SD_PowerON()` (`HAL_SD_Init()`): the card answered ACMD41 with OCR 0x00FF8000 (not ready) for up to 65 535 trials, about 37 s. CM7 waits only 10 s for CM4, then calls `Error_Handler()`: a reset loop. One card, one board. The cause of the "not ready" answer is not known.
+- **Note, 2026-12-28:** the user reports that this board (the first Lite replacement, M27, MCU UID 002E001F 31305107 30343339) is defective. The defect is possibly the cause of the fault. Do the "before" test again on a good board, before you change the firmware. The wait of up to 37 s for a card that is not ready is in the code for each board.
 - **Risk:** a bad or slow SD card stops the full board, also the interlocks and the network.
 - **Proposed action:** start the card in the SD logger task, after the scheduler starts, with a time limit. A card fault gives only a warning.
 - **Test:** before: the start with this card fails (confirmed). After: the board starts with it, and with no card.
@@ -212,7 +213,7 @@ How to use this spec:
 ### M23 – A failed `HAL_RTC_Init()` stops the CM4 start
 
 - **Facts:** the same board and day. After the card wait, CM4 stopped in `MX_RTC_Init()` (`rtc.c`) at 39.5 s: `LSERDY` was 1 in bypass mode, but `HAL_RTC_Init()` failed and called `Error_Handler()`. Seen one time. A battery was possibly on VBAT. rtc_enable removed `Error_Handler()` only for a failed LSE.
-- **Note, 2026-12-28:** the user reports that this board (board 2, MCU UID 002E001F 31305107 30343339) is defective. The defect is possibly the cause of the fault. Do the "before" test again on a good board, before you change the firmware. The call of `Error_Handler()` after a failure is in the code for each board.
+- **Note, 2026-12-28:** the user reports that this board (the first Lite replacement, M27, MCU UID 002E001F 31305107 30343339) is defective. The defect is possibly the cause of the fault. Do the "before" test again on a good board, before you change the firmware. The call of `Error_Handler()` after a failure is in the code for each board.
 - **Risk:** an RTC fault stops the board, although the firmware can run without the RTC.
 - **Proposed action:** on a failure, set the RTC failure bits in `RTC_STATUS` and continue. Find the cause on a board with a correct supply.
 - **Test:** force the failure in a test build. Before: the board does not start. After: it starts, and `RTC_STATUS` shows the fault.
@@ -233,20 +234,34 @@ How to use this spec:
 
 ### M26 – Crash records: all 23 have an explanation, but a record does not show its build
 
-- **Question of the user (2026-12-28):** where do the crash records of the boards come from? The lists are from the `tcp_control_panel` logs `p3a_board.txt` (board 1, 19 records, read on 2026-12-27) and `p1_board.txt` (the board without the ANA board, 4 records, read on 2026-12-26).
+- **Question of the user (2026-12-28):** where do the crash records of the boards come from? The lists are from the `tcp_control_panel` logs `p3a_board.txt` (the original Portenta H7, 19 records, read on 2026-12-27) and `p1_board.txt` (the board without the ANA board, 4 records, read on 2026-12-26).
 - **Result:** 18 records come from tests, and 5 come from one real fault, which is repaired. No record is without an explanation.
 
 | Board, records | Cause | Proof |
 |---|---|---|
-| Board 1: #1, #4, #5, #7, #8 | **Real fault, repaired.** A system command notified the Machine task, which did not exist: `ASSERT tasks.c:7845`, task `[DS] TCP` (failure_hooks F-A and F-H). Repaired by machine_task (`93786fa`, 2026-12-17). | The assert is `configASSERT(xTaskToNotify)`. The up times agree with the logs of failure_hooks and regulation_store. |
-| Board 1: #2, #3, #6 | Test command `FAULT:TEST HARDFAULT` | The address 0x60000000 is `FAULT_TEST_BAD_ADDR`. The up times agree with the failure_hooks logs. |
-| Board 1: #9 | Test command `FAULT:TEST ASSERT` | `main.c:771` is this command in `93786fa`. |
-| Board 1: #10 | Test command `FAULT:TEST HARDFAULT7` | CM7, address 0x60000000; also in the regulation_store logs of 2026-12-22. |
-| Board 1: #11 to #19 | Test command `VBAT:MEAS` of an rtc_enable test build that was never committed (2026-12-23). It read 0x1FF1E860 (`VREFINT_CAL`) on CM4. | The record of that session shows the calls, with no reply from the board. The order agrees: two calls over USB, one over TCP, then USB; the program address changes after a new build. |
+| Original H7: #1, #4, #5, #7, #8 | **Real fault, repaired.** A system command notified the Machine task, which did not exist: `ASSERT tasks.c:7845`, task `[DS] TCP` (failure_hooks F-A and F-H). Repaired by machine_task (`93786fa`, 2026-12-17). | The assert is `configASSERT(xTaskToNotify)`. The up times agree with the logs of failure_hooks and regulation_store. |
+| Original H7: #2, #3, #6 | Test command `FAULT:TEST HARDFAULT` | The address 0x60000000 is `FAULT_TEST_BAD_ADDR`. The up times agree with the failure_hooks logs. |
+| Original H7: #9 | Test command `FAULT:TEST ASSERT` | `main.c:771` is this command in `93786fa`. |
+| Original H7: #10 | Test command `FAULT:TEST HARDFAULT7` | CM7, address 0x60000000; also in the regulation_store logs of 2026-12-22. |
+| Original H7: #11 to #19 | Test command `VBAT:MEAS` of an rtc_enable test build that was never committed (2026-12-23). It read 0x1FF1E860 (`VREFINT_CAL`) on CM4. | The record of that session shows the calls, with no reply from the board. The order agrees: two calls over USB, one over TCP, then USB; the program address changes after a new build. |
 | Board without the ANA board: #1 to #4 | Test commands `FAULT:TEST ASSERT` and `HARDFAULT7` of rtc_timestamps | `main.c:778` and `:782` are this command in `97f3150` and `a42a21d`. #3 and #4 have the time of the test run of 2026-12-24 07:59 UTC. |
 
-- **Not in this result:** board 1 disappeared on 2026-12-27 at 15:21, in the step T3b of `stackrun.py`. The user changed the board at about that time. Its crash log was not read after that. Read it before the next flash: 19 records means no new crash.
+- **Not in this result:** the original Portenta H7 disappeared on 2026-12-27 at 15:21, in the step T3b of `stackrun.py`. The user changed the board at about that time. Its crash log was not read after that (M27).
 - **Finding:** a CM4 read of 0x1FF1E860 gave a bus fault in 9 of 9 calls. The code on master has no such read. The unique ID is in the same memory area (M25).
 - **Risk:** a record does not show which build made it, or if a test command made it. The investigation needed old logs and session records.
 - **Action (approved by the user on 2026-12-28, as a later small task):** store the identity of the build and a flag for `FAULT:TEST` in the two reserved words of the record (`crash_record.h`). The size does not change. Increase the record version, so that old records show "build not known". `FW:CRASH` shows both.
 - **Test:** before: `FW:CRASH` shows no build (confirmed). After: `FAULT:TEST ASSERT` on two test builds gives records with two different builds and the test flag; an old record still reads correctly.
+
+### M27 – Two Portenta boards failed: find the cause and repair them
+
+- **Facts:** two boards worked with the ANA board and the power stage, one after the other. Both failed and were removed. A third board, a Portenta H7 Lite, is in use now.
+
+| Board | Fault | State |
+|---|---|---|
+| Original Portenta H7 (UID not recorded) | The RTC has no clock: nothing drives PC14 (rtc_enable F2). `RTC_STATUS` 0xA. All other functions worked. | It has the panel build `1b04775d`, not master. Its crash log was not read after 2026-12-27 15:19 (19 records before). |
+| First Lite replacement (UID 002E001F 31305107 30343339) | The user reports a 2 V fault on the power (2026-12-28); not measured by a session. Before this, it did not start with an SD card (M22) and stopped in the RTC start (M23). | Not in use. |
+
+- **Risk:** the cause is not known. If it is in the breakout board, the supply or the wiring, it can also damage the board in use.
+- **Proposed action, original H7:** connect it without the power stage. Read the UID and the crash log before the first flash, then write master. 19 records mean that the panel build made no crash. For the clock, examine the oscillator Y1 and its path to PC14.
+- **Proposed action, Lite replacement:** do not connect the ANA board or the power stage. Measure each supply of the board, first with no load, and compare the values with a good board. Then repeat M22 and M23 on a good board.
+- **Test:** original H7: `RTC_STATUS` is 0xA before the repair and good after it. Lite replacement: each supply has the same value as on a good board, and the board starts with and without an SD card.
