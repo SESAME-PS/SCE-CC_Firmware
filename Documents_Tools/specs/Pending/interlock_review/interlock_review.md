@@ -204,7 +204,7 @@ Section 1 is correct, with these corrections:
 | N1 | ON with no ADC readings turns the outputs on at the minimum duty (5 %), with no regulation: `Regulator_Enable()` does not check for readings. | **Confirmed** (Part A step 2) |
 | N2 | After an over-voltage trip in ON, the old high `V_PS_MEAS` stays, because the loop is off. It can set the bit again after each Reset, until a reboot. | Part B, open (ANA board) |
 | N3 | Only the CM7 main loop reads `regulator_enable`. If it hangs, the ADC interrupt continues to regulate, and no interlock can stop the outputs. | **Confirmed for a halted CM7** (Part A step 4). A hang of the main loop alone, with the interrupts alive, needs a test build: open |
-| N4 | The SD logger task has priority 12, the Supervisor 7. The SD driver waits in a busy loop, up to 30 s for each wait (`sd_diskio.c`), and the task tries again without end. An SD card fault can stop the Supervisor while the loop stays on. | Open: needs an SD card |
+| N4 | The SD logger task has priority 12, the Supervisor 7. The SD driver waits in a busy loop, up to 30 s for each wait (`sd_diskio.c`), and the task tries again without end. An SD card fault can stop the Supervisor while the loop stays on. | Moved to [sd_logger](../../sd_logger/sd_logger.md) (RS4) by the user on 2026-12-28 |
 | N5 | A lost V_PS signal reads about 0 V. The loop then drives the duty to its 95 % limit, and the over-voltage interlock does not see it. | Open: needs a supply with a safe load |
 | N6 | After an ANA board power loss, the result of the new ADC set-up is not used (`(void)apply()` in `adc_cal.c`). If it fails, `ANA_I2C_STATUS` shows OK; only `ADC_CONFIG_STATUS` shows the fault. | Open: ANA board |
 
@@ -395,7 +395,7 @@ Release build eb03eca2, no ANA board. The test code is not in the firmware: it i
 ### 7.11 Open tests
 | Test | Needs |
 |---|---|
-| N4, IR12: an SD card fault does not stop the interlock checks | SD card. Postponed by the user on 2026-12-27. See also misc_issues M22: with an SD card, the board did not start |
+| N4, IR12: an SD card fault does not stop the interlock checks | **Moved** to [sd_logger](../../sd_logger/sd_logger.md) (RS4) by the user on 2026-12-28. No longer a condition of this spec. |
 | IR13: a lost V_PS signal is not detected (confirmed, section 7.12) | decision of the user |
 | T7: a value that is not a number, with a real signal | not possible with a real signal; passed with simulated readings (section 7.6) |
 

@@ -66,7 +66,7 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - A core stops in ON: the outputs stayed on → outputs off in 90 to 109 ms.
   - `V_PS_MEAS` and `V_DC_LINK` are live in all states: an over-voltage in OFF trips, and the Reset works after it is gone.
   - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
-- **Remaining tests:** an SD card fault (postponed by the user). The interlock tests with the ANA board ran on 2026-12-27 and pass. Two regression checks do not meet their limits: B3 (stack of `[DS] TCP` and `[A] ADC Cal`, M3 and M4) and A4 (the ADC interrupt is 69 cycles longer) (section 7.12).
+- **Remaining tests:** the interlock tests with the ANA board ran on 2026-12-27 and pass. The SD card fault test moved to `sd_logger` on 2026-12-28 (user). Two regression checks do not meet their limits: B3 (stack of `[DS] TCP` and `[A] ADC Cal`, M3 and M4) and A4 (the ADC interrupt is 69 cycles longer) (section 7.12).
 - **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `ps_task` has the fix.
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 

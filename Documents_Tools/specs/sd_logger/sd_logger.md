@@ -68,17 +68,25 @@ Moved here from [rtc_timestamps](../Done/rtc_timestamps/rtc_timestamps.md) by th
 | RS2 | T3 | Read a new log line and the file name | the time in each line is correct, ± 1 s; the file name is `YYYYMMDD_HHMMSS.csv` |
 | RS3 | T7, SD part | The same files with the time not set | the file name is `NOTSET_<uptime>.csv`, each line starts with `NOTSET +<uptime>`, the FAT date is 0 (1980-01-01) |
 
+Moved here from [interlock_review](../Pending/interlock_review/interlock_review.md) by the user on 2026-12-28. That spec gave the logger task a priority below the Supervisor (IR12, commit `903b73b`), but no test with a card was done. The test needs an SD card that starts (misc_issues M22).
+
+| ID | Source | Test | Passes if |
+|---|---|---|---|
+| RS4 | N4, IR12 | Make an SD card fault while the logger writes (for example, remove the card). During the fault, set the soft interlock. Do this on the build before `903b73b` (task priority 12) and on master | before: the Supervisor stops during the wait of the SD driver, and the interlock comes late or not at all. Master: the Supervisor stays at 100 Hz, and the interlock stops the outputs as fast as without the fault |
+
+**CAUTION:** do RS4 with the power supply off. On the build before `903b73b`, a card fault can stop the interlock checks.
+
 If a decision of this spec changes the file name or the line format (SD2, SD6), change the limits of RS2 and RS3 too.
 
 ## 5. Targets
 
 - [ ] **S0 – Confirm.** Check the facts on the latest master. Ask the user for SD1 and for a board with a card. Run T1–T4 on master.
 - [ ] **S1 – Plan and decisions** SD1–SD7, with the user.
-- [ ] **S2 – Error handling and card detection.** *Accept:* T2, T3, T4.
+- [ ] **S2 – Error handling and card detection.** *Accept:* T2, T3, T4, RS4.
 - [ ] **S3 – Data, header and files.** *Accept:* T1, T5, T6, T8.
 - [ ] **S4 – State for the operator** (R7). *Accept:* T4.
 - [ ] **S5 – Records.** Tracker, `FEATURES.md`, the datasheet, `REGRESSION.md`, the heap diagram. *Accept:* T7, T9.
-- [ ] **S6 – Removal** (only for SD1 b). Remove the task and the timers, and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` (RS1–RS3 no longer apply). *Accept:* a clean build, T9, and the heap gain is measured.
+- [ ] **S6 – Removal** (only for SD1 b). Remove the task and the timers, and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` and `interlock_review` (RS1–RS4 no longer apply). *Accept:* a clean build, T9, and the heap gain is measured.
 
 ## 6. Files
 
