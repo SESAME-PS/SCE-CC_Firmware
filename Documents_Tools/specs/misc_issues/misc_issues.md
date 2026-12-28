@@ -36,6 +36,7 @@ How to use this spec:
 | M21 | 2026-12-25 | The register description table has no line for `RTC_SET_TIME` | parameter_set_names | Open |
 | M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Open |
 | M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Open |
+| M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -199,7 +200,8 @@ How to use this spec:
 
 ### M22 – With an SD card, the board does not start
 
-- **Facts:** 2026-12-27, second work board, master eb03eca2, an SD card installed for the first time, MCU supply 3.24 V. CM4 stayed in `SD_PowerON()` (`HAL_SD_Init()`): the card answered ACMD41 with OCR 0x00FF8000 (not ready) for up to 65 535 trials, about 37 s. CM7 waits only 10 s for CM4, then calls `Error_Handler()`: a reset loop. One card, one board. The cause of the "not ready" answer is not known.
+- **Facts:** 2026-12-27, board 2, master eb03eca2, an SD card installed for the first time, MCU supply 3.24 V. CM4 stayed in `SD_PowerON()` (`HAL_SD_Init()`): the card answered ACMD41 with OCR 0x00FF8000 (not ready) for up to 65 535 trials, about 37 s. CM7 waits only 10 s for CM4, then calls `Error_Handler()`: a reset loop. One card, one board. The cause of the "not ready" answer is not known.
+- **Note, 2026-12-28:** the user reports that this board (board 2, MCU UID 002E001F 31305107 30343339) is defective. The defect is possibly the cause of the fault. Do the "before" test again on a good board, before you change the firmware. The wait of up to 37 s for a card that is not ready is in the code for each board.
 - **Risk:** a bad or slow SD card stops the full board, also the interlocks and the network.
 - **Proposed action:** start the card in the SD logger task, after the scheduler starts, with a time limit. A card fault gives only a warning.
 - **Test:** before: the start with this card fails (confirmed). After: the board starts with it, and with no card.
@@ -207,6 +209,15 @@ How to use this spec:
 ### M23 – A failed `HAL_RTC_Init()` stops the CM4 start
 
 - **Facts:** the same board and day. After the card wait, CM4 stopped in `MX_RTC_Init()` (`rtc.c`) at 39.5 s: `LSERDY` was 1 in bypass mode, but `HAL_RTC_Init()` failed and called `Error_Handler()`. Seen one time. A battery was possibly on VBAT. rtc_enable removed `Error_Handler()` only for a failed LSE.
+- **Note, 2026-12-28:** the user reports that this board (board 2, MCU UID 002E001F 31305107 30343339) is defective. The defect is possibly the cause of the fault. Do the "before" test again on a good board, before you change the firmware. The call of `Error_Handler()` after a failure is in the code for each board.
 - **Risk:** an RTC fault stops the board, although the firmware can run without the RTC.
 - **Proposed action:** on a failure, set the RTC failure bits in `RTC_STATUS` and continue. Find the cause on a board with a correct supply.
 - **Test:** force the failure in a test build. Before: the board does not start. After: it starts, and `RTC_STATUS` shows the fault.
+
+### M25 – All boards have the same USB serial number
+
+- **Facts:** each board shows the USB serial number `235689BC5566`. `Get_SerialNum()` calculates it from the constants `DEVICE_SERIAL0` to `DEVICE_SERIAL2` (`CM4/USB_DEVICE/App/usbd_desc.c:72-74`), not from the unique ID of the MCU. One time, a board was identified incorrectly by this number (December 2026).
+- **Risk:** the operator can connect to the wrong board, or a script can flash or test the wrong one. Two boards on one PC have the same name.
+- **Until the repair:** identify a board by the unique ID of the MCU (address 0x1FF1E800, 96 bits).
+- **Proposed action:** calculate the serial number from the unique ID (`HAL_GetUIDw0()` to `HAL_GetUIDw2()`). The constants are used in the user code section `SerialNum`, so a CubeMX generation keeps the change. The device name on the PC then changes: also correct the default port in `Documents_Tools/scripts/con.py:8`.
+- **Test:** read the USB serial number of two boards. Before: the same. After: different, and the same on each board after a restart.
