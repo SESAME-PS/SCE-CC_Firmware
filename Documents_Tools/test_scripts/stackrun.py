@@ -28,12 +28,17 @@ Automatic steps:
   T3e  ADC calibration: system commands 10 and 11 (refused if the conditions are not met)
   T3g  firmware download on 2025: a bad image (wrong magic), then a good image. No apply.
   T3h  ADC:STORE FREEZE / REARM and SDRAM:TEST on the USB console
+  T3i  machine states OFF, STANDBY, OFF (system commands 2 and 1). The output stays off.
+       It is skipped if the machine is not in OFF.
+Step that runs only when you name it:
+  T3j  the first ON after the boot (commands 2 and 3), 1 s, then OFF. CAUTION: it switches the
+       output ON at the present setpoint and waveform. A task that calculates with floats for
+       the first time then needs 34 words more (the FPU registers), so read T3i before T3j.
 
 Commands that the script never sends: FW:APPLY, FW:RESET, FW:ROLLBACK and
 system commands 20, 21, 255 (they reset the board); system commands 18 and 19
-(they change the ADC chip or its live parameters); system commands 1-7 and
-12-17 (they notify the Machine and Logger tasks, which this firmware does not
-create); the FWT:* and CUT:ARM test commands.
+(they change the ADC chip or its live parameters); system commands 4 to 7 and
+12 to 17; the FWT:* and CUT:ARM test commands.
 """
 
 import csv
@@ -81,6 +86,8 @@ K2 = dict(MASTER, **{
     "[A] TCP DEBUG C": 128, "[A] TCP CLI": 352, "[A] FW Update": 128,
     "[A] Log Dump": 224, "Tmr Svc": 96,
     "[DS] Stream": 320,              # spec udp_streaming (DS_STREAM_TASK_STACK_SIZE)
+    "[A] Machine": 128,              # spec tcp_control_panel 7.12 (96 before)
+    "[A] Panel": 384,                # spec tcp_control_panel
 })
 _name = CURRENT.read_text().strip() if CURRENT.exists() else "run"
 SIZES = dict(MASTER) if _name.startswith("k0_") else K2
@@ -475,9 +482,41 @@ def probe(link):
         last = now
 
 
+def machine_steps(commands):
+    """Send the state commands from OFF, and always end in OFF."""
+    ds = DsTcp()
+    state = fu.register_index("MACHINE_STATE")
+    if ds.tx(RREG, state)[2] != 0:
+        ds.close()
+        raise RuntimeError("the machine is not in OFF: the step is skipped")
+    ds.tx(CTRL, 0)
+    try:
+        log("setpoint %.3f V, WAVEFORM_MODE %d" % (u2f(ds.tx(RREG, fu.register_index("V_PS_SETPOINT"))[2]),
+                                                    ds.tx(RREG, fu.register_index("WAVEFORM_MODE"))[2]))
+        for c in commands:
+            status = ds.tx(SYS, c)[0]
+            time.sleep(1)
+            log(f"command {c}: status {status}, state {ds.tx(RREG, state)[2]}")
+    finally:
+        ds.tx(SYS, 1)
+        time.sleep(0.3)
+        log(f"end: state {ds.tx(RREG, state)[2]}")
+        ds.close()
+
+
+def step_T3i():
+    machine_steps([2])
+
+
+def step_T3j():
+    machine_steps([2, 3])
+
+
+ONLY_NAMED = ("T3j",)        # not in the default run: the step switches the output ON
 STEPS = {
     "S0": None, "T1": step_T1, "T2a": step_T2a, "T3a": step_T3a, "T3b": step_T3b,
-    "T3c": step_T3c, "T3d": step_T3d, "T3e": step_T3e, "T3g": step_T3g, "T3h": step_T3h,
+    "T3c": step_T3c, "T3d": step_T3d, "T3e": step_T3e, "T3g": step_T3g, "T3h": step_T3h, "T3i": step_T3i,
+    "T3j": step_T3j,
 }
 
 
@@ -494,7 +533,7 @@ def main():
     elif a[0] == "probe":
         probe(a[1])
     elif a[0] == "run":
-        for name in a[1:] or list(STEPS):
+        for name in a[1:] or [n for n in STEPS if n not in ONLY_NAMED]:
             fn = STEPS[name]
             log(f"--- step {name}")
             if fn:

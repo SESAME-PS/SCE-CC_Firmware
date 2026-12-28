@@ -1,0 +1,504 @@
+=== View only ===
+The first screen of each session. DSHub has the control. "( )" shows a control that is refused now.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    TCP datastream         ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  3.300 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.
+
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+
+=== Normal operation ===
+The panel has the control and the output is on. The focus is on the setpoint.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    this panel             ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   [ STANDBY ]   ( ON )        [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint>[  3.300 ]< V   0.000 to 6.000      [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ ON done at 22:41:07.
+
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+
+=== Entry with arrows ===
+Enter opened the field. Up was pushed two times: the field shows 3.500, but the output stays at 3.300 V until Enter. The selected digit has a light background.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    this panel             ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   [ STANDBY ]   ( ON )        [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [  3.500 ]  V   step 0.1 V          [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ Setpoint: 3.300 V now. Nothing changes before Enter.
+ The range is 0.000 to 6.000 V.
+ Up/Down change   Left/Right digit   0-9 . type   Enter write   Esc cancel
+
+=== Entry with digits ===
+The same field with a typed value. Nothing changes before Enter.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    this panel             ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   [ STANDBY ]   ( ON )        [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [3.45_   ]  V   typed value         [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ Setpoint: 3.300 V now. Nothing changes before Enter.
+ The range is 0.000 to 6.000 V.
+ Up/Down change   Left/Right digit   0-9 . type   Enter write   Esc cancel
+
+=== Entry refused ===
+The value is above the limit. The field stays open and nothing is written.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    this panel             ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   [ STANDBY ]   ( ON )        [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [34.5_   ]  V   typed value         [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ Not sent: 34.5 V is out of range.
+ The range is 0.000 to 6.000 V.
+ Up/Down change   Left/Right digit   0-9 . type   Enter write   Esc cancel
+
+=== Confirm ON ===
+The default answer is No. The DC link value is live.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:07    LIVE \
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       STANDBY                ││ Setpoint         3.300 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    this panel             ││ Output current   0.000 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:12:55           ││ Board temp.       34.2 C trip 70.0   │
+└──────────┌─ Switch the output ON? ────────────────────────────────┐──────────┘
+┌─ INTERLOC│  Setpoint    3.300 V    The output goes to this value. │──────────┐
+│ none     │  DC link     6.02 V     The minimum is 5.00 V.         │          │
+│          │  Reference   fixed setpoint                            │          │
+│          │                                                        │          │
+│          │        >[ No ]<           [ Yes, ON ]                  │          │
+└──────────└────────────────────────────────────────────────────────┘──────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   ( STANDBY )   [ ON ]        [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [  3.300 ]  V   0.000 to 6.000      [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ STANDBY done at 22:41:07.
+
+ Left/Right select   Enter confirm   Esc cancel
+
+=== Refused action ===
+ON from OFF is not permitted by the rules of the Machine task. The panel tells the reason and the next step.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:07    LIVE \
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       OFF                    ││ Setpoint         3.300 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    this panel             ││ Output current   0.000 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:12:55           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   [ STANDBY ]  >( ON )<       [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [  3.300 ]  V   0.000 to 6.000      [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ ON refused: the machine is in OFF.
+ Go to STANDBY first.
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+
+=== Interlock ===
+The DC link was lost in ON. The panel shows the names, the order and the times.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:14    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       INTERLOCK              ││ Setpoint         3.300 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.089 V trip 6.000  │
+│ In control    this panel             ││ Output current   0.056 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           3.12 V 5.00..7.00  │
+│ Up time       3 d 04:13:02           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ 1st DC link low            22:41:13  ││ DC link low                          │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )       >[ Reset ]<  [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [  3.300 ]  V   0.000 to 6.000      [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ Interlock at 22:41:13: DC link low. The output is off.
+ Remove the cause, then select Reset.
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+
+=== All interlocks ===
+The key I shows all names. The same event as in "Interlock".
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:14    LIVE |
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ -        ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ -        ANA board                   ││ -        Crash at last run           │
+│ -        ADC readings stopped        ││ -        Malloc failed               │
+│ -        ADC setup                   ││ -        ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ ACTIVE   DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ LATCHED  DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ Interlock at 22:41:13: DC link low. The output is off.
+ Remove the cause, then select Reset.
+ Esc back   P sets   W waveform   L limits   Q leave
+
+=== Parameter sets ===
+Up and Down select the set. Left and Right select Load or Save.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:07    LIVE \
+┌─ PARAMETER SETS ─────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Set   Name                              Stored    Use                      │
+│    1    Default bench                     yes                                │
+│    2    Magnet test 2 A                   yes       active                   │
+│  > 3    Low voltage                       yes              <                 │
+│    4    (no name)                         yes                                │
+│    5    -                                 empty                              │
+│    6    -                                 empty                              │
+│    7    -                                 empty                              │
+│    8    -                                 empty                              │
+│                                                                              │
+│                                                                              │
+│  >[ Load ]<  [ Save here ]                                                   │
+│                                                                              │
+│   Load:  only in OFF or INTERLOCK. The setpoint then comes from the set.     │
+│   Save:  writes the present parameters and limits into the selected set.     │
+│          The live setpoint and the waveform are not stored.                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+ Up/Down set   Left/Right Load or Save   Enter select   Esc back   Q leave
+
+=== Confirm Load ===
+Load and Save always ask first. The default is No.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:07    LIVE \
+┌─ PARAMETER SETS ─────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Set   Name                              Stored    Use                      │
+│    1    Default bench                     yes                                │
+│    2    Magnet test 2 A                   yes       active                   │
+│  > 3    Low voltage                       yes              <                 │
+│    4    (┌─ Load parameter set 3? ────────────────────────────────┐          │
+│    5    -│  "Low voltage"                                         │          │
+│    6    -│  All parameters and limits change to this set.         │          │
+│    7    -│  It is also the set that the next start uses.          │          │
+│    8    -│                                                        │          │
+│          │        >[ No ]<           [ Yes, load ]                │          │
+│          └────────────────────────────────────────────────────────┘          │
+│  >[ Load ]<  [ Save here ]                                                   │
+│                                                                              │
+│   Load:  only in OFF or INTERLOCK. The setpoint then comes from the set.     │
+│   Save:  writes the present parameters and limits into the selected set.     │
+│          The live setpoint and the waveform are not stored.                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+ Left/Right select   Enter confirm   Esc cancel
+
+=== Waveform ===
+The shape and four entry fields. The screen shows the range of the reference before the start.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ WAVEFORM ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Now           off, the reference is the setpoint                           │
+│                                                                              │
+│   Shape         [sine           ]                                            │
+│                                                                              │
+│   Amplitude     [  0.500 ]  V                                                │
+│   Offset        [  3.000 ]  V                                                │
+│   Frequency     [   10.0 ]  Hz                                               │
+│   Phase         [    0.0 ]  deg   used at the next start                     │
+│                                                                              │
+│   Reference     2.500 to 3.500 V        permitted 0.000 to 6.000 V           │
+│                                                                              │
+│                >[ Start the waveform ]<                                      │
+│                                                                              │
+│   Machine       ON                                                           │
+│   Output        3.300 V                                                      │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+ Up/Down move   Enter select   Esc back   Q leave
+
+=== Limits ===
+The limits can change in each state (TP14). "Now" shows the measured value beside each limit.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ LIMITS ─────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Limit                            Value            Permitted      Now       │
+│                                                                              │
+│   Output current, interlock       [   7.50 ]  A     0.1 to 8.0     2.06 A    │
+│   Output voltage, interlock      >[   6.00 ]< V     0.1 to 6.0     3.30 V    │
+│   DC link low, warning            [   5.50 ]  V     0.1 to 10.0    6.02 V    │
+│   DC link low, interlock          [   5.00 ]  V     0.1 to 10.0    6.02 V    │
+│   DC link high, warning           [   6.50 ]  V     0.1 to 10.0    6.02 V    │
+│   DC link high, interlock         [   7.00 ]  V     0.1 to 10.0    6.02 V    │
+│   Board temperature, warning      [  60.00 ]  C     1.0 to 85.0    34.2 C    │
+│   Board temperature, interlock    [  70.00 ]  C     1.0 to 85.0    34.2 C    │
+│                                                                              │
+│                                                                              │
+│   A change is in force at once, also while the output is on.                 │
+│   To keep it after a restart: push P, then Save.                             │
+│   This panel cannot switch a limit off.                                      │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+ Up/Down move   Enter select   Esc back   Q leave
+
+=== Confirm limit ===
+Each change of a limit asks first and shows the old and the new value.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ LIMITS ─────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Limit                            Value            Permitted      Now       │
+│                                                                              │
+│   Output current, interlock       [   7.50 ]  A     0.1 to 8.0     2.06 A    │
+│   Output voltage, interlock       [   6.00 ]  V     0.1 to 6.0     3.30 V    │
+│   DC link┌─ Change the limit? ────────────────────────────────────┐6.02 V    │
+│   DC link│  Output voltage, interlock                             │6.02 V    │
+│   DC link│  Now         6.00 V                                    │6.02 V    │
+│   DC link│  New         5.80 V    The machine is in ON.           │6.02 V    │
+│   Board t│                                                        │34.2 C    │
+│   Board t│        >[ No ]<           [ Yes, change ]              │34.2 C    │
+│          └────────────────────────────────────────────────────────┘          │
+│                                                                              │
+│   A change is in force at once, also while the output is on.                 │
+│   To keep it after a restart: push P, then Save.                             │
+│   This panel cannot switch a limit off.                                      │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ Output voltage, interlock: 6.00 V now. Nothing changes before Enter.
+ The range is 0.10 to 6.00 V.
+ Left/Right select   Enter confirm   Esc cancel
+
+=== Take control ===
+Another interface has the control. The panel asks before it takes the control.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    TCP datastream         ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────┌─ Take the control? ────────────────────────────────────┐──────────┘
+┌─ INTERLOC│  The TCP datastream has the control now.               │──────────┐
+│ none     │  It cannot write after you take the control.           │          │
+│          │  The machine stays in ON.                              │          │
+│          │                                                        │          │
+│          │        >[ No ]<           [ Yes, take it ]             │          │
+└──────────└────────────────────────────────────────────────────────┘──────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  3.300 )  V   0.000 to 6.000      [ Take control ]               │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.
+
+ Left/Right select   Enter confirm   Esc cancel
+
+=== Connection lost ===
+The cable is out. The terminal keeps its last picture. Only the stopped clock and the stopped mark at "LIVE" show the loss. The firmware cannot change this picture.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:13    LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.300 V trip 6.000  │
+│ In control    this panel             ││ Output current   2.062 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.02 V 5.00..7.00  │
+│ Up time       3 d 04:13:01           ││ Board temp.       34.2 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   [ STANDBY ]   ( ON )        [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint>[  3.300 ]< V   0.000 to 6.000      [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ ON done at 22:41:07.
+
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+
+=== Connect again ===
+The first screen after a lost session, as decided in TP8: the machine stayed ON, nobody has the control, and a warning stays until Reset.
+
+ SCE2-CC control panel      10.1.22.208      UTC 2026-12-26 22:41:54    LIVE /
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         3.300 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   3.302 V trip 6.000  │
+│ In control    nobody                 ││ Output current   2.063 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           6.03 V 5.00..7.00  │
+│ Up time       3 d 04:13:42           ││ Board temp.       34.3 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ Panel connection lost                │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  3.300 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. The last session was lost at 22:41:19. It had the control.
+ The machine stayed in ON. Select "Take control" to operate it.
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+
+=== Session ended ===
+The screen after Q. The terminal is in its normal mode again. Push Enter to connect again.
+
+SCE2-CC control panel: the session ended at 22:41:13 UTC.
+The machine is in ON. In control: nobody.
+Connection closed by foreign host.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

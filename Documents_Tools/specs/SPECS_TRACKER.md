@@ -49,7 +49,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_identity](network_identity/network_identity.md) | Draft | 2026-12-24 | — | — |
 | [network_recovery](network_recovery/network_recovery.md) | Draft | 2026-12-24 | — | — |
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
-| [tcp_control_panel](tcp_control_panel/tcp_control_panel.md) | Draft | 2026-12-26 | — | — |
+| [tcp_control_panel](tcp_control_panel/tcp_control_panel.md) | Active | 2026-12-26 | — | — |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
 | [control_release](control_release/control_release.md) | Draft | 2026-12-27 | — | — |
 | [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
@@ -306,7 +306,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Active specs
 
-None.
+- **tcp_control_panel:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits. The mocks, the decisions and the plan are approved (2026-12-26). All targets are complete, the tests pass on the board, and the user accepted the operation (2026-12-27). S6, C1–C4 and the stack steps passed on a board without the ANA board (2026-12-28). Remaining, on the first board: restore master, read its crash log, S2–S5 (ON), `SDRAM:TEST`.
 
 ## Draft specs
 - **power_stage_protection:** the dead time of the PWM outputs is 0, no hardware fault input is used, and a fixed setpoint has no upper limit. Safety; the user gives the hardware values.
@@ -317,9 +317,8 @@ None.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
 - **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; start it after tcp_control_panel.
-- **tcp_control_panel:** a control panel in a text terminal over TCP, with arrow keys and entry fields, for basic control of the power supply. The session first presents mocks, a plan and the decisions.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M26 (M24 comes with tcp_control_panel; for example M4 the ADC Cal stack below 25 %).
+- **misc_issues:** an open list of small issues, M1–M26 (for example M4 the ADC Cal stack below 25 %).
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

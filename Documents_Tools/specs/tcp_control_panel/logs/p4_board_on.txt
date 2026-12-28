@@ -1,0 +1,47 @@
+### ON, setpoint through the panel
+PASS  STANDBY: STANDBY done.
+PASS      the ON dialog starts on No
+PASS  ON: ON done.
+V_PS_MEAS 2.000
+PASS  before Enter the setpoint is 2.000 V, the field 1.900
+PASS  after Enter: setpoint 1.900 V, V_PS_MEAS 1.900 V: Setpoint 1.900 V written.
+PASS  before Enter the setpoint is 1.900 V, the field 2.000
+PASS  after Enter: setpoint 2.000 V, V_PS_MEAS 2.000 V: Setpoint 2.000 V written.
+PASS  OFF: OFF done.
+state 0 setpoint 2.0
+RESULT: PASS
+WATCH: 1 times ON, 9 s in ON, V_PS_MEAS 1.899 to 2.000 V (after 1 s in ON), 0 trips, longest poll gap 14 ms, 0 UDP retries, state 0
+
+### panel_test.py wave --control --on --only ON
+2026-12-27 15:02:23 wave --control --on --only ON
+PASS  without the control, the 6 lines are refused: Waveform refused: this panel is not in control. / On the main screen, select "Take control" first.
+PASS  ON        Amplitude 0.250 V written.
+PASS  ON        Offset 1.500 V written.
+PASS  ON        Frequency 2.5 Hz written.
+PASS  ON        Phase 90.0 deg written. / The next start of the waveform uses it.
+PASS  ON        the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  ON        line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  ON        line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  ON        line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  ON        line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  ON        line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  ON        line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  ON        line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  ON        line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  ON        line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  ON        Waveform started: sine. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  ON        Waveform started: square. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  ON        Waveform started: triangle. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  ON        Waveform started: sawtooth up. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  ON        Waveform started: sawtooth down. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  ON        Waveform started: trapezoid. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  ON        it runs: Amplitude 0.500 V written.
+PASS  ON        it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  ON        it runs: Shape: sine. / The waveform runs with it now.
+PASS  ON        Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  ON        two bad values can be corrected: Amplitude 0.500 V written. / The waveform is still out of range: change the amplitude or the offset.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+PASS  the waveform registers are back
+RESULT: PASS
+WATCH: 1 times ON, 64 s in ON, V_PS_MEAS 0.999 to 2.004 V (after 1 s in ON), 0 trips, longest poll gap 21 ms, 0 UDP retries, state 0

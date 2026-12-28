@@ -1,0 +1,112 @@
+P1 on the PC harness (host/), 2026-12-26; not a board test
+debug: Control panel: connection lost with the control, the machine stays ON
+PASS  ON, control, close -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+debug: Control panel: connection lost with the control, the machine stays ON
+[' View only. The last session was lost at 19:53:22. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, control, reset -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+debug: Control panel: connection lost with the control, the machine stays ON
+[' View only. The last session was lost at 19:53:26. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, control, replaced -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+[' View only. The last session was lost at 19:53:29. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, view only, close -> state, owner, warnings ['4', '0', '0x0']
+PASS    next operator sees the message: False
+PASS  STANDBY, control, close -> state, owner, warnings ['3', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    dialog before leaving: True
+PASS    session ended
+PASS  ON, control, Q -> state, owner, warnings ['4', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    dialog before leaving: False
+PASS    session ended
+PASS  STANDBY, control, Q -> state, owner, warnings ['3', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    the loss of the control is shown
+PASS  ON, control lost to DSHub, close -> state, owner, warnings ['4', '1', '0x0']
+PASS    next operator sees the message: False
+PASS  take from another owner asks, default No
+ SCE2-CC control panel      127.0.0.1        UTC 2026-12-26 19:53:50    LIVE -  
+┌─ STATE ──────────────────────────────┐                                        
+│ Machine       ON                     │                                        
+│                                      │                                        
+│ In control    UDP datastream         │                                        
+│                                      │                                        
+│ Up time       1 d 02:56:23           │                                        
+└──────────┌─ Take the control? ────────────────────────────────────┐           
+           │  The UDP datastream has the control now.               │           
+           │  It cannot write after you take the control.           │           
+           │  The machine stays in ON.                              │           
+           │                                                        │           
+           │        >[ No ]<           [ Yes, take it ]             │           
+           └────────────────────────────────────────────────────────┘           
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  ( Setpoint )                                 [ Take control ]               │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Left/Right select   Enter confirm   Esc cancel                                 
+PASS  No changes nothing
+PASS  Yes takes the control
+
+2026-12-26 22:52:24 --ip 127.0.0.1 --port 2101 --control keys
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  CR LF is one Enter, not two
+PASS  CR NUL is one Enter, not two
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS
+
+2026-12-26 22:52:24 --ip 127.0.0.1 --port 2102 --control lost 50
+PASS  50 of 50 connections work and start as view only
+PASS  50 of 50 sessions took the control
+longest connection time 0.3 s, total 31 s
+RESULT: PASS
+
+2026-12-26 22:52:24 --ip 127.0.0.1 --port 2103 stall
+PASS  the panel ended the session after 9 s with no reads
+PASS  the next session works
+RESULT: PASS
+
+2026-12-26 22:52:24 --ip 127.0.0.1 --port 2104 --control fuzz 40 3
+seed 3
+11263 bytes sent, 0 sessions ended
+PASS  no session ended
+PASS  the keys work after the random bytes (ON -> Reset)
+PASS  no unknown output bytes []
+RESULT: PASS

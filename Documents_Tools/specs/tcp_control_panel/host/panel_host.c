@@ -1,0 +1,283 @@
+/* PC harness: runs the real control_panel.c and tcp_server.c of the firmware on PC sockets.
+ *
+ * Build and run: see panel_host.sh. It listens on 127.0.0.1, port CONTROL_PANEL_PORT.
+ * One command in each line of stdin acts as the rest of the firmware:
+ *   state N    set MACHINE_STATE          owner N    another interface takes the control
+ *   warn N     set WARNINGS               get        print "state owner warnings"
+ *   reg N HEX  set register N             par N HEX  set parameter N
+ *   adc 0|1, ana 0|1, cal 0|1   ADC readings arrive, the ANA board is ready, an ADC calibration runs
+ *   cause HEX  the cause of these interlocks is there: the Supervisor sets them again
+ *   dead 0|1   the Machine task does not act on its messages
+ *   set K NAME make set K (0 to 7) a copy of the live parameters, "-" = no name     noset K   make it empty
+ *   store 0|1|2|3  the parameter store works, is offline, fails, or finds a damaged newest copy
+ *   refuse 0|1 the value check refuses each write of the panel
+ * It also runs the real machine.c, with a simulated Supervisor (10 ms poll).
+ * A small datastream server listens on the port + 1 (one client, 8-byte packets), for panel_test.py.
+ * It is not a proof for the board: tasks, stacks and the IP stack are different. */
+#include <errno.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <pthread.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/ioctl.h>
+#include <arpa/inet.h>
+#include <linux/sockios.h>
+#include <netinet/tcp.h>
+#define socklen_t socklen_t
+#define _SOCKLEN_T_DECLARED
+#include "FreeRTOS.h"
+#include "apptypes.h"
+#include "application_config.h"
+#include "rtc_time.h"
+#include "machine.h"
+#include "control_panel.h"
+#include "flash_store.h"
+
+struct host_socket { int fd; TickType_t timeout; int txsize; };
+__typeof__(SYS_REGS) SYS_REGS; __typeof__(REGS) REGS; __typeof__(PARS) PARS;
+static bool m_adc = true;
+bool ADC_readings_ok(void) { return m_adc; }
+static bool m_ana = true, m_cal; static uint32_t m_cause;
+bool ana_board_ready(void) { return m_ana; }
+bool adc_cal_is_running(void) { return m_cal; }
+bool supervisor_dc_link_ok(void)    /* as supervisor.c */
+{ const float l = PARS.byName.DC_LINK_LOW_INTERLOCK_VAL; return !(PARS.byName.INTERLOCKS_MASK & DC_LINK_LOW_INTERLOCK_BIT) || !((l > 0.0f) && (REGS.byName.V_DC_LINK < l)); }
+static int m_port; static ds_control_interface_t m_type;
+
+TickType_t xTaskGetTickCount(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (TickType_t)(t.tv_sec * 1000 + t.tv_nsec / 1000000); }
+void vTaskDelay(TickType_t t) { usleep(t * 1000); }
+
+/* Tasks with one message (a notification value that a new one overwrites). */
+struct task { pthread_t thread; TaskFunction_t f; pthread_mutex_t lock; pthread_cond_t cond; bool full; uint32_t value; };
+static __thread struct task *m_self;
+static volatile bool m_dead;
+static void *run(void *p) { m_self = p; m_self->f(NULL); return NULL; }
+BaseType_t xTaskCreate(TaskFunction_t f, const char *n, int s, void *p, int prio, TaskHandle_t *h)
+{
+    struct task *t = calloc(1, sizeof(*t));
+    (void)n; (void)s; (void)p; (void)prio;
+    t->f = f; pthread_mutex_init(&t->lock, NULL); pthread_cond_init(&t->cond, NULL);
+    *h = t; pthread_create(&t->thread, NULL, run, t); return pdPASS;
+}
+BaseType_t xTaskNotify(TaskHandle_t h, uint32_t v, int a)
+{ struct task *t = h; (void)a; pthread_mutex_lock(&t->lock); t->value = v; t->full = true; pthread_cond_signal(&t->cond); pthread_mutex_unlock(&t->lock); return pdPASS; }
+BaseType_t xTaskNotifyWait(uint32_t a, uint32_t b, uint32_t *v, TickType_t w)
+{
+    struct task *t = m_self; (void)a; (void)b; (void)w;
+    do { pthread_mutex_lock(&t->lock); while (!t->full) pthread_cond_wait(&t->cond, &t->lock); *v = t->value; t->full = false; pthread_mutex_unlock(&t->lock); }
+    while (m_dead && (t == xCreatedMachineTask));
+    return pdPASS;
+}
+
+static Socket_t wrap(int fd, int tx) { Socket_t s = calloc(1, sizeof(*s)); s->fd = fd; s->timeout = 5000; s->txsize = tx; return s; }
+Socket_t FreeRTOS_socket(int a, int b, int c) { (void)a; (void)b; (void)c; int one = 1, fd = socket(AF_INET, SOCK_STREAM, 0); setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, 4); return wrap(fd, 4096); }
+BaseType_t FreeRTOS_bind(Socket_t s, struct freertos_sockaddr *a, socklen_t n)
+{ (void)n; struct sockaddr_in x = { .sin_family = AF_INET, .sin_port = htons(m_port ? m_port : a->sin_port), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }; return bind(s->fd, (void *)&x, sizeof(x)); }
+BaseType_t FreeRTOS_listen(Socket_t s, BaseType_t n) { return listen(s->fd, (int)n); }
+static bool ready(int fd, TickType_t t) { struct pollfd p = { fd, POLLIN, 0 }; return poll(&p, 1, t == portMAX_DELAY ? -1 : (int)t) > 0; }
+Socket_t FreeRTOS_accept(Socket_t s, struct freertos_sockaddr *a, socklen_t *n)
+{
+    struct sockaddr_in x; socklen_t l = sizeof(x); (void)n;
+    if (!ready(s->fd, s->timeout)) return NULL;
+    int fd = accept(s->fd, (void *)&x, &l), one = 1;
+    if (fd < 0) return NULL;
+    setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, 4);
+    a->sin_address.ulIP_IPv4 = x.sin_addr.s_addr;
+    return wrap(fd, s->txsize);
+}
+BaseType_t FreeRTOS_setsockopt(Socket_t s, int l, int o, const void *v, size_t n)
+{ (void)l; (void)n; if (o == FREERTOS_SO_RCVTIMEO) s->timeout = *(const TickType_t *)v; else s->txsize = ((const WinProperties_t *)v)->lTxBufSize; return 0; }
+BaseType_t FreeRTOS_recv(Socket_t s, void *p, size_t n, int f)
+{
+    char drop[1500];
+    if (!ready(s->fd, (f & FREERTOS_MSG_DONTWAIT) ? 0 : s->timeout)) return 0;
+    ssize_t r = recv(s->fd, p ? p : drop, p ? n : sizeof(drop), 0);
+    return (r <= 0) ? -1 : r;
+}
+BaseType_t FreeRTOS_tx_size(ConstSocket_t s) { int q = 0; ioctl(s->fd, SIOCOUTQ, &q); return q; }
+BaseType_t FreeRTOS_tx_space(ConstSocket_t s) { BaseType_t v = s->txsize - FreeRTOS_tx_size(s); return v < 0 ? 0 : v; }
+BaseType_t FreeRTOS_send(Socket_t s, const void *p, size_t n, int f)
+{
+    if ((BaseType_t)n > FreeRTOS_tx_space(s)) { fprintf(stderr, "HARNESS: send %zu with no space\n", n); }
+    return send(s->fd, p, n, MSG_NOSIGNAL | ((f & FREERTOS_MSG_DONTWAIT) ? MSG_DONTWAIT : 0));
+}
+BaseType_t FreeRTOS_shutdown(Socket_t s, int h) { (void)h; return shutdown(s->fd, SHUT_WR); }
+BaseType_t FreeRTOS_closesocket(Socket_t s) { close(s->fd); free(s); return 0; }
+BaseType_t FreeRTOS_issocketconnected(Socket_t s) { char c; ssize_t r = recv(s->fd, &c, 1, MSG_PEEK | MSG_DONTWAIT); return (r > 0) || ((r < 0) && (errno == EAGAIN)); }
+BaseType_t xSocketValid(ConstSocket_t s) { return (s != NULL) && (s != FREERTOS_INVALID_SOCKET); }
+uint32_t FreeRTOS_GetIPAddress(void) { return htonl(INADDR_LOOPBACK); }
+const char *FreeRTOS_inet_ntoa(uint32_t ip, char *b) { struct in_addr a = { ip }; return strcpy(b, inet_ntoa(a)); }
+
+
+/* The Supervisor: interlocks, its Reset, and the state of the loop. */
+TaskHandle_t xCreatedSupervisorTask; static struct task m_supervisor = { .lock = PTHREAD_MUTEX_INITIALIZER };
+supervisor_state_t get_supervisor_state(void) { return (supervisor_state_t)REGS.byName.SUPERVISOR_STATE; }
+static void setInterlock(uint32_t bit)
+{
+    if (!(bit & PARS.byName.INTERLOCKS_MASK)) return;
+    if (!REGS.byName.FIRST_INTERLOCK) { REGS.byName.FIRST_INTERLOCK = bit; REGS.byName.FIRST_INTERLOCK_TIME = (uint32_t)time(NULL); }
+    REGS.byName.INTERLOCKS |= bit; REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
+    if (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) xTaskNotify(xCreatedMachineTask, machine_message_INTERLOCK, eSetValueWithOverwrite);
+}
+static void *supervisor(void *p)
+{
+    (void)p;
+    for (;;)
+    {
+        bool full; uint32_t v;
+        usleep(10000);
+        pthread_mutex_lock(&m_supervisor.lock); full = m_supervisor.full; v = m_supervisor.value; m_supervisor.full = false; pthread_mutex_unlock(&m_supervisor.lock);
+        if (full && (v == supervisor_message_SOFT_INTERLOCK)) setInterlock(SOFT_INTERLOCK_BIT);
+        if (full && (v == supervisor_message_RESET))
+        {
+            REGS.byName.WARNINGS = 0;
+            if (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK)
+            { REGS.byName.INTERLOCKS = REGS.byName.FIRST_INTERLOCK = REGS.byName.SECOND_INTERLOCK = 0; usleep(50000); REGS.byName.SUPERVISOR_STATE = supervisor_state_ON; }
+        }
+        for (uint32_t b = 1; b; b <<= 1) if (m_cause & b) setInterlock(b);
+        REGS.byName.REGULATOR_STATE = ((REGS.byName.MACHINE_STATE == machine_state_ON) && !REGS.byName.INTERLOCKS) ? regulator_state_STANDBY : regulator_state_OFF;
+    }
+    return NULL;
+}
+/* The parameter store, as flash_store.c: the task gives the result 0.2 s after the command. */
+static ds_parameters_t m_set[FLASH_STORE_SET_COUNT]; static char m_name[FLASH_STORE_SET_COUNT][FLASH_STORE_NAME_BYTES];
+static unsigned m_store; static bool m_refuse; static volatile uint32_t m_request; static uint32_t m_request_set; static ds_parameters_t m_snapshot;
+void flash_store_set_name(uint32_t set, char name[FLASH_STORE_NAME_BYTES]) { memcpy(name, m_name[set], FLASH_STORE_NAME_BYTES); }
+static void *store(void *p)
+{
+    (void)p;
+    for (;; usleep(5000))
+    {
+        const uint32_t k = m_request_set; flash_store_status_t r;
+        if (!m_request) continue;
+        usleep(200000);
+        const bool valid = REGS.byName.PARAMS_SETS_VALID >> k & 1;
+        if (m_store == 2) r = flash_store_status_FAILED;
+        else if (m_request == command_SAVE_PARAMETERS)
+        {
+            r = (valid && !memcmp(&m_set[k], &m_snapshot, sizeof(m_snapshot))) ? flash_store_status_UNCHANGED : flash_store_status_SAVED;
+            m_set[k] = m_snapshot; REGS.byName.PARAMS_SETS_VALID |= 1u << k;
+        }
+        else if (!valid) r = flash_store_status_REFUSED;
+        else
+        {
+            PARS = m_set[k]; REGS.byName.V_PS_SETPOINT = PARS.byName.V_PS_SETPOINT; REGS.byName.PARAMS_SET_ACTIVE = k;
+            r = (m_store == 3) ? flash_store_status_RESTORED : flash_store_status_LOADED;
+        }
+        m_request = 0; REGS.byName.PARAMS_STORE_STATUS = r;
+    }
+    return NULL;
+}
+static bool store_request(uint32_t command)
+{
+    const flash_store_status_t no = (m_store == 1) ? flash_store_status_OFFLINE :
+        (m_request || ((command == command_LOAD_PARAMETERS) && (!machine_allows_config() || m_cal))) ? flash_store_status_REFUSED : flash_store_status_IDLE;
+    if (no != flash_store_status_IDLE) { if (!m_request) REGS.byName.PARAMS_STORE_STATUS = no; return false; }
+    m_request_set = REGS.byName.PARAMS_SET; m_snapshot = PARS; REGS.byName.PARAMS_STORE_STATUS = flash_store_status_BUSY; m_request = command; return true;
+}
+/* As dsProcessSysCommand() and dsProcessUserSysCommand(), for the state commands. */
+static bool sys_command(uint32_t command)
+{
+    switch (command)
+    {
+        case command_OFF:       return machine_request(machine_message_OFF);
+        case command_STANDBY:   return machine_request(machine_message_STANDBY);
+        case command_ON:        return machine_request(machine_message_ON);
+        case command_RESET:     return machine_request(machine_message_RESET);
+        case command_INTERLOCK: return app_notify(xCreatedSupervisorTask, supervisor_message_SOFT_INTERLOCK, eSetValueWithOverwrite);
+        case command_LOAD_PARAMETERS:
+        case command_SAVE_PARAMETERS: return store_request(command);
+        default:                return false;
+    }
+}
+bool dsProcessSysCommand(ds_sys_command_t c, uint32_t in, uint32_t *out, reply_t *reply)
+{ (void)in; *out = 0; const bool ok = sys_command(c); reply->val = ok ? 0 : -1; fprintf(stderr, "panel command %u: %s\n", c, ok ? "OK" : "refused"); return ok; }
+void dsSetRegister(uint16_t address, uint32_t value, reply_t *reply)
+{
+    float f; memcpy(&f, &value, sizeof(f)); fprintf(stderr, "panel write register %u: %.6f\n", address, (double)f);
+    if (m_refuse) { reply->val = -5; return; }
+    REGS.byAddress[address] = value; reply->val = WRITE_REGISTER_OK_REPLY_VAL;
+}
+void dsSetParameter(uint16_t address, uint32_t value, reply_t *reply)
+{
+    float f; memcpy(&f, &value, sizeof(f)); fprintf(stderr, "panel write parameter %u: %.6f\n", address, (double)f);
+    if (m_refuse) { reply->val = -5; return; }
+    PARS.byAddress[address] = value; reply->val = WRITE_PARAMETER_OK_REPLY_VAL;
+}
+bool dsProcessControlInterfaceCommand(void) { SYS_REGS.byName.CONTROL_INTERFACE = m_type; return true; }
+bool dsRegisterControlTask(TaskHandle_t h, ds_control_interface_t t, const char *n) { (void)h; (void)n; m_type = t; return true; }
+BaseType_t print_debug(char *s) { fprintf(stderr, "debug: %s", s); return pdPASS; }
+uint32_t rtc_time_now_s(void) { return (uint32_t)time(NULL); }
+void rtc_time_split(uint32_t u, rtc_time_parts_t *p)
+{ time_t t = u; struct tm g; gmtime_r(&t, &g); *p = (rtc_time_parts_t){ (uint16_t)(g.tm_year + 1900), (uint8_t)(g.tm_mon + 1), (uint8_t)g.tm_mday, (uint8_t)g.tm_hour, (uint8_t)g.tm_min, (uint8_t)g.tm_sec }; }
+
+int rtc_time_format_iso(char *out, size_t max, uint32_t u) { return snprintf(out, max, "%u", u); }
+
+/* Packets of 8 bytes: type or status, address, value. Only the types that panel_test.py uses. */
+static void *datastream(void *p)
+{
+    struct { int16_t type; uint16_t address; uint32_t value; } m;
+    struct sockaddr_in x = { .sin_family = AF_INET, .sin_port = htons((uint16_t)(m_port + 1)), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+    int one = 1, s = socket(AF_INET, SOCK_STREAM, 0); (void)p;
+    setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, 4);
+    if (bind(s, (void *)&x, sizeof(x)) || listen(s, 1)) { perror("datastream"); return NULL; }
+    for (;;)
+    {
+        int c = accept(s, NULL, NULL);
+        while (recv(c, &m, sizeof(m), MSG_WAITALL) == (ssize_t)sizeof(m))
+        {
+            const bool owner = SYS_REGS.byName.CONTROL_INTERFACE == ds_control_TCP_DATASTREAM;
+            int16_t ok = 1;
+            switch (m.type)
+            {
+                case 0: ok = (owner && sys_command(m.address)) ? 0 : -1; break;
+                case 1: REGS.byName.RTC_TIME = (uint32_t)time(NULL); m.value = REGS.byAddress[m.address]; break;
+                case 2: if (owner) REGS.byAddress[m.address] = m.value; else ok = -1; break;
+                case 3: m.value = PARS.byAddress[m.address]; break;
+                case 4: if (owner) PARS.byAddress[m.address] = m.value; else ok = -1; break;
+                case 5: SYS_REGS.byName.CONTROL_INTERFACE = ds_control_TCP_DATASTREAM; break;
+                case 6: if (m.address == 2) m.value = SYS_REGS.byName.CONTROL_INTERFACE; else ok = -1; break;
+                default: ok = -1; break;
+            }
+            m.type = ok;
+            send(c, &m, sizeof(m), MSG_NOSIGNAL);
+        }
+        close(c);
+    }
+}
+
+/* An argument is the port, so that some harnesses can run at the same time. */
+int main(int argc, char **argv)
+{
+    char line[80], name[40]; unsigned v, w; pthread_t ds, st;
+    m_port = (argc > 1) ? atoi(argv[1]) : 0;
+    if (m_port) pthread_create(&ds, NULL, datastream, NULL);
+    PARS.byName.INTERLOCKS_MASK = 0xFFFFFFFFu; REGS.byName.SUPERVISOR_STATE = supervisor_state_ON;
+    task_app_machine_create(); xCreatedSupervisorTask = &m_supervisor; pthread_create(&m_supervisor.thread, NULL, supervisor, NULL);
+    pthread_create(&st, NULL, store, NULL);
+    task_app_control_panel_create();
+    while (fgets(line, sizeof(line), stdin))
+    {
+        if (sscanf(line, "state %u", &v) == 1) { REGS.byName.MACHINE_STATE = v; REGS.byName.SUPERVISOR_STATE = (v == machine_state_INTERLOCK) ? supervisor_state_INTERLOCK : supervisor_state_ON; }
+        if (sscanf(line, "owner %u", &v) == 1) SYS_REGS.byName.CONTROL_INTERFACE = v;
+        if (sscanf(line, "warn %u", &v) == 1)  REGS.byName.WARNINGS = v;
+        if (sscanf(line, "reg %u %x", &v, &w) == 2) REGS.byAddress[v] = w;
+        if (sscanf(line, "par %u %x", &v, &w) == 2) PARS.byAddress[v] = w;
+        if (sscanf(line, "adc %u", &v) == 1)   m_adc = v != 0;
+        if (sscanf(line, "ana %u", &v) == 1)   m_ana = v != 0;
+        if (sscanf(line, "cal %u", &v) == 1)   m_cal = v != 0;
+        if (sscanf(line, "dead %u", &v) == 1)  m_dead = v != 0;
+        if (sscanf(line, "store %u", &v) == 1) m_store = v;
+        if (sscanf(line, "refuse %u", &v) == 1) m_refuse = v != 0;
+        if (sscanf(line, "noset %u", &v) == 1) REGS.byName.PARAMS_SETS_VALID &= ~(1u << v);
+        if (sscanf(line, "set %u %31[^\n]", &v, name) == 2)
+        { m_set[v] = PARS; strcpy(m_name[v], strcmp(name, "-") ? name : ""); REGS.byName.PARAMS_SETS_VALID |= 1u << v; }
+        if (sscanf(line, "cause %x", &v) == 1) m_cause = v;
+        printf("%u %u 0x%X\n", REGS.byName.MACHINE_STATE, SYS_REGS.byName.CONTROL_INTERFACE, REGS.byName.WARNINGS);
+        fflush(stdout);
+    }
+    return 0;
+}

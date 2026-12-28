@@ -1,0 +1,235 @@
+# P2 on the board with the ANA board, 2026-12-27 09:53:50
+## Before, master: MACHINE_STATE INTERLOCKS WARNINGS FW_ACTIVE_BANK CRASH_COUNT REGULATOR_STATE RTC_STATUS V_PS_SETPOINT V_PS_MEAS V_DC_LINK
+r:1 (1, 1, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:73 (1, 73, 1)
+r:77 (1, 77, 19)
+r:3 (1, 3, 0)
+r:80 (1, 80, 10)
+rf:87 (1, 87, 1073741824) 2.0
+rf:30 (1, 30, 899232591) 1.1414321079428191e-06
+rf:32 (1, 32, 1086315617) 5.995651721954346
+## P2 cd25fcb9, USB console, before the first TCP client
+sys-stats
+--- Number of tasks: 			22
+--- Free Heap: 				146512
+--- Minimum Free Heap: 			144960
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 1, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 0, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		592 of 1536
+--- Time since startup [s]: 		7.7725
+
+## State after the flash
+one panel client: --- Free Heap:     133248 --- Minimum Free Heap:    131400 --- Malloc Failures:    0 (last: 0 B, task )
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE \  
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       OFF                    ││ Setpoint         2.000 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    nobody                 ││ Output current   4.796 A trip 8.500  │
+│ Reference     fixed setpoint         ││ DC link           6.00 V 5.00..7.00  │
+│ Up time       0 d 00:00:21           ││ Board temp.       26.9 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  2.000 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Arrows move   Enter select   I interlocks   Q leave                            
+closed True
+no TCP client: --- Free Heap:     138192 --- Minimum Free Heap:    131400 --- Malloc Failures:    0 (last: 0 B, task )
+r:1 (1, 1, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:73 (1, 73, 1)
+r:77 (1, 77, 19)
+r:3 (1, 3, 0)
+r:80 (1, 80, 10)
+rf:87 (1, 87, 1073741824) 2.0
+rf:30 (1, 30, 955178525) 0.00011390096187824383
+rf:32 (1, 32, 1086315740) 5.995710372924805
+## T5, view only
+2026-12-27 09:54:43 values 20
+PASS  Setpoint           2.000 agrees with V_PS_SETPOINT in 20 of 20 pictures (largest difference 0.0000)
+PASS  Output voltage     0.000 agrees with V_PS_MEAS in 20 of 20 pictures (largest difference 0.0001)
+PASS  Output current     4.797 agrees with I_PS_MEAS in 20 of 20 pictures (largest difference 0.0005)
+PASS  DC link             6.00 agrees with V_DC_LINK in 20 of 20 pictures (largest difference 0.0044)
+PASS  Board temp.         26.9 agrees with ANA_TEMPERATURE in 20 of 20 pictures (largest difference 0.0219)
+PASS  now: Machine OFF
+PASS  now: Output off
+PASS  now: In control nobody
+PASS  now: INTERLOCKS 0x00000000: ['none']
+PASS  now: WARNINGS 0x00000000: ['none']
+PASS  now: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  now: the page with all names shows 14 warnings, LATCHED: []
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE |  
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ -        ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ -        ANA board                   ││ -        Crash at last run           │
+│ -        ADC readings stopped        ││ -        Malloc failed               │
+│ -        ADC setup                   ││ -        ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ -        DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Esc back   Q leave                                                             
+PASS  now: Esc goes back to the main screen
+PASS  the limits agree with the parameters: ['max  6.000', 'trip 6.000', 'trip 8.500', '5.00..7.00', 'trip 70.0']
+NOTE  the board has no valid time, so the clock line cannot show the delay
+PASS  a new picture each 251 ms (median), 251 ms (longest of 40)
+PASS  no unknown output bytes []
+RESULT: PASS
+## T1, view only
+2026-12-27 09:55:01 keys
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS
+## Cable pull with an open view-only session
+    2.5 s before, no TCP client: --- Free Heap:     138192 --- Minimum Free Heap:    125736 --- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+    3.5 s session open, READY for the cable pull
+   58.6 s the pictures stopped 1.5 s ago; last Up time on the screen: 0 d 00:02:29
+   70.1 s 9 s later, over USB: --- Free Heap:     138192 --- Minimum Free Heap:    125736 --- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 2
+   77.3 s the board answers again, 20.1 s after the last picture
+   77.3 s a new session works 0.1 s after the first answer; focus Take control
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE |  
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       OFF                    ││ Setpoint         2.000 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    nobody                 ││ Output current   4.796 A trip 8.500  │
+│ Reference     fixed setpoint         ││ DC link           6.00 V 5.00..7.00  │
+│ Up time       0 d 00:02:49           ││ Board temp.       27.0 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  2.000 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Arrows move   Enter select   I interlocks   Q leave                            
+   79.3 s the old session is closed: False
+   86.9 s after, no TCP client: --- Free Heap:     138192 --- Minimum Free Heap:    125736 --- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 2
+## PuTTY 0.85 (user, view only): the arrows, Tab, I, Esc and Q work; the frames show letters (p2_putty_lines.png, A)
+## After the tests, TCP CLI
+--- Free Heap: 				134168
+--- Minimum Free Heap: 			125736
+[A] Panel      	B	2	223	21	176.6           <1%
+r:1 (1, 1, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:73 (1, 73, 1)
+r:77 (1, 77, 19)
+r:3 (1, 3, 0)
+r:80 (1, 80, 10)
+rf:87 (1, 87, 1073741824) 2.0
+rf:30 (1, 30, 936084200) 2.4260443751700222e-05
+rf:32 (1, 32, 1086314775) 5.995250225067139
+## End of the slot, 2026-12-27 10:09:24: master eb03eca2
+eb03eca2ca1a03fa2083c7e08ac0a707  -
+Download verified successfully
+--- Number of tasks: 			21
+--- Free Heap: 				148688
+--- Minimum Free Heap: 			147136
+--- Time since startup [s]: 		14.0167
+r:1 (1, 1, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:73 (1, 73, 1)
+r:77 (1, 77, 19)
+r:3 (1, 3, 0)
+r:80 (1, 80, 10)
+rf:87 (1, 87, 1073741824) 2.0
+rf:30 (1, 30, 957367839) 0.0001375903229927644
+rf:32 (1, 32, 1086315648) 5.99566650390625
+FW:CRASH
+crash log: 19 records
+#1 CM4 ASSERT at time not known up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT at time not known up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#3 CM4 HARDFAULT at time not known up=34.504s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#4 CM4 ASSERT at time not known up=3377.132s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#5 CM4 ASSERT at time not known up=49.226s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#6 CM4 HARDFAULT at time not known up=18.205s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=3
+#7 CM4 ASSERT at time not known up=2406.881s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#8 CM4 ASSERT at time not known up=36.074s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#9 CM4 ASSERT at time not known up=77.561s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] USB CLI main.c:771 n=1
+#10 CM7 MEMMANAGE at time not known up=26.154s pc=0x00001688 lr=0x0000168F cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#11 CM4 HARDFAULT at time not known up=10.186s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#12 CM4 HARDFAULT at time not known up=11.146s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#13 CM4 HARDFAULT at time not known up=15.731s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] TCP CLI :0 n=1
+#14 CM4 HARDFAULT at time not known up=5.429s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#15 CM4 HARDFAULT at time not known up=27.463s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#16 CM4 HARDFAULT at time not known up=20.125s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#17 CM4 HARDFAULT at time not known up=17.698s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#18 CM4 HARDFAULT at time not known up=25.069s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#19 CM4 HARDFAULT at time not known up=33.687s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+
+125 parameters: the same
+AP0 DHCSR 0xE000EDF0 : 01010000
+AP3 DHCSR 0xE000EDF0 : 01010000

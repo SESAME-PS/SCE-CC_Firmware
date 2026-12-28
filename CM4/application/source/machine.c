@@ -148,6 +148,55 @@ bool machine_next_state(machine_message_t message, machine_state_t *next)
     return false;   // not in the table: refused (REMOTE and LOCAL need the PS pins)
 }
 
+machine_refusal_t machine_refusal(machine_message_t message)
+{
+    const machine_state_t now = REGS.byName.MACHINE_STATE;
+    const machine_rule_t *rule = NULL;
+    machine_state_t next;
+
+    if (machine_next_state(message, &next))
+    {
+        return machine_refusal_NONE;
+    }
+    for (uint32_t i = 0u; (i < (sizeof(m_rules) / sizeof(m_rules[0]))) && (rule == NULL); i++)
+    {
+        if ((m_rules[i].from == now) && (m_rules[i].message == message))
+        {
+            rule = &m_rules[i];
+        }
+    }
+    if (rule == NULL)
+    {
+        return machine_refusal_STATE;
+    }
+
+    // The parts of machine_ready_to_run(), then the parts that only ON needs.
+    if (get_supervisor_state() != supervisor_state_ON)
+    {
+        return machine_refusal_SUPERVISOR;
+    }
+    if (!machine_ana_board_ok())
+    {
+        return machine_refusal_ANA_BOARD;
+    }
+    if (adc_cal_is_running())
+    {
+        return machine_refusal_ADC_CAL;
+    }
+    if (rule->condition == machine_ready_for_on)
+    {
+        if (!ADC_readings_ok())
+        {
+            return machine_refusal_ADC_READINGS;
+        }
+        if (!supervisor_dc_link_ok())
+        {
+            return machine_refusal_DC_LINK;
+        }
+    }
+    return machine_refusal_CONDITION;   // a new condition, or it is permitted again now
+}
+
 bool machine_request(machine_message_t message)
 {
     machine_state_t next;

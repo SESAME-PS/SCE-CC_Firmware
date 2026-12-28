@@ -1,0 +1,390 @@
+# P3b on the PC harness, 2026-12-27, source of build f0cb56c8
+2026-12-27 11:04:41 --ip 127.0.0.1 --control entry 1 --port 3911 --ds-port 3912
+PASS  without the control: Setpoint refused: this panel is not in control. / Select "Take control" first.
+PASS  digit to the left          field '3.000'   -> setpoint 3.0000: Setpoint 3.000 V written at 08:04:43.
+PASS  typed, then arrows         field '1.350'   -> setpoint 1.3500: Setpoint 1.350 V written at 08:04:46.
+PASS  Backspace                  field '2.3'     -> setpoint 2.3000: Setpoint 2.300 V written at 08:04:49.
+PASS  up and down                field '2.000'   -> setpoint 2.0000: Setpoint 2.000 V written at 08:04:51.
+PASS  a high value               field '9999999' -> setpoint 2.0000: Not sent: 9999999 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  letters                    field 'abc'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  a letter in the number     field '1a2'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  only a point               field '.'       -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too long                   field '1.0000#' -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  the arrows stop in the range: 0.000 and 6.000, the setpoint stays
+PASS  the control is lost: the field closes and Enter writes nothing: The TCP datastream took the control. This panel is view only now.
+PASS  the setpoint is back: 3.300
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:04:41 --ip 127.0.0.1 --control entry 2 --port 3921 --ds-port 3922
+PASS  without the control: Setpoint refused: this panel is not in control. / Select "Take control" first.
+PASS  Up, Up                     field '2.200'   -> setpoint 2.2000: Setpoint 2.200 V written at 08:04:43.
+PASS  typed                      field '1.25'    -> setpoint 1.2500: Setpoint 1.250 V written at 08:04:46.
+PASS  zero                       field '0'       -> setpoint 0.0000: Setpoint 0.000 V written at 08:04:49.
+PASS  Backspace, last digit      field '2.005'   -> setpoint 2.0050: Setpoint 2.005 V written at 08:04:51.
+PASS  above the limit            field '6.001'   -> setpoint 2.0000: Not sent: 6.001 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  negative                   field '-1'      -> setpoint 2.0000: Not sent: -1 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  letters Q and I            field 'qI1'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  exponent                   field '1e0'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  empty                      field ''        -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too long, zeros            field '000000#' -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  the arrows stop in the range: 0.000 and 6.000, the setpoint stays
+PASS  the control is lost: the field closes and Enter writes nothing: The TCP datastream took the control. This panel is view only now.
+PASS  the setpoint is back: 3.300
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:04:41 --ip 127.0.0.1 --control entry 3 --port 3931 --ds-port 3932
+PASS  without the control: Setpoint refused: this panel is not in control. / Select "Take control" first.
+PASS  Down, digit to the right   field '1.989'   -> setpoint 1.9890: Setpoint 1.989 V written at 08:04:43.
+PASS  typed, no digit before .   field '.5'      -> setpoint 0.5000: Setpoint 0.500 V written at 08:04:46.
+PASS  the limit                  field '6.000'   -> setpoint 6.0000: Setpoint 6.000 V written at 08:04:49.
+PASS  no change                  field '2.000'   -> setpoint 2.0000: Setpoint: no new value, so nothing is written.
+PASS  above the limit, arrow     field '34.5'    -> setpoint 2.0000: Not sent: 34.5 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  small negative             field '-0.001'  -> setpoint 2.0000: Not sent: -0.001 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  a comma                    field '0,5'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  two points                 field '1.2.3'   -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too many decimals          field '1.2345'  -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  the arrows stop in the range: 0.000 and 6.000, the setpoint stays
+PASS  the control is lost: the field closes and Enter writes nothing: The TCP datastream took the control. This panel is view only now.
+PASS  the setpoint is back: 3.300
+PASS  no unknown output bytes []
+RESULT: PASS
+## Bad limits, bad setpoints and events (panel_host_t3.py)
+PASS  the panel has the control
+PASS  the limit goes down while the field is open: Not sent: 2.9 V is out of range. / The range is 0.000 to 2.500 V.
+PASS  limit not a number: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+PASS  limit negative: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+PASS  limit -infinite: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+PASS  the limit becomes bad while the field is open: Not sent: 1 V is out of range. / The range is 0.000 to --- V.
+PASS  limit 0: the field starts at 0
+PASS  Not sent: 0.001 V is out of range. / The range is 0.000 to 0.000 V.
+PASS  limit 5.9996: 6.000 is refused: Not sent: 6 V is out of range. / The range is 0.000 to 5.999 V.
+PASS  limit 5.9996: 5.999 is written
+PASS  a very high limit: 999.999 is the largest value
+PASS  setpoint nan now: the field starts at 0.000, and Enter writes it
+PASS  setpoint 7.5 now: the field starts at 6.000, and Enter writes it
+PASS  setpoint -2 now: the field starts at 0.000, and Enter writes it
+PASS  setpoint 1e+30 now: the field starts at 6.000, and Enter writes it
+PASS  Enter two times keeps 1.23456 (the field shows 1.235)
+PASS  Setpoint 3.000 V written at 08:03:50. / It has no effect while the waveform runs.
+PASS  ON: the setpoint stays before Enter
+PASS  ON: Setpoint 2.100 V written at 08:03:51.
+PASS  an interlock shows its message, and the field stays open
+PASS  the setpoint did not change
+PASS  a window that is too small: Enter writes nothing
+PASS  the field is there again
+PASS  the client leaves with an open field: nothing is written, and the new session has no open field
+PASS  no unknown output bytes
+RESULT: PASS
+## T4: planted fault (Up writes at once), the check must fail
+2026-12-27 11:04:41 --ip 127.0.0.1 --control fuzz 50 53 --entry --port 3941 --ds-port 3942
+seed 53
+FAIL  no Enter, but the setpoint changed 3.88 -> 1.6
+FAIL  no Enter, but the setpoint changed 1.6 -> 1.7
+FAIL  no Enter, but the setpoint changed 1.7 -> 1.9
+1227 bytes, 25 times Enter, 1 ON dialogs, 3 setpoint writes, state changes: STANDBY 0->3: 1, Yes, ON 3->4: 1, OFF 4->0: 1
+PASS  no session ended
+FAIL  each state change has its complete key sequence (3 wrong)
+PASS  the random keys wrote the setpoint
+PASS  the random keys changed the state (else this test shows nothing)
+PASS  no unknown output bytes []
+RESULT: FAIL
+## T4: real code
+2026-12-27 11:05:53 --ip 127.0.0.1 --control fuzz 150 61 --entry --port 4011 --ds-port 4012
+seed 61
+2490 bytes, 66 times Enter, 1 ON dialogs, 7 setpoint writes, state changes: STANDBY 0->3: 1, Yes, ON 3->4: 1, OFF 4->0: 1
+PASS  no session ended
+PASS  each state change has its complete key sequence (0 wrong)
+PASS  the random keys wrote the setpoint
+PASS  the random keys changed the state (else this test shows nothing)
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:05:53 --ip 127.0.0.1 --control fuzz 150 62 --entry --port 4021 --ds-port 4022
+seed 62
+2749 bytes, 68 times Enter, 6 ON dialogs, 7 setpoint writes, state changes: STANDBY 0->3: 2, Yes, ON 3->4: 3, OFF 4->0: 1, STANDBY 4->3: 2
+PASS  no session ended
+PASS  each state change has its complete key sequence (0 wrong)
+PASS  the random keys wrote the setpoint
+PASS  the random keys changed the state (else this test shows nothing)
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:05:53 --ip 127.0.0.1 --control fuzz 150 63 --entry --port 4031 --ds-port 4032
+seed 63
+2798 bytes, 65 times Enter, 3 ON dialogs, 7 setpoint writes, state changes: STANDBY 0->3: 2, Yes, ON 3->4: 2, OFF 4->0: 1, STANDBY 4->3: 1
+PASS  no session ended
+PASS  each state change has its complete key sequence (0 wrong)
+PASS  the random keys wrote the setpoint
+PASS  the random keys changed the state (else this test shows nothing)
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:05:53 --ip 127.0.0.1 --control fuzz 150 64 --entry --port 4041 --ds-port 4042
+seed 64
+2649 bytes, 66 times Enter, 10 ON dialogs, 7 setpoint writes, state changes: STANDBY 0->3: 3, OFF 3->0: 1, Yes, ON 3->4: 3, STANDBY 4->3: 1, OFF 4->0: 1
+PASS  no session ended
+PASS  each state change has its complete key sequence (0 wrong)
+PASS  the random keys wrote the setpoint
+PASS  the random keys changed the state (else this test shows nothing)
+PASS  no unknown output bytes []
+RESULT: PASS
+## T2 (4 states), T1, T5, T2 reasons, TP8
+2026-12-27 11:08:28 --ip 127.0.0.1 --control states --on --only OFF --port 4111 --ds-port 4112
+PASS  OFF       OFF            -> OFF       (command: refused, OFF): OFF refused: the machine is in OFF now.
+PASS  OFF       STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done at 08:08:34.
+PASS  OFF       ON             -> OFF       (command: refused, OFF): ON refused: the machine is in OFF. / Go to STANDBY first.
+PASS  OFF       Reset          -> OFF       (command: OK, OFF): Reset done at 08:08:42. The machine is in OFF.
+PASS  OFF       Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 08:08:46. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:08:28 --ip 127.0.0.1 --control states --on --only STANDBY --port 4121 --ds-port 4122
+PASS  STANDBY   OFF            -> OFF       (command: OK, OFF): OFF done at 08:08:31.
+PASS  STANDBY   STANDBY        -> STANDBY   (command: refused, STANDBY): STANDBY refused: the machine is in STANDBY now.
+PASS      the ON dialog starts on No
+PASS  STANDBY   ON             -> ON        (command: OK, ON): ON done at 08:08:39.
+PASS  STANDBY   Reset          -> STANDBY   (command: OK, STANDBY): Reset done at 08:08:44. The machine is in STANDBY.
+PASS  STANDBY   Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 08:08:48. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:08:28 --ip 127.0.0.1 --control states --on --only INTERLOCK --port 4131 --ds-port 4132
+PASS  INTERLOCK OFF            -> INTERLOCK (command: refused, INTERLOCK): OFF refused: the output is off now, with an active interlock. / Remove the cause, then select Reset.
+PASS  INTERLOCK STANDBY        -> INTERLOCK (command: refused, INTERLOCK): STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK ON             -> INTERLOCK (command: refused, INTERLOCK): ON refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK Reset          -> OFF       (command: OK, OFF): Reset done at 08:08:47. The machine is in OFF.
+PASS  INTERLOCK Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 08:08:51. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:08:28 --ip 127.0.0.1 --control states --on --only ON --port 4141 --ds-port 4142
+PASS  ON        OFF            -> OFF       (command: OK, OFF): OFF done at 08:08:32.
+PASS  ON        STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done at 08:08:36.
+PASS  ON        ON             -> ON        (command: refused, ON): ON refused: the machine is in ON now.
+PASS  ON        Reset          -> ON        (command: OK, ON): Reset done at 08:08:45. The machine is in ON.
+PASS  ON        Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 08:08:50. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:08:28 --ip 127.0.0.1 keys --port 4151 --ds-port 4152
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 11:08:28 --ip 127.0.0.1 --control values 10 --port 4161 --ds-port 4162
+PASS  Setpoint           3.300 agrees with V_PS_SETPOINT in 10 of 10 pictures (largest difference 0.0000)
+PASS  Output voltage     0.000 agrees with V_PS_MEAS in 10 of 10 pictures (largest difference 0.0000)
+PASS  Output current     0.000 agrees with I_PS_MEAS in 10 of 10 pictures (largest difference 0.0000)
+PASS  DC link             6.02 agrees with V_DC_LINK in 10 of 10 pictures (largest difference 0.0000)
+PASS  Board temp.          0.0 agrees with ANA_TEMPERATURE in 10 of 10 pictures (largest difference 0.0000)
+PASS  now: Machine OFF
+PASS  now: Output off
+PASS  now: In control nobody
+PASS  now: INTERLOCKS 0x00000000: ['none']
+PASS  now: WARNINGS 0x00000000: ['none']
+PASS  now: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  now: the page with all names shows 14 warnings, LATCHED: []
+ SCE2-CC control panel      127.0.0.1        UTC 2026-12-27 08:08:32    LIVE |  
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ -        ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ -        ANA board                   ││ -        Crash at last run           │
+│ -        ADC readings stopped        ││ -        Malloc failed               │
+│ -        ADC setup                   ││ -        ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ -        DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Esc back   Q leave                                                             
+PASS  now: Esc goes back to the main screen
+PASS  the limits agree with the parameters: ['max  6.000', 'trip 6.000', 'trip 7.500', '5.00..7.00', 'trip 70.0']
+PASS  a new second of RTC_TIME is on the screen after 147 ms (median), 164 ms (longest of 10)
+PASS  a new picture each 252 ms (median), 254 ms (longest of 40)
+PASS  a new setpoint is on the screen after 141 ms (median), 252 ms (longest of 20)
+PASS  WAVEFORM_MODE 0: Reference fixed setpoint
+PASS  WAVEFORM_MODE 1: Reference sine 12.5 Hz
+PASS  WAVEFORM_MODE 2: Reference square 12.5 Hz
+PASS  WAVEFORM_MODE 3: Reference triangle 12.5 Hz
+PASS  WAVEFORM_MODE 4: Reference sawtooth up 12.5 Hz
+PASS  WAVEFORM_MODE 5: Reference sawtooth down 12.5 Hz
+PASS  WAVEFORM_MODE 6: Reference trapezoid 12.5 Hz
+PASS  after the Reset: Machine OFF
+PASS  after the Reset: Output off
+PASS  after the Reset: In control TCP datastream
+PASS  after the Reset: INTERLOCKS 0x00000000: ['none']
+PASS  after the Reset: WARNINGS 0x00000000: ['none']
+PASS  after the Reset: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  after the Reset: the page with all names shows 14 warnings, LATCHED: []
+PASS  after the Reset: Esc goes back to the main screen
+PASS  soft interlock: Machine INTERLOCK
+PASS  soft interlock: Output off
+PASS  soft interlock: In control TCP datastream
+PASS  soft interlock: INTERLOCKS 0x00008000: ['1st Soft interlock         08:09:05']
+PASS  soft interlock: the first interlock and its time: 1st Soft interlock         08:09:05
+PASS  soft interlock: WARNINGS 0x00000000: ['none']
+PASS  soft interlock: the page with all names shows 15 interlocks, ACTIVE: ['Soft interlock']
+PASS  soft interlock: the page with all names shows 14 warnings, LATCHED: []
+PASS  soft interlock: Esc goes back to the main screen
+PASS  the message tells the new interlock
+PASS  after the second Reset: Machine OFF
+PASS  after the second Reset: Output off
+PASS  after the second Reset: In control TCP datastream
+PASS  after the second Reset: INTERLOCKS 0x00000000: ['none']
+PASS  after the second Reset: WARNINGS 0x00000000: ['none']
+PASS  after the second Reset: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  after the second Reset: the page with all names shows 14 warnings, LATCHED: []
+PASS  after the second Reset: Esc goes back to the main screen
+PASS  no unknown output bytes []
+RESULT: PASS
+PASS  the panel has the control
+PASS  STANDBY in state 0: STANDBY refused: the ANA board does not answer or is not set up. / Examine the ANA board and its supply.
+PASS  STANDBY in state 0: STANDBY refused: an ADC calibration runs. / Wait until it is finished.
+PASS  STANDBY in state 0: STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  ON in state 3: ON refused: there are no ADC readings. / Examine the ANA board and the ADC settings.
+PASS  ON in state 3: ON refused: the DC link is 3.12 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+PASS  ON in state 20: ON refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  the ON dialog shows the setpoint and the DC link
+│ Up time       1 d 07:37:23           ││ Board temp.        0.0 C trip off    │
+└──────────┌─ Switch the output ON? ────────────────────────────────┐──────────┘
+┌─ INTERLOC│  Setpoint    3.300 V    The output goes to this value. │──────────┐
+│ none     │  DC link     6.02 V    The minimum is 5.00 V.          │          │
+│          │  Reference   fixed setpoint                            │          │
+│          │                                                        │          │
+│          │        >[ No ]<           [ Yes, ON ]                  │          │
+└──────────└────────────────────────────────────────────────────────┘──────────┘
+PASS  Esc changes nothing
+PASS  the dialog closes when the DC link goes low: ON refused: the DC link is 3.00 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+PASS  the answer that comes too late does nothing (state, owner, warnings ['3', '103', '0x100']): ON refused: the DC link is 3.00 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+PASS  the dialog closes when another interface takes the control: The TCP datastream took the control. This panel is view only now.
+PASS  keys in the same packet as Enter do not answer the dialog
+PASS  the dialog warns of a setpoint above the trip limit
+PASS  the dialog shows a waveform
+PASS  the dialog tells that the DC link limit is off
+PASS      the ON dialog starts on No
+PASS  ON done at 08:08:43.
+PASS  an interlock in ON: Interlock at 08:08:43: DC link low. The output is off. / Remove the cause, then select Reset.
+PASS  Reset sent. An interlock is active: DC link low. / Remove the cause, then select Reset.
+PASS  Reset done at 08:08:47. The machine is in OFF.
+PASS  Reset in OFF: Reset done at 08:08:48. The machine is in OFF.
+PASS  a Machine task that does not act: STANDBY: the state did not change. The machine is in OFF. / Try again.
+PASS  Soft interlock NOT SET. The machine is in OFF. / INTERLOCKS_MASK disables this interlock. Select OFF.
+PASS  1212 times Enter on ON, never Yes, with a DC link that comes and goes: no ON
+PASS  no unknown output bytes
+RESULT: PASS
+debug: Control panel: connection lost with the control, the machine stays ON
+PASS  ON, control, close -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+debug: Control panel: connection lost with the control, the machine stays ON
+[' View only. The last session was lost at 08:08:30. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, control, reset -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+debug: Control panel: connection lost with the control, the machine stays ON
+[' View only. The last session was lost at 08:08:33. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, control, replaced -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+[' View only. The last session was lost at 08:08:36. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, view only, close -> state, owner, warnings ['4', '0', '0x0']
+PASS    next operator sees the message: False
+PASS  STANDBY, control, close -> state, owner, warnings ['3', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    dialog before leaving: True
+PASS    session ended
+PASS  ON, control, Q -> state, owner, warnings ['4', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    dialog before leaving: False
+PASS    session ended
+PASS  STANDBY, control, Q -> state, owner, warnings ['3', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    the loss of the control is shown
+PASS  ON, control lost to DSHub, close -> state, owner, warnings ['4', '1', '0x0']
+PASS    next operator sees the message: False
+PASS  take from another owner asks, default No
+ SCE2-CC control panel      127.0.0.1        UTC 2026-12-27 08:08:56    LIVE -  
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         0.000 V max  0.000  │
+│ Output        on, the loop runs      ││ Output voltage   0.000 V trip 0.000  │
+│ In control    UDP datastream         ││ Output current   0.000 A trip 0.000  │
+│ Reference     fixed setpoint         ││ DC link           0.00 V off..off    │
+│ Up time       1 d 07:37:45           ││ Board temp.        0.0 C trip off    │
+└──────────┌─ Take the control? ────────────────────────────────────┐──────────┘
+┌─ INTERLOC│  The UDP datastream has the control now.               │──────────┐
+│ none     │  It cannot write after you take the control.           │          │
+│          │  The machine stays in ON.                              │          │
+│          │                                                        │          │
+│          │        >[ No ]<           [ Yes, take it ]             │          │
+└──────────└────────────────────────────────────────────────────────┘──────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  0.000 )  V   0.000 to 0.000      [ Take control ]               │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Left/Right select   Enter confirm   Esc cancel                                 
+PASS  No changes nothing
+PASS  Yes takes the control

@@ -6,11 +6,12 @@ Run a test from the spec folder: the scripts that keep records write them into `
 
 | Script | Regression | Use |
 |---|---|---|
-| `stackrun.py run\|read\|probe\|table\|new` | B3 | Worst-case stack of each CM4 task (records in `logs/`) |
+| `stackrun.py run\|read\|probe\|table\|new` | B3 | Worst-case stack of each CM4 task (records in `logs/`). T3j switches the output ON and runs only when you name it |
 | `netstress.py SECONDS [FLOOD_AT] [--usb]` | N5, N6 | Network load (TCP, UDP, ping) with `sys-stats`; survives a cable pull |
 | `linkloss.py [--elf FILE] MODE` | N6, N7 | Ethernet link losses over the J-Link (PHY power-down, no halt): `pulls` (when the board sees each loss, the recovery of UDP, TCP and LED1; `--hand` for a cable pull), `quiet SECONDS` (false `link down` events), `boots N`, `state`. Do not run the test dashboard during a quiet test: it pings the board (records in `logs/`) |
 | `tcptest.py MODE [N]` | N | Datastream TCP: reconnect, pipelines, lost clients |
 | `tcpsrv_test.py MODE [PORT] [N]` | N | Application TCP servers: one client, refusal, welcome text |
+| `panel_test.py show\|keys\|lost [N]\|stall\|fuzz SECONDS [SEED]\|values [N]\|states [--on] [--only STATE]\|entry [1\|2\|3]\|sets [--save SET]\|wave\|limits` | N | Control panel on port 2030: keys and telnet options, lost sessions, a client that does not read, random bytes (with `--control` also each state change), the screen values against the registers, and each control in each state against the system commands (`--on` switches the output ON), and the setpoint field (`entry`, only in OFF). The pages of the parameter sets, the waveform and the limits in each state (`sets`, `wave`, `limits`; `sets --save SET` **writes the flash**). `fuzz --control` changes the setpoint only with `--entry`, and opens these pages only with `--pages` (PC harness only). **`--control` lets random keys operate the controls: use it only with nothing connected to the outputs** |
 | `udpburst.py` | N | UDP request bursts on port 2011 |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
 | `pset.py save\|load [SET]` | P1, P3 | Parameter Save and Load with an empty set (default 7) |

@@ -1,0 +1,28 @@
+P2 board tests finished; the rig is released
+[rig] [nopoll] P3a: flash build e4dbab1c, then T1 and T5 with the output off
+[rig] [nopoll] P3a: T2 without ON; T1 and T5 pass
+[rig] [nopoll] P3a: T2 with ON at 2.000 V, supply limit 5 A (user)
+[rig] [nopoll] P3a: T4, 10 minutes of random keys, ON at 2.000 V many times
+[rig] [nopoll] P3a tests pass; flash master eb03eca2 back
+P3a board tests finished; the rig is released
+[rig] P4 step 1: stack of master eb03eca2, first ON (2.0 V, 1 s)
+[rig] [nopoll] P4 step 2: flash the panel build 1b04775d
+[rig] [nopoll] P4 step 3: stack of 1b04775d, first ON (2.0 V, 1 s)
+[rig] [nopoll] P4 step 4: T1, T5, T3, T11, T12, T10 with the output off
+[rig] [nopoll] P4 step 5: T10 Save into set 8, the old content back
+[rig] [nopoll] P4 step 6: N5, 30 minutes, panel open, output off
+[rig] [nopoll] P4 step 7: T1, T5, T3, T11, T12, T10 again, output off
+[rig] [nopoll] P4 step 8: ANA I2C errors in a flood, with and without the panel
+[rig] [nopoll] P4 step 9: ON through the panel, 2.0 -> 1.9 -> 2.0 V
+[rig] [nopoll] P4 step 10: waveform in ON, 2.5 Hz, 1.0 to 2.0 V
+[rig] [nopoll] P4 step 11: T9, the user operates the panel
+[rig] [nopoll] P4 step 12: flash master eb03eca2 back
+[rig] [nopoll] T8: flash the panel build 1b04775d
+[rig] [nopoll] T8: stackrun, output off, panel open
+T8 stopped at 15:21: the board changed; nothing written after that
+[rig] [nopoll] board without the ANA board: flash 1b04775d
+[rig] [nopoll] board without the ANA board: stackrun, panel open
+[rig] [nopoll] board without the ANA board: S6 and the panel
+[rig] [nopoll] board without the ANA board: C1, C2, C4
+[rig] [nopoll] board without the ANA board: master back
+board without the ANA board: tests finished, master back, rig released

@@ -10,6 +10,7 @@
 #define INTERLOCK_TEXT_H_
 
 #include <stddef.h>
+#include <stdint.h>
 
 /* Write the text into out (at most max characters with the end character; a
  * text that is too long is cut). It shows INTERLOCKS, the first and the second
@@ -18,5 +19,10 @@
  * with all bits set has about 900 characters. Returns the number of characters
  * in out. */
 size_t interlock_text_write(char *out, size_t max);
+
+/* The name of one bit of INTERLOCKS or of WARNINGS, or NULL if the bit has no
+ * name (the control panel, spec tcp_control_panel). */
+const char *interlock_name(uint32_t bit);
+const char *warning_name(uint32_t bit);
 
 #endif /* INTERLOCK_TEXT_H_ */

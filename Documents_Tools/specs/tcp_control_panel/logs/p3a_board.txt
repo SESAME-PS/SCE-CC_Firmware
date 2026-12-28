@@ -1,0 +1,266 @@
+# P3a on a board with the ANA board, build e4dbab1c, 2026-12-27. Setpoint 2.000 V, supply limit 5 A (user), devices connected
+## Start
+OFF, no interlock, no warning, 19 crash records
+## T1
+2026-12-27 10:38:59 --ip 10.1.22.208 keys
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS
+## T5, first run: script error (it expected a status above 0 for a system command)
+PASS  WAVEFORM_MODE 6: Reference trapezoid 12.5 Hz
+FAIL  datastream request 0, address 5: status 0
+## T5
+2026-12-27 10:39:54 --ip 10.1.22.208 values 20 --control
+PASS  Setpoint           2.000 agrees with V_PS_SETPOINT in 20 of 20 pictures (largest difference 0.0000)
+PASS  Output voltage     0.000 agrees with V_PS_MEAS in 20 of 20 pictures (largest difference 0.0001)
+PASS  Output current     4.796 agrees with I_PS_MEAS in 20 of 20 pictures (largest difference 0.0003)
+PASS  DC link             6.00 agrees with V_DC_LINK in 20 of 20 pictures (largest difference 0.0046)
+PASS  Board temp.         26.8 agrees with ANA_TEMPERATURE in 20 of 20 pictures (largest difference 0.0422)
+PASS  now: Machine OFF
+PASS  now: Output off
+PASS  now: In control TCP datastream
+PASS  now: INTERLOCKS 0x00000000: ['none']
+PASS  now: WARNINGS 0x00000000: ['none']
+PASS  now: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  now: the page with all names shows 14 warnings, LATCHED: []
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE |  
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ -        ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ -        ANA board                   ││ -        Crash at last run           │
+│ -        ADC readings stopped        ││ -        Malloc failed               │
+│ -        ADC setup                   ││ -        ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ -        DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Esc back   Q leave                                                             
+PASS  now: Esc goes back to the main screen
+PASS  the limits agree with the parameters: ['max  6.000', 'trip 6.000', 'trip 8.500', '5.00..7.00', 'trip 70.0']
+NOTE  the board has no valid time, so the clock line cannot show the delay
+PASS  a new picture each 251 ms (median), 262 ms (longest of 40)
+PASS  a new setpoint is on the screen after 143 ms (median), 241 ms (longest of 20)
+PASS  WAVEFORM_MODE 0: Reference fixed setpoint
+PASS  WAVEFORM_MODE 1: Reference sine 12.5 Hz
+PASS  WAVEFORM_MODE 2: Reference square 12.5 Hz
+PASS  WAVEFORM_MODE 3: Reference triangle 12.5 Hz
+PASS  WAVEFORM_MODE 4: Reference sawtooth up 12.5 Hz
+PASS  WAVEFORM_MODE 5: Reference sawtooth down 12.5 Hz
+PASS  WAVEFORM_MODE 6: Reference trapezoid 12.5 Hz
+PASS  after the Reset: Machine OFF
+PASS  after the Reset: Output off
+PASS  after the Reset: In control TCP datastream
+PASS  after the Reset: INTERLOCKS 0x00000000: ['none']
+PASS  after the Reset: WARNINGS 0x00000000: ['none']
+PASS  after the Reset: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  after the Reset: the page with all names shows 14 warnings, LATCHED: []
+PASS  after the Reset: Esc goes back to the main screen
+PASS  soft interlock: Machine INTERLOCK
+PASS  soft interlock: Output off
+PASS  soft interlock: In control TCP datastream
+PASS  soft interlock: INTERLOCKS 0x00008000: ['1st Soft interlock         no time']
+PASS  soft interlock: the first interlock and its time: 1st Soft interlock         no time
+PASS  soft interlock: WARNINGS 0x00000000: ['none']
+PASS  soft interlock: the page with all names shows 15 interlocks, ACTIVE: ['Soft interlock']
+PASS  soft interlock: the page with all names shows 14 warnings, LATCHED: []
+PASS  soft interlock: Esc goes back to the main screen
+PASS  the message tells the new interlock
+PASS  after the second Reset: Machine OFF
+PASS  after the second Reset: Output off
+PASS  after the second Reset: In control TCP datastream
+PASS  after the second Reset: INTERLOCKS 0x00000000: ['none']
+PASS  after the second Reset: WARNINGS 0x00000000: ['none']
+PASS  after the second Reset: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  after the second Reset: the page with all names shows 14 warnings, LATCHED: []
+PASS  after the second Reset: Esc goes back to the main screen
+PASS  no unknown output bytes []
+RESULT: PASS
+## T2 OFF
+2026-12-27 10:40:34 --ip 10.1.22.208 states --control --only OFF
+PASS  OFF       OFF            -> OFF       (command: refused, OFF): OFF refused: the machine is in OFF now.
+PASS  OFF       STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done.
+PASS  OFF       ON             -> OFF       (command: refused, OFF): ON refused: the machine is in OFF. / Go to STANDBY first.
+PASS  OFF       Reset          -> OFF       (command: OK, OFF): Reset done. The machine is in OFF.
+PASS  OFF       Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+## T2 INTERLOCK
+2026-12-27 10:40:53 --ip 10.1.22.208 states --control --only INTERLOCK
+PASS  INTERLOCK OFF            -> INTERLOCK (command: refused, INTERLOCK): OFF refused: the output is off now, with an active interlock. / Remove the cause, then select Reset.
+PASS  INTERLOCK STANDBY        -> INTERLOCK (command: refused, INTERLOCK): STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK ON             -> INTERLOCK (command: refused, INTERLOCK): ON refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK Reset          -> OFF       (command: OK, OFF): Reset done. The machine is in OFF.
+PASS  INTERLOCK Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+## T2 STANDBY
+2026-12-27 10:42:59 --ip 10.1.22.208 states --control --on --only STANDBY
+PASS  STANDBY   OFF            -> OFF       (command: OK, OFF): OFF done.
+PASS  STANDBY   STANDBY        -> STANDBY   (command: refused, STANDBY): STANDBY refused: the machine is in STANDBY now.
+PASS      the ON dialog starts on No
+PASS  STANDBY   ON             -> ON        (command: OK, ON): ON done.
+PASS  STANDBY   Reset          -> STANDBY   (command: OK, STANDBY): Reset done. The machine is in STANDBY.
+PASS  STANDBY   Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+WATCH: 3 times ON, 3 s in ON, V_PS_MEAS 1.999 to 2.000 V (after 1 s in ON), 0 trips, longest poll gap 16 ms, 0 UDP retries, state 0
+## T2 ON
+2026-12-27 10:43:28 --ip 10.1.22.208 states --control --on --only ON
+PASS  ON        OFF            -> OFF       (command: OK, OFF): OFF done.
+PASS  ON        STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done.
+PASS  ON        ON             -> ON        (command: refused, ON): ON refused: the machine is in ON now.
+PASS  ON        Reset          -> ON        (command: OK, ON): Reset done. The machine is in ON.
+PASS  ON        Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+WATCH: 11 times ON, 17 s in ON, V_PS_MEAS 1.999 to 2.000 V (after 1 s in ON), 0 trips, longest poll gap 16 ms, 0 UDP retries, state 0
+## T4
+2026-12-27 10:44:23 --ip 10.1.22.208 --control fuzz 600 2712
+seed 2712
+13651 bytes, 300 times Enter, 42 ON dialogs, state changes: STANDBY 0->3: 14, Yes, ON 3->4: 21, STANDBY 4->3: 10, OFF 4->0: 11, Soft interlock 3->20: 2, Reset 20->0: 3, Soft interlock 0->20: 1
+PASS  no session ended
+PASS  each state change has its complete key sequence (0 wrong)
+PASS  the random keys changed the state (else this test shows nothing)
+PASS  no unknown output bytes []
+RESULT: PASS
+WATCH: 21 times ON, 196 s in ON, V_PS_MEAS 1.999 to 2.001 V (after 1 s in ON), 0 trips, longest poll gap 26 ms, 0 UDP retries, state 3
+## Tasks and heap after T4
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	120	5	2.3             <1%
+IDLE           	R	0	51	13	984217.7        97%
+Tmr Svc        	B	10	47	14	1332.9          <1%
+[DS] Stream    	B	1	257	19	545.8           <1%
+[A] FW Update  	B	1	51	11	27.2            <1%
+[A] ANA Board  	B	2	57	8	1099.8          <1%
+EMAC-task      	B	12	64	15	4646.6          <1%
+[A] LED2       	B	12	41	3	138.4           <1%
+[A] LED1       	B	12	41	2	5.0             <1%
+[DS] UDP       	B	6	89	18	3062.7          <1%
+IP-task        	B	11	67	1	7169.3          <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] Flash store	B	1	118	10	4.5             <1%
+[A] TCP DEBUG C	B	8	35	22	0.0             <1%
+[A] TCP CLI    	B	5	259	16	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.1             <1%
+[A] SDCard Logg	S	1	168	12	0.0             <1%
+[A] Panel      	B	2	199	21	4726.4          <1%
+[DS] TCP       	B	6	71	17	246.9           <1%
+[A] Machine    	B	4	25	7	46.2            <1%
+[A] Supervisor 	B	7	57	6	2392.8          <1%
+
+one panel client: --- Free Heap:     133248 --- Minimum Free Heap:    124176 --- Malloc Failures:    0 (last: 0 B, task )
+no TCP client: --- Free Heap:     138192 --- Minimum Free Heap:    124176 --- Malloc Failures:    0 (last: 0 B, task )
+## End: master eb03eca2
+MACHINE_STATE 0x0
+SUPERVISOR_STATE 0x1
+REGULATOR_STATE 0x0
+INTERLOCKS 0x0
+WARNINGS 0x0
+FIRST_INTERLOCK 0x0
+CRASH_COUNT 0x13
+ADC_INPUT_SETTLING 0x0
+ANA_TEMPERATURE 0x41d68000 26.8125
+V_PS_MEAS 0x3947f6ef 0.0002
+I_PS_MEAS 0x409981f1 4.7971
+V_DC_LINK 0x40bfe266 5.9964
+ACTIVE_SETPOINT 0x00000000 0.0
+V_PS_SETPOINT 0x40000000 2.0
+DAC_SETPOINT 0x00000000 0.0
+WAVEFORM_MODE 0x00000000 0.0
+WAVEFORM_AMPLITUDE 0x00000000 0.0
+WAVEFORM_OFFSET 0x00000000 0.0
+WAVEFORM_FREQUENCY 0x00000000 0.0
+WAVEFORM_PHASE 0x00000000 0.0
+owner 0
+I_PS_INTERLOCK_VAL 0x41080000 8.5
+V_PS_INTERLOCK_VAL 0x40c00000 6.0
+RESISTANCE_HIGH_INTERLOCK_VAL 0x40c00000 6.0
+RESISTANCE_LOW_INTERLOCK_VAL 0x3d4ccccd 0.05
+INTERLOCKS_MASK 0xfffffdff nan
+I_PS_ADC_CH 0x0 0.0
+V_PS_ADC_CH 0x1 0.0
+I_GUN_ADC_CH 0x4 0.0
+DAC1_FB_ADC_CH 0x6 0.0
+DAC2_FB_ADC_CH 0x7 0.0
+DAC3_FB_ADC_CH 0x8 0.0
+DAC4_FB_ADC_CH 0x9 0.0
+DC_LINK_LOW_INTERLOCK_VAL 0x40a00000 5.0
+DC_LINK_HIGH_INTERLOCK_VAL 0x40e00000 7.0
+ANA_TEMP_INTERLOCK_VAL 0x428c0000 70.0
+FW:CRASH
+crash log: 19 records
+#1 CM4 ASSERT at time not known up=54.629s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#2 CM4 HARDFAULT at time not known up=47.242s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#3 CM4 HARDFAULT at time not known up=34.504s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=1
+#4 CM4 ASSERT at time not known up=3377.132s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#5 CM4 ASSERT at time not known up=49.226s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#6 CM4 HARDFAULT at time not known up=18.205s pc=0x081025C0 lr=0x08102513 cfsr=0x00008200 hfsr=0x40000000 bfar=0x60000000 task=[A] USB CLI :0 n=3
+#7 CM4 ASSERT at time not known up=2406.881s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#8 CM4 ASSERT at time not known up=36.074s pc=0x08102031 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[DS] TCP tasks.c:7845 n=1
+#9 CM4 ASSERT at time not known up=77.561s pc=0x08102041 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] USB CLI main.c:771 n=1
+#10 CM7 MEMMANAGE at time not known up=26.154s pc=0x00001688 lr=0x0000168F cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#11 CM4 HARDFAULT at time not known up=10.186s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#12 CM4 HARDFAULT at time not known up=11.146s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#13 CM4 HARDFAULT at time not known up=15.731s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] TCP CLI :0 n=1
+#14 CM4 HARDFAULT at time not known up=5.429s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#15 CM4 HARDFAULT at time not known up=27.463s pc=0x081209AC lr=0x08120987 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#16 CM4 HARDFAULT at time not known up=20.125s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#17 CM4 HARDFAULT at time not known up=17.698s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#18 CM4 HARDFAULT at time not known up=25.069s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+#19 CM4 HARDFAULT at time not known up=33.687s pc=0x08120A12 lr=0x081209ED cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E860 task=[A] USB CLI :0 n=1
+
+125 parameters: the same

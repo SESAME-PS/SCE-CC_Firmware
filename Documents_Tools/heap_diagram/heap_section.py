@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "9d2c0e0 + rtc_timestamps (heap: udp_streaming values minus the RTC mutex and the larger SD logger stack; Tmr Svc and SD logger measured on the rtc_timestamps build; TCP CLI and USB Info on the interlock_print build; Flash store on the parameter_set_names build; free heap at boot and Supervisor on the interlock_review build)"
-DATE = "2026-12-25"
+BUILD = "9d2c0e0 + tcp_control_panel (1b04775d; heap, Machine, Panel, IP-task, ANA Board, Supervisor and the values in the comments measured on this build; the other tasks keep the lowest value of the earlier builds)"
+DATE = "2026-12-27"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
 HEAP = 204800            # configTOTAL_HEAP_SIZE = 64 * 4 * 800, heap_4
@@ -35,12 +35,12 @@ RX_BUFFERS = 16          # ETH_RX_DESC_CNT: the driver keeps one buffer in each 
 RX_BUFFER = 1536 + HDR   # ETH_RX_BUF_SIZE (BufferAllocation_2 adds ipBUFFER_PADDING inside it)
 IP_EVENTS = 69           # ipconfigEVENT_QUEUE_LENGTH
 IP_EVENT = 8             # sizeof(IPStackEvent_t)
-LISTEN_SOCKETS = 7       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update, [DS] Stream (UDP 2012)
+LISTEN_SOCKETS = 8       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update, [DS] Stream (UDP 2012), Panel (TCP 2030)
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (148640, "m")       # interlock_review: sys-stats 9 s after the boot, USB console, 2026-12-25 (calculated before: 148752)
-MIN_FREE_UNDER_LOAD = (119112, "c")  # udp_streaming measured 119336 (N5 with a 16-channel stream subscriber, USB console) minus the RTC mutex and the SD logger stack +128 B
+FREE_AT_BOOT = (146384, "c")       # tcp_control_panel 7.9: before the first TCP client. Measured 138064 after the first client left, plus the TCP segment pool (8264 + 56 B); P2 measured 146512 minus the larger Machine stack (128 B)
+MIN_FREE_UNDER_LOAD = (113128, "m")  # tcp_control_panel: N5 with an open panel, USB console, 2026-12-27 (no stream subscriber)
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -57,12 +57,13 @@ TASKS = [
     ("[A] Flash store",   "app",   192, 117,  55, "m"),   # parameter_set_names: Save and rename; stackrun.py and N5, 2026-12-24
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
     ("[A] TCP CLI",       "app",   352, 259, 129, "m"),   # interlock_print: STATE:GENERAL:S; stackrun.py and N5, 2026-12-24
+    ("[A] Panel",         "app",   384, 305, 183, "m"),   # tcp_control_panel: all pages, N5 with an open panel
     ("[A] FW Update",     "app",   128,  51,  45, "m"),
     ("[A] USB Info",      "app",   384, 361, 131, "m"),   # interlock_print: the info page with names; stackrun.py and N5, 2026-12-24
     ("[A] Log Dump",      "app",   224, 123,  73, "m"),
     ("[A] ADC Cal",       "app",   192, 161,  49, "m"),
     ("[A] ANA Board",     "app",   160,  82,  55, "m"),   # interlock_review: 104 at boot, 95 after N5 without the ANA board; the older lower values stay
-    ("[A] Machine",       "app",    96,  65,  59, "m"),
+    ("[A] Machine",       "app",   128,  97,  57, "m"),   # tcp_control_panel 7.12: 96 -> 128, because the first ON adds 34 words (FPU)
     ("[A] Supervisor",    "app",   128,  63,  49, "m"),   # interlock_review: limits and heartbeat; stackrun.py and N5, 2026-12-25
     ("[A] LED1",          "app",    64,  41,  41, "m"),
     ("[A] LED2",          "app",    64,  41,  41, "m"),

@@ -36,6 +36,7 @@ How to use this spec:
 | M21 | 2026-12-25 | The register description table has no line for `RTC_SET_TIME` | parameter_set_names | Open |
 | M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Open |
 | M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Open |
+| M24 | 2026-12-27 | `[A] Machine` stack: the first ON takes 34 words more, near the 25 % limit | tcp_control_panel | Done (tcp_control_panel) |
 | M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Open |
 | M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Open (investigated; the improvement is approved for later) |
 
@@ -61,6 +62,7 @@ How to use this spec:
 - **Proposed action:** add command 18, the parameter Load and the calibration commands over the datastream to `stackrun.py`. Find the sequence that gives the low value. Then set the stack size from the measured value.
 - **Test:** `stackrun.py` with the new steps, the N5 stress test and a DSHub connection. Confirms if a value below 48 words free occurs. After the action: at least 25 % free in all steps.
 - **Seen again 2026-12-27** (master eb03eca2): 35 of 192 words free (18.2 %) after the 30-minute N5; 71 before it. `Pending/interlock_review/logs/pending_ana_n5_stats.txt`.
+- **Data of 2026-12-27** (tcp_control_panel P4, fresh boot, requests over TCP): 105 → 71 of 192 words free in the step with the first ON, the same on master eb03eca2 and on build 1b04775d. The difference is 34 words, the size of the FPU registers that a context switch saves. In a later run from a fresh boot, step T1 alone (float writes over TCP, no ON) gave the same 105 → 71. So the requests cause it, not the state ON.
 
 ### M4 – `[A] ADC Cal` stack is below the 25 % limit
 
@@ -214,6 +216,12 @@ How to use this spec:
 - **Risk:** an RTC fault stops the board, although the firmware can run without the RTC.
 - **Proposed action:** on a failure, set the RTC failure bits in `RTC_STATUS` and continue. Find the cause on a board with a correct supply.
 - **Test:** force the failure in a test build. Before: the board does not start. After: it starts, and `RTC_STATUS` shows the fault.
+
+### M24 – `[A] Machine` stack: the first ON takes 34 words more
+
+- **Facts:** the first STANDBY → ON after a boot calls `supervisor_dc_link_ok()` in the Machine task, which compares floats. From then, each context switch also saves the FPU registers (34 words). Master since 903b73b has this too. Measured on master eb03eca2: 65 → 31 of 96 words free at the first ON; the lowest value of an earlier build was 25 (26 %). Calculated worst case: 22 of 96 words (23 %), below the 25 % limit. N5 and the old `stackrun.py` did not switch to ON, so they did not show it.
+- **Repair:** `MACHINE_TASK_STACK_SIZE` 96 → 128 words (user, 2026-12-27). Measured: 97 → 63 of 128 words free at the first ON, lowest value 57 (45 %).
+- **Test:** `stackrun.py run T3i`, then `run T3j` (it switches the output ON) from a fresh boot. For M3: `[DS] TCP` also went from 105 to 71 free words in this step, on both builds.
 
 ### M25 – All boards have the same USB serial number
 

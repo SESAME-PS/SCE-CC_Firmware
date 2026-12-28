@@ -232,6 +232,37 @@
 // Port for TCP telnet interface
 #define TCP_CLI_PORT                    2008
 
+/**************** Control panel ***********************/
+// Panel in a text terminal. Spec: Documents_Tools/specs/tcp_control_panel/tcp_control_panel.md
+// Session buffers: keys are 1 to 6 bytes; the first picture is about 3.4 KB
+#define CONTROL_PANEL_RX_BUFFER_SIZE    256
+#define CONTROL_PANEL_RX_WINDOW_MSS     1
+#define CONTROL_PANEL_TX_BUFFER_SIZE    4096
+#define CONTROL_PANEL_TX_WINDOW_MSS     2
+// Task Priority: below the datastream and the consoles
+#define CONTROL_PANEL_TASK_PRIORITY     (tskIDLE_PRIORITY + 2)
+// Task stack size, in words: 201 used at the worst measured case (P4, all pages and N5)
+#define CONTROL_PANEL_TASK_STACK_SIZE   ( 384 )
+// Task name
+#define CONTROL_PANEL_TASK_NAME         "[A] Panel"
+// Port
+#define CONTROL_PANEL_PORT              2030
+// Time between two pictures, and the shortest time from a key to a picture [ms]
+#define CONTROL_PANEL_PICTURE_MS        250
+#define CONTROL_PANEL_KEY_MS            50
+// An ESC with no more bytes for this time is the Esc key [ms]
+#define CONTROL_PANEL_ESC_MS            100
+// Another key sequence or telnet option that stops for this time is dropped [ms]
+#define CONTROL_PANEL_SEQUENCE_MS       500
+// A command: the longest time to its new state, and the time after a Reset in
+// which an interlock with an active cause comes back [ms]
+#define CONTROL_PANEL_RESULT_MS         1000
+#define CONTROL_PANEL_RESET_MS          500
+// Keys are dropped for this time after the panel closes a dialog by itself [ms]
+#define CONTROL_PANEL_CLOSED_MS         1000
+// The session is lost when the client confirms no data for this time [ms]
+#define CONTROL_PANEL_STALL_MS          5000
+
 /****** TCP and UDP datastream **********************/
 // The datastream library takes its task settings (priority, stack, port) from
 // CM4/application/header/ds_app_config.h, not from this file.
@@ -348,9 +379,10 @@
 /**************** State Machine **********************/
     // Task Priority
     #define MACHINE_TASK_PRIORITY       tskIDLE_PRIORITY + 4
-    // Task stack size, in words: 37 used at the worst measured case (stack
-    // run and N5, spec machine_task MB5); the task_stack_sizing rule gives 96
-    #define MACHINE_TASK_STACK_SIZE     ( 96 )
+    // Task stack size, in words: 71 used after the first ON, because the check
+    // of the DC link uses the FPU and each context switch then saves 34 words
+    // more (spec tcp_control_panel, 7.12); the task_stack_sizing rule gives 128
+    #define MACHINE_TASK_STACK_SIZE     ( 128 )
     // Task name
     #define MACHINE_TASK_NAME           "[A] Machine"
     // number of bits to shift for general status register

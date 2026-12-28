@@ -20,7 +20,8 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 2012 with no loss, and the regulation is not disturbed.
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
 - **Every event has its time.** Crash records on both cores, interlocks, parameter saves, firmware updates and the debug log carry the UTC time, within 1 s in the test.
-- **Strong, tested networking.** Seven TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
+- **A control panel in each text terminal.** The operator connects with `telnet`, PuTTY or `nc`, and controls the machine with the arrow keys. No other software is necessary.
+- **Strong, tested networking.** Eight TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
 ---
 
@@ -191,13 +192,14 @@ The firmware reports conditions that need the attention of the operator:
 | Data stream over UDP | 2012 | Continuous ADC and voltage-loop data, 48 000 rows/s |
 | Command console over TCP | 2008 | Text commands and diagnostics |
 | Debug log over TCP | 2020 | Debug messages |
+| Control panel over TCP | 2030 | Live screen and control in a text terminal |
 | Firmware update | 2025 | Firmware download |
 
 ### Datastream register interface
 - A flat register table: 79 read-only status registers and 16 read/write control registers, read and written by index. No register copies a parameter.
 - **Up to 134 000 reads per second** with pipelined TCP requests: up to 96 requests in one write, and all replies in one TCP segment.
 - About 1 700 single reads per second, request by request.
-- Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream or USB). Write commands from the other interfaces are refused.
+- Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream, USB or the control panel). Write commands from the other interfaces are refused.
 - A second client is refused clearly within 50 ms, and a reconnect works on the first attempt.
 
 ### Data stream (UDP 2012)
@@ -211,6 +213,15 @@ The firmware reports conditions that need the attention of the operator:
 
 ### USB console
 - A USB virtual serial port gives the same text commands as the TCP console, and a live information page with the interlocks and warnings by name.
+
+### Control panel in a text terminal (TCP 2030)
+- **No installation.** The firmware draws the screen (80 × 24). Each PC with `telnet`, PuTTY or `nc` is an operator station.
+- **Live.** The machine state, the measured values with their limits, the interlocks and the warnings by name, 4 pictures each second.
+- **Complete.** The state commands, the setpoint, the parameter sets with their names, the waveform generator, and the interlock and warning limits.
+- **View only at the start.** A session changes nothing until the operator takes the control. If another interface has the control, the panel asks first.
+- **Safe entry.** An entry field changes nothing before Enter. ON, Load, Save, a waveform start and each change of a limit ask first, and the default answer is "No".
+- **Clear reasons.** A refused command shows why, and what to do next.
+- **A lost connection cannot go unseen.** If a session with the control is lost in ON, the machine stays ON, the control is free, and a warning stays until the operator Reset.
 
 ### DSHub operator interface
 - A ready-made DSHub profile gives a graphical operator panel with all registers, parameters and commands.

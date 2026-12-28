@@ -1,0 +1,177 @@
+# P2 with UTF-8 frames on the PC harness (host/)
+2026-12-27 10:07:00 values 20 --ip 127.0.0.1 --port 2611 --ds-port 2612 --control
+PASS  Setpoint           3.300 agrees with V_PS_SETPOINT in 20 of 20 pictures (largest difference 0.0000)
+PASS  Output voltage     3.300 agrees with V_PS_MEAS in 20 of 20 pictures (largest difference 0.0030)
+PASS  Output current    -2.058 agrees with I_PS_MEAS in 20 of 20 pictures (largest difference 0.0089)
+PASS  DC link             6.02 agrees with V_DC_LINK in 20 of 20 pictures (largest difference 0.0125)
+PASS  Board temp.          --- agrees with ANA_TEMPERATURE in 20 of 20 pictures (largest difference 0.0000)
+PASS  now: Machine INTERLOCK
+PASS  now: Output off
+PASS  now: In control nobody
+PASS  now: INTERLOCKS 0x00170000: ['1st ADC readings stopped   04:23:29', '2nd ANA board              no time', 'ADC setup', 'DC link low']
+PASS  now: the first interlock and its time: 1st ADC readings stopped   04:23:29
+PASS  now: WARNINGS 0x00041500: ['ANA board I2C', 'Crash at last run', 'ANA temp sensor', 'Panel connection lost']
+PASS  now: the page with all names shows 15 interlocks, ACTIVE: ['ANA board', 'ADC readings stopped', 'ADC setup', 'DC link low']
+PASS  now: the page with all names shows 14 warnings, LATCHED: ['ANA board I2C', 'Crash at last run', 'ANA temp sensor', 'Panel connection lost']
+ SCE2-CC control panel      127.0.0.1        UTC 2026-12-27 07:07:07    LIVE |  
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ LATCHED  ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ ACTIVE   ANA board                   ││ LATCHED  Crash at last run           │
+│ ACTIVE   ADC readings stopped        ││ -        Malloc failed               │
+│ ACTIVE   ADC setup                   ││ LATCHED  ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ ACTIVE   DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ LATCHED  Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Esc back   Q leave                                                             
+PASS  now: Esc goes back to the main screen
+PASS  the limits agree with the parameters: ['max  6.000', 'trip 6.000', 'trip 7.500', '5.00..7.00', 'trip 70.0']
+PASS  a new second of RTC_TIME is on the screen after 155 ms (median), 183 ms (longest of 10)
+PASS  a new picture each 251 ms (median), 253 ms (longest of 40)
+PASS  a new setpoint is on the screen after 152 ms (median), 244 ms (longest of 20)
+PASS  WAVEFORM_MODE 0: Reference fixed setpoint
+PASS  WAVEFORM_MODE 1: Reference sine 12.5 Hz
+PASS  WAVEFORM_MODE 2: Reference square 12.5 Hz
+PASS  WAVEFORM_MODE 3: Reference triangle 12.5 Hz
+PASS  WAVEFORM_MODE 4: Reference sawtooth up 12.5 Hz
+PASS  WAVEFORM_MODE 5: Reference sawtooth down 12.5 Hz
+PASS  WAVEFORM_MODE 6: Reference trapezoid 12.5 Hz
+PASS  after the Reset: Machine OFF
+PASS  after the Reset: Output off
+PASS  after the Reset: In control TCP datastream
+PASS  after the Reset: INTERLOCKS 0x00000000: ['none']
+PASS  after the Reset: WARNINGS 0x00000000: ['none']
+PASS  after the Reset: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  after the Reset: the page with all names shows 14 warnings, LATCHED: []
+PASS  after the Reset: Esc goes back to the main screen
+PASS  soft interlock: Machine INTERLOCK
+PASS  soft interlock: Output off
+PASS  soft interlock: In control TCP datastream
+PASS  soft interlock: INTERLOCKS 0x00008000: ['1st Soft interlock         07:07:40']
+PASS  soft interlock: the first interlock and its time: 1st Soft interlock         07:07:40
+PASS  soft interlock: WARNINGS 0x00000000: ['none']
+PASS  soft interlock: the page with all names shows 15 interlocks, ACTIVE: ['Soft interlock']
+PASS  soft interlock: the page with all names shows 14 warnings, LATCHED: []
+PASS  soft interlock: Esc goes back to the main screen
+PASS  the message tells the new interlock
+PASS  after the second Reset: Machine OFF
+PASS  after the second Reset: Output off
+PASS  after the second Reset: In control TCP datastream
+PASS  after the second Reset: INTERLOCKS 0x00000000: ['none']
+PASS  after the second Reset: WARNINGS 0x00000000: ['none']
+PASS  after the second Reset: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  after the second Reset: the page with all names shows 14 warnings, LATCHED: []
+PASS  after the second Reset: Esc goes back to the main screen
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 10:05:56 --ip 127.0.0.1 keys --control --port 2211
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  CR LF is one Enter, not two
+PASS  CR NUL is one Enter, not two
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS
+2026-12-27 10:05:56 --ip 127.0.0.1 fuzz 40 7 --control --port 2221
+seed 7
+11183 bytes sent, 0 sessions ended
+PASS  no session ended
+PASS  the keys work after the random bytes (OFF -> STANDBY)
+PASS  no unknown output bytes []
+RESULT: PASS
+debug: Control panel: connection lost with the control, the machine stays ON
+PASS  ON, control, close -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+debug: Control panel: connection lost with the control, the machine stays ON
+[' View only. The last session was lost at 07:05:57. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, control, reset -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+debug: Control panel: connection lost with the control, the machine stays ON
+[' View only. The last session was lost at 07:06:00. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, control, replaced -> state, owner, warnings ['4', '0', '0x40000']
+PASS    next operator sees the message: True
+[' View only. The last session was lost at 07:06:03. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+PASS  ON, view only, close -> state, owner, warnings ['4', '0', '0x0']
+PASS    next operator sees the message: False
+PASS  STANDBY, control, close -> state, owner, warnings ['3', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    dialog before leaving: True
+PASS    session ended
+PASS  ON, control, Q -> state, owner, warnings ['4', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    dialog before leaving: False
+PASS    session ended
+PASS  STANDBY, control, Q -> state, owner, warnings ['3', '0', '0x0']
+PASS    next operator sees the message: False
+PASS    the loss of the control is shown
+PASS  ON, control lost to DSHub, close -> state, owner, warnings ['4', '1', '0x0']
+PASS    next operator sees the message: False
+PASS  take from another owner asks, default No
+ SCE2-CC control panel      127.0.0.1        UTC 2026-12-27 07:06:24    LIVE -  
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         0.000 V max  0.000  │
+│ Output        off, the loop is off   ││ Output voltage   0.000 V trip off    │
+│ In control    UDP datastream         ││ Output current   0.000 A trip off    │
+│ Reference     fixed setpoint         ││ DC link           0.00 V off..off    │
+│ Up time       1 d 06:35:12           ││ Board temp.        0.0 C trip off    │
+└──────────┌─ Take the control? ────────────────────────────────────┐──────────┘
+┌─ INTERLOC│  The UDP datastream has the control now.               │──────────┐
+│ none     │  It cannot write after you take the control.           │          │
+│          │  The machine stays in ON.                              │          │
+│          │                                                        │          │
+│          │        >[ No ]<           [ Yes, take it ]             │          │
+└──────────└────────────────────────────────────────────────────────┘──────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  0.000 )  V   0.000 to 0.000      [ Take control ]               │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Left/Right select   Enter confirm   Esc cancel                                 
+PASS  No changes nothing
+PASS  Yes takes the control

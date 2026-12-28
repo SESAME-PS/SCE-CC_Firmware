@@ -1,0 +1,10 @@
+ilk: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS ON with readings, OENR 0xB: ON, INTERLOCKS 0x0, FIRST 0x0, loop 3, V_PS 1.000
+client that does not read: the control is free after 6.0 s
+PASS session 45, no reads: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS session 46, Q: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS 47 of 47 sessions: ON stays, the control is free, warning 18 only after a lost session
+PASS outputs on before and after: OENR 0xB, 0xB
+PASS mask written back: 0xFFFFFDFF
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0x20000, WARNINGS 0x4100, CRASH_COUNT 4
+0 checks failed

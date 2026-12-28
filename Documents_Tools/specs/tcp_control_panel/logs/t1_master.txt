@@ -1,0 +1,70 @@
+2026-12-26 22:38:50 ['state'] 10.1.22.208
+MACHINE_STATE = 0
+REGULATOR_STATE = 0
+INTERLOCKS = 0
+WARNINGS = 256
+FW_ACTIVE_BANK = 2
+CRASH_COUNT = 4
+PARS:NAME in help: True
+parameter word 124: 2.500000e+00
+parameter word 125: Address error
+parameter word 131: Address error
+Machine:    OFF 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   Resistance
+Warnings:   0x00000100
+  bit  8  ANA board I2C
+STATE OK
+
+2026-12-26 22:38:58 ['keys'] 10.1.22.208
+help alone: 2494 bytes
+Up arrow (1B 5B 41): key alone -> 0 bytes; then help -> 79 bytes, b"Command not recognised.  Enter 'help' to view a list of available comm"
+Right arrow (1B 5B 43): key alone -> 0 bytes; then help -> 79 bytes, b"Command not recognised.  Enter 'help' to view a list of available comm"
+Tab (09): key alone -> 0 bytes; then help -> 2494 bytes, the same list
+Esc (1B): key alone -> 0 bytes; then help -> 2494 bytes, the same list
+telnet window size (FF FA 1F 00 50 00 18 FF F0): key alone -> 0 bytes; then help -> 79 bytes, b"Command not recognised.  Enter 'help' to view a list of available comm"
+
+2026-12-26 22:39:13 telnet program (GNU inetutils) on port 2008: Up arrow, help, Enter; then Tab, help, Enter
+Trying 10.1.22.208...
+Connected to 10.1.22.208.
+Escape character is '^]'.
+AGPS command server.
+Type "help" to view a list of registered commands.
+Type quit to end a session.
+^[[Ahelp
+Command not recognised.  Enter 'help' to view a list of available commands.
+after Tab + help:
+ Displays IP address configuration
+net-stats:
+ Calls FreeRTOS_netstat()
+Connection closed by foreign host.
+
+2026-12-26 22:39:19 ['state'] 10.1.22.208
+MACHINE_STATE = 0
+REGULATOR_STATE = 0
+INTERLOCKS = 0
+WARNINGS = 256
+FW_ACTIVE_BANK = 2
+CRASH_COUNT = 4
+PARS:NAME in help: True
+parameter word 124: 2.500000e+00
+parameter word 125: Address error
+parameter word 131: Address error
+Machine:    OFF 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   Resistance
+Warnings:   0x00000100
+  bit  8  ANA board I2C
+STATE OK

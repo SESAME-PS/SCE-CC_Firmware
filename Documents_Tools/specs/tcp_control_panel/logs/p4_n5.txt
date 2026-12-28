@@ -1,0 +1,97 @@
+    23s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 57216, 'udp_tx': 1152, 'udp_rx': 1152, 'bursts': 12, 'full': 12, 'udp_min': 96, 'conn': 3, 'err': 0}
+    46s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 113760, 'udp_tx': 2208, 'udp_rx': 2208, 'bursts': 23, 'full': 23, 'udp_min': 96, 'conn': 5, 'err': 0}
+    69s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 170880, 'udp_tx': 3264, 'udp_rx': 3264, 'bursts': 34, 'full': 34, 'udp_min': 96, 'conn': 7, 'err': 0}
+    92s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 216480, 'udp_tx': 4320, 'udp_rx': 4320, 'bursts': 45, 'full': 45, 'udp_min': 96, 'conn': 10, 'err': 0}
+   115s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 258912, 'udp_tx': 5376, 'udp_rx': 5376, 'bursts': 56, 'full': 56, 'udp_min': 96, 'conn': 12, 'err': 0}
+   138s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 316224, 'udp_tx': 6432, 'udp_rx': 6432, 'bursts': 67, 'full': 67, 'udp_min': 96, 'conn': 14, 'err': 0}
+   161s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 375072, 'udp_tx': 7488, 'udp_rx': 7488, 'bursts': 78, 'full': 78, 'udp_min': 96, 'conn': 17, 'err': 0}
+   184s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 430368, 'udp_tx': 8544, 'udp_rx': 8544, 'bursts': 89, 'full': 89, 'udp_min': 96, 'conn': 19, 'err': 0}
+   206s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 492000, 'udp_tx': 9600, 'udp_rx': 9600, 'bursts': 100, 'full': 100, 'udp_min': 96, 'conn': 21, 'err': 0}
+   229s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 552864, 'udp_tx': 10656, 'udp_rx': 10656, 'bursts': 111, 'full': 111, 'udp_min': 96, 'conn': 23, 'err': 0}
+   252s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 611232, 'udp_tx': 11808, 'udp_rx': 11808, 'bursts': 123, 'full': 123, 'udp_min': 96, 'conn': 26, 'err': 0}
+   275s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 669024, 'udp_tx': 12864, 'udp_rx': 12864, 'bursts': 134, 'full': 134, 'udp_min': 96, 'conn': 28, 'err': 0}
+   298s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 725760, 'udp_tx': 13920, 'udp_rx': 13920, 'bursts': 145, 'full': 145, 'udp_min': 96, 'conn': 30, 'err': 0}
+   321s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 784032, 'udp_tx': 14976, 'udp_rx': 14976, 'bursts': 156, 'full': 156, 'udp_min': 96, 'conn': 33, 'err': 0}
+   344s heap 128728 min 116536 netbuf 48 min 40 fail 0 | {'tcp': 842688, 'udp_tx': 16032, 'udp_rx': 16032, 'bursts': 167, 'full': 167, 'udp_min': 96, 'conn': 35, 'err': 0}
+   367s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 902112, 'udp_tx': 17088, 'udp_rx': 17088, 'bursts': 178, 'full': 178, 'udp_min': 96, 'conn': 37, 'err': 0}
+   390s heap 127168 min 116152 netbuf 47 min 39 fail 0 | {'tcp': 954432, 'udp_tx': 18144, 'udp_rx': 18144, 'bursts': 189, 'full': 189, 'udp_min': 96, 'conn': 39, 'err': 0}
+   413s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 992448, 'udp_tx': 19200, 'udp_rx': 19200, 'bursts': 200, 'full': 200, 'udp_min': 96, 'conn': 42, 'err': 0}
+   436s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1031904, 'udp_tx': 20256, 'udp_rx': 20256, 'bursts': 211, 'full': 211, 'udp_min': 96, 'conn': 44, 'err': 0}
+   459s heap 127168 min 116152 netbuf 47 min 39 fail 0 | {'tcp': 1071744, 'udp_tx': 21312, 'udp_rx': 21312, 'bursts': 222, 'full': 222, 'udp_min': 96, 'conn': 46, 'err': 0}
+   482s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1111872, 'udp_tx': 22368, 'udp_rx': 22368, 'bursts': 233, 'full': 233, 'udp_min': 96, 'conn': 49, 'err': 0}
+   505s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1152192, 'udp_tx': 23520, 'udp_rx': 23424, 'bursts': 244, 'full': 244, 'udp_min': 96, 'conn': 51, 'err': 0}
+   528s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1191552, 'udp_tx': 24576, 'udp_rx': 24576, 'bursts': 256, 'full': 256, 'udp_min': 96, 'conn': 53, 'err': 0}
+   551s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1231968, 'udp_tx': 25632, 'udp_rx': 25632, 'bursts': 267, 'full': 267, 'udp_min': 96, 'conn': 55, 'err': 0}
+   574s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1272192, 'udp_tx': 26688, 'udp_rx': 26688, 'bursts': 278, 'full': 278, 'udp_min': 96, 'conn': 58, 'err': 0}
+   597s heap 127168 min 116152 netbuf 47 min 39 fail 0 | {'tcp': 1312320, 'udp_tx': 27744, 'udp_rx': 27744, 'bursts': 289, 'full': 289, 'udp_min': 96, 'conn': 60, 'err': 0}
+   620s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1352832, 'udp_tx': 28800, 'udp_rx': 28800, 'bursts': 300, 'full': 300, 'udp_min': 96, 'conn': 62, 'err': 0}
+   643s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1392864, 'udp_tx': 29856, 'udp_rx': 29856, 'bursts': 311, 'full': 311, 'udp_min': 96, 'conn': 65, 'err': 0}
+   666s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1432512, 'udp_tx': 30912, 'udp_rx': 30912, 'bursts': 322, 'full': 322, 'udp_min': 96, 'conn': 67, 'err': 0}
+   689s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1472256, 'udp_tx': 31968, 'udp_rx': 31968, 'bursts': 333, 'full': 333, 'udp_min': 96, 'conn': 69, 'err': 0}
+   712s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1513248, 'udp_tx': 33024, 'udp_rx': 33024, 'bursts': 344, 'full': 344, 'udp_min': 96, 'conn': 71, 'err': 0}
+   735s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1553376, 'udp_tx': 34080, 'udp_rx': 34080, 'bursts': 355, 'full': 355, 'udp_min': 96, 'conn': 74, 'err': 0}
+   758s heap 128728 min 116152 netbuf 48 min 39 fail 0 | {'tcp': 1599360, 'udp_tx': 35136, 'udp_rx': 35136, 'bursts': 366, 'full': 366, 'udp_min': 96, 'conn': 76, 'err': 0}
+   780s heap 128728 min 116136 netbuf 48 min 39 fail 0 | {'tcp': 1658592, 'udp_tx': 36192, 'udp_rx': 36192, 'bursts': 377, 'full': 377, 'udp_min': 96, 'conn': 78, 'err': 0}
+   803s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 1711392, 'udp_tx': 37344, 'udp_rx': 37344, 'bursts': 389, 'full': 389, 'udp_min': 96, 'conn': 81, 'err': 0}
+   826s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 1766784, 'udp_tx': 38400, 'udp_rx': 38400, 'bursts': 400, 'full': 400, 'udp_min': 96, 'conn': 83, 'err': 0}
+   849s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 1826112, 'udp_tx': 39456, 'udp_rx': 39456, 'bursts': 411, 'full': 411, 'udp_min': 96, 'conn': 85, 'err': 0}
+   872s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 1885344, 'udp_tx': 40512, 'udp_rx': 40512, 'bursts': 422, 'full': 422, 'udp_min': 96, 'conn': 88, 'err': 0}
+   895s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 1945344, 'udp_tx': 41568, 'udp_rx': 41568, 'bursts': 433, 'full': 433, 'udp_min': 96, 'conn': 90, 'err': 0}
+   918s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2002848, 'udp_tx': 42624, 'udp_rx': 42624, 'bursts': 444, 'full': 444, 'udp_min': 96, 'conn': 92, 'err': 0}
+   941s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2062560, 'udp_tx': 43680, 'udp_rx': 43680, 'bursts': 455, 'full': 455, 'udp_min': 96, 'conn': 94, 'err': 0}
+   964s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2116512, 'udp_tx': 44736, 'udp_rx': 44736, 'bursts': 466, 'full': 466, 'udp_min': 96, 'conn': 97, 'err': 0}
+   987s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2175552, 'udp_tx': 45792, 'udp_rx': 45792, 'bursts': 477, 'full': 477, 'udp_min': 96, 'conn': 99, 'err': 0}
+  1010s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2230656, 'udp_tx': 46848, 'udp_rx': 46848, 'bursts': 488, 'full': 488, 'udp_min': 96, 'conn': 101, 'err': 0}
+  1033s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2291904, 'udp_tx': 48000, 'udp_rx': 47904, 'bursts': 499, 'full': 499, 'udp_min': 96, 'conn': 104, 'err': 0}
+  1056s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2352768, 'udp_tx': 49056, 'udp_rx': 49056, 'bursts': 511, 'full': 511, 'udp_min': 96, 'conn': 106, 'err': 0}
+  1079s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2416128, 'udp_tx': 50112, 'udp_rx': 50112, 'bursts': 522, 'full': 522, 'udp_min': 96, 'conn': 108, 'err': 0}
+  1102s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2474976, 'udp_tx': 51168, 'udp_rx': 51168, 'bursts': 533, 'full': 533, 'udp_min': 96, 'conn': 110, 'err': 0}
+  1125s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2535744, 'udp_tx': 52224, 'udp_rx': 52224, 'bursts': 544, 'full': 544, 'udp_min': 96, 'conn': 113, 'err': 0}
+  1147s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2596992, 'udp_tx': 53280, 'udp_rx': 53280, 'bursts': 555, 'full': 555, 'udp_min': 96, 'conn': 115, 'err': 0}
+  1170s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2658144, 'udp_tx': 54336, 'udp_rx': 54336, 'bursts': 566, 'full': 566, 'udp_min': 96, 'conn': 117, 'err': 0}
+  1193s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2718144, 'udp_tx': 55392, 'udp_rx': 55392, 'bursts': 577, 'full': 577, 'udp_min': 96, 'conn': 120, 'err': 0}
+  1216s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2778144, 'udp_tx': 56448, 'udp_rx': 56448, 'bursts': 588, 'full': 588, 'udp_min': 96, 'conn': 122, 'err': 0}
+  1239s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2836224, 'udp_tx': 57504, 'udp_rx': 57504, 'bursts': 599, 'full': 599, 'udp_min': 96, 'conn': 124, 'err': 0}
+  1262s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2891808, 'udp_tx': 58560, 'udp_rx': 58560, 'bursts': 610, 'full': 610, 'udp_min': 96, 'conn': 126, 'err': 0}
+  1285s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 2951136, 'udp_tx': 59712, 'udp_rx': 59712, 'bursts': 622, 'full': 622, 'udp_min': 96, 'conn': 129, 'err': 0}
+  1308s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3008928, 'udp_tx': 60768, 'udp_rx': 60768, 'bursts': 633, 'full': 633, 'udp_min': 96, 'conn': 131, 'err': 0}
+  1331s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3068448, 'udp_tx': 61824, 'udp_rx': 61824, 'bursts': 644, 'full': 644, 'udp_min': 96, 'conn': 133, 'err': 0}
+  1354s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3127488, 'udp_tx': 62880, 'udp_rx': 62880, 'bursts': 655, 'full': 655, 'udp_min': 96, 'conn': 136, 'err': 0}
+  1377s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3187776, 'udp_tx': 63936, 'udp_rx': 63936, 'bursts': 666, 'full': 666, 'udp_min': 96, 'conn': 138, 'err': 0}
+  1400s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3247200, 'udp_tx': 64992, 'udp_rx': 64992, 'bursts': 677, 'full': 677, 'udp_min': 96, 'conn': 140, 'err': 0}
+  1423s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3301632, 'udp_tx': 66048, 'udp_rx': 66048, 'bursts': 688, 'full': 688, 'udp_min': 96, 'conn': 142, 'err': 0}
+  1446s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3361632, 'udp_tx': 67104, 'udp_rx': 67104, 'bursts': 699, 'full': 699, 'udp_min': 96, 'conn': 145, 'err': 0}
+  1469s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3417984, 'udp_tx': 68160, 'udp_rx': 68160, 'bursts': 710, 'full': 710, 'udp_min': 96, 'conn': 147, 'err': 0}
+  1491s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3479520, 'udp_tx': 69216, 'udp_rx': 69216, 'bursts': 721, 'full': 721, 'udp_min': 96, 'conn': 149, 'err': 0}
+  1514s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3539712, 'udp_tx': 70368, 'udp_rx': 70368, 'bursts': 733, 'full': 733, 'udp_min': 96, 'conn': 152, 'err': 0}
+  1537s heap 128728 min 114688 netbuf 48 min 39 fail 0 | {'tcp': 3597600, 'udp_tx': 80541, 'udp_rx': 80448, 'bursts': 838, 'full': 838, 'udp_min': 96, 'conn': 154, 'err': 0}
+  1560s heap 128728 min 114576 netbuf 48 min 38 fail 0 | {'tcp': 3647712, 'udp_tx': 113568, 'udp_rx': 113472, 'bursts': 1182, 'full': 1182, 'udp_min': 96, 'conn': 156, 'err': 0}
+  1583s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 3702912, 'udp_tx': 146496, 'udp_rx': 146400, 'bursts': 1525, 'full': 1525, 'udp_min': 96, 'conn': 158, 'err': 0}
+  1606s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 3756768, 'udp_tx': 179520, 'udp_rx': 179424, 'bursts': 1869, 'full': 1869, 'udp_min': 96, 'conn': 161, 'err': 0}
+  1629s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 3811392, 'udp_tx': 212544, 'udp_rx': 212448, 'bursts': 2213, 'full': 2213, 'udp_min': 96, 'conn': 163, 'err': 0}
+  1652s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 3866400, 'udp_tx': 245568, 'udp_rx': 245472, 'bursts': 2557, 'full': 2557, 'udp_min': 96, 'conn': 165, 'err': 0}
+  1675s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 3924864, 'udp_tx': 278688, 'udp_rx': 278592, 'bursts': 2902, 'full': 2902, 'udp_min': 96, 'conn': 168, 'err': 0}
+  1698s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 3981600, 'udp_tx': 311712, 'udp_rx': 311616, 'bursts': 3246, 'full': 3246, 'udp_min': 96, 'conn': 170, 'err': 0}
+  1721s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 4033824, 'udp_tx': 344736, 'udp_rx': 344640, 'bursts': 3590, 'full': 3590, 'udp_min': 96, 'conn': 172, 'err': 0}
+  1744s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 4089312, 'udp_tx': 377760, 'udp_rx': 377664, 'bursts': 3934, 'full': 3934, 'udp_min': 96, 'conn': 174, 'err': 0}
+  1767s heap ? min ? netbuf ? min ? fail ? | {'tcp': 4142016, 'udp_tx': 410790, 'udp_rx': 410784, 'bursts': 4279, 'full': 4279, 'udp_min': 96, 'conn': 177, 'err': 0}
+  1790s heap 128728 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 4191552, 'udp_tx': 443839, 'udp_rx': 443808, 'bursts': 4623, 'full': 4623, 'udp_min': 96, 'conn': 179, 'err': 0}
+PING: 350138 packets transmitted, 350138 received, 0% packet loss, time 1799030ms | rtt min/avg/max/mdev = 0.538/0.773/4.043/0.126 ms
+  1813s heap 138064 min 113128 netbuf 48 min 38 fail 0 | {'tcp': 4215456, 'udp_tx': 458688, 'udp_rx': 458688, 'bursts': 4778, 'full': 4778, 'udp_min': 96, 'conn': 180, 'err': 0}
+DONE {'tcp': 4215456, 'udp_tx': 458688, 'udp_rx': 458688, 'bursts': 4778, 'full': 4778, 'udp_min': 96, 'conn': 180, 'err': 0}
+RESULT panel session: 332589 bytes, longest gap 0.3 s, 0 closes, 89 page keys, 0 unknown bytes
+14:37:07 stored N5: 22 tasks; below 25 %: none
+sys-stats
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			113128
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 5032839, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 9248197, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		2137.2068
+

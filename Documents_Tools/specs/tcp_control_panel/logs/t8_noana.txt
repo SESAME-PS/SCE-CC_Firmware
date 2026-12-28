@@ -1,0 +1,342 @@
+Board without the ANA board, UID 002E0025 3033510B 34323437, 2026-12-28 16:38 to 16:46, build 1b04775d
+
+The first C4 run has 2 failures: the clock of the board was set 2.065 s late (host delay). The second run, with a correct clock, passes.
+
+### s6
+ana: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS ANA_I2C_STATUS 1: the board does not answer (1) or the bus is stuck (3)
+PASS INTERLOCK with bit 16: INTERLOCKS 0x70000, FIRST 0x40000
+PASS command 2 refused
+PASS command 3 refused
+PASS after the Reset the interlock is set again: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+PASS interlock disabled in the mask, Reset -> OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 4
+PASS interlock disabled: STANDBY accepted
+PASS no ADC readings: ON refused
+PASS mask written back: 0xFFFFFDFF
+PASS the interlock is active again: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x4100, CRASH_COUNT 4
+
+### panel
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE -
+┌─ STATE ──────────────────────────────┐┌─ MEASURED: OLD, THE ADC STOPPED ─────┐
+│ Machine       INTERLOCK              ││ Setpoint         1.000 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    TCP datastream         ││ Output current   0.000 A trip 8.500  │
+│ Reference     fixed setpoint         ││ DC link           0.00 V 5.00..7.00  │
+│ Up time       0 d 00:03:00           ││ Board temp.        --- C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ 1st ANA board              no time   ││ ANA board I2C                        │
+│ 2nd ADC readings stopped   no time   ││ Interlock disabled                   │
+│     ADC setup                        ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  1.000 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.
+
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+PASS  home page shows the state INTERLOCK
+  OFF            dialog False, state 20, INTERLOCKS 0x70000: OFF refused: the output is off now, with an active interlock. / Remove the cause, then select Reset.
+PASS  OFF leaves the state INTERLOCK, no ON dialog
+PASS  OFF is refused with a text
+  STANDBY        dialog False, state 20, INTERLOCKS 0x70000: STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  STANDBY leaves the state INTERLOCK, no ON dialog
+PASS  STANDBY is refused with a text
+  ON             dialog False, state 20, INTERLOCKS 0x70000: ON refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  ON leaves the state INTERLOCK, no ON dialog
+PASS  ON is refused with a text
+  Soft interlock dialog False, state 20, INTERLOCKS 0x78000: Soft interlock set. The output is off. / Only Reset clears it.
+PASS  Soft interlock leaves the state INTERLOCK, no ON dialog
+  Reset          dialog False, state 20, INTERLOCKS 0x70000: Reset sent. An interlock is active: ANA board. / Remove the cause, then select Reset.
+PASS  Reset leaves the state INTERLOCK, no ON dialog
+==== interlock page
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE -
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ LATCHED  ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ ACTIVE   ANA board                   ││ -        Crash at last run           │
+│ ACTIVE   ADC readings stopped        ││ -        Malloc failed               │
+│ ACTIVE   ADC setup                   ││ -        ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ -        DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ The control is released. The machine stays in INTERLOCK.
+
+ Esc back   P sets   W waveform   L limits   Q leave
+==== log or limits page
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE /
+┌─ LIMITS ─────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Limit                            Value            Permitted      Now       │
+│                                                                              │
+│   Output current, interlock      >(   8.50 )< A     0.1 to 8.0     0.00 A    │
+│   Output voltage, interlock       (   6.00 )  V     0.1 to 6.0     0.00 V    │
+│   DC link low, warning            (   5.50 )  V     0.1 to 10.0    0.00 V    │
+│   DC link low, interlock          (   5.00 )  V     0.1 to 10.0    0.00 V    │
+│   DC link high, warning           (   6.50 )  V     0.1 to 10.0    0.00 V    │
+│   DC link high, interlock         (   7.00 )  V     0.1 to 10.0    0.00 V    │
+│   Board temperature, warning      (  60.00 )  C     1.0 to 85.0    --- C     │
+│   Board temperature, interlock    (  70.00 )  C     1.0 to 85.0    --- C     │
+│                                                                              │
+│   THE ADC STOPPED: the voltages and the current in "Now" are old.            │
+│   A change is in force at once, also while the output is on.                 │
+│   To keep it after a restart: push P, then Save.                             │
+│   This panel cannot switch a limit off.                                      │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ The control is released. The machine stays in INTERLOCK.
+
+ Up/Down move   Enter select   Esc back   Q leave
+PASS  no unknown bytes
+
+### panel_on
+PASS  STANDBY: STANDBY done.
+  dialog False
+PASS  ON is refused: state 3, regulator 0: ON refused: there are no ADC readings. / Examine the ANA board and the ADC settings.
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE \
+┌─ STATE ──────────────────────────────┐┌─ MEASURED: OLD, THE ADC STOPPED ─────┐
+│ Machine       STANDBY                ││ Setpoint         1.000 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    this panel             ││ Output current   0.000 A trip 8.500  │
+│ Reference     fixed setpoint         ││ DC link           0.00 V 5.00..7.00  │
+│ Up time       0 d 00:03:33           ││ Board temp.        --- C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ ANA board I2C                        │
+│                                      ││ Interlock disabled                   │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  [ OFF ]   ( STANDBY )  >( ON )<       [ Reset ]   [ Soft interlock ]        │
+│                                                                              │
+│  Setpoint [  1.000 ]  V   0.000 to 6.000      [ Release control ]            │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ ON refused: there are no ADC readings.
+ Examine the ANA board and the ADC settings.
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+(False, 'OFF done.') state 0
+mask before 0xFFFFFDFF
+masked: state 0 INTERLOCKS 0x0
+mask after 0xFFFFFDFF OK, state 20 INTERLOCKS 0x70000
+
+### c2
+16:42:40 after a session that ran task-stats and closed: empty first line gives 0 bytes: b''
+16:42:42 after a session that ended with quit: empty first line gives 0 bytes; session still open: True
+16:42:43 length 59: reply b"Command not recognised.  Enter 'help' to view a list of available comm"; next command ok
+16:42:45 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+16:42:48 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+16:42:50 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+16:42:51 after the tests, ping/TCP CLI answers: True
+
+### stack
+16:39:29 --- step S0
+16:39:32 stored S0: 22 tasks; below 25 %: none
+16:39:32 --- step T1
+16:39:33 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+16:39:36 stored T1: 22 tasks; below 25 %: none
+16:39:36 --- step T2a
+16:39:36 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+16:39:40 stored T2a: 22 tasks; below 25 %: none
+16:39:40 --- step T3a
+16:40:17 USB console: 6427 characters of reply
+16:40:28 stored T3a: 22 tasks; below 25 %: none
+16:40:28 --- step T3b
+16:40:59 TCP CLI: 6003 bytes of reply
+16:41:02 stored T3b: 22 tasks; below 25 %: none
+16:41:02 --- step T3c
+16:41:07 debug log: 0 bytes
+16:41:10 log dump 1: 294920 bytes
+16:41:12 log dump 2: 110598 bytes
+16:41:14 log dump 3: 131072 bytes
+16:41:16 log dump 4: 49152 bytes
+16:41:20 stored T3c: 22 tasks; below 25 %: none
+16:41:20 --- step T3h
+16:41:24 ADC:STORE: 726 characters
+16:41:44 SDRAM:TEST: SDRAM:TEST Refused: the ADC store did not freeze
+16:41:48 stored T3h: 22 tasks; below 25 %: none
+# t8_stack_noana.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3h   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] Panel          384    224    224    224    222    222    218    216     216   168  56.2  T3h
+[A] USB Info       384    361    361    361    154    154    154    154     154   230  40.1  T3a
+[A] TCP CLI        352    259    259    259    259    146    146    146     146   206  41.5  T3b
+[A] USB CLI        320    118    118    118    118    118    116    116     116   204  36.2  T3c
+[DS] Stream        320    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            224     76     76     76     76     76     75     75      75   149  33.5  T3c
+[A] Log Dump       224    123    123    123    123    123     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     55     55     55     55     55      55   137  28.6  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161     161    31  83.9  S0
+[DS] TCP           192    105     71     71     71     71     71     71      71   121  37.0  T1
+[A] Flash store    192    109    109    109    109    109    109    109     109    83  56.8  S0
+[A] ANA Board      160    104    104    104    104    104    104    104     104    56  65.0  S0
+EMAC-task          128     64     64     64     64     64     64     64      64    64  50.0  S0
+[A] FW Update      128     51     51     51     51     51     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Machine        128     97     97     97     97     97     97     97      97    31  75.8  S0
+[A] Supervisor     128     63     63     63     63     63     61     61      61    67  47.7  T3c
+Tmr Svc             96     56     56     56     56     56     51     51      51    45  53.1  T3c
+IDLE                64     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED2            64     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED1            64     41     41     41     41     41     41     41      41    23  64.1  S0
+END
+
+### hold
+closed after 1798465321.1053994
+RESULT panel session: 27055 bytes, longest gap 0.3 s, 1 closes, 7 page keys, 0 unknown bytes
+
+### c1_tcp
+== help 2597
+AGPS command server.
+Type "help" to view a list of registered commands.
+Type quit to end a session.
+
+help:
+ Lists all the registered commands
+
+
+PAR:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in parameter <LIST>.
+
+PAR:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in parameter <LIST>.
+
+PARS:LIST :
+ List the parameter sets 1 to 8: stored or empty, name, active set, selected set. The register PARAMS_SET is the set number minus 1.
+
+PARS:NAME <SET 1-8> "<TEXT>" :
+ Name a stored parameter set (at most 31 characters, "" removes the name). The parameters do not change. The interface in control only.
+
+REG:W <ADDRESS> <VALUE> <DataType:i,f>:
+ Write Integer[i] or Float[f] into <ADDRESS>ed location in register struct.
+
+REG:R <ADDRESS> <DataType:i,f> :
+ Read Integer[i] or Float[f] from <ADDRESS>ed location in temp register struct.
+
+SYS:COM <VALUE> :
+ Send a command to the power supply.
+
+CONTROL :
+ Sets the current interface as the interface in control.
+
+ADC:R <CH> :
+ Reads the 16bit ADC value of <CH> in decimal. [0 - 4048]
+
+FW:RESET :
+ Reset firmware and reload new parameters from flash
+
+FW:APPLY :
+ Install the staged firmware image: copy it into the inactive bank, swap the banks, reset. OFF or INTERLOCK only.
+
+FW:ROLLBACK :
+ Swap back to the firmware in the inactive bank, reset. OFF or INTERLOCK only.
+
+STATE:GENERAL :
+ Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+
+STATE:GENERAL:S :
+ Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+
+task-stats:
+ Displays a table showing the state of each FreeRTOS task
+
+sys-stats:
+ Print FreeRTOS statistics
+
+ADC:STORE [FREEZE|REARM|REG [n]] :
+ ADC store status and ring check; freeze or resume copying; REG prints the newest n regulation samples.
+
+SDRAM:TEST :
+ Pattern-test the 7.5 MB ADC store ring of the SDRAM (destroys the stored history).
+
+FW:CRASH [seq|CLR] :
+ Crash records, oldest first. seq: all fields of one record. CLR: erase the log.
+
+RTC:GET :
+ RTC time (UTC, ISO and UNIX seconds) and RTC_STATUS.
+
+RTC:SET <unix s> :
+ Set the RTC time (UTC, UNIX seconds). The interface in control only.
+
+FW:STATUS :
+ Firmware update state, progress, error, active bank and versions.
+
+ip-config:
+ Displays IP address configuration
+
+net-stats:
+ Calls FreeRTOS_netstat()
+
+== sys-stats 559
+--- Number of tasks: 			22
+--- Free Heap: 				134040
+--- Minimum Free Heap: 			121384
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	44
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 2377, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 2778, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		592 of 1536
+--- Time since startup [s]: 		323.1285
+
+== task-stats 1165
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	146	16	40.2            <1%
+IDLE           	R	0	51	13	321125.8        98%
+Tmr Svc        	B	10	40	14	463.8           <1%
+[DS] Stream    	B	1	257	19	172.9           <1%
+[A] LED2       	B	12	41	3	111.8           <1%
+[A] ANA Board  	B	2	104	8	101.8           <1%
+EMAC-task      	B	12	64	15	114.7           <1%
+[A] FW Update  	B	1	51	11	8.3             <1%
+IP-task        	B	11	75	1	238.9           <1%
+[A] LED1       	B	12	41	2	1.5             <1%
+[DS] UDP       	B	6	55	18	0.9             <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.0             <1%
+[A] Flash store	B	1	109	10	8.7             <1%
+[A] TCP DEBUG C	B	8	35	22	1.6             <1%
+[A] Log Dump   	B	2	73	20	547.9           <1%
+[A] Panel      	B	2	208	21	790.7           <1%
+[A] USB Info   	S	1	135	4	65.4            <1%
+[DS] TCP       	B	6	71	17	31.1            <1%
+[A] USB CLI    	B	1	116	5	38.1            <1%
+[A] Machine    	B	4	91	7	13.4            <1%
+[A] Supervisor 	B	7	57	6	829.9           <1%
+
+
+### C4, result lines (all: state_text_20261228_164401.txt and _164530.txt)
+c4.txt:  FAIL  FIRST_INTERLOCK_TIME - host = -2.279 s (limit 1 s + 0.5 s)
+c4.txt:  FAIL  SECOND_INTERLOCK_TIME - host = -2.110 s (limit 1 s + 0.5 s)
+c4.txt:2 checks failed
+c4.txt:mask before 0xFFFFFDFF
+c4.txt:masked: state 0 INTERLOCKS 0x0
+c4.txt:mask after 0xFFFFFDFF OK, state 20 INTERLOCKS 0x70000
+c4b.txt:  PASS  FIRST_INTERLOCK_TIME - host = -0.044 s (limit 1 s + 0.5 s)
+c4b.txt:  PASS  SECOND_INTERLOCK_TIME - host = -0.885 s (limit 1 s + 0.5 s)
+c4b.txt:0 checks failed
+c4b.txt:mask before 0xFFFFFDFF
+c4b.txt:masked: state 0 INTERLOCKS 0x0
+c4b.txt:mask after 0xFFFFFDFF OK, state 20 INTERLOCKS 0x70000

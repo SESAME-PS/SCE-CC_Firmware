@@ -1,0 +1,55 @@
+15:19:33 record file Documents_Tools/specs/tcp_control_panel/logs/t8_stack.csv
+15:19:34 --- step S0
+15:19:37 stored S0: 22 tasks; below 25 %: none
+15:19:37 --- step T1
+15:19:38 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+15:19:42 stored T1: 22 tasks; below 25 %: none
+15:19:42 --- step T2a
+15:19:42 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 94=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+15:19:45 stored T2a: 22 tasks; below 25 %: none
+15:19:45 --- step T3a
+15:20:22 USB console: 6309 characters of reply
+15:20:34 stored T3a: 22 tasks; below 25 %: none
+15:20:34 --- step T3b
+15:21:04 TCP CLI: 5560 bytes of reply
+Traceback (most recent call last):
+  File "Documents_Tools/specs/tcp_control_panel/../../test_scripts/stackrun.py", line 553, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "Documents_Tools/specs/tcp_control_panel/../../test_scripts/stackrun.py", line 544, in main
+    store(name)
+    ~~~~~^^^^^^
+  File "Documents_Tools/specs/tcp_control_panel/../../test_scripts/stackrun.py", line 138, in store
+    marks = task_stats()
+  File "Documents_Tools/specs/tcp_control_panel/../../test_scripts/stackrun.py", line 127, in task_stats
+    raise RuntimeError("no task-stats answer:\n" + out)
+RuntimeError: no task-stats answer:
+
+STACKDONE
+Traceback (most recent call last):
+  File "Documents_Tools/specs/tcp_control_panel/../../scripts/stats.py", line 6, in <module>
+    s = socket.create_connection((IP, 2008), timeout=3); time.sleep(0.3); s.recv(4096)
+  File "/usr/lib/python3.14/socket.py", line 874, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.14/socket.py", line 859, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+OSError: [Errno 113] No route to host
+### tcpsrv_test.py emptyline
+Traceback (most recent call last):
+  File "Documents_Tools/specs/tcp_control_panel/../../test_scripts/tcpsrv_test.py", line 286, in <module>
+    cmd(s, "help", 1.0)           # clears any old text in the input buffer
+    ~~~^^^^^^^^^^^^^^^^
+  File "Documents_Tools/specs/tcp_control_panel/../../test_scripts/tcpsrv_test.py", line 120, in cmd
+    s.sendall(line.encode() + b"\r\n")
+    ^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'sendall'
+exit 1
+### tcpsrv_test.py longline
+15:21:17 length 59: connect connect-timeout
+15:21:22 length 60: connect connect-timeout
+15:21:24 length 61: connect error 113
+15:21:26 length 500: connect error 113
+15:21:31 after the tests, ping/TCP CLI answers: False
+exit 0
+OFFDONE

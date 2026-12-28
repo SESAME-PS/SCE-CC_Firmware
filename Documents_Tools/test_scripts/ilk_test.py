@@ -4,6 +4,8 @@
   v4 ELF      DC link and temperature limits, a stop of each core (ELF = the CM4 ELF of the build)
   time        time from the stop of a core to the outputs off (three cases, 5 times each)
   hold SEC    the loop stays in ON for SEC seconds with no interlock and no new warning
+  panel [N]   control panel (port 2030): N lost sessions (default 45) in ON with the control, a client
+              that does not read, and the key Q (spec tcp_control_panel, TP8)
   before      on a master before interlock_review: PASS = the problem is confirmed.
               After it the board stays in INTERLOCK: flash or reset it.
   boots N     release build, no J-Link use: N restarts (command 255), then N Resets, then the ADC
@@ -21,7 +23,7 @@ import glob, os, re, socket, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 PART, ARG = (sys.argv + ["", ""])[1:3]
-if PART not in ("before", "v3", "v4", "time", "hold", "boots", "defaults") or \
+if PART not in ("before", "v3", "v4", "time", "hold", "panel", "boots", "defaults") or \
         (PART in ("v4", "hold", "boots") and not ARG):
     sys.exit(__doc__)
 sys.argv = ["mb_test.py", "ilk"]      # the name of the record
@@ -29,6 +31,7 @@ import mb_test as mb                  # noqa: E402  (its Tee writes logs/mb_test
 
 JL = sorted(glob.glob("/opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.externaltools.jlink.linux64_*/tools/bin/JLinkExe"))[-1]
 RUN, COUNTS, NAN, VIN, BLOCK = 0x2405FFF8, 0x2405FFF4, 0x2405FFF0, 0x2405FFEC, 0x2405FFE8
+OWNER_INDEX = 2
 OENR, RTC_SSR = 0x40017794, 0x58004028
 ANA, STOPPED, SETUP, INVALID, V_PS = 1 << 16, 1 << 17, 1 << 18, 1 << 19, 1 << 2
 
@@ -226,6 +229,64 @@ def test_hold(seconds):
     mb.check(f"{seconds:.0f} s in ON, no interlock, no new warning: " + mb.line(), not bad)
 
 
+def test_panel(n):
+    """The panel loses its client in ON: the machine stays ON, nobody has the control, warning 18 until Reset."""
+    import panel_test as pt
+    from types import SimpleNamespace
+    a, bit = SimpleNamespace(ip=mb.HOST, port=2030), 1 << 18
+    # The system register CONTROL_INTERFACE comes after the two counters of DS_STATS_ENABLE.
+    owner = lambda: mb.tx(6, OWNER_INDEX)[2]
+    if not to_on():
+        return
+    oenr = jlink(r(OENR))[0]
+    w0 = mb.reg("WARNINGS") & ~bit
+    good = 0
+    for i in range(n + 2):
+        way = ("close", "reset", "replaced")[i % 3] if i < n else ("no reads", "Q")[i - n]
+        p = pt.connect(a, rcvbuf=2048 if way == "no reads" else 0)
+        got = pt.take(p) and owner() == 103
+        seen_it = True
+        if way == "replaced":
+            q = pt.connect(a)
+            seen_it = "last session was lost" in q.text()
+            p.close()
+            q.close()
+        elif way == "no reads":
+            t = time.time()
+            while owner() == 103 and time.time() - t < 30:
+                try:
+                    p.send(b"\xff\xfa\x1f\x00\x50\x00\x18\xff\xf0")
+                except OSError:
+                    pass
+                time.sleep(0.5)
+            print(f"client that does not read: the control is free after {time.time() - t:.1f} s")
+            p.close()
+        elif way == "Q":
+            p.send(b"q")
+            asked = p.read(1, until="Leave the panel?")
+            p.send(b"\x1b[C\r")
+            p.read(1.5)
+            got = got and asked and p.closed
+        else:
+            p.close(reset=way == "reset")
+        time.sleep(0.3)
+        want = w0 if way == "Q" else w0 | bit
+        ok = got and mb.state() == 4 and mb.reg("REGULATOR_STATE") == 3 and mb.reg("WARNINGS") == want and owner() == 0
+        if way not in ("Q", "replaced"):      # the next operator sees it, and the warning stays
+            q = pt.connect(a)
+            seen_it = "last session was lost" in q.text() and mb.reg("WARNINGS") == want
+            q.close()
+            time.sleep(0.2)
+        mb.cmd(5)                             # only the operator Reset clears it
+        ok = ok and seen_it and mb.state() == 4 and mb.reg("WARNINGS") == w0
+        good += ok
+        if i >= n or not ok:
+            mb.check(f"session {i}, {way}: " + mb.line(), ok)
+    mb.check(f"{good} of {n + 2} sessions: ON stays, the control is free, warning 18 only after a lost session", good == n + 2)
+    now = jlink(r(OENR))[0]
+    mb.check(f"outputs on before and after: OENR 0x{oenr:X}, 0x{now:X}", oenr & 3 and now & 3)
+
+
 def reconnect():
     for _ in range(60):
         try:
@@ -299,6 +360,8 @@ try:
         test_time()
     elif PART == "hold":
         test_hold(float(ARG))
+    elif PART == "panel":
+        test_panel(int(ARG or 45))
     else:
         # IR5: live measurement with the loop off.
         mb.cmd(5)

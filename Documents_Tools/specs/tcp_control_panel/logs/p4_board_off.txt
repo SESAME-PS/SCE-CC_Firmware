@@ -1,0 +1,397 @@
+
+### panel_test.py keys
+2026-12-27 14:37:10 keys
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS
+
+### panel_test.py values 20
+2026-12-27 14:37:23 values 20
+PASS  Setpoint           2.000 agrees with V_PS_SETPOINT in 20 of 20 pictures (largest difference 0.0000)
+PASS  Output voltage     0.000 agrees with V_PS_MEAS in 20 of 20 pictures (largest difference 0.0001)
+PASS  Output current     4.798 agrees with I_PS_MEAS in 20 of 20 pictures (largest difference 0.0002)
+PASS  DC link             6.00 agrees with V_DC_LINK in 20 of 20 pictures (largest difference 0.0027)
+PASS  Board temp.         27.9 agrees with ANA_TEMPERATURE in 20 of 20 pictures (largest difference 0.0484)
+PASS  now: Machine OFF
+PASS  now: Output off
+PASS  now: In control nobody
+PASS  now: INTERLOCKS 0x00000000: ['none']
+PASS  now: WARNINGS 0x00001100: ['ANA board I2C', 'ANA temp sensor']
+PASS  now: the page with all names shows 15 interlocks, ACTIVE: []
+PASS  now: the page with all names shows 14 warnings, LATCHED: ['ANA board I2C', 'ANA temp sensor']
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE /  
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ LATCHED  ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ -        ANA board                   ││ -        Crash at last run           │
+│ -        ADC readings stopped        ││ -        Malloc failed               │
+│ -        ADC setup                   ││ LATCHED  ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ -        DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Panel connection lost       │
+│ -        Default parameters          ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Esc back   P sets   W waveform   L limits   Q leave                            
+PASS  now: Esc goes back to the main screen
+PASS  the limits agree with the parameters: ['max  6.000', 'trip 6.000', 'trip 8.500', '5.00..7.00', 'trip 70.0']
+NOTE  the board has no valid time, so the clock line cannot show the delay
+PASS  a new picture each 251 ms (median), 251 ms (longest of 40)
+PASS  no unknown output bytes []
+RESULT: PASS
+
+### panel_test.py entry --control
+2026-12-27 14:37:41 entry --control
+PASS  without the control: Setpoint refused: this panel is not in control. / Select "Take control" first.
+PASS  Up, Up                     field '2.200'   -> setpoint 2.2000: Setpoint 2.200 V written.
+PASS  Down, digit to the right   field '1.989'   -> setpoint 1.9890: Setpoint 1.989 V written.
+PASS  digit to the left          field '3.000'   -> setpoint 3.0000: Setpoint 3.000 V written.
+PASS  typed                      field '1.25'    -> setpoint 1.2500: Setpoint 1.250 V written.
+PASS  typed, no digit before .   field '.5'      -> setpoint 0.5000: Setpoint 0.500 V written.
+PASS  typed, then arrows         field '1.350'   -> setpoint 1.3500: Setpoint 1.350 V written.
+PASS  zero                       field '0'       -> setpoint 0.0000: Setpoint 0.000 V written.
+PASS  the limit                  field '6.000'   -> setpoint 6.0000: Setpoint 6.000 V written.
+PASS  Backspace                  field '2.3'     -> setpoint 2.3000: Setpoint 2.300 V written.
+PASS  Backspace, last digit      field '2.005'   -> setpoint 2.0050: Setpoint 2.005 V written.
+PASS  no change                  field '2.000'   -> setpoint 2.0000: Setpoint: no new value, so nothing is written.
+PASS  up and down                field '2.000'   -> setpoint 2.0000: Setpoint 2.000 V written.
+PASS  above the limit            field '6.001'   -> setpoint 2.0000: Not sent: 6.001 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  above the limit, arrow     field '34.5'    -> setpoint 2.0000: Not sent: 34.5 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  a high value               field '9999999' -> setpoint 2.0000: Not sent: 9999999 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  negative                   field '-1'      -> setpoint 2.0000: Not sent: -1 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  small negative             field '-0.001'  -> setpoint 2.0000: Not sent: -0.001 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  letters                    field 'abc'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  letters Q and I            field 'qI1'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  a comma                    field '0,5'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  a letter in the number     field '1a2'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  exponent                   field '1e0'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  two points                 field '1.2.3'   -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  only a point               field '.'       -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  empty                      field ''        -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too many decimals          field '1.2345'  -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too long                   field '1.0000#' -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too long, zeros            field '000000#' -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  the arrows stop in the range: 0.000 and 6.000, the setpoint stays
+PASS  the control is lost: the field closes and Enter writes nothing: The TCP datastream took the control. This panel is view only now.
+PASS  the setpoint is back: 2.000
+PASS  no unknown output bytes []
+RESULT: PASS
+
+### panel_test.py limits --control
+2026-12-27 14:39:10 limits --control
+limits now: [8.5, 6.0, 5.5, 5.0, 6.5, 7.0, 60.0, 70.0]
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE -  
+┌─ LIMITS ─────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Limit                            Value            Permitted      Now       │
+│                                                                              │
+│   Output current, interlock      >(   8.50 )< A     0.1 to 8.0     4.80 A    │
+│   Output voltage, interlock       (   6.00 )  V     0.1 to 6.0     0.00 V    │
+│   DC link low, warning            (   5.50 )  V     0.1 to 10.0    6.00 V    │
+│   DC link low, interlock          (   5.00 )  V     0.1 to 10.0    6.00 V    │
+│   DC link high, warning           (   6.50 )  V     0.1 to 10.0    6.00 V    │
+│   DC link high, interlock         (   7.00 )  V     0.1 to 10.0    6.00 V    │
+│   Board temperature, warning      (  60.00 )  C     1.0 to 85.0    27.9 C    │
+│   Board temperature, interlock    (  70.00 )  C     1.0 to 85.0    27.9 C    │
+│                                                                              │
+│                                                                              │
+│   A change is in force at once, also while the output is on.                 │
+│   To keep it after a restart: push P, then Save.                             │
+│   This panel cannot switch a limit off.                                      │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Up/Down move   Enter select   Esc back   Q leave                               
+PASS  the screen agrees with the parameters
+PASS  without the control, the 8 lines are refused
+PASS  OFF       Output current, interlock: 7.90 A is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       Output voltage, interlock: 5.90 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link low, warning: 5.45 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link low, interlock: 4.95 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link high, warning: 6.55 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link high, interlock: 7.05 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       Board temperature, warning: 59.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       Board temperature, interlock: 69.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       line 1, 0: Not sent: 0 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  OFF       line 2, 0: Not sent: 0 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  OFF       line 3, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 4, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 5, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 6, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 7, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 8, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 1, 8.01: Not sent: 8.01 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  OFF       line 2, 6.01: Not sent: 6.01 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  OFF       line 4, 10.01: Not sent: 10.01 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 8, 85.01: Not sent: 85.01 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 7, 0.99: Not sent: 0.99 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 2, 1.95: Not sent: the setpoint is 2.000 V, above this limit. / Decrease the setpoint first.
+PASS  OFF       line 3, 4.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 3, 6.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 4, 5.51: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 5, 5.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 5, 7.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 6, 6.49: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 7, 70.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 8, 59.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 1, 7,5: Not sent: the entry is not a good number. / Use digits and one point, with at most 2 decimals. Correct it, or push Esc.
+PASS  OFF       the state did not change
+PASS  STANDBY   Output current, interlock: 7.90 A is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   Output voltage, interlock: 5.90 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link low, warning: 5.45 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link low, interlock: 4.95 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link high, warning: 6.55 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link high, interlock: 7.05 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   Board temperature, warning: 59.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   Board temperature, interlock: 69.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   line 1, 0: Not sent: 0 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  STANDBY   line 2, 0: Not sent: 0 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  STANDBY   line 3, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 4, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 5, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 6, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 7, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 8, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 1, 8.01: Not sent: 8.01 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  STANDBY   line 2, 6.01: Not sent: 6.01 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  STANDBY   line 4, 10.01: Not sent: 10.01 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 8, 85.01: Not sent: 85.01 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 7, 0.99: Not sent: 0.99 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 2, 1.95: Not sent: the setpoint is 2.000 V, above this limit. / Decrease the setpoint first.
+PASS  STANDBY   line 3, 4.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 3, 6.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 4, 5.51: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 5, 5.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 5, 7.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 6, 6.49: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 7, 70.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 8, 59.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 1, 7,5: Not sent: the entry is not a good number. / Use digits and one point, with at most 2 decimals. Correct it, or push Esc.
+PASS  STANDBY   the state did not change
+PASS  INTERLOCK Output current, interlock: 7.90 A is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK Output voltage, interlock: 5.90 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link low, warning: 5.45 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link low, interlock: 4.95 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link high, warning: 6.55 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link high, interlock: 7.05 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK Board temperature, warning: 59.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK Board temperature, interlock: 69.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK line 1, 0: Not sent: 0 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  INTERLOCK line 2, 0: Not sent: 0 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  INTERLOCK line 3, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 4, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 5, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 6, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 7, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 8, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 1, 8.01: Not sent: 8.01 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  INTERLOCK line 2, 6.01: Not sent: 6.01 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  INTERLOCK line 4, 10.01: Not sent: 10.01 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 8, 85.01: Not sent: 85.01 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 7, 0.99: Not sent: 0.99 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 2, 1.95: Not sent: the setpoint is 2.000 V, above this limit. / Decrease the setpoint first.
+PASS  INTERLOCK line 3, 4.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 3, 6.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 4, 5.51: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 5, 5.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 5, 7.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 6, 6.49: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 7, 70.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 8, 59.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 1, 7,5: Not sent: the entry is not a good number. / Use digits and one point, with at most 2 decimals. Correct it, or push Esc.
+PASS  INTERLOCK the state did not change
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+PASS  all 132 parameters are as before
+RESULT: PASS
+
+### panel_test.py wave --control
+2026-12-27 14:43:51 wave --control
+PASS  without the control, the 6 lines are refused: Waveform refused: this panel is not in control. / On the main screen, select "Take control" first.
+PASS  OFF       Amplitude 0.250 V written.
+PASS  OFF       Offset 1.500 V written.
+PASS  OFF       Frequency 2.5 Hz written.
+PASS  OFF       Phase 90.0 deg written. / The next start of the waveform uses it.
+PASS  OFF       the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  OFF       line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  OFF       line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  OFF       line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  OFF       line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  OFF       line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  OFF       line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  OFF       Waveform started: sine. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  OFF       Waveform started: square. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  OFF       Waveform started: triangle. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  OFF       Waveform started: sawtooth up. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  OFF       Waveform started: sawtooth down. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  OFF       Waveform started: trapezoid. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  OFF       it runs: Amplitude 0.500 V written.
+PASS  OFF       it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       it runs: Shape: sine. / The waveform runs with it now.
+PASS  OFF       Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       two bad values can be corrected: Amplitude 0.500 V written. / The waveform is still out of range: change the amplitude or the offset.
+PASS  STANDBY   Amplitude 0.250 V written.
+PASS  STANDBY   Offset 1.500 V written.
+PASS  STANDBY   Frequency 2.5 Hz written.
+PASS  STANDBY   Phase 90.0 deg written. / The next start of the waveform uses it.
+PASS  STANDBY   the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  STANDBY   line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  STANDBY   line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  STANDBY   line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  STANDBY   line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  STANDBY   line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  STANDBY   line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  STANDBY   Waveform started: sine. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  STANDBY   Waveform started: square. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  STANDBY   Waveform started: triangle. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  STANDBY   Waveform started: sawtooth up. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  STANDBY   Waveform started: sawtooth down. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  STANDBY   Waveform started: trapezoid. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  STANDBY   it runs: Amplitude 0.500 V written.
+PASS  STANDBY   it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   it runs: Shape: sine. / The waveform runs with it now.
+PASS  STANDBY   Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   two bad values can be corrected: Amplitude 0.500 V written. / The waveform is still out of range: change the amplitude or the offset.
+PASS  INTERLOCK Amplitude 0.250 V written.
+PASS  INTERLOCK Offset 1.500 V written.
+PASS  INTERLOCK Frequency 2.5 Hz written.
+PASS  INTERLOCK Phase 90.0 deg written. / The next start of the waveform uses it.
+PASS  INTERLOCK the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  INTERLOCK line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  INTERLOCK line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  INTERLOCK line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  INTERLOCK line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  INTERLOCK line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  INTERLOCK line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  INTERLOCK Waveform started: sine. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  INTERLOCK Waveform started: square. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  INTERLOCK Waveform started: triangle. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  INTERLOCK Waveform started: sawtooth up. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  INTERLOCK Waveform started: sawtooth down. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  INTERLOCK Waveform started: trapezoid. / Waveform stopped. The reference is the setpoint, 2.000 V.
+PASS  INTERLOCK it runs: Amplitude 0.500 V written.
+PASS  INTERLOCK it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK it runs: Shape: sine. / The waveform runs with it now.
+PASS  INTERLOCK Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK two bad values can be corrected: Amplitude 0.500 V written. / The waveform is still out of range: change the amplitude or the offset.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+PASS  the waveform registers are back
+RESULT: PASS
+
+### panel_test.py sets --control
+2026-12-27 14:47:09 sets --control
+PASS  the 8 lines agree with PARAMS_SETS_VALID 0xFF and PARAMS_SET_ACTIVE 0
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE -  
+┌─ PARAMETER SETS ─────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Set   Name                              Stored    Use                      │
+│  > 1    (no name)                         yes       active <                 │
+│    2    (no name)                         yes                                │
+│    3    (no name)                         yes                                │
+│    4    (no name)                         yes                                │
+│    5    (no name)                         yes                                │
+│    6    (no name)                         yes                                │
+│    7    (no name)                         yes                                │
+│    8    (no name)                         yes                                │
+│                                                                              │
+│                                                                              │
+│  >( Load )<  ( Save here )                                                   │
+│                                                                              │
+│   Load:  only in OFF or INTERLOCK. The setpoint then comes from the set.     │
+│   Save:  writes the present parameters and limits into the selected set.     │
+│          The live setpoint and the waveform are not stored.                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Up/Down set   Left/Right Load or Save   Enter select   Esc back   Q leave      
+PASS  without the control: Save refused: this panel is not in control. / On the main screen, select "Take control" first.
+PASS  OFF       Load: asks, system command 8 OK: This panel has the control.
+PASS  OFF       Load, No: nothing is changed
+PASS  OFF       Load, Esc: nothing is changed
+PASS  OFF       Load, Yes: Set 1 loaded. The setpoint is 2.000 V now. (status 4, the same as command 8)
+PASS  OFF       Save asks first, default No
+PASS  OFF       Save, No: nothing is changed
+PASS  STANDBY   Load: refused, system command 8 refused: Load refused: the machine is in STANDBY. / Go to OFF first.
+PASS  STANDBY   the reason is on the screen, nothing is changed
+PASS  STANDBY   Save asks first, default No
+PASS  STANDBY   Save, No: nothing is changed
+PASS  INTERLOCK Load: asks, system command 8 OK: This panel has the control.
+PASS  INTERLOCK Load, No: nothing is changed
+PASS  INTERLOCK Load, Esc: nothing is changed
+PASS  INTERLOCK Load, Yes: Set 1 loaded. The setpoint is 2.000 V now. (status 4, the same as command 8)
+PASS  INTERLOCK Save asks first, default No
+PASS  INTERLOCK Save, No: nothing is changed
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+ALLDONE

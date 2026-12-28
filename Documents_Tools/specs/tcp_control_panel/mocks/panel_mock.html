@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCE2-CC control panel: interactive mock</title>
+<style>
+:root { --bg:#f3f4f2; --ink:#1c2320; --muted:#5d6762; --line:#cfd5d1; --card:#ffffff; --accent:#0b6b52; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161a18; --ink:#e6ebe8; --muted:#9aa5a0; --line:#343c38; --card:#1f2522; --accent:#58c7a4; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:20px 16px 40px; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+main { max-width:900px; margin:0 auto; }
+h1 { font-size:22px; margin:0 0 4px; }
+p { margin:0 0 12px; color:var(--muted); max-width:70ch; }
+#frame { background:#0c0f0e; border:1px solid var(--line); border-radius:6px; padding:12px; overflow-x:auto; outline:none; }
+#frame:focus-visible { box-shadow:0 0 0 3px var(--accent); }
+#term { margin:0; width:max-content; color:#d5dbd8; font:15px/1.25 "DejaVu Sans Mono", Menlo, Consolas, monospace; font-variant-ligatures:none; }
+#term .b { font-weight:700; color:#fff; } #term .d { color:#7b8681; }
+#term .g { color:#5fd38d; } #term .y { color:#f0c75e; } #term .e { color:#ff7b72; }
+#term .r { background:#d5dbd8; color:#0c0f0e; } #term .r.g { background:#5fd38d; color:#0c0f0e; }
+#term .r.y { background:#f0c75e; color:#0c0f0e; } #term .r.e { background:#ff7b72; color:#0c0f0e; }
+#note { min-height:3em; margin:10px 0; color:var(--ink); }
+.bar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+button { font:inherit; font-size:14px; padding:6px 12px; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--ink); cursor:pointer; }
+button:hover, button:focus-visible { border-color:var(--accent); outline:none; }
+h2 { font-size:15px; margin:14px 0 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>SCE2-CC control panel: interactive mock</h1>
+<p>This is a simulation in the browser. It is not connected to a board. Click the terminal, then use the arrow keys, Enter and Esc. The keys I, P, W and L open the other screens, and Q leaves.</p>
+<div id="frame" tabindex="0" role="application" aria-label="Terminal mock, 80 by 24"><pre id="term"></pre></div>
+<div id="note" role="status"></div>
+<h2>Show a screen</h2>
+<div class="bar" id="scenes"></div>
+<h2>Make an event</h2>
+<div class="bar" id="events"></div>
+<h2>Look</h2>
+<div class="bar">
+<button id="mono">Colours: on</button>
+</div>
+</main>
+<script id="core">
+/* The model and the screens of the mock. panel_mock.js uses this same block. */
+function createPanel() {
+  'use strict';
+  const W = 80, H = 24;
+  const LOAD_OHM = 1.6;
+  const OWNER = { 0: 'nobody', 1: 'TCP datastream', 2: 'UDP datastream', 101: 'TCP console', 102: 'USB console', 103: 'this panel' };
+  const INTERLOCKS = ['External', 'I_PS over-current', 'V_PS over-voltage', 'PS fault', 'Soft interlock', 'ANA board',
+    'ADC readings stopped', 'ADC setup', 'Measurement invalid', 'DC link low', 'DC link high', 'ANA board temperature',
+    'CM7 stopped', 'CM4 stopped', 'Default parameters'];
+  const WARNINGS = ['Params restored', 'Params defaults', 'Params store fault', 'ANA board I2C', 'Firmware install',
+    'Crash at last run', 'Malloc failed', 'ANA temp sensor', 'Timing refused', 'Interlock disabled', 'DC link low',
+    'DC link high', 'ANA temp high', 'Panel connection lost'];
+  const SHAPES = ['off', 'sine', 'square', 'triangle', 'sawtooth up', 'sawtooth down', 'trapezoid'];
+  let s, ui, grid;
+
+  function init() {
+    s = { t: Date.UTC(2026, 11, 26, 22, 41, 7), up: 274375, machine: 'OFF', owner: 0, set: 3.3, vout: 0, vdc: 6.02, vdcSrc: 6.02,
+          temp: 34.2, ilk: [], warn: [], cause: null, n: 0, link: 'live',
+          mode: 0, wave: { amp: 0.5, off: 3.0, freq: 10, ph: 0 }, live: 3.3, active: 1, cur: 1,
+          sets: [['Default bench', 1], ['Magnet test 2 A', 1], ['Low voltage', 1], ['', 1], ['', 0], ['', 0], ['', 0], ['', 0]],
+          lim: { ioc: 7.5, vov: 6.0, dclw: 5.5, dcli: 5.0, dchw: 6.5, dchi: 7.0, tw: 60, ti: 70 } };
+    ui = { screen: 'main', focus: 'CTRL', edit: null, dialog: null, row: 0, act: 0, shape: 1, msg: ['View only. This panel changes nothing until you take the control.', '', ''] };
+  }
+  const f = (v, d) => v.toFixed(d);
+  const p2 = (v) => String(v).padStart(2, '0');
+  function clock() { return new Date(s.t).toISOString().slice(11, 19); }
+  function say(a, b, k) { ui.msg = [a, b || '', k || '']; }
+  const mine = () => s.owner === 103;
+
+  /* ---- Rules: the same as m_rules[] in machine.c ---- */
+  function refusal(cmd) {
+    if (!mine()) return ['this panel is not in control.', 'Select "Take control" first.'];
+    if (cmd === 'RESET' || cmd === 'SOFT') return null;
+    if (s.machine === 'INTERLOCK') return [cmd === 'OFF' ? 'the output is off now, with an active interlock.' : 'an interlock is active.', 'Remove the cause, then select Reset.'];
+    if (cmd === s.machine) return ['the machine is in ' + cmd + ' now.', ''];
+    if (cmd === 'ON') {
+      if (s.machine === 'OFF') return ['the machine is in OFF.', 'Go to STANDBY first.'];
+      if (s.vdc < s.lim.dcli) return ['the DC link is ' + f(s.vdc, 2) + ' V. The minimum is ' + f(s.lim.dcli, 2) + ' V.', 'Switch the supply of the DC link on.'];
+    }
+    return null;
+  }
+  const NAME = { OFF: 'OFF', STANDBY: 'STANDBY', ON: 'ON', RESET: 'Reset', SOFT: 'Soft interlock' };
+  function trip(name) {
+    if (!s.ilk.some(x => x[0] === name)) s.ilk.push([name, clock()]);
+    s.machine = 'INTERLOCK';
+  }
+  function send(cmd) {
+    const r = refusal(cmd);
+    if (r) { say(NAME[cmd] + ' refused: ' + r[0], r[1], 'e'); return; }
+    if (cmd === 'RESET') {
+      s.ilk = []; s.warn = [];
+      if (s.machine === 'INTERLOCK') s.machine = 'OFF';
+      if (s.cause) { trip(s.cause); say('Reset sent. The interlock came back: ' + s.cause + '.', 'Remove the cause, then select Reset.', 'e'); }
+      else say('Reset done at ' + clock() + '. The machine is in ' + s.machine + '.', '', 'g');
+    } else if (cmd === 'SOFT') { trip('Soft interlock'); say('Soft interlock set at ' + clock() + '.', 'Only Reset clears it.', 'e'); }
+    else { s.machine = cmd; say(cmd + ' done at ' + clock() + '.', '', 'g'); }
+  }
+
+  /* ---- Keys ---- */
+  const ROWS = [['OFF', 'STANDBY', 'ON', 'RESET', 'SOFT'], ['SETP', 'CTRL']];
+  function move(key) {
+    let r = ROWS[0].includes(ui.focus) ? 0 : 1, c = ROWS[r].indexOf(ui.focus);
+    if (key === 'Tab') { const all = ROWS.flat(); ui.focus = all[(all.indexOf(ui.focus) + 1) % all.length]; return; }
+    if (key === 'Left') c = Math.max(0, c - 1);
+    if (key === 'Right') c = Math.min(ROWS[r].length - 1, c + 1);
+    if (key === 'Up' && r === 1) { r = 0; c = c === 0 ? 0 : 3; }
+    if (key === 'Down' && r === 0) { r = 1; c = c < 3 ? 0 : 1; }
+    ui.focus = ROWS[r][c];
+  }
+  /* ---- Entry fields: id -> value, decimals, range, unit ---- */
+  const LIMITS = [
+    ['ioc', 'Output current, interlock', 'A', 0.1, 8], ['vov', 'Output voltage, interlock', 'V', 0.1, 6],
+    ['dclw', 'DC link low, warning', 'V', 0.1, 10], ['dcli', 'DC link low, interlock', 'V', 0.1, 10],
+    ['dchw', 'DC link high, warning', 'V', 0.1, 10], ['dchi', 'DC link high, interlock', 'V', 0.1, 10],
+    ['tw', 'Board temperature, warning', 'C', 1, 85], ['ti', 'Board temperature, interlock', 'C', 1, 85]];
+  const WAVES = [['amp', 'Amplitude', 'V', 3], ['off', 'Offset', 'V', 3], ['freq', 'Frequency', 'Hz', 1], ['ph', 'Phase', 'deg', 1]];
+  function field(id) {
+    if (id === 'SETP') return { name: 'Setpoint', get: () => s.set, d: 3, lo: 0, hi: s.lim.vov, u: 'V' };
+    const w = WAVES.find(x => x[0] === id);
+    if (w) return { name: w[1], get: () => s.wave[id], d: w[3], lo: 0, hi: { amp: s.lim.vov, off: s.lim.vov, freq: 1000, ph: 360 }[id], u: w[2] };
+    const l = LIMITS.find(x => x[0] === id);
+    return { name: l[1], get: () => s.lim[id], d: 2, lo: l[3], hi: l[4], u: l[2], ask: true };
+  }
+  const waveBad = (w) => w.off - w.amp < -1e-9 || w.off + w.amp > s.lim.vov + 1e-9;
+  /* The other limits must stay in order: interlock low, warning low, warning high, interlock high. */
+  function limitBad(id, v) {
+    const l = Object.assign({}, s.lim, { [id]: v });
+    return !(l.dcli <= l.dclw && l.dclw < l.dchw && l.dchw <= l.dchi && l.tw <= l.ti);
+  }
+  function store(id, v) {
+    const q = field(id), txt = f(v, q.d) + ' ' + q.u;
+    if (id === 'SETP') { s.set = v; say('Setpoint ' + txt + ' written at ' + clock() + '.', s.mode ? 'It has no effect while the waveform runs.' : '', s.mode ? 'y' : 'g'); }
+    else if (id in s.wave) { s.wave[id] = v; say(q.name + ' ' + txt + ' written at ' + clock() + '.', '', 'g'); }
+    else { s.lim[id] = v; say(q.name + ': ' + txt + ' is in force.', 'To keep it after a restart: push P, then Save.', 'g'); }
+  }
+  function dialogYes(d) {
+    if (d.type === 'ON') send('ON');
+    if (d.type === 'TAKE') { s.owner = 103; say('This panel has the control.', '', 'g'); }
+    if (d.type === 'QUIT') quit();
+    if (d.type === 'LIMIT') store(d.id, d.v);
+    if (d.type === 'WAVE') { s.mode = ui.shape; say('Waveform started at ' + clock() + ': ' + SHAPES[s.mode] + '.', '', 'g'); }
+    if (d.type === 'LOAD') { s.active = s.cur; s.set = [1, 3.3, 1.2, 1][s.cur]; say('Set ' + (s.cur + 1) + ' loaded. The setpoint is ' + f(s.set, 3) + ' V now.', '', 'g'); }
+    if (d.type === 'SAVE') { s.sets[s.cur][1] = 1; say('Set ' + (s.cur + 1) + ' saved at ' + clock() + '.', '', 'g'); }
+  }
+  function quit() { if (mine()) s.owner = 0; s.link = 'ended'; }
+  function noControl(what) {
+    if (mine()) return false;
+    say(what + ' refused: this panel is not in control.', 'On the main screen, select "Take control" first.', 'e'); return true;
+  }
+  const configOk = () => s.machine === 'OFF' || s.machine === 'INTERLOCK';
+  function open(id) {
+    const q = field(id);
+    if (noControl(q.name)) return;
+    ui.edit = { id, q, v: q.get(), place: q.d > 0 ? -1 : 0, text: null };
+    say(q.name + ': ' + f(q.get(), q.d) + ' ' + q.u + ' now. Nothing changes before Enter.', 'The range is ' + f(q.lo, q.d) + ' to ' + f(q.hi, q.d) + ' ' + q.u + '.', '');
+  }
+  function enter() {
+    if (ui.screen === 'sets') {
+      const load = ui.act === 0, st = s.sets[s.cur];
+      if (noControl(load ? 'Load' : 'Save')) return;
+      if (load && !st[1]) { say('Load refused: set ' + (s.cur + 1) + ' is empty.', '', 'e'); return; }
+      if (load && !configOk()) { say('Load refused: the machine is in ' + s.machine + '.', 'Go to OFF first.', 'e'); return; }
+      ui.dialog = { type: load ? 'LOAD' : 'SAVE', yes: false }; return;
+    }
+    if (ui.screen === 'limits') { open(LIMITS[ui.row][0]); return; }
+    if (ui.screen === 'wave') {
+      if (ui.row === 0) { if (!noControl('Shape')) { ui.edit = { shape: ui.shape }; say('Select the shape with Up and Down.', '', ''); } }
+      else if (ui.row <= 4) open(WAVES[ui.row - 1][0]);
+      else if (!noControl('Waveform')) {
+        if (s.mode) { s.mode = 0; say('Waveform stopped. The reference is the setpoint, ' + f(s.set, 3) + ' V.', '', 'g'); }
+        else ui.dialog = { type: 'WAVE', yes: false };
+      }
+      return;
+    }
+    const k = ui.focus;
+    if (k === 'CTRL') {
+      if (mine()) { s.owner = 0; say('The control is released. The machine stays in ' + s.machine + '.', '', ''); }
+      else if (s.owner !== 0) ui.dialog = { type: 'TAKE', yes: false };
+      else dialogYes({ type: 'TAKE' });
+    } else if (k === 'SETP') open('SETP');
+    else if (k === 'ON' && !refusal('ON')) ui.dialog = { type: 'ON', yes: false };
+    else send(k);
+  }
+  function editKey(key) {
+    const e = ui.edit;
+    if (key === 'Esc') { ui.edit = null; say('Entry cancelled. Nothing is changed.', '', ''); return; }
+    if ('shape' in e) {
+      if (key === 'Up') e.shape = e.shape === 1 ? 6 : e.shape - 1;
+      if (key === 'Down') e.shape = e.shape === 6 ? 1 : e.shape + 1;
+      if (key === 'Enter') { ui.shape = e.shape; ui.edit = null; if (s.mode) s.mode = ui.shape; say('Shape: ' + SHAPES[ui.shape] + '.', s.mode ? '' : 'The waveform does not run yet.', 'g'); }
+      return;
+    }
+    const q = e.q, num = () => /^-?(\d+\.?\d*|\.\d+)$/.test(e.text) ? Number(e.text) : NaN;
+    if (['Up', 'Down', 'Left', 'Right'].includes(key)) {
+      if (e.text !== null) { const v = num(); if (Number.isNaN(v)) return; e.v = Math.min(q.hi, Math.max(q.lo, v)); e.text = null; }
+      if (key === 'Left') e.place = Math.min(q.hi >= 100 ? 2 : q.hi >= 10 ? 1 : 0, e.place + 1);
+      if (key === 'Right') e.place = Math.max(-q.d, e.place - 1);
+      if (key === 'Up' || key === 'Down') { const v = Number(f(e.v + (key === 'Up' ? 1 : -1) * Math.pow(10, e.place), q.d)); if (v >= q.lo && v <= q.hi) e.v = v; }
+    } else if (key === 'Backspace') e.text = (e.text === null ? f(e.v, q.d) : e.text).slice(0, -1);
+    else if (/^[0-9.\-]$/.test(key)) { if (e.text === null) e.text = ''; if (e.text.length < 7) e.text += key; }
+    else if (key === 'Enter') {
+      const v = e.text === null ? e.v : num();
+      const bad = (a, b) => say('Not sent: ' + a, b, 'e');
+      if (Number.isNaN(v)) return bad('the entry is not a number.', 'Correct the entry, or push Esc.');
+      if (v < q.lo || v > q.hi) return bad(e.text + ' ' + q.u + ' is out of range.', 'The range is ' + f(q.lo, q.d) + ' to ' + f(q.hi, q.d) + ' ' + q.u + '.');
+      if (e.id in s.wave && waveBad(Object.assign({}, s.wave, { [e.id]: v }))) return bad('the waveform goes out of 0.000 to ' + f(s.lim.vov, 3) + ' V.', 'Change the amplitude or the offset.');
+      if (e.id === 'vov' && v < s.set) return bad('the setpoint is ' + f(s.set, 3) + ' V, above this limit.', 'Decrease the setpoint first.');
+      if (q.ask && limitBad(e.id, v)) return bad('the limits are not in the correct order.', 'An interlock limit must be outside the warning limits.');
+      ui.edit = null;
+      if (q.ask) ui.dialog = { type: 'LIMIT', id: e.id, v, yes: false }; else store(e.id, v);
+    }
+  }
+  const SCREEN = { i: 'list', p: 'sets', w: 'wave', l: 'limits' };
+  function key(k) {
+    if (s.link === 'cut') return;                 /* the keys do not arrive */
+    if (s.link === 'ended') { if (k === 'Enter') { const keep = s; init(); s = keep; s.link = 'live'; } return; }
+    if (ui.dialog) {
+      if (k === 'Left' || k === 'Right' || k === 'Tab') ui.dialog.yes = !ui.dialog.yes;
+      if (k === 'Esc') { ui.dialog = null; say('Cancelled. Nothing is changed.', '', ''); }
+      if (k === 'Enter') { const d = ui.dialog; ui.dialog = null; if (d.yes) dialogYes(d); else say('Cancelled. Nothing is changed.', '', ''); }
+      return;
+    }
+    if (ui.edit !== null) { editKey(k); return; }
+    const low = k.length === 1 ? k.toLowerCase() : k;
+    if (SCREEN[low]) { ui.screen = ui.screen === SCREEN[low] ? 'main' : SCREEN[low]; ui.row = 0; ui.act = 0; return; }
+    if (low === 'q') { if (mine() && s.machine === 'ON') { ui.screen = 'main'; ui.dialog = { type: 'QUIT', yes: false }; } else quit(); return; }
+    if (k === 'Esc') { ui.screen = 'main'; return; }
+    if (ui.screen === 'main') { if (k === 'Enter') enter(); else if (['Left', 'Right', 'Up', 'Down', 'Tab'].includes(k)) move(k); return; }
+    if (ui.screen === 'list') return;
+    if (k === 'Enter') { enter(); return; }
+    const step = k === 'Up' ? -1 : k === 'Down' || k === 'Tab' ? 1 : 0;
+    if (ui.screen === 'sets') { s.cur = Math.min(7, Math.max(0, s.cur + step)); if (k === 'Left') ui.act = 0; if (k === 'Right') ui.act = 1; }
+    else ui.row = Math.min(ui.screen === 'wave' ? 5 : 7, Math.max(0, ui.row + step));
+  }
+
+  /* ---- Time and the simulated supply ---- */
+  function tick(ms) {
+    s.t += ms; s.up += ms / 1000; s.n++;
+    const wob = (a) => a * Math.sin(s.n * 1.7) * Math.cos(s.n * 0.6);
+    const w = s.wave, th = 2 * Math.PI * (w.freq * s.t / 1000 + w.ph / 360), sn = Math.sin(th);
+    const ref = !s.mode ? s.set : w.off + w.amp * (s.mode === 1 ? sn : s.mode === 2 ? Math.sign(sn) : 2 / Math.PI * Math.asin(sn));
+    const goal = s.machine === 'ON' ? ref : 0;
+    s.vout += (goal - s.vout) * 0.7; if (Math.abs(goal - s.vout) < 0.004) s.vout = goal;
+    s.vSeen = Math.max(0, s.vout + (goal ? wob(0.002) : 0));
+    s.vdc = Math.max(0, s.vdcSrc + wob(0.01));
+    s.temp = 34.2 + wob(0.1);
+    if (s.machine === 'ON' && s.vdc < s.lim.dcli) { trip('DC link low'); say('Interlock at ' + clock() + ': DC link low. The output is off.', 'Remove the cause, then select Reset.', 'e'); }
+    if (ui.dialog && ui.dialog.type === 'ON' && refusal('ON')) { const r = refusal('ON'); ui.dialog = null; say('ON refused: ' + r[0], r[1], 'e'); }
+  }
+
+  /* ---- Drawing ---- */
+  function put(r, c, text, a) { for (let i = 0; i < text.length; i++) if (r < H && c + i < W) grid[r][c + i] = [text[i], a || '']; }
+  /* Line characters. The firmware sends the line set of the terminal (ESC ( 0) for them. */
+  function box(r, c, h, w, title) {
+    put(r, c, '\u250c' + '\u2500'.repeat(w - 2) + '\u2510'); put(r + h - 1, c, '\u2514' + '\u2500'.repeat(w - 2) + '\u2518');
+    for (let i = 1; i < h - 1; i++) { put(r + i, c, '\u2502' + ' '.repeat(w - 2) + '\u2502'); }
+    if (title) put(r, c + 2, ' ' + title + ' ', 'b');
+  }
+  /* An entry field of 10 columns: the value, or the open entry with its selected digit. */
+  function entry(r, c, id, focus) {
+    const q = field(id), e = ui.edit;
+    if (e && e.id === id) {
+      put(r, c, '[' + ' '.repeat(8) + ']', 'b');
+      if (e.text !== null) { put(r, c + 1, e.text, 'b'); put(r, c + 1 + e.text.length, '_', 'r'); return; }
+      const need = Math.max(0, e.place) + 1 + (q.d ? q.d + 1 : 0);
+      let v = f(e.v, q.d); while (v.length < need) v = '0' + v;
+      put(r, c + 1, v.padStart(7), 'b');
+      const p = c + 7 - (e.place >= 0 ? e.place + (q.d ? q.d + 1 : 0) : q.d + e.place);
+      put(r, p, grid[r][p][0], 'r'); return;
+    }
+    const ok = mine(), v = f(q.get(), q.d).padStart(7) + ' ';
+    if (focus) { put(r, c - 1, '>' + (ok ? '[' : '(') + v + (ok ? ']' : ')') + '<', 'r'); return; }
+    put(r, c, (ok ? '[' : '(') + v + (ok ? ']' : ')'), ok ? '' : 'd');
+  }
+  function stepText() { const e = ui.edit; return e.text !== null ? 'typed value' : 'step ' + f(Math.pow(10, e.place), Math.max(0, -e.place)) + ' ' + e.q.u; }
+  function button(r, c, id, text, ok, focus) {
+    const t = ok ? '[ ' + text + ' ]' : '( ' + text + ' )';
+    if (focus) put(r, c, '>' + t + '<', 'r'); else put(r, c, ' ' + t + ' ', ok ? '' : 'd');
+    return c + t.length + 3;
+  }
+  function refText() { return s.mode ? SHAPES[s.mode] + ' ' + f(s.wave.freq, 1) + ' Hz' : 'fixed setpoint'; }
+  const STATE_ATTR = { OFF: 'r', STANDBY: 'r y', ON: 'r g', INTERLOCK: 'r e' };
+  function header() {
+    put(0, 0, ' '.repeat(W), 'r');
+    put(0, 1, 'SCE2-CC control panel', 'r'); put(0, 28, '10.1.22.208', 'r');
+    put(0, 45, 'UTC ' + new Date(s.t).toISOString().slice(0, 10) + ' ' + clock(), 'r');
+    put(0, 72, 'LIVE ' + '|/-\\'[s.n % 4], 'r');
+  }
+  function list(r, c, items, attr, max) {
+    if (!items.length) { put(r, c, 'none', 'd'); return; }
+    const shown = items.length > max ? max - 1 : items.length;
+    for (let i = 0; i < shown; i++) put(r + i, c, items[i], attr);
+    if (items.length > max) put(r + shown, c, '+ ' + (items.length - shown) + ' more: push I', attr);
+  }
+  function drawMain() {
+    box(1, 0, 7, 40, 'STATE'); box(1, 40, 7, 40, 'MEASURED');
+    put(2, 2, 'Machine'); put(2, 15, ' ' + s.machine + ' ', STATE_ATTR[s.machine]);
+    put(3, 2, 'Output'); put(3, 16, s.machine === 'ON' ? 'on, the loop runs' : 'off', s.machine === 'ON' ? 'g' : '');
+    put(4, 2, 'In control'); put(4, 16, OWNER[s.owner], mine() ? 'b' : 'y');
+    put(5, 2, 'Reference'); put(5, 16, refText());
+    const u = Math.floor(s.up);
+    put(6, 2, 'Up time'); put(6, 16, Math.floor(u / 86400) + ' d ' + p2(Math.floor(u / 3600) % 24) + ':' + p2(Math.floor(u / 60) % 60) + ':' + p2(u % 60));
+    const row = (r, n, v, unit, lim) => { put(r, 42, n); put(r, 57, v.padStart(7) + ' ' + unit, 'b'); put(r, 67, lim, 'd'); };
+    row(2, 'Setpoint', f(s.set, 3), 'V', 'max  ' + f(s.lim.vov, 3));
+    row(3, 'Output voltage', f(s.vSeen || 0, 3), 'V', 'trip ' + f(s.lim.vov, 3));
+    row(4, 'Output current', f((s.vSeen || 0) / LOAD_OHM, 3), 'A', 'trip ' + f(s.lim.ioc, 3));
+    row(5, 'DC link', f(s.vdc, 2), 'V', f(s.lim.dcli, 2) + '..' + f(s.lim.dchi, 2));
+    row(6, 'Board temp.', f(s.temp, 1), 'C', 'trip ' + f(s.lim.ti, 1));
+    box(8, 0, 6, 40, 'INTERLOCKS'); box(8, 40, 6, 40, 'WARNINGS');
+    list(9, 2, s.ilk.map((x, i) => (i === 0 ? '1st ' : i === 1 ? '2nd ' : '    ') + x[0].padEnd(23) + (i < 2 ? x[1] : '')), 'e', 4);
+    list(9, 42, s.warn, 'y', 4);
+    box(14, 0, 7, 80, 'CONTROLS');
+    let c = 2; const foc = (id) => ui.focus === id && !ui.dialog && ui.edit === null;
+    for (const [id, text] of [['OFF', 'OFF'], ['STANDBY', 'STANDBY'], ['ON', 'ON'], ['RESET', 'Reset'], ['SOFT', 'Soft interlock']]) {
+      if (id === 'RESET') c += 5;
+      c = button(16, c, id, text, !refusal(id), foc(id));
+    }
+    put(18, 3, 'Setpoint');
+    entry(18, 12, 'SETP', foc('SETP'));
+    put(18, 24, 'V   ' + (ui.edit ? stepText() : '0.000 to ' + f(s.lim.vov, 3)));
+    button(18, 47, 'CTRL', mine() ? 'Release control' : 'Take control', true, foc('CTRL'));
+  }
+  function drawList() {
+    box(1, 0, 20, 40, 'ALL INTERLOCKS'); box(1, 40, 20, 40, 'ALL WARNINGS');
+    INTERLOCKS.forEach((n, i) => { const on = s.ilk.some(x => x[0] === n); put(3 + i, 2, on ? 'ACTIVE  ' : '-       ', on ? 'r e' : 'd'); put(3 + i, 11, n, on ? 'e' : ''); });
+    WARNINGS.forEach((n, i) => { const on = s.warn.includes(n); put(3 + i, 42, on ? 'LATCHED ' : '-       ', on ? 'r y' : 'd'); put(3 + i, 51, n, on ? 'y' : ''); });
+  }
+  function drawSets() {
+    box(1, 0, 20, 80, 'PARAMETER SETS');
+    put(3, 4, 'Set   Name                              Stored    Use', 'd');
+    s.sets.forEach((x, i) => {
+      const line = ' ' + (i + 1) + '    ' + (x[1] ? (x[0] || '(no name)') : '-').padEnd(34) + (x[1] ? 'yes' : 'empty').padEnd(10) + (i === s.active ? 'active' : '').padEnd(7);
+      if (i === s.cur) put(4 + i, 3, '>' + line + '<', 'r'); else put(4 + i, 4, line, x[1] ? '' : 'd');
+    });
+    const c = button(14, 3, '', 'Load', mine() && configOk() && s.sets[s.cur][1], ui.act === 0);
+    button(14, c, '', 'Save here', mine(), ui.act === 1);
+    put(16, 4, 'Load:  only in OFF or INTERLOCK. The setpoint then comes from the set.', 'd');
+    put(17, 4, 'Save:  writes the present parameters and limits into the selected set.', 'd');
+    put(18, 4, '       The live setpoint and the waveform are not stored.', 'd');
+  }
+  function drawWave() {
+    box(1, 0, 20, 80, 'WAVEFORM');
+    put(3, 4, 'Now'); put(3, 18, s.mode ? 'runs: ' + refText() : 'off, the reference is the setpoint', s.mode ? 'g' : '');
+    const foc = (i) => ui.row === i && !ui.dialog && !ui.edit, e = ui.edit;
+    put(5, 4, 'Shape');
+    const sh = (SHAPES[e && 'shape' in e ? e.shape : ui.shape]).padEnd(15);
+    if (e && 'shape' in e) put(5, 18, '[' + sh + ']', 'r'); else if (foc(0)) put(5, 17, '>[' + sh + ']<', 'r'); else put(5, 18, (mine() ? '[' : '(') + sh + (mine() ? ']' : ')'), mine() ? '' : 'd');
+    WAVES.forEach((w, i) => { put(7 + i, 4, w[1]); entry(7 + i, 18, w[0], foc(i + 1)); put(7 + i, 30, w[2]); if (i === 3 && !e) put(7 + i, 36, 'used at the next start', 'd'); if (e && e.id === w[0]) put(7 + i, 36, stepText()); });
+    const w = s.wave; put(12, 4, 'Reference'); put(12, 18, f(w.off - w.amp, 3) + ' to ' + f(w.off + w.amp, 3) + ' V', 'b'); put(12, 42, 'permitted 0.000 to ' + f(s.lim.vov, 3) + ' V', 'd');
+    button(14, 17, '', s.mode ? 'Stop the waveform' : 'Start the waveform', mine(), foc(5));
+    put(16, 4, 'Machine'); put(16, 17, ' ' + s.machine + ' ', STATE_ATTR[s.machine]); put(17, 4, 'Output'); put(17, 18, f(s.vSeen || 0, 3) + ' V', 'b');
+  }
+  function drawLimits() {
+    box(1, 0, 20, 80, 'LIMITS');
+    put(3, 4, 'Limit                            Value            Permitted      Now', 'd');
+    LIMITS.forEach((l, i) => {
+      const e = ui.edit, now = { A: f((s.vSeen || 0) / LOAD_OHM, 2), C: f(s.temp, 1) }[l[2]] || f(l[0] === 'vov' ? s.vSeen || 0 : s.vdc, 2);
+      put(5 + i, 4, l[1]); entry(5 + i, 36, l[0], ui.row === i && !ui.dialog && !e); put(5 + i, 48, l[2]);
+      put(5 + i, 54, e && e.id === l[0] ? stepText() : f(l[3], 1) + ' to ' + f(l[4], 1), e && e.id === l[0] ? 'b' : 'd'); put(5 + i, 69, now + ' ' + l[2]);
+    });
+    put(15, 4, 'A change is in force at once, also while the output is on.', 'd');
+    put(16, 4, 'To keep it after a restart: push P, then Save.', 'd');
+    put(17, 4, 'This panel cannot switch a limit off.', 'd');
+  }
+  function drawDialog() {
+    const d = ui.dialog, n = s.cur + 1, nm = s.sets[s.cur][1] ? '"' + (s.sets[s.cur][0] || 'no name') + '"' : '(empty)', w = s.wave;
+    const T = {
+      ON: () => ['Switch the output ON?', [s.mode ? 'Waveform    ' + refText() : 'Setpoint    ' + f(s.set, 3) + ' V    The output goes to this value.', 'DC link     ' + f(s.vdc, 2) + ' V     The minimum is ' + f(s.lim.dcli, 2) + ' V.', 'Reference   ' + (s.mode ? f(w.off - w.amp, 3) + ' to ' + f(w.off + w.amp, 3) + ' V' : 'fixed setpoint')], 'Yes, ON'],
+      TAKE: () => ['Take the control?', ['The ' + OWNER[s.owner] + ' has the control now.', 'It cannot write after you take the control.', 'The machine stays in ' + s.machine + '.'], 'Yes, take it'],
+      QUIT: () => ['Leave the panel?', ['The machine is ON.', 'It stays ON after you leave the panel.', 'The control goes to nobody.'], 'Yes, leave'],
+      LIMIT: () => { const q = field(d.id); return ['Change the limit?', [q.name, 'Now         ' + f(q.get(), q.d) + ' ' + q.u, 'New         ' + f(d.v, q.d) + ' ' + q.u + '    The machine is in ' + s.machine + '.'], 'Yes, change']; },
+      WAVE: () => ['Start the waveform?', [SHAPES[ui.shape] + ', ' + f(w.freq, 1) + ' Hz, ' + f(w.off - w.amp, 3) + ' to ' + f(w.off + w.amp, 3) + ' V', 'It replaces the setpoint of ' + f(s.set, 3) + ' V.', 'The machine is in ' + s.machine + '.'], 'Yes, start'],
+      LOAD: () => ['Load parameter set ' + n + '?', [nm, 'All parameters and limits change to this set.', 'It is also the set that the next start uses.'], 'Yes, load'],
+      SAVE: () => ['Save into parameter set ' + n + '?', [nm, 'The present parameters replace the stored ones.', 'You cannot undo this.'], 'Yes, save']
+    }[d.type]();
+    box(7, 11, 7, 58, T[0]);
+    T[1].forEach((l, i) => put(8 + i, 14, l, i === 0 ? 'b' : ''));
+    button(12, 20, '', 'No', true, !d.yes); button(12, 38, '', T[2], true, d.yes);
+  }
+  function keys() {
+    if (ui.dialog) return 'Left/Right select   Enter confirm   Esc cancel';
+    if (ui.edit && 'shape' in ui.edit) return 'Up/Down change   Enter write   Esc cancel';
+    if (ui.edit) return 'Up/Down change   Left/Right digit   0-9 . type   Enter write   Esc cancel';
+    if (ui.screen === 'sets') return 'Up/Down set   Left/Right Load or Save   Enter select   Esc back   Q leave';
+    if (ui.screen === 'list') return 'Esc back   P sets   W waveform   L limits   Q leave';
+    if (ui.screen !== 'main') return 'Up/Down move   Enter select   Esc back   Q leave';
+    return 'Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave';
+  }
+  function render() {
+    grid = Array.from({ length: H }, () => Array.from({ length: W }, () => [' ', '']));
+    if (s.link === 'ended') {
+      put(0, 0, 'SCE2-CC control panel: the session ended at ' + clock() + ' UTC.');
+      put(1, 0, 'The machine is in ' + s.machine + '. In control: ' + OWNER[s.owner] + '.');
+      put(2, 0, 'Connection closed by foreign host.', 'd');
+      return grid;
+    }
+    header();
+    ({ main: drawMain, list: drawList, sets: drawSets, wave: drawWave, limits: drawLimits })[ui.screen]();
+    if (ui.dialog) drawDialog();
+    put(21, 1, ui.msg[0], ui.msg[2]); put(22, 1, ui.msg[1], ui.msg[2]);
+    put(23, 1, keys(), 'd');
+    return grid;
+  }
+
+  /* ---- Scenes: each screen of P0 ---- */
+  const run = (n) => { for (let i = 0; i < n; i++) tick(250); };
+  function on() { init(); s.owner = 103; s.machine = 'ON'; ui.focus = 'SETP'; s.set = 3.3; run(24); say('ON done at 22:41:07.', '', 'g'); }
+  const SCENES = {
+    'View only': ['The first screen of each session. DSHub has the control. "( )" shows a control that is refused now.', () => { init(); s.owner = 1; s.machine = 'ON'; run(24); }],
+    'Normal operation': ['The panel has the control and the output is on. The focus is on the setpoint.', on],
+    'Entry with arrows': ['Enter opened the field. Up was pushed two times: the field shows 3.500, but the output stays at 3.300 V until Enter. The selected digit has a light background.', () => { on(); key('Enter'); key('Up'); key('Up'); }],
+    'Entry with digits': ['The same field with a typed value. Nothing changes before Enter.', () => { on(); key('Enter'); '3.45'.split('').forEach(key); }],
+    'Entry refused': ['The value is above the limit. The field stays open and nothing is written.', () => { on(); key('Enter'); '34.5'.split('').forEach(key); key('Enter'); }],
+    'Confirm ON': ['The default answer is No. The DC link value is live.', () => { init(); s.owner = 103; s.machine = 'STANDBY'; run(3); say('STANDBY done at ' + clock() + '.', '', 'g'); ui.focus = 'ON'; key('Enter'); }],
+    'Refused action': ['ON from OFF is not permitted by the rules of the Machine task. The panel tells the reason and the next step.', () => { init(); s.owner = 103; run(3); ui.focus = 'ON'; key('Enter'); }],
+    'Interlock': ['The DC link was lost in ON. The panel shows the names, the order and the times.', () => { on(); s.vdcSrc = 3.12; s.cause = null; run(4); s.warn = ['DC link low']; ui.focus = 'RESET'; }],
+    'All interlocks': ['The key I shows all names. The same event as in "Interlock".', () => { SCENES['Interlock'][1](); key('i'); }],
+    'Parameter sets': ['Up and Down select the set. Left and Right select Load or Save.', () => { init(); s.owner = 103; run(3); say('', '', ''); key('p'); key('Down'); }],
+    'Confirm Load': ['Load and Save always ask first. The default is No.', () => { SCENES['Parameter sets'][1](); key('Enter'); }],
+    'Waveform': ['The shape and four entry fields. The screen shows the range of the reference before the start.', () => { init(); s.owner = 103; s.machine = 'ON'; run(24); say('', '', ''); key('w'); ui.row = 5; }],
+    'Limits': ['The limits can change in each state (TP14). "Now" shows the measured value beside each limit.', () => { init(); s.owner = 103; s.machine = 'ON'; run(24); say('', '', ''); key('l'); ui.row = 1; }],
+    'Confirm limit': ['Each change of a limit asks first and shows the old and the new value.', () => { SCENES['Limits'][1](); key('Enter'); key('Down'); key('Down'); key('Enter'); }],
+    'Take control': ['Another interface has the control. The panel asks before it takes the control.', () => { init(); s.owner = 1; s.machine = 'ON'; run(24); key('Enter'); }],
+    'Connection lost': ['The cable is out. The terminal keeps its last picture. Only the stopped clock and the stopped mark at "LIVE" show the loss. The firmware cannot change this picture.', () => { on(); s.link = 'cut'; }],
+    'Connect again': ['The first screen after a lost session, as decided in TP8: the machine stayed ON, nobody has the control, and a warning stays until Reset.', () => { on(); s.owner = 0; s.warn = ['Panel connection lost']; ui.focus = 'CTRL'; s.t += 41000; s.up += 41; run(1); say('View only. The last session was lost at 22:41:19. It had the control.', 'The machine stayed in ON. Select "Take control" to operate it.', 'y'); }],
+    'Session ended': ['The screen after Q. The terminal is in its normal mode again. Push Enter to connect again.', () => { on(); quit(); }]
+  };
+  const EVENTS = {
+    'DC link off': () => { s.vdcSrc = 3.12; },
+    'DC link on': () => { s.vdcSrc = 6.02; },
+    'ANA board fault': () => { s.cause = 'ANA board'; trip('ANA board'); if (!s.warn.includes('ANA board I2C')) s.warn.push('ANA board I2C'); say('Interlock at ' + clock() + ': ANA board. The output is off.', 'Remove the cause, then select Reset.', 'e'); },
+    'Repair the fault': () => { s.cause = null; },
+    'DSHub takes the control': () => { const had = mine(); s.owner = 1; ui.dialog = null; ui.edit = null; if (had) say('The TCP datastream took the control at ' + clock() + '. View only.', 'The machine stays in ' + s.machine + '.', 'y'); },
+    'Pull the cable': () => { s.link = 'cut'; }
+  };
+  init();
+  return { W, H, SCENES, EVENTS, key, tick: (ms) => { if (s.link === 'live') tick(ms); }, render, scene: (n) => { SCENES[n][1](); return SCENES[n][0]; }, link: () => s.link, reset: init };
+}
+</script>
+<script>
+(function () {
+  const p = createPanel(), term = document.getElementById('term'), note = document.getElementById('note'), frame = document.getElementById('frame');
+  let mono = false;
+  const esc = (c) => c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c;
+  function draw() {
+    const g = p.render();
+    term.innerHTML = g.map((row, r) => {
+      let out = '', a = null;
+      row.forEach(([ch, at], c) => {
+        if (mono) at = at.split(' ').filter(x => 'rbd'.includes(x)).join(' ');
+        if (at !== a) { out += (a === null ? '' : '</span>') + '<span class="' + at + '">'; a = at; }
+        out += esc(ch);
+      });
+      return out + '</span>';
+    }).join('\n');
+  }
+  function scene(n) { note.textContent = p.scene(n); draw(); frame.focus(); }
+  function add(id, names, fn) { names.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => fn(n); document.getElementById(id).append(b); }); }
+  add('scenes', Object.keys(p.SCENES), scene);
+  add('events', Object.keys(p.EVENTS), (n) => { p.EVENTS[n](); note.textContent = n === 'Pull the cable' ? p.SCENES['Connection lost'][0] : 'Event: ' + n + '.'; draw(); frame.focus(); });
+  const MAP = { ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Escape: 'Esc', Enter: 'Enter', Backspace: 'Backspace' };
+  frame.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = MAP[e.key] || (e.key.length === 1 ? e.key : null);   /* Tab leaves the terminal in the browser */
+    if (!k) return;
+    e.preventDefault(); p.key(k); draw();
+  });
+  document.getElementById('mono').onclick = (e) => { mono = !mono; e.target.textContent = 'Colours: ' + (mono ? 'off' : 'on'); draw(); };
+  setInterval(() => { p.tick(250); draw(); }, 250);
+  scene('View only');
+})();
+</script>
+</body>
+</html>

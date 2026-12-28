@@ -90,7 +90,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <text x="40" y="104" font-size="14" fill="#c7cad0">DSHub panel</text>
       <text x="40" y="130" font-size="14" fill="#c7cad0">fw_update.py</text>
       <text x="40" y="156" font-size="14" fill="#c7cad0">Python scripts</text>
-      <text x="40" y="182" font-size="14" fill="#c7cad0">Terminal (TCP 2008)</text>
+      <text x="40" y="182" font-size="14" fill="#c7cad0">Terminal (2008, 2030)</text>
       <text x="40" y="208" font-size="14" fill="#c7cad0">USB serial console</text>
       <text x="40" y="300" font-size="13" fill="#8d929a">One interface</text>
       <text x="40" y="318" font-size="13" fill="#8d929a">in control at a time</text>
@@ -98,7 +98,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <line x1="212" y1="150" x2="318" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="265" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">Ethernet</text>
       <text x="265" y="172" text-anchor="middle" font-size="12" fill="#8d929a">2008 2009 2011 2012</text>
-      <text x="265" y="188" text-anchor="middle" font-size="12" fill="#8d929a">2020 2025</text>
+      <text x="265" y="188" text-anchor="middle" font-size="12" fill="#8d929a">2020 2025 2030</text>
       <line x1="212" y1="250" x2="318" y2="250" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="265" y="240" text-anchor="middle" font-size="13" fill="#c7cad0">USB</text>
       <!-- M4 -->
@@ -169,13 +169,13 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#store">ADC store</a><a href="#stream">Data stream</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
+  <a href="#quick-start">Quick start</a><a href="#states">Machine states</a><a href="#commands">System commands</a><a href="#console">Console</a><a href="#panel">Control panel</a><a href="#datastream">Datastream</a><a href="#registers">Registers</a><a href="#parameters">Parameters</a><a href="#adc">ADC</a><a href="#store">ADC store</a><a href="#stream">Data stream</a><a href="#safety">Safety</a><a href="#update">Firmware update</a><a href="#network">Network</a>
 </nav>
 
 <main class="wrap">
 
 <section id="quick-start">
-  <h2>Start the voltage loop in four steps<small>The loop runs only in the state ON. Use any interface: DSHub, the datastream, the TCP console or the USB console.</small></h2>
+  <h2>Start the voltage loop in four steps<small>The loop runs only in the state ON. Use any interface: DSHub, the control panel, the datastream, the TCP console or the USB console.</small></h2>
   <div class="warn"><b>WARNING:</b> make sure that the power stage is safe before step 4. In ON, the PWM outputs TA1 (PC6) and TA2 (PC7) start to switch within 10 ms. TA2 is the exact inverse of TA1, with no dead time.</div>
   <div class="grid2">
     <div class="card">
@@ -343,6 +343,52 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td><code>RTC:GET</code></td><td>RTC time (ISO 8601 UTC with ms, and UNIX seconds) and <code>RTC_STATUS</code> in words</td></tr>
         <tr><td><code>RTC:SET &lt;unix s&gt;</code></td><td>Set the RTC time (UTC). The interface in control only.</td></tr>
       </tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="panel">
+  <h2>Control panel in a text terminal<small>Connect a terminal program to TCP port 2030. The firmware draws the screen, so the PC needs no other software. The window must have 80 columns and 24 lines or more, with UTF-8 characters.</small></h2>
+  <div class="warn"><b>WARNING:</b> if the connection is lost in ON, the machine stays ON. The control is then free, and warning 18 "Panel connection lost" stays until Reset. Connect again, or use another interface, to stop the output.</div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Connect</h3>
+      <table class="stack"><thead><tr><th>Program</th><th>Use</th></tr></thead><tbody>
+        <tr><td><code>telnet</code></td><td><code>telnet 10.1.22.208 2030</code></td></tr>
+        <tr><td>PuTTY</td><td>Connection type Telnet, port 2030. Keep the remote character set UTF-8.</td></tr>
+        <tr><td><code>nc</code></td><td><code>stty raw -echo; nc 10.1.22.208 2030; stty sane</code></td></tr>
+      </tbody></table>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">With <code>nc</code>, the <code>stty</code> commands are necessary: without them, the picture is correct but the keys do not work. One session at a time. If a lost session leaves the terminal with no cursor, type <code>reset</code>.</p>
+      <h3>Start the output</h3>
+      <ol class="steps">
+        <li><div><b>Take the control.</b> The session starts as view only, with the focus on "Take control". Push Enter.</div></li>
+        <li><div><b>Set the setpoint.</b> Select "Setpoint" and push Enter. Change the value, then push Enter to write it.</div></li>
+        <li><div><b>Go to STANDBY.</b> Select STANDBY and push Enter.</div></li>
+        <li><div><b>Go to ON.</b> Select ON and push Enter. The dialog shows the setpoint and the DC link. Select "Yes, ON" and push Enter.</div></li>
+      </ol>
+      <p style="margin:14px 0 0;color:var(--dim)">To stop: select OFF or STANDBY, and push Enter. These commands do not ask.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Keys</h3>
+      <table class="stack"><thead><tr><th>Key</th><th>Use</th></tr></thead><tbody>
+        <tr><td>Arrows, Tab</td><td>Move to a control or a line</td></tr>
+        <tr><td>Enter</td><td>Use the selected control, or open an entry field</td></tr>
+        <tr><td>Esc</td><td>Cancel an entry or a dialog; go back to the main screen</td></tr>
+        <tr><td><code>I</code></td><td>All interlocks and warnings by name</td></tr>
+        <tr><td><code>P</code></td><td>Parameter sets: Load and Save. Load only in OFF or INTERLOCK.</td></tr>
+        <tr><td><code>W</code></td><td>Waveform: shape, amplitude, offset, frequency, phase, start and stop</td></tr>
+        <tr><td><code>L</code></td><td>Limits of the output, the DC link and the board temperature, in each state</td></tr>
+        <tr><td><code>Q</code></td><td>Leave the panel. In ON with the control, it asks first. The machine keeps its state.</td></tr>
+      </tbody></table>
+      <h3>In an entry field</h3>
+      <table class="stack"><thead><tr><th>Key</th><th>Use</th></tr></thead><tbody>
+        <tr><td>Up, Down</td><td>Change the selected digit</td></tr>
+        <tr><td>Left, Right</td><td>Select the digit</td></tr>
+        <tr><td>0–9 and point</td><td>Type a value</td></tr>
+        <tr><td>Enter</td><td>Write the value. Nothing changes before Enter.</td></tr>
+      </tbody></table>
+      <h3>Permitted values</h3>
+      <p style="margin:0">Setpoint and waveform: 0 V to the output voltage limit (<code>V_PS_INTERLOCK_VAL</code>). Frequency: 0 to one quarter of the loop rate, at most 1000 Hz. Limits: current 0.1–8.0 A, output voltage 0.1–6.0 V, DC link 0.1–10 V, temperature 1–85 °C. The panel cannot switch a limit off. A changed limit stays after a restart only if you save the set.</p>
     </div>
   </div>
 </section>
@@ -647,7 +693,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <p style="margin:0 0 8px"><b>Current limit:</b> select the ADC channel of the current sensor in <code>I_PS_ADC_CH</code> (0 to 7). The default is 0, which is the DC link channel: the firmware does not check that a current sensor is on the selected channel. 10 V at the input is <code>I_PS_MAX</code>.</p>
       <p style="margin:0;font-size:14px;color:var(--dim)">The external interlock and power stage fault inputs are checked when the CC board pins are assigned (not in this release). <code>V_PS_MEAS</code> and <code>V_DC_LINK</code> are live in all states.</p>
       <h3>Warnings (<code>WARNINGS</code>, 11)</h3>
-      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), only the ANA board temperature sensor (bit 12), a refused PWM or ADC timing parameter (bit 13), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), an interlock that is disabled (bit 14), DC link low or high (bits 15 and 16), ANA board temperature high (bit 17).</p>
+      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), only the ANA board temperature sensor (bit 12), a refused PWM or ADC timing parameter (bit 13), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), an interlock that is disabled (bit 14), DC link low or high (bits 15 and 16), ANA board temperature high (bit 17), a control panel session with the control that was lost in ON (bit 18).</p>
       <h3>Read them by name</h3>
       <p style="margin:0 0 8px">Type <code>STATE:GENERAL:S</code> on the USB console or on TCP port 2008. The USB info page shows the same lines. Example:</p>
       <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Interlocks: 0x00008004
@@ -726,6 +772,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2012</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Data stream (UDP): every ADC row and the loop values, 48 000 rows/s (<code>ds_stream.py</code>)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2008</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Text console (TCP)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2020</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Debug log (TCP, read only)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2030</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Control panel in a text terminal (TCP)</div></div>
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2025</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Firmware download (<code>fw_update.py</code>)</div></div>
     </div>
     <p style="margin:12px 0 0;font-size:14px;color:var(--dim)">One client for each TCP service. A second client is refused within 50 ms. The stack recovers from a cable pull by itself: it sees each link loss longer than 1.1 s, and it replies again 2 s (mean) after the link returns. LED1 shows the state of the link. Tested: 30-minute stress test with 0 errors and 0 % ping loss.</p>

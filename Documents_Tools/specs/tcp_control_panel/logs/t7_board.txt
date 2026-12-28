@@ -1,0 +1,7 @@
+2026-12-26 23:02:33 T7 600 s
+no panel client:
+  80 reads: median 0.61 ms, 99 % 1.11 ms, max 1.11 ms; CLI 2 commands, max 2 ms; errors or changes 0
+clients that do not read:
+  2380 reads: median 0.62 ms, 99 % 0.95 ms, max 1.73 ms; CLI 59 commands, max 3 ms; errors or changes 0
+  the panel ended 79 clients, after 7.5 to 7.5 s
+RESULT: PASS

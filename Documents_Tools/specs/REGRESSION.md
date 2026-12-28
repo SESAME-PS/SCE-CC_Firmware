@@ -84,6 +84,7 @@ Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/pset_names.py` (P4), `te
 | C2 | `tcpsrv_test.py emptyline` and `longline`. Put `[nopoll]` in the dashboard step line: its poll takes the TCP CLI session over | as in the spec tcp_servers |
 | C3 | `check_bit_names.py` (no rig), after a change of an interlock or warning bit or name | PASS: the same bits and names in `apptypes.h`, `interlock_text.c` and `sce2_profile.rs` |
 | C4 | `state_text.py help seq` (machine in OFF, RTC set, `[nopoll]` in the dashboard step line; it sets two interlocks and sends the Reset; a live limit, not saved) | 0 checks failed: `STATE:GENERAL`, `STATE:GENERAL:S` and the info page agree with the registers; both interlock times within 1 s |
+| C5 | Control panel (port 2030): `panel_test.py keys`, `lost 30`, `values` and `fuzz 60` (none of them takes the control). With nothing connected to the outputs, also `states --control`, `entry --control`, `wave --control` and `limits --control`. For a change of `control_panel.c`: the PC harness of the spec tcp_control_panel (`host/`), also `fuzz --control --entry --pages` | 0 checks failed; the parameters, the setpoint and the waveform registers are as before |
 
 ## Memory layout (linker scripts, sections, MPU)
 | # | Check | Pass |

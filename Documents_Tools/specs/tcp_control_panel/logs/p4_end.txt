@@ -1,0 +1,19 @@
+## End of the P4 slot, 2026-12-27 15:14:16
+eb03eca2ca1a03fa2083c7e08ac0a707  -
+Download verified successfully
+MACHINE_STATE 0 INTERLOCKS 0 WARNINGS 0 CRASH_COUNT 13 PARAMS_SET 0 PARAMS_SET_ACTIVE 0 PARAMS_SETS_VALID ff WAVEFORM_MODE 0
+V_PS_SETPOINT 2.0000 ACTIVE_SETPOINT 0.0000 V_PS_MEAS 0.0000 V_DC_LINK 5.9963 WAVEFORM_AMPLITUDE 0.0000 WAVEFORM_OFFSET 0.0000 WAVEFORM_FREQUENCY 0.0000 WAVEFORM_PHASE 0.0000 owner 0
+master: different parameters: [] of 132
+crash log: 19 records
+#19 CM4 HARDFAULT at time not known up=33.687s pc=0x08120A12
+  1  yes     (no name)  [active]  [selected]
+  2  yes     (no name)
+  3  yes     (no name)
+  4  yes     (no name)
+  5  yes     (no name)
+  6  yes     (no name)
+  7  yes     (no name)
+  8  yes     (no name)
+AP0 DHCSR [39;49m[0m[39;49m0xE000EDF0 : 01010000
+AP3 DHCSR [39;49m[0m[39;49m0xE000EDF0 : 01010000
+port 2030 closed (master)

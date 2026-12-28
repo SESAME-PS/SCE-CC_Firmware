@@ -30,6 +30,21 @@ bool            machine_next_state(machine_message_t message, machine_state_t *n
 /* A system command: check the rules, then send the message to the Machine
  * task. True = accepted (reply OK). */
 bool            machine_request(machine_message_t message);
+/* Why a system command is refused now (spec tcp_control_panel, TP11). It reads
+ * the same rule table and conditions as machine_next_state(), and it changes
+ * nothing. If more than one condition fails, it gives the first one. */
+typedef enum
+{
+    machine_refusal_NONE = 0,       // the command is permitted now
+    machine_refusal_STATE,          // no rule for this command in this state
+    machine_refusal_SUPERVISOR,     // an interlock is active (the Supervisor is not ON)
+    machine_refusal_ANA_BOARD,      // the ANA board does not answer, or is not set up
+    machine_refusal_ADC_CAL,        // an ADC calibration runs
+    machine_refusal_ADC_READINGS,   // no ADC readings
+    machine_refusal_DC_LINK,        // the DC link is below its interlock limit
+    machine_refusal_CONDITION       // another condition of the rule
+} machine_refusal_t;
+machine_refusal_t machine_refusal(machine_message_t message);
 /* Configuration changes (firmware install and rollback, Load Parameters,
  * ADC configure, the ANA board ADC setup) are permitted only in OFF or
  * INTERLOCK. The ADC calibration is stricter: OFF only (adc_cal_allowed()). */

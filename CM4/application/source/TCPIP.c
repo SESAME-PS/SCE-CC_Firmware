@@ -6,6 +6,7 @@
  */ 
 
 #include <TCPDebugLog.h>
+#include "control_panel.h"
 #include "crash_log.h"
 #include "crash_record.h"
 #include "TCPIP.h"
@@ -213,6 +214,7 @@ uint32_t ulApplicationGetNextSequenceNumber( uint32_t ulSourceAddress,
             dsStreamTaskCreate();
             
             task_app_log_dump_create();
+            task_app_control_panel_create();
 
             #if ( TCP_DEBUG_LOG_TASK_CREATE == 1 )
 				{

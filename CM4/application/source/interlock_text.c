@@ -56,6 +56,7 @@ static const bit_name_t m_warning_names[] = {
     { DC_LINK_LOW_WARNING_BIT,        "DC link low" },
     { DC_LINK_HIGH_WARNING_BIT,       "DC link high" },
     { ANA_TEMP_HIGH_WARNING_BIT,      "ANA temp high" },
+    { PANEL_LOST_WARNING_BIT,         "Panel connection lost" },
 };
 
 #define N_INTERLOCK_NAMES   (sizeof(m_interlock_names) / sizeof(m_interlock_names[0]))
@@ -83,7 +84,7 @@ static void text_advance(text_t *t, int n)
     }
 }
 
-static const char *bit_name(const bit_name_t *names, size_t count, uint32_t bit)
+static const char *find_name(const bit_name_t *names, size_t count, uint32_t bit)
 {
     for (size_t i = 0; i < count; i++)
     {
@@ -92,7 +93,24 @@ static const char *bit_name(const bit_name_t *names, size_t count, uint32_t bit)
             return names[i].name;
         }
     }
-    return "(unknown)";
+    return NULL;
+}
+
+const char *interlock_name(uint32_t bit)
+{
+    return find_name(m_interlock_names, N_INTERLOCK_NAMES, bit);
+}
+
+const char *warning_name(uint32_t bit)
+{
+    return find_name(m_warning_names, N_WARNING_NAMES, bit);
+}
+
+static const char *bit_name(const bit_name_t *names, size_t count, uint32_t bit)
+{
+    const char *name = find_name(names, count, bit);
+
+    return (name != NULL) ? name : "(unknown)";
 }
 
 /* One line for each set bit. A bit with no name is shown too (IP5). */
