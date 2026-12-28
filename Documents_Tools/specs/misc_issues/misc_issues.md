@@ -21,9 +21,9 @@ How to use this spec:
 | M6 | 2026-12-17 | WARNINGS bit 8 (ANA I2C) set during the stack run and N5 | machine_task F12 | Open |
 | M7 | 2026-12-17 | `V_PS_MEAS` is old while the CM7 loop is off | machine_task F13 | Done in interlock_review (2026-12-25) |
 | M8 | 2026-12-17 | `stackrun.py` has no stack size for `[A] Machine` | adc_sdram_storage merge check | Open |
-| M9 | 2026-12-17 | Board restart with no crash record | adc_sdram_storage merge check | Open |
+| M9 | 2026-12-17 | Board restart with no crash record | adc_sdram_storage merge check | Moved to [core_supervision](../core_supervision/core_supervision.md) (F7), 2026-12-28 |
 | M10 | 2026-12-20 | CM4 run-time counter (TIM2) runs 5.1 % fast | udp_streaming S2 rig test | Open |
-| M11 | 2026-12-22 | `MODULATOR_UNDERRUNS` counts false underruns when the ADC interrupt is late | regulation_store, udp_streaming F-S3 | Open |
+| M11 | 2026-12-22 | `MODULATOR_UNDERRUNS` counts false underruns when the ADC interrupt is late | regulation_store, udp_streaming F-S3 | Moved to [isr_order](../isr_order/isr_order.md) (T3), 2026-12-28 |
 | M12 | 2026-12-24 | A full CubeMX generation of master breaks the build | rtc_enable F1 | Open |
 | M13 | 2026-12-24 | `build_flash_jlink.sh` prints "flash done" when nothing was written | link_loss_detection OI4 | Open |
 | M14 | 2026-12-24 | A J-Link session that ends without `exit` leaves the CM4 halted | link_loss_detection | Open |
@@ -34,11 +34,11 @@ How to use this spec:
 | M19 | 2026-12-24 | Unused tasks and 14 `.bak` files in git | code review | Open |
 | M20 | 2026-12-24 | A new worktree cannot build at once | link_loss_detection | Open |
 | M21 | 2026-12-25 | The register description table has no line for `RTC_SET_TIME` | parameter_set_names | Open |
-| M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Open |
-| M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Open |
+| M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Moved to [sd_logger](../sd_logger/sd_logger.md) (F8), 2026-12-28 |
+| M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Moved to [core_supervision](../core_supervision/core_supervision.md) (F9), 2026-12-28 |
 | M24 | 2026-12-27 | `[A] Machine` stack: the first ON takes 34 words more, near the 25 % limit | tcp_control_panel | Done in tcp_control_panel (2026-12-28, `efd3824`) |
-| M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Open |
-| M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Open (investigated; the improvement is approved for later) |
+| M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Moved to [network_identity](../network_identity/network_identity.md) (F6), 2026-12-28 |
+| M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Moved to [core_supervision](../core_supervision/core_supervision.md) (F10), 2026-12-28 |
 | M27 | 2026-12-28 | Two Portenta boards failed: find the cause and repair them | user | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset

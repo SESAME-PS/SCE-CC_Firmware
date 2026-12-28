@@ -320,17 +320,17 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 None.
 
 ## Draft specs
-- **power_stage_protection:** the dead time of the PWM outputs is 0, no hardware fault input is used, and a fixed setpoint has no upper limit. Safety; the user gives the hardware values.
-- **core_supervision:** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update. Safety. Can start now: interlock_review is in master.
-- **network_identity:** all boards have the same default MAC address, DHCP is offered but not built in, and the write control stays when its client leaves.
+- **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
+- **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
+- **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.
 - **network_recovery:** faster return of UDP and TCP after a link loss, the buffers during a long loss, a test with a network switch.
-- **sd_logger:** the SD card logger writes no real data and repeats errors for ever. Make it useful, or remove it.
+- **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
-- **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
-- **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; it can start now: tcp_control_panel is in master.
+- **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the setpoint limit and the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
+- **control_release:** the write control belongs to one known client. The owner can release it, and it does not stay when its client leaves. It changes the datastream library; can start now.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M27 (for example M4 the ADC Cal stack below 25 %).
-- **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
+- **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). Start after the A4 measurement of interlock_review.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
 - **udp_multi_request:** many datastream requests in one UDP datagram, and one reply datagram for all of them (up to 184 records). Starts after datastream_reply_batching.

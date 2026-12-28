@@ -1,14 +1,27 @@
-# Spec: regulator before the ping-pong publish in the ADC interrupt
+# Spec: timing of the ADC interrupt (regulator first, false underruns)
 
-**Status:** draft 2026-12-03. Do this after [memory_layout.md](../Done/memory_layout/memory_layout.md) is finished. No target has started.
+**Status:** draft 2026-12-03. No target has started. The false underruns (misc_issues M11) moved into this spec, and it uses the result of A4 (user, 2026-12-28). [memory_layout](../Done/memory_layout/memory_layout.md) is finished. **Start after the A4 measurement of [interlock_review](../Pending/interlock_review/interlock_review.md)**, because A4 can change the interrupt.
 
-How to use this spec: do the targets in order. T1 measures. T2 is done only if the T1 gate is met. Tick a target only when its acceptance checks pass, and write the date and the commit next to it.
+How to use this spec: do the targets in order. T1 measures. T2 is done only if the T1 gate is met. T3 (M11) does not depend on the gate. Tick a target only when its acceptance checks pass, and write the date and the commit next to it.
 
 ## 1. Question
 
 Is the duty update earlier, in a way that matters, if the CM7 ADC interrupt runs the filters and `Regulator_OnAdcSample()` before it publishes the row to the ping-pong?
 
+### 1.1 The false underruns (from M11)
+
+- `PWM_CheckModulatorProgress()` runs in the ADC interrupt (`Regulator_OnAdcSample()`). It compares the PWM periods since the last check with N × M. At M = 2 it runs only 0.4–0.7 µs before the end of a PWM period. If the interrupt starts a little later, one check sees one period less, and the next check one more. It counts the first as an underrun and ignores the second.
+- **Measured:** a build with a delay of 290 cycles gave 151 underruns and 148 surplus periods in 30 s; without the delay 0 and 0. The profiling build of 2026-12-27 counted 150 206 underruns in about 60 s, with a correct regulation.
+- **Risk:** false counts hide real underruns. `MODULATOR_UNDERRUNS` is the main health value of the modulator.
+- **Relation to the order:** a regulator that runs earlier moves the check away from the period boundary by the same time. This reduces the false counts, but it does not remove the cause.
+
+### 1.2 The longer interrupt (from A4)
+
+A4 on 2026-12-27: the complete interrupt takes 940 cycles (mean), 69 more than on 2026-12-23. `interlock_review` finds the cause and proposes a fix or a new limit. Use its result as the base of T1.
+
 ## 2. Current order
+
+**Note, 2026-12-28:** the order in the code is still the same, also after `regulation_store` and `udp_streaming`. The cycles in the table are old. Values of 2026-12-27: publish 162 / 212, filters 128 / 159, regulator 149 / 149. The row now goes into a live ring of 8 blocks, and the regulator also writes the loop values into the row after the publish. T1 measures all values again.
 
 `ADC_DMA_RX_Complete_Callback()` in `CM7/application/source/ADC.c`. Cycle counts are from memory_layout.md section 10 (M4, regulator on, CM7 at 480 MHz):
 
@@ -39,6 +52,8 @@ The filters need the decoded values, so the loads and the decode stay first. Onl
 | R3 | The filters and the regulator use the same decoded values as before. Regulation output is the same for the same input. |
 | R4 | The ISR mean and worst cost do not increase by more than 5 cycles. |
 | R5 | Short comments on the changed blocks (house rule). |
+| R6 | `MODULATOR_UNDERRUNS` counts only real lost PWM periods. A late interrupt gives no count (M11). |
+| R7 | The readers of the store still get complete rows: the loop values of the newest row are not used before they are written (as `adc_stream.c` does today). |
 
 ## 5. Measurement method (T1)
 
@@ -56,7 +71,9 @@ Implement the new order only if all of these are true:
 2. B gains a whole PWM period in at least 20 % of regulator passes, **or** B's worst `g_prof_duty_latency` is at least 100 cycles lower than A's (less jitter).
 3. B does not break R4.
 
-If the gate is not met, record the numbers here, close this spec, and keep the current order.
+Also record `MODULATOR_UNDERRUNS` and the surplus periods for A and B. They are not a part of the gate.
+
+If the gate is not met, record the numbers here, keep the current order, and do T3.
 
 ## 7. Targets
 
@@ -72,3 +89,9 @@ If the gate is not met, record the numbers here, close this spec, and keep the c
     - `REGS.ADC` and `V_PS_MEAS` unchanged;
     - ADC calibration (commands 10 and 11) passes;
     - with the supply on: the same regulation step response as before (scope capture).
+- [ ] **T3 – False underruns (M11), independent of the gate:**
+  - count the net deficit (expected − elapsed, summed) over many iterations, or check at a point far from the period boundary; keep a separate count of the surplus;
+  - *Accept:*
+    - before: a build with a 290-cycle delay counts false underruns;
+    - after: the same build gives a net deficit of 0 ± 1, and a real lost period (forced) is still counted;
+    - REGRESSION A4 and A5 pass.

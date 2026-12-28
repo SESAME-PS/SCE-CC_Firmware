@@ -1,6 +1,6 @@
 # Spec: the PS task – state and safety of the power supply and the regulation
 
-**Status:** draft 2026-12-28 (user request of the same day). The decisions PT1–PT13 are open. No target has started. **Safety.** This spec replaces [vps_signal_loss](../vps_signal_loss/vps_signal_loss.md): the detection of a lost V_PS signal is a part of it.
+**Status:** draft 2026-12-28 (user request of the same day). The decisions PT1–PT16 are open. No target has started. **Safety.** This spec replaces [vps_signal_loss](../vps_signal_loss/vps_signal_loss.md): the detection of a lost V_PS signal is a part of it.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 
@@ -51,6 +51,11 @@ Facts from the code of master 44c6422, not tested, if the text does not say "mea
 - **F12: the heartbeat proves only the Supervisor.** `SHARED.cm4_heartbeat` counts after the checks and the commands of the Supervisor. CM7 turns the outputs off when it stops. If the checks move to a different task, a stop of that task must have the same result.
 - **F13: the priority in `application_config.h` is too low for safety work.** `PS_TASK_PRIORITY` is 3, below the network tasks. The Supervisor has 7.
 
+### 2.4 The setpoint limit
+Moved here from [power_stage_protection](../power_stage_protection/power_stage_protection.md) by the user on 2026-12-28 (F3, R5, PP4–PP6, T6, P3 there).
+- **F14: a fixed setpoint has no upper limit.** The value check of `V_PS_SETPOINT` accepts each finite number (`CM4/application/source/value_check.c`, `value_check_register()`). `V_PS_MAX` does not limit it. The Supervisor copies the value to `SHARED.vout_setpoint`, and CM7 applies it with no limit (`CM7/application/source/regulator.c:584`). Only the waveform generator has a limit (`SHARED.vout_setpoint_max`). The control panel has its own check. The duty limits still apply, and the over-voltage interlock acts after the output is already too high.
+- The duty limit of PT13 uses the setpoint. So it protects nothing if the setpoint itself is too high.
+
 **Goal:** each task has one clear job. The PS task gives one state that says what the power supply does and if it is safe, and the other tasks use only this state.
 
 ## 3. The jobs of the tasks (proposed)
@@ -94,6 +99,7 @@ Example: command 3 (ON) in STANDBY. Today the Machine task compares the DC link 
 | R10 | The firmware only sets `INTERLOCKS` and `WARNINGS`. Only the operator Reset clears them. Two tasks can set them with no loss (F11). |
 | R11 | Stored parameter sets of the present master still load. New parameters go only at the end. |
 | R12 | The spec records which faults the comparison cannot see, for example a signal that stays exactly at the setpoint, or an error below the tolerance. |
+| R13 | A setpoint above the limit, or below 0, never reaches the voltage loop, from any source (register, parameter set, waveform). |
 
 ## 5. Decisions (open: the spec session presents them with its plan)
 
@@ -112,6 +118,9 @@ Example: command 3 (ON) in STANDBY. Today the Machine task compares the DC link 
 | PT11 | A stop of the PS task (F12) | (a) **The heartbeat to CM7 counts only if both the PS task and the Supervisor finished their checks** (proposed). (b) Two heartbeats. |
 | PT12 | `REGULATOR_STATE` | (a) **Keep the register and its values for old clients; `PS_STATE` is the new source** (proposed). (b) Correct its names too: DSHub, the consoles and the scripts change. |
 | PT13 | **An upper limit on the duty** (F10a). It changes the control law. | (a) **Yes: (setpoint / `V_DC_LINK`) + a margin, only upward** (proposed: no check is quick enough above a setpoint of about 2.6 V). S1 measures the margin at the highest current. (b) No limit: the user then accepts a short time at almost the full supply voltage (PT6). |
+| PT14 | Setpoint limit value | (a) **The over-voltage interlock limit, the same value that limits the waveform (`SHARED.vout_setpoint_max`)** (recommended: one limit, no new parameter). (b) A new parameter for the maximum setpoint. |
+| PT15 | Setpoint above the limit | (a) **CM4 refuses the write, and CM7 also limits the value** (recommended: the operator gets an error, and a parameter set or an old value is also safe). (b) CM7 limits it with no error. |
+| PT16 | Setpoint below 0 | (a) **Refuse** (recommended: a buck converter cannot give it). (b) Limit to 0. |
 
 If the detection gets its own interlock, bit 26 is free, and old stored masks have it on. Do not use bit 9: old masks have it off.
 
@@ -140,15 +149,17 @@ If the detection gets its own interlock, bit 26 is free, and old stored masks ha
 | T17 | REGRESSION: Base, "ADC and CM7", "Machine states" (with S8), "Parameters", "Console and CLI", N5; the stacks of the PS, Machine, Supervisor and command tasks | — | pass; each stack has at least 25 % free |
 | T18 | Setpoint step 1.0 → 5.9 V, raw ADC channel or oscilloscope at the output, nothing connected | a peak far above the setpoint (simulated: 8 to 9 V) | the peak is recorded; if it is real, the user decides (it can go to `power_stage_protection`) |
 | T19 | T4 to T6 and setpoint steps at the highest current, with the duty limit (PT13) | — | the largest output agrees with F10a; the limit does not act in normal operation |
+| T20 | Write `V_PS_SETPOINT` above the limit, below 0, and Load a set with such a value | the value is accepted and is in `SHARED.vout_setpoint` | refused or limited as PT15 and PT16; the active setpoint is never above the limit |
 
-T1, T3 (without ON) and T11 do not need the ANA board. T10 and T6 can perhaps run with simulated readings on a board without it. All other tests in ON need a board with the ANA board.
+T1, T3 (without ON), T11 and T20 do not need the ANA board. T10 and T6 can perhaps run with simulated readings on a board without it. All other tests in ON need a board with the ANA board.
 
 ## 7. Targets
 
-- [ ] **S0 – Confirm and plan. No firmware change.** Check the facts. Use the simulation results of F7 and F10; a board has not confirmed them. Present the plan and PT1–PT13 to the user.
+- [ ] **S0 – Confirm and plan. No firmware change.** Check the facts. Use the simulation results of F7 and F10; a board has not confirmed them. Present the plan and PT1–PT16 to the user.
 - [ ] **S1 – Measure on master:** T5 to T10 "before", T18, the normal difference of PT5, and the time of each interlock. Propose the limits. *Accept:* the user approves the limits.
 - [ ] **S2 – The PS task with its states.** It judges and reports, but it does not stop anything yet; the Supervisor protects as before. *Accept:* T3, T12 (state only), T13 (states).
 - [ ] **S3 – The lost signal and the quick stop** (PT3, PT5, PT8, PT13). *Accept:* T4, T5, T6, T7, T8, T14, T19.
+- [ ] **S3b – The setpoint limit** (PT14–PT16). It needs no other target, so it can come first. *Accept:* T20.
 - [ ] **S4 – Move the present checks and the link to CM7** (PT2, PT9, PT10, PT11). In this step, the old and the new check run together first; remove the old one only after T9 passes. *Accept:* T9, T10, T11.
 - [ ] **S5 – The Machine task uses only states.** Remove `supervisor_dc_link_ok()`. *Accept:* T1, T2; measure the stacks again.
 - [ ] **S6 – Records:** tracker, `FEATURES.md`, the datasheet (states, status bits, interlocks, procedures), `REGRESSION.md`, the DSHub profile builder, the heap diagram, the memory map, IR13 in interlock_review. *Accept:* T13, T15, T16, T17.
@@ -168,7 +179,8 @@ S3 comes before S4, so that the safety fault is corrected first.
 - `interlock_review` (Pending): IR13 is closed by this spec. Its open measurement A4 gives the base for R9.
 - `power_stage_protection` (draft): its dead time changes the relation of the duty and the output. If it comes first, S1 measures with it. If it comes later, it must measure the tolerance of PT5 again. Its hardware fault input becomes an input of the PS task.
 - `core_supervision` (draft): the watchdog must also cover the PS task.
-- `ps_commands` (draft): its status command shows the PS state.
+- `ps_commands` (draft): its status command shows the PS state. Its setpoint write must use the limit of PT14, not `V_PS_MAX`.
+- `tcp_control_panel` TP12: when S3b is in master, the panel uses this limit, and its own check is removed.
 
 ## 9. Results
 

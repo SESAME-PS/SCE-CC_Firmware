@@ -15,6 +15,7 @@ Found in the code review of 2026-12-24. All facts are from reading the code of m
 - **F5: a new file gets its first line two times.** `sdcard_logger_message_new_file` has no `break` after its first line, and the next case writes a line again (the comment calls the missing `break` intended).
 - **F6: no space check.** Nothing checks the free space of the card or deletes old files.
 - **F7: cost today.** The task holds a stack of 608 words (2432 bytes), also with no card.
+- **F8: the card start can stop the board (misc_issues M22).** CM4 starts the card before the scheduler (`main.c`, `MX_SDMMC2_SD_Init_User()`). On 2026-12-27, a card that did not become ready held CM4 for about 37 s. CM7 waits only 10 s, then calls `Error_Handler()`: a reset loop. The board of this test is defective (M27), so the cause of the card fault is not sure. The long wait is in the code for each board.
 - **Goal:** the SD card gives useful records of the operation with no risk for the control, or the firmware does not contain the logger.
 
 ## 2. Requirements (if the logger stays)
@@ -29,6 +30,7 @@ Found in the code review of 2026-12-24. All facts are from reading the code of m
 | R6 | The logger keeps a minimum of free space (SD5). |
 | R7 | The operator can read the state of the logger: off, no card, running, error, full. |
 | R8 | An interlock writes a line at once, with the names of the interlocks. |
+| R9 | A card that does not become ready never delays the start of the board. It gives only a warning. |
 
 ## 3. Decisions (open)
 
@@ -57,6 +59,7 @@ All tests need a board with an SD card socket and a FAT32 card.
 | T7 | N5 and a Save of a set with the logger on | — | 0 errors; the stack keeps at least 25 % free |
 | T8 | RS1–RS3 from `rtc_timestamps` (section "Tests from other specs") | — | pass; record the result in that spec too |
 | T9 | REGRESSION Base, Machine states, Parameters, RTC | — | pass |
+| T10 | Start the board with a card that does not become ready (a bad card, or a forced answer in a test build), with a good card and with no card. Use a good board | the board does not start (seen one time on a defective board, M22) | the board starts in the normal time in each case; the bad card gives a warning |
 
 **Tests from other specs**
 
@@ -82,11 +85,11 @@ If a decision of this spec changes the file name or the line format (SD2, SD6), 
 
 - [ ] **S0 – Confirm.** Check the facts on the latest master. Ask the user for SD1 and for a board with a card. Run T1–T4 on master.
 - [ ] **S1 – Plan and decisions** SD1–SD7, with the user.
-- [ ] **S2 – Error handling and card detection.** *Accept:* T2, T3, T4, RS4.
+- [ ] **S2 – Error handling and card detection.** Start the card in the logger task, after the scheduler, with a time limit (F8). *Accept:* T2, T3, T4, T10, RS4.
 - [ ] **S3 – Data, header and files.** *Accept:* T1, T5, T6, T8.
 - [ ] **S4 – State for the operator** (R7). *Accept:* T4.
 - [ ] **S5 – Records.** Tracker, `FEATURES.md`, the datasheet, `REGRESSION.md`, the heap diagram. *Accept:* T7, T9.
-- [ ] **S6 – Removal** (only for SD1 b). Remove the task and the timers, and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` and `interlock_review` (RS1–RS4 no longer apply). *Accept:* a clean build, T9, and the heap gain is measured.
+- [ ] **S6 – Removal** (only for SD1 b). Remove the task, the timers and the start of the card in `main.c` (F8), and FatFs with the SDMMC set-up if the user also removes the file commands (`filemanager.c`); correct the documents and `rtc_timestamps` and `interlock_review` (RS1–RS4 no longer apply). *Accept:* a clean build, T9, T10, and the heap gain is measured. If the file commands stay, their card start needs a time limit too.
 
 ## 6. Files
 

@@ -63,7 +63,7 @@ Tool: `test_scripts/linkloss.py` (it needs a direct cable for the scripted losse
 
 `CM4/application/header/FreeRTOSIPConfig.h`, the FreeRTOS+TCP files `FreeRTOS_IP.c`, `FreeRTOS_IP_Utils.c` and the network driver (`NetworkInterface/STM32Hxx`, `Common/phyHandling.c`), `CM4/application/source/TCPIP.c`, `Documents_Tools/test_scripts/linkloss.py`, the records of N4. Mark each change in the stack with `SCE-CC:`.
 
-**Other specs:** do not run this spec at the same time as `network_driver_unified`. If that spec starts first, do this work on the new driver. The question "must a lost operator link have an effect on the machine?" is NI6 of `network_identity`.
+**Other specs:** do not run this spec at the same time as `network_driver_unified`. If that spec starts first, do this work on the new driver. The question "must a lost operator link have an effect on the machine?" is CR5 of `control_release`.
 
 ## 7. Results
 
