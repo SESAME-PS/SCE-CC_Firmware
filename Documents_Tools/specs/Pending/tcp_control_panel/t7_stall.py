@@ -6,7 +6,7 @@ the panel ends each one. At the same time, register reads on the datastream (TCP
 TCP CLI (2008) must answer as before. It takes no control and writes nothing."""
 import os, socket, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "../../scripts"))
+sys.path.insert(0, os.path.join(HERE, "../../../scripts"))
 from fw_update import Datastream, register_index
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 SEC = int(sys.argv[1]) if len(sys.argv) > 1 else 600

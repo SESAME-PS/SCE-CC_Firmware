@@ -7,7 +7,7 @@ Read-only: it never sends CONTROL, a write, a system command or an empty line.
 The board IP is DS_BOARD_IP (default 10.1.22.208). Run it from the spec folder and add the output to logs/."""
 import os, socket, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "../../scripts"))
+sys.path.insert(0, os.path.join(HERE, "../../../scripts"))
 from fw_update import register_index
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")

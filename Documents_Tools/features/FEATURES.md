@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware release:** master `d5c9575` · **Date:** 2026-12-27
+**Firmware release:** master `efd3824` · **Date:** 2026-12-28
 
 The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -21,7 +21,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
 - **Every event has its time.** Crash records on both cores, interlocks, parameter saves, firmware updates and the debug log carry the UTC time, within 1 s in the test.
 - **A control panel in each text terminal.** The operator connects with `telnet`, PuTTY or `nc`, and controls the machine with the arrow keys. No other software is necessary.
-- **Strong, tested networking.** Eight TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
+- **Strong, tested networking.** Eight TCP and UDP services. All were tested with 30-minute stress tests and reconnects, with 0 errors. Seven were also tested with cable pulls. The control panel recovered from one cable pull, on an earlier build and in a view-only session.
 
 ---
 

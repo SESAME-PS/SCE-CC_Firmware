@@ -2,7 +2,7 @@
  * control_panel.h
  *
  * Control panel in a text terminal over TCP (port CONTROL_PANEL_PORT).
- * Spec: Documents_Tools/specs/tcp_control_panel/tcp_control_panel.md
+ * Spec: Documents_Tools/specs/Pending/tcp_control_panel/tcp_control_panel.md
  *
  * One operator connects with telnet, PuTTY, or a raw client in key mode. The
  * task draws an 80 x 24 screen and sends only the cells that changed.

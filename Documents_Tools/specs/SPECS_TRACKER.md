@@ -49,7 +49,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_identity](network_identity/network_identity.md) | Draft | 2026-12-24 | — | — |
 | [network_recovery](network_recovery/network_recovery.md) | Draft | 2026-12-24 | — | — |
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
-| [tcp_control_panel](tcp_control_panel/tcp_control_panel.md) | Active | 2026-12-26 | — | — |
+| [tcp_control_panel](Pending/tcp_control_panel/tcp_control_panel.md) | Pending | 2026-12-26 | 2026-12-28 | Live screen and control in a text terminal on TCP 2030; N5 with an open panel: 0 errors |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
 | [control_release](control_release/control_release.md) | Draft | 2026-12-27 | — | — |
 | [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
@@ -69,6 +69,17 @@ These specs are merged. They wait for the remaining tests, or for the decision o
 - **Remaining tests:** an SD card fault (postponed by the user). The interlock tests with the ANA board ran on 2026-12-27 and pass. Two regression checks do not meet their limits: B3 (stack of `[DS] TCP` and `[A] ADC Cal`, M3 and M4) and A4 (the ADC interrupt is 69 cycles longer) (section 7.12).
 - **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `ps_task` has the fix.
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
+
+### tcp_control_panel — Pending, merged 2026-12-28
+- **Brief:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits.
+- **Benefits:**
+  - Live state and control on one screen with no installed program: none → `telnet`, PuTTY or `nc`, 4 pictures each second.
+  - A refused command tells the reason and the next step (before: only "refused").
+  - A client with the control that is lost in ON: no sign → a warning until the operator Reset; the control is free.
+  - No load on the network: N5 (30 min) with an open panel has 0 errors, 0 of 350 138 pings lost and 113 128 bytes minimum free heap.
+  - Found and repaired: the Machine stack had 31 of 96 words free after the first ON → 63 of 128 (misc_issues M24).
+- **Remaining tests, with the ANA board:** S2 to S5 (steps in ON), `SDRAM:TEST` in `stackrun.py` T3h, the ANA board I2C data with an open panel, and a cable pull with the final build.
+- **Note:** `release_control()` in the panel is a work-around until the spec `control_release` is finished.
 
 ## Finished specs
 
@@ -306,7 +317,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Active specs
 
-- **tcp_control_panel:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits. The mocks, the decisions and the plan are approved (2026-12-26). All targets are complete, the tests pass on the board, and the user accepted the operation (2026-12-27). S6, C1–C4 and the stack steps passed on a board without the ANA board (2026-12-28). Remaining, on the first board: restore master, read its crash log, S2–S5 (ON), `SDRAM:TEST`.
+None.
 
 ## Draft specs
 - **power_stage_protection:** the dead time of the PWM outputs is 0, no hardware fault input is used, and a fixed setpoint has no upper limit. Safety; the user gives the hardware values.
@@ -316,7 +327,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
-- **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; start it after tcp_control_panel.
+- **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; it can start now: tcp_control_panel is in master.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M26 (for example M4 the ADC Cal stack below 25 %).
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.

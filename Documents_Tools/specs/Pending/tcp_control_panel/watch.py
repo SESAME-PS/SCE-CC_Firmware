@@ -5,7 +5,7 @@ V_PS_MEAS of more than 0.2 V from START for 1 s (or 0.5 V above it for 3 reads) 
 A setpoint or a waveform that is not the start value -> OFF at once. At its end it sends OFF if the machine is in ON.
 test: do this one time first. It goes to STANDBY and back to OFF, to check that the stop works."""
 import signal, socket
-import sys,struct,time; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'test_scripts')); import panel_test as t
+import sys,struct,time; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'test_scripts')); import panel_test as t
 class A: ip="10.1.22.208"; port=2030; ds_port=2009
 fl=lambda v: struct.unpack('<f',struct.pack('<I',v))[0]
 class UBoard(t.Board):

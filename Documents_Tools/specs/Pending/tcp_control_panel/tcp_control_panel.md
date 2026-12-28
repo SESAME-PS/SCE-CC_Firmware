@@ -1,6 +1,6 @@
 # Spec: control panel in a text terminal over TCP (arrow keys and entry fields)
 
-**Status:** Active since 2026-12-26. The user approved the mocks, the decisions TP1–TP14 and the plan on 2026-12-26. P0 to P3c are complete, and all their tests pass on the board (sections 7.8 to 7.15). The user accepted the look and the operation on 2026-12-27 (T9). **Remaining:** the tests on the first board: S2–S5 (steps in ON), its crash log, and `SDRAM:TEST` (open items in section 7.15).
+**Status:** Pending (user, 2026-12-28), merged as `efd3824`. Started 2026-12-26. The user approved the mocks, the decisions TP1–TP14 and the plan on 2026-12-26. P0 to P3c are complete, and all their tests pass on the board (sections 7.8 to 7.15). The user accepted the look and the operation on 2026-12-27 (T9). **Remaining:** on the board with the ANA board: S2–S5 (steps in ON), `SDRAM:TEST`, ANA I2C data and a cable pull (open items in section 7.15).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. **The first target is an exploration with no firmware change. The spec session checks the facts below on the latest master. Then it presents to the user, in its own session, the mocks of the screens, its plan and the decisions, and waits for the approval** (user request, 2026-12-26). The options below are proposals. The session can add or change options.
 
@@ -500,7 +500,7 @@ Only `[A] Machine` and `[DS] TCP` grew by exactly 34 words. For `[DS] TCP`, the 
 | `stackrun.py` S0, T1, T2a, T3a with an open panel, from a fresh boot (`logs/t8_stack.csv`) | pass: each stack has at least 25 % free |
 | `stackrun.py` T3b | the TCP CLI answered all commands (5560 bytes). The board connection was then lost, before the stack was read |
 
-- **Why it stopped:** at 15:21:00, USB and Ethernet of the board disappeared at the same moment. The user changed the board for another spec at that time. The two boards have the same USB serial number, so only the chip number (UID) identifies a board. The next slot reads the crash log of the first board (19 records before) as the proof that this build did not crash. T8 then starts again from the beginning.
+- **Why it stopped:** at 15:21:00, USB and Ethernet of the board disappeared at the same moment. The user changed the board for another spec at that time. The two boards have the same USB serial number, so only the chip number (UID) identifies a board. The crash log of the first board (19 records before) was not read after that, so there is no proof that this build did not crash. The step T3b passed later on another board.
 
 **T8, third slot, 2026-12-28, a board without the ANA board** (UID 002E0025 3033510B 34323437, `logs/t8_noana.txt`)
 
@@ -515,11 +515,19 @@ Only `[A] Machine` and `[DS] TCP` grew by exactly 34 words. For `[DS] TCP`, the 
 | Crash log, heap | no new record. Minimum free heap 121384 bytes, 0 failures |
 
 - T3b is the step in which the first board disappeared. It passes here, thus this step does not crash this build.
-- In T3h, `SDRAM:TEST` was refused, because the ADC store has no samples to freeze on this board. T3h with `SDRAM:TEST` stays for the first board.
+- In T3h, `SDRAM:TEST` was refused, because the ADC store has no samples to freeze on this board. T3h with `SDRAM:TEST` stays open for a board with the ANA board.
 - At the end: master eb03eca2 is back and compared, and the 132 parameters are equal.
 
-**Open items (all need the first board, with the ANA board)**
-- **The first board still has the panel build 1b04775d, not master, since 2026-12-27 15:19.** Restore master eb03eca2 and compare it.
-- Its crash log is not read yet. It had 19 records before. Read it first, and record its UID.
-- S2, S3, S4 and S5 (steps in ON), and `stackrun.py` T3h with `SDRAM:TEST`.
+**Open items (changed 2026-12-28).** They run on the board with the ANA board that is in use now: UID 00310017 3033510B 34323437, with the buck stage and the load connected.
+- S2, S3, S4 and S5 (steps in ON).
+- `stackrun.py` T3h with `SDRAM:TEST`.
+- ANA I2C data with an open panel.
+- A cable pull with the final build, also with a panel session in control. Section 7.10 has one pull on an earlier build, view only. After the test, correct the network line in `FEATURES.md`.
 - `stackrun.py` T3d, T3e and T3g are left out: T10 covers the Save, and this spec does not change the calibration or the firmware download. They ran on master on 2026-12-27.
+
+**Conditions for these tests**
+- The board uses the default parameters, and the interlock "Default parameters" (bit 25) is set. Examine the limits and the gains before the first ON.
+- A load is connected. The permissions of 2026-12-27 for ON were for a board with nothing connected, so they are not valid here. The user permits the first ON again.
+- Do not save parameters: the user has not decided about the old settings of this board.
+
+**No longer a condition of this spec:** the board of the tests of 2026-12-27 is out of use because of its RTC fault. Its crash log, its UID and the return to master are item M27 of `misc_issues`.

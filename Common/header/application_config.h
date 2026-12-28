@@ -233,7 +233,7 @@
 #define TCP_CLI_PORT                    2008
 
 /**************** Control panel ***********************/
-// Panel in a text terminal. Spec: Documents_Tools/specs/tcp_control_panel/tcp_control_panel.md
+// Panel in a text terminal. Spec: Documents_Tools/specs/Pending/tcp_control_panel/tcp_control_panel.md
 // Session buffers: keys are 1 to 6 bytes; the first picture is about 3.4 KB
 #define CONTROL_PANEL_RX_BUFFER_SIZE    256
 #define CONTROL_PANEL_RX_WINDOW_MSS     1

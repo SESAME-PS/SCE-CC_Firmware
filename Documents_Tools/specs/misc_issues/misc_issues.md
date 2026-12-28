@@ -36,7 +36,7 @@ How to use this spec:
 | M21 | 2026-12-25 | The register description table has no line for `RTC_SET_TIME` | parameter_set_names | Open |
 | M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Open |
 | M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Open |
-| M24 | 2026-12-27 | `[A] Machine` stack: the first ON takes 34 words more, near the 25 % limit | tcp_control_panel | Done (tcp_control_panel) |
+| M24 | 2026-12-27 | `[A] Machine` stack: the first ON takes 34 words more, near the 25 % limit | tcp_control_panel | Done in tcp_control_panel (2026-12-28, `efd3824`) |
 | M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Open |
 | M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Open (investigated; the improvement is approved for later) |
 
