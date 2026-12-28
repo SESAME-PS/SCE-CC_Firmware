@@ -37,6 +37,7 @@ How to use this spec:
 | M22 | 2026-12-27 | With an SD card, the board does not start (CM7 waits 10 s, the card start takes 37 s) | pending tests | Open |
 | M23 | 2026-12-27 | A failed `HAL_RTC_Init()` stops the CM4 start | pending tests | Open |
 | M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Open |
+| M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Open (investigated; the improvement is approved for later) |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -219,5 +220,25 @@ How to use this spec:
 - **Facts:** each board shows the USB serial number `235689BC5566`. `Get_SerialNum()` calculates it from the constants `DEVICE_SERIAL0` to `DEVICE_SERIAL2` (`CM4/USB_DEVICE/App/usbd_desc.c:72-74`), not from the unique ID of the MCU. One time, a board was identified incorrectly by this number (December 2026).
 - **Risk:** the operator can connect to the wrong board, or a script can flash or test the wrong one. Two boards on one PC have the same name.
 - **Until the repair:** identify a board by the unique ID of the MCU (address 0x1FF1E800, 96 bits).
-- **Proposed action:** calculate the serial number from the unique ID (`HAL_GetUIDw0()` to `HAL_GetUIDw2()`). The constants are used in the user code section `SerialNum`, so a CubeMX generation keeps the change. The device name on the PC then changes: also correct the default port in `Documents_Tools/scripts/con.py:8`.
+- **Proposed action:** calculate the serial number from the unique ID. **Do not read the ID on CM4 before a test:** each of nine CM4 reads of 0x1FF1E860, in the same memory area, gave a bus fault (M26). Probably CM7 must read the ID and give it to CM4 in the shared memory. The constants are used in the user code section `SerialNum`, so a CubeMX generation keeps the change. The device name on the PC then changes: also correct the default port in `Documents_Tools/scripts/con.py:8`.
 - **Test:** read the USB serial number of two boards. Before: the same. After: different, and the same on each board after a restart.
+
+### M26 – Crash records: all 23 have an explanation, but a record does not show its build
+
+- **Question of the user (2026-12-28):** where do the crash records of the boards come from? The lists are from the `tcp_control_panel` logs `p3a_board.txt` (board 1, 19 records, read on 2026-12-27) and `p1_board.txt` (the board without the ANA board, 4 records, read on 2026-12-26).
+- **Result:** 18 records come from tests, and 5 come from one real fault, which is repaired. No record is without an explanation.
+
+| Board, records | Cause | Proof |
+|---|---|---|
+| Board 1: #1, #4, #5, #7, #8 | **Real fault, repaired.** A system command notified the Machine task, which did not exist: `ASSERT tasks.c:7845`, task `[DS] TCP` (failure_hooks F-A and F-H). Repaired by machine_task (`93786fa`, 2026-12-17). | The assert is `configASSERT(xTaskToNotify)`. The up times agree with the logs of failure_hooks and regulation_store. |
+| Board 1: #2, #3, #6 | Test command `FAULT:TEST HARDFAULT` | The address 0x60000000 is `FAULT_TEST_BAD_ADDR`. The up times agree with the failure_hooks logs. |
+| Board 1: #9 | Test command `FAULT:TEST ASSERT` | `main.c:771` is this command in `93786fa`. |
+| Board 1: #10 | Test command `FAULT:TEST HARDFAULT7` | CM7, address 0x60000000; also in the regulation_store logs of 2026-12-22. |
+| Board 1: #11 to #19 | Test command `VBAT:MEAS` of an rtc_enable test build that was never committed (2026-12-23). It read 0x1FF1E860 (`VREFINT_CAL`) on CM4. | The record of that session shows the calls, with no reply from the board. The order agrees: two calls over USB, one over TCP, then USB; the program address changes after a new build. |
+| Board without the ANA board: #1 to #4 | Test commands `FAULT:TEST ASSERT` and `HARDFAULT7` of rtc_timestamps | `main.c:778` and `:782` are this command in `97f3150` and `a42a21d`. #3 and #4 have the time of the test run of 2026-12-24 07:59 UTC. |
+
+- **Not in this result:** board 1 disappeared on 2026-12-27 at 15:21, in the step T3b of `stackrun.py`. The user changed the board at about that time. Its crash log was not read after that. Read it before the next flash: 19 records means no new crash.
+- **Finding:** a CM4 read of 0x1FF1E860 gave a bus fault in 9 of 9 calls. The code on master has no such read. The unique ID is in the same memory area (M25).
+- **Risk:** a record does not show which build made it, or if a test command made it. The investigation needed old logs and session records.
+- **Action (approved by the user on 2026-12-28, as a later small task):** store the identity of the build and a flag for `FAULT:TEST` in the two reserved words of the record (`crash_record.h`). The size does not change. Increase the record version, so that old records show "build not known". `FW:CRASH` shows both.
+- **Test:** before: `FW:CRASH` shows no build (confirmed). After: `FAULT:TEST ASSERT` on two test builds gives records with two different builds and the test flag; an old record still reads correctly.

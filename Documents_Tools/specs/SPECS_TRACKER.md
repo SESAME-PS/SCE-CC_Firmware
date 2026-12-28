@@ -319,7 +319,7 @@ None.
 - **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; start it after tcp_control_panel.
 - **tcp_control_panel:** a control panel in a text terminal over TCP, with arrow keys and entry fields, for basic control of the power supply. The session first presents mocks, a plan and the decisions.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M25 (M24 comes with tcp_control_panel; for example M4 the ADC Cal stack below 25 %).
+- **misc_issues:** an open list of small issues, M1–M26 (M24 comes with tcp_control_panel; for example M4 the ADC Cal stack below 25 %).
 - **isr_order:** run the regulator before the ping-pong publish in the ADC interrupt.
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
