@@ -1,0 +1,34 @@
+KP 0.1 filtered diff per sample: longest time above 0.5 V in normal operation 0.208 ms
+   ref 0.5 short: 0.84 V, 0.77 ms
+   ref 1.0 short: 1.67 V, 0.67 ms
+   ref 2.0 short: 3.34 V, 0.60 ms
+   ref 3.0 short: 5.00 V, 0.58 ms
+   ref 5.0 short: 5.78 V, 0.56 ms
+KP 0.2 filtered diff per sample: longest time above 0.5 V in normal operation 0.208 ms
+   ref 0.5 short: 1.27 V, 0.73 ms
+   ref 1.0 short: 2.50 V, 0.64 ms
+   ref 2.0 short: 4.96 V, 0.60 ms
+   ref 3.0 short: 5.75 V, 0.58 ms
+   ref 5.0 short: 6.04 V, 0.56 ms
+KP 0.3 filtered diff per sample: longest time above 0.5 V in normal operation 0.208 ms
+   ref 0.5 short: 1.60 V, 0.73 ms
+   ref 1.0 short: 3.17 V, 0.64 ms
+   ref 2.0 short: 5.73 V, 0.60 ms
+   ref 3.0 short: 5.93 V, 0.58 ms
+   ref 5.0 short: 5.96 V, 0.56 ms
+KP 0.6 filtered diff per sample: longest time above 0.5 V in normal operation 0.229 ms
+   ref 0.5 short: 2.39 V, 0.69 ms
+   ref 1.0 short: 4.77 V, 0.64 ms
+   ref 2.0 short: 5.81 V, 0.60 ms
+   ref 3.0 short: 6.25 V, 0.58 ms
+   ref 5.0 short: 5.75 V, 0.56 ms
+step 1.0->5.9 V, Rs 0.005 R 0.9: largest filtered VOUT 5.855 V (record 5.823), real output peak 8.00 V
+step 1.0->5.9 V, Rs 0.020 R 3.6: largest filtered VOUT 5.856 V (record 5.823), real output peak 9.29 V
+step 1.0->5.9 V, Rs 0.050 R 9.1: largest filtered VOUT 5.855 V (record 5.823), real output peak 9.18 V
+step 1.0->5.9 V, Rs 0.100 R 18.2: largest filtered VOUT 5.855 V (record 5.823), real output peak 8.60 V
+DC link lost, trim limit off, ref 1: 2.39 V 4.5 ms
+DC link lost, trim limit off, ref 2: 3.80 V 3.5 ms
+DC link lost, trim limit off, ref 5: 5.69 V 3.5 ms
+DC link lost, trim limit 0.1, ref 1: 4.63 V 4.5 ms
+DC link lost, trim limit 0.1, ref 2: 5.70 V 3.5 ms
+DC link lost, trim limit 0.1, ref 5: 5.69 V 3.5 ms

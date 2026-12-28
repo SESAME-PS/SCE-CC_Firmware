@@ -1,6 +1,6 @@
 # Spec: detection of a lost V_PS signal
 
-**Status:** draft 2026-12-27. The decisions VS1–VS8 are open. No target has started. **Safety.** The user decided on 2026-12-27 that the firmware must detect this fault (IR13 of [interlock_review](../Pending/interlock_review/interlock_review.md)).
+**Status:** Replaced on 2026-12-28 by [ps_task](../ps_task/ps_task.md) (user decision): the PS task gets the detection of a lost V_PS signal. No target started here. **Do not work from this file.** It stays as the source of the measured facts. The numbers of F3 are wrong (they use fallback gains); `ps_task` has the corrected numbers. **Safety.**
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 

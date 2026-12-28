@@ -1,0 +1,9 @@
+load 1.0: VOUT model-log rms 0.0020 max 0.0069 V; model vmax 2.559
+load 1.9: VOUT model-log rms 0.0022 max 0.0074 V; model vmax 2.558
+load 3.6: VOUT model-log rms 0.0022 max 0.0075 V; model vmax 2.558
+load 6.9: VOUT model-log rms 0.0022 max 0.0075 V; model vmax 2.558
+load 13.0: VOUT model-log rms 0.0022 max 0.0070 V; model vmax 2.558
+load 24.8: VOUT model-log rms 0.0022 max 0.0065 V; model vmax 2.559
+load 47.0: VOUT model-log rms 0.0023 max 0.0062 V; model vmax 2.559
+load 89.4: VOUT model-log rms 0.0023 max 0.0060 V; model vmax 2.559
+load 169.8: VOUT model-log rms 0.0023 max 0.0060 V; model vmax 2.559

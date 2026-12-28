@@ -1,0 +1,12 @@
+KP 0.1 KI  20 as now         ref 0.3 | 0.56V  2.4ms| 0.62V  4.1ms| 0.58V  3.1ms| 0.62V  4.1ms| 0.51V  0.9ms| 0.83V 19.8ms|
+KP 0.1 KI  20 as now         ref 0.5 | 0.92V  2.2ms| 0.99V  3.3ms| 0.94V  2.5ms| 1.00V  3.5ms| 0.83V  0.7ms| 1.38V 19.8ms|
+KP 0.1 KI  20 as now         ref 1.0 | 1.83V  2.1ms| 1.95V  3.1ms| 1.85V  2.3ms| 1.97V  3.3ms| 1.67V  0.6ms| 2.75V 19.8ms|
+KP 0.1 KI  20 as now         ref 2.0 | 3.63V  2.0ms| 3.90V  3.1ms| 3.66V  2.1ms| 3.90V  3.1ms| 3.34V  0.6ms| 5.51V 19.8ms|
+KP 0.1 KI  20 as now         ref 3.0 | 5.45V  2.0ms| 5.67V  3.1ms| 5.49V  2.1ms| 5.67V  3.1ms| 5.00V  0.6ms| 5.67V 19.8ms|
+KP 0.1 KI  20 as now         ref 5.0 | 5.87V  2.0ms| 5.87V  3.1ms| 5.87V  2.1ms| 5.87V  3.1ms| 5.87V  0.6ms| 5.87V 19.8ms|
+KP 0.1 KI  20 trim limit 0.1 ref 0.3 | 0.56V  2.4ms| 0.62V  4.1ms| 0.58V  3.1ms| 0.62V  4.1ms| 0.51V  0.9ms| 0.83V 19.8ms|
+KP 0.1 KI  20 trim limit 0.1 ref 0.5 | 0.92V  2.2ms| 0.99V  3.3ms| 0.94V  2.5ms| 1.00V  3.5ms| 0.83V  0.7ms| 1.09V 19.8ms|
+KP 0.1 KI  20 trim limit 0.1 ref 1.0 | 1.61V  2.1ms| 1.61V  3.1ms| 1.61V  2.3ms| 1.61V  3.3ms| 1.61V  0.6ms| 1.61V 19.8ms|
+KP 0.1 KI  20 trim limit 0.1 ref 2.0 | 2.68V  2.0ms| 2.68V  3.1ms| 2.68V  2.1ms| 2.68V  3.1ms| 2.68V  0.6ms| 2.68V 19.8ms|
+KP 0.1 KI  20 trim limit 0.1 ref 3.0 | 3.71V  2.0ms| 3.71V  3.1ms| 3.71V  2.1ms| 3.71V  3.1ms| 3.71V  0.6ms| 3.71V 19.8ms|
+KP 0.1 KI  20 trim limit 0.1 ref 5.0 | 5.79V  2.0ms| 5.79V  3.1ms| 5.79V  2.1ms| 5.79V  3.1ms| 5.79V  0.6ms| 5.79V 19.8ms|

@@ -4,7 +4,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 
 **Rule:** update this file each time a spec is created, changes status or is finished (see the "Spec tracker" rule in `CLAUDE.md` at the top of the repository).
 
-**Status words:** Draft (written, not started) · Active (work started) · Pending (merged, but tests remain; folder `Pending/`) · Done (all targets pass) · Closed (the user closed it with an item left open). Only the user decides that a spec with remaining tests is Closed.
+**Status words:** Draft (written, not started) · Active (work started) · Pending (merged, but tests remain; folder `Pending/`) · Done (all targets pass) · Closed (the user closed it with an item left open) · Replaced (a different spec has its work). Only the user decides that a spec with remaining tests is Closed.
 
 ## Overview
 
@@ -50,8 +50,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_recovery](network_recovery/network_recovery.md) | Draft | 2026-12-24 | — | — |
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
 | [tcp_control_panel](tcp_control_panel/tcp_control_panel.md) | Draft | 2026-12-26 | — | — |
-| [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Draft | 2026-12-27 | — | — |
+| [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
 | [control_release](control_release/control_release.md) | Draft | 2026-12-27 | — | — |
+| [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
 
 ## Pending specs
 
@@ -66,7 +67,7 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - `V_PS_MEAS` and `V_DC_LINK` are live in all states: an over-voltage in OFF trips, and the Reset works after it is gone.
   - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
 - **Remaining tests:** an SD card fault (postponed by the user). The interlock tests with the ANA board ran on 2026-12-27 and pass. Two regression checks do not meet their limits: B3 (stack of `[DS] TCP` and `[A] ADC Cal`, M3 and M4) and A4 (the ADC interrupt is 69 cycles longer) (section 7.12).
-- **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `vps_signal_loss` has the fix.
+- **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `ps_task` has the fix.
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
 ## Finished specs
@@ -314,7 +315,7 @@ None.
 - **network_recovery:** faster return of UDP and TCP after a link loss, the buffers during a long loss, a test with a network switch.
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
-- **vps_signal_loss (safety):** a lost V_PS signal in ON gives no interlock, and the output can go to almost the full supply voltage. Detect it and turn the outputs off, with no false trips.
+- **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
 - **control_release:** the interface in control can release the write control (today it can only be taken), also when its TCP client leaves. It changes the datastream library; start it after tcp_control_panel.
 - **tcp_control_panel:** a control panel in a text terminal over TCP, with arrow keys and entry fields, for basic control of the power supply. The session first presents mocks, a plan and the decisions.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.

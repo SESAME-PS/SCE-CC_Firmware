@@ -1,0 +1,16 @@
+KP 0.2 load   3.6 sine   | raw tick x2 4.25@1500 | mean 1ms x2 same sign 0.50@250 | filt+mean x1 0.24@250 | filt+mean x2 same sign 0.10@730 | ISR longest 39.98 ms
+KP 0.2 load   3.6 square | raw tick x2 5.10@1500 | mean 1ms x2 same sign 0.47@730 | filt+mean x1 0.24@50 | filt+mean x2 same sign 0.09@730 | ISR longest 39.98 ms
+KP 0.2 load   3.6 saw    | raw tick x2 3.64@1500 | mean 1ms x2 same sign 0.50@500 | filt+mean x1 0.22@1000 | filt+mean x2 same sign 0.11@500 | ISR longest 39.98 ms
+KP 0.2 load 100.0 sine   | raw tick x2 4.23@1500 | mean 1ms x2 same sign 0.50@730 | filt+mean x1 0.21@250 | filt+mean x2 same sign 0.08@730 | ISR longest 39.98 ms
+KP 0.2 load 100.0 square | raw tick x2 5.12@1500 | mean 1ms x2 same sign 0.45@730 | filt+mean x1 0.21@50 | filt+mean x2 same sign 0.08@730 | ISR longest 39.98 ms
+KP 0.2 load 100.0 saw    | raw tick x2 3.58@1500 | mean 1ms x2 same sign 0.47@500 | filt+mean x1 0.20@1000 | filt+mean x2 same sign 0.08@500 | ISR longest 39.98 ms
+KP 0.2 load   3.6 start 5.5 | 0.07 | 0.03 | 0.23 | 0.03 | ISR 0.31 ms | settle/over now 0.00 ms 0.00 V, trim limit 0.00 ms 0.00 V
+KP 0.2 load   3.6 0.3->5.5  | 0.03 | 0.34 | 0.18 | 0.07 | ISR 0.31 ms | settle/over now 1.08 ms 4.32 V, trim limit 1.08 ms 4.32 V
+KP 0.2 load   3.6 5.5->0.3  | 0.07 | 0.29 | 0.23 | 0.04 | ISR 0.31 ms | settle/over now 0.83 ms 4.03 V, trim limit 0.83 ms 4.03 V
+KP 0.2 load   3.6 load step | 0.12 | 0.08 | 0.15 | 0.08 | ISR 0.21 ms | settle/over now 0.00 ms 0.00 V, trim limit 0.00 ms 0.00 V
+KP 0.2 load   3.6 1->3      | 0.04 | 0.11 | 0.09 | 0.02 | ISR 0.19 ms | settle/over now 2.71 ms 5.81 V, trim limit 1.05 ms 2.58 V
+KP 0.2 load 100.0 start 5.5 | 0.04 | 0.00 | 0.20 | 0.00 | ISR 0.31 ms | settle/over now 0.00 ms 0.00 V, trim limit 0.00 ms 0.00 V
+KP 0.2 load 100.0 0.3->5.5  | 0.00 | 0.34 | 0.16 | 0.07 | ISR 0.31 ms | settle/over now 2.09 ms 5.09 V, trim limit 2.09 ms 5.09 V
+KP 0.2 load 100.0 5.5->0.3  | 0.04 | 0.32 | 0.20 | 0.06 | ISR 0.31 ms | settle/over now 2.08 ms 4.71 V, trim limit 2.08 ms 4.71 V
+KP 0.2 load 100.0 load step | 0.09 | 0.08 | 0.13 | 0.08 | ISR 0.21 ms | settle/over now 0.00 ms 0.00 V, trim limit 0.00 ms 0.00 V
+KP 0.2 load 100.0 1->3      | 0.03 | 0.09 | 0.08 | 0.01 | ISR 0.19 ms | settle/over now 3.38 ms 6.43 V, trim limit 2.16 ms 2.95 V
