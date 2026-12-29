@@ -1,6 +1,6 @@
 # Spec: write control for one client, identified by its address
 
-**Status:** draft 2026-12-28 (user decision of the same day, the answer to CR6 of [control_release](../control_release/control_release.md)). The decisions CC1–CC10 are open. No target has started.
+**Status:** draft 2026-12-28 (user decision of the same day, the answer to CR6 of [control_release](../Done/control_release/control_release.md)). The decisions CC1–CC10 are open. No target has started.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 
@@ -92,7 +92,7 @@ No test needs the ANA board, except T6 (ON).
 - **Not permitted without a new decision:** the state rules in `machine.c`, the DSHub repository.
 
 **Other specs**
-- `control_release` (active): it makes the release, the automatic release for TCP and the rule for a lost client (CR5). UDP stays shared there.
+- `control_release` (done): it makes the release, the automatic release for TCP and the rule for a lost client (CR5). UDP stays shared there.
 - `udp_multi_request` (draft): it also changes `dsUDP.c`. All records of one datagram have the same client.
 - `network_identity` (draft): the identity of the board. This spec is about the identity of the client.
 

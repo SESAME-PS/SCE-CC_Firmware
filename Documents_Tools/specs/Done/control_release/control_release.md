@@ -1,6 +1,6 @@
 # Spec: owner and release of the write control
 
-**Status:** done on 2026-12-29, active since 2026-12-28 (draft 2026-12-27). The user made all decisions and approved the plan on 2026-12-28. The write control part of [network_identity](../network_identity/network_identity.md) is in this spec, except the control for one UDP client: it is in the spec `client_control` (CR6).
+**Status:** done on 2026-12-29, active since 2026-12-28 (draft 2026-12-27). The user made all decisions and approved the plan on 2026-12-28. The write control part of [network_identity](../../network_identity/network_identity.md) is in this spec, except the control for one UDP client: it is in the spec `client_control` (CR6).
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 

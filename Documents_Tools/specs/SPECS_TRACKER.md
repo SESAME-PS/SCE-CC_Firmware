@@ -51,7 +51,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
 | [tcp_control_panel](Done/tcp_control_panel/tcp_control_panel.md) | Done | 2026-12-26 | 2026-12-28 | Live screen and control in a text terminal on TCP 2030; N5 with an open panel: 0 errors |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
-| [control_release](control_release/control_release.md) | Done | 2026-12-27 | 2026-12-29 | Each interface can release the write control; it does not stay after its TCP client leaves or is lost |
+| [control_release](Done/control_release/control_release.md) | Done | 2026-12-27 | 2026-12-29 | Each interface can release the write control; it does not stay after its TCP client leaves or is lost |
 | [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](network_ports/network_ports.md) | Draft | 2026-12-28 | — | — |
@@ -341,9 +341,9 @@ None.
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the setpoint limit and the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
-- **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Start after control_release.
-- **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Start after control_release.
-- **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Start after ps_task and control_release.
+- **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
+- **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Can start now.
+- **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Start after ps_task.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M28 (for example M4 the ADC Cal stack below 25 %).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).

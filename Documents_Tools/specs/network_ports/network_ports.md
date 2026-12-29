@@ -109,7 +109,7 @@ T1 is a scan of the test board only, never of other devices in the network.
 - **Not permitted without a new decision:** the DSHub repository, the ESP32 projects, the parameter layout.
 
 **Other specs**
-- `control_release` (active): it changes the same shared scripts. Start after it.
+- `control_release` (done): it changed the same shared scripts.
 - `log_dump_source` (draft): the future of TCP 2011 (NP4).
 - `client_control` (draft): it also needs a prompt for DSHub. One prompt for both is possible.
 - `network_identity` (draft): a different address of each board. It does not change ports.
