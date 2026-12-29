@@ -20,6 +20,9 @@
 /* True if `value` may be written to parameter word `address`. */
 bool value_check_parameter(uint16_t address, uint32_t value);
 
+/* True if `volts` is in the range V_PS_SETPOINT_MIN to V_PS_SETPOINT_MAX. */
+bool value_check_setpoint(float volts);
+
 /* True if `value` may be written to register word `address`. */
 bool value_check_register(uint16_t address, uint32_t value);
 

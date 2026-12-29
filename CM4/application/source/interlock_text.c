@@ -40,6 +40,7 @@ static const bit_name_t m_interlock_names[] = {
     { CM7_STOPPED_INTERLOCK_BIT,      "CM7 stopped" },
     { CM4_STOPPED_INTERLOCK_BIT,      "CM4 stopped" },
     { DEFAULT_PARAMS_INTERLOCK_BIT,   "Default parameters" },
+    { SIGNAL_INTERLOCK_BIT,           "V_PS signal" },
 };
 
 static const bit_name_t m_warning_names[] = {
@@ -57,6 +58,8 @@ static const bit_name_t m_warning_names[] = {
     { DC_LINK_HIGH_WARNING_BIT,       "DC link high" },
     { ANA_TEMP_HIGH_WARNING_BIT,      "ANA temp high" },
     { CONTROL_LOST_WARNING_BIT,       "Control client lost" },
+    { SETPOINT_LIMITED_WARNING_BIT,   "Setpoint limited" },
+    { PS_LIMITED_WARNING_BIT,         "Regulation limited" },
 };
 
 #define N_INTERLOCK_NAMES   (sizeof(m_interlock_names) / sizeof(m_interlock_names[0]))

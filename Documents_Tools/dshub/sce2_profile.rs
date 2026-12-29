@@ -51,19 +51,10 @@ const MACHINE: &[(u32, &str, Role)] = &[
     (20, "INTERLOCK", Role::Error),
 ];
 const PS: &[(u32, &str, Role)] = &[
-    (0, "OFF", Role::Idle),
-    (1, "ON", Role::Ok),
-    (2, "FAULT", Role::Error),
-    (3, "TRANSIENT", Role::Info),
-    (4, "LOCAL", Role::Warn),
-    (10, "TIMEOUT", Role::Error),
-    (20, "INTERLOCK", Role::Error),
-    (999, "UNDEFINED", Role::Error),
-];
-// What the CM7 voltage loop does (REGULATOR_STATE).
-const REGULATOR: &[(u32, &str, Role)] = &[
-    (0, "OFF", Role::Idle),
-    (3, "ON", Role::Ok),
+    (0, "NOT READY", Role::Idle),
+    (1, "READY", Role::Info),
+    (2, "ON", Role::Ok),
+    (3, "FAULT", Role::Error),
 ];
 const LOGGER: &[(u32, &str, Role)] = &[
     (0, "OFF", Role::Idle),
@@ -105,6 +96,7 @@ const INTERLOCK_BITS: &[(u8, &str)] = &[
     (23, "CM7 stopped"),
     (24, "CM4 stopped"),
     (25, "Default parameters"),
+    (26, "V_PS signal"),
 ];
 /// RTC_STATUS (rtc_time.h, spec rtc_enable).
 const RTC_STATUS_BITS: &[(u8, &str)] = &[
@@ -128,13 +120,26 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (16, "DC link high"),
     (17, "ANA temp high"),
     (18, "Control client lost"),
+    (19, "Setpoint limited"),
+    (20, "Regulation limited"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
-    (0, "On"),
-    (1, "CC/CV"),
-    (2, "Mains"),
-    (3, "Fault"),
-    (4, "Interlock"),
+    (0, "Loop on"),
+    (1, "Outputs on"),
+    (2, "Measurement valid"),
+    (3, "Starting"),
+    (4, "At setpoint"),
+    (5, "Limited"),
+    (6, "Duty at minimum"),
+    (7, "Duty at maximum"),
+    (8, "Waveform"),
+    (9, "DC link low"),
+    (16, "Fault: over-voltage"),
+    (17, "Fault: over-current"),
+    (18, "Fault: invalid value"),
+    (19, "Fault: DC link low"),
+    (20, "Fault: DC link high"),
+    (21, "Fault: V_PS signal"),
 ];
 const DIG_IN_BITS: &[(u8, &str)] = &[
     (8, "PS fault"),
@@ -385,8 +390,7 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     };
     put("FIRMWARE_VERSION", meta("", "Firmware version number reported by the controller."));
     put("MACHINE_STATE", states_meta("Overall machine state.", MACHINE));
-    put("PS_STATE", states_meta("Power-supply task state.", PS));
-    put("REGULATOR_STATE", states_meta("Regulator task state.", REGULATOR));
+    put("PS_STATE", states_meta("What the power supply does, judged by the PS task. NOT READY: a start is not permitted. FAULT stays until the operator Reset.", PS));
     put("LOGGER_STATE", states_meta("Data logger / oscilloscope state.", LOGGER));
     put("LOG_DUMP_STATE", states_meta("State of the log-buffer dump connection.", LOG_DUMP));
     put("SUPERVISOR_STATE", states_meta("Supervisor (interlock monitor) state.", SUPERVISOR));
@@ -395,7 +399,7 @@ fn register_metadata() -> BTreeMap<String, Metadata> {
     put("FIRST_INTERLOCK", bits_meta("Interlock(s) that tripped first: the root cause.", INTERLOCK_BITS));
     put("SECOND_INTERLOCK", bits_meta("Interlock(s) that tripped after the first.", INTERLOCK_BITS));
     put("WARNINGS", bits_meta("Latched warnings. Only Reset clears them; a warning whose cause is still present is set again.", WARNING_BITS));
-    put("PS_STATUS", bits_meta("Status reported by the power supply.", PS_STATUS_BITS));
+    put("PS_STATUS", bits_meta("Details of PS_STATE. Bits 0–15: the present condition. Bits 16 and up: faults that stay until the operator Reset.", PS_STATUS_BITS));
     put("ERROR", meta("A", "Instantaneous regulation error (setpoint minus measurement)."));
     put("TRIGGER_COUNT", meta("", "Trigger events received since start-up."));
     put("DIG_INPUTS", bits_meta("Digital input pins.", DIG_IN_BITS));
@@ -498,7 +502,7 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("KI", meta("", "Integral gain of the regulator. In force at once."));
     put("KD", meta("", "Derivative gain. Not used by the firmware."));
     put("I_PS_INTERLOCK_VAL", meta("A", "Over-current interlock threshold. In force at once."));
-    put("V_PS_INTERLOCK_VAL", meta("V", "Over-voltage interlock threshold, also the upper limit of the waveform reference. In force at once."));
+    put("V_PS_INTERLOCK_VAL", meta("V", "Over-voltage interlock threshold. In force at once."));
     put("RESISTANCE_HIGH_INTERLOCK_VAL", meta("Ω", "Reserved: the resistance interlock was removed."));
     put("RESISTANCE_LOW_INTERLOCK_VAL", meta("Ω", "Reserved: the resistance interlock was removed."));
     put("DC_LINK_LOW_WARNING_VAL", meta("V", "Warning when the DC link is below this value in ON. 0 = off. In force at once."));
@@ -508,6 +512,11 @@ fn parameter_metadata() -> BTreeMap<String, Metadata> {
     put("ANA_TEMP_WARNING_VAL", meta("°C", "Warning when the ADC board temperature is above this value. 0 = off. In force at once."));
     put("ANA_TEMP_INTERLOCK_VAL", meta("°C", "Interlock when the ADC board temperature is above this value. 0 = off. In force at once."));
     put("ANA_FAULT_TIME", ranged(meta("s", "An ADC board I2C fault of this duration is an interlock. In force at once."), Some(0.5), Some(60.)));
+    put("V_PS_SETPOINT_MAX", meta("V", "Highest permitted setpoint, also the upper limit of the waveform. A higher setpoint is refused. In force at once."));
+    put("V_PS_SETPOINT_MIN", meta("V", "Lowest permitted setpoint, also the lower limit of the waveform. Below 0 only for a bipolar supply. In force at once."));
+    put("V_PS_ERROR_LIMIT", meta("V", "Largest regulation error at the setpoint; above it the loop is starting or limited. 0 = off. In force at once."));
+    put("V_PS_LIMITED_TIME", meta("s", "Warning when the loop does not follow its setpoint for this time. 0 = off. In force at once."));
+    put("V_PS_SIGNAL_TOLERANCE", meta("V", "Largest difference between V_PS and duty × DC link; above it the outputs stop (interlock V_PS signal). 0 = off. In force at once."));
     put("INTERLOCKS_MASK", bits_meta("Enabled interlocks; a cleared bit ignores that interlock.", INTERLOCK_BITS));
     for (n, what) in [
         ("I_PS_ADC_CH", "power-supply current"),
@@ -768,15 +777,14 @@ fn operator(p: &Profile) -> Vec<Widget> {
     let half = span(left, 2, 1, GAP);
     let tasks = grid(
         vec![
-            Block::fit(state(p, "PS_STATE", "Power supply", PS), half),
-            Block::fit(state(p, "REGULATOR_STATE", "Regulator", REGULATOR), half),
             Block::fit(state(p, "SUPERVISOR_STATE", "Supervisor", SUPERVISOR), half),
             Block::fit(state(p, "CONTROL_MODE", "Control", CONTROL), half),
         ],
         2,
         GAP,
     );
-    let status = column(vec![Block::fit(machine, left), tasks], GAP);
+    let supply = Block::fit(state(p, "PS_STATE", "Power supply", PS), left);
+    let status = column(vec![Block::fit(machine, left), supply, tasks], GAP);
     let cw = inner(two_thirds) - left - GAP;
     let h = (status.height - GAP * 2.) / 3.;
     let commands = column(
@@ -902,10 +910,7 @@ fn operator(p: &Profile) -> Vec<Widget> {
         t(Comparator::Ge, 0., Role::Ok, "Normal"),
     ]);
     alarm(&mut alarms, "PS_STATE", "Power supply", vec![
-        t(Comparator::Eq, 2., Role::Error, "Fault"),
-        t(Comparator::Eq, 10., Role::Error, "Timeout"),
-        t(Comparator::Eq, 20., Role::Error, "Interlock"),
-        t(Comparator::Eq, 999., Role::Error, "Undefined"),
+        t(Comparator::Eq, 3., Role::Error, "Fault"),
         t(Comparator::Ge, 0., Role::Ok, "Normal"),
     ]);
     alarm(&mut alarms, "WARNINGS", "Warnings", vec![
@@ -1020,9 +1025,9 @@ fn regulation(p: &Profile) -> Vec<Widget> {
         ],
         side,
     );
-    // The machine state drives the loop (commands 2 and 3); REGULATOR_STATE
-    // shows what CM7 does.
-    let loop_state = Block::fit(state(p, "REGULATOR_STATE", "Voltage loop", REGULATOR), side);
+    // The machine state drives the loop (commands 2 and 3); PS_STATE shows
+    // what the power supply does.
+    let loop_state = Block::fit(state(p, "PS_STATE", "Power supply", PS), side);
     let side_col = group("Regulator", column(vec![loop_state, terms, gains, rates], GAP));
 
     // Waveform generator across the bottom.
@@ -1089,7 +1094,7 @@ fn diagnostics(p: &Profile) -> Vec<Widget> {
         column(
             vec![
                 matrix_block(matrix(p, "DIG_INPUTS", "Inputs", 32, Role::Info), hw),
-                matrix_block(matrix(p, "PS_STATUS", "Power-supply status", 8, Role::Ok), hw),
+                matrix_block(matrix(p, "PS_STATUS", "Power-supply status", 24, Role::Info), hw),
             ],
             GAP,
         ),
@@ -1319,6 +1324,8 @@ fn configuration(p: &Profile) -> Vec<Widget> {
             ("V_PS_MIN", "V min"),
             ("I_PS_SETPOINT", "I setpoint (not used)"),
             ("V_PS_SETPOINT", "V setpoint at boot / load"),
+            ("V_PS_SETPOINT_MAX", "V setpoint, highest"),
+            ("V_PS_SETPOINT_MIN", "V setpoint, lowest"),
             ("TRIG_PERIOD", "Trigger period (not used)"),
             ("DI_DT_MAX", "dI/dt max (not used)"),
         ],
@@ -1330,6 +1337,9 @@ fn configuration(p: &Profile) -> Vec<Widget> {
         ("KI", "Ki"),
         ("KD", "Kd (not used)"),
         ("FEEDBACK_FILTER_DIVIDER", "Filter divider"),
+        ("V_PS_ERROR_LIMIT", "Error limit at setpoint"),
+        ("V_PS_LIMITED_TIME", "Limited, warning time"),
+        ("V_PS_SIGNAL_TOLERANCE", "Signal tolerance"),
     ];
     reg_rows.extend(refs(&filt));
     let regulation = t("Regulation", &reg_rows);

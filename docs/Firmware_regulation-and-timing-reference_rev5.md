@@ -707,8 +707,9 @@ resolves the shape. For a recognisable square or trapezoid edge, stay near or
 below a tenth of the loop rate. Requests above the limit are **clamped, not
 aliased**. Shapes: off / sine / square / triangle / saw up / saw down / trapezoid.
 Phase is a Q32 accumulator, so the wrap is exact regardless of run length. The
-generated reference is clamped to `[0, SHARED.vout_setpoint_max]`, which CM4
-mirrors from the over-voltage interlock threshold.
+static setpoint and the generated reference are both clamped to
+`[SHARED.vout_setpoint_min, SHARED.vout_setpoint_max]`, which CM4 mirrors from
+the parameters `V_PS_SETPOINT_MIN` and `V_PS_SETPOINT_MAX`.
 
 Each point is generated at the **end** of the previous iteration, after the duty
 has been applied, so the generator stays out of the ADC-to-PWM path.

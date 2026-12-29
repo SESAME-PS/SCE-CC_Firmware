@@ -1,0 +1,46 @@
+# master 1b04775d (104 registers) -> final build b3d2d651 (103 registers) -> rollback -> apply; new fw_update.py
+Image: version 0x0010, 823372 bytes, CRC 0x495459F3, git e0509231
+  staged    4096 of 823372 bytes (  0 %)
+  staged   86016 of 823372 bytes ( 10 %)
+  staged  167936 of 823372 bytes ( 20 %)
+  staged  249856 of 823372 bytes ( 30 %)
+  staged  331776 of 823372 bytes ( 40 %)
+  staged  413696 of 823372 bytes ( 50 %)
+  staged  495616 of 823372 bytes ( 60 %)
+  staged  577536 of 823372 bytes ( 70 %)
+  staged  659456 of 823372 bytes ( 80 %)
+  staged  741376 of 823372 bytes ( 90 %)
+STAGED in 6.6 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result ROLLED_BACK
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0
+pars: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+132 compared, 0 different [] new: [('V_PS_SETPOINT_MAX+0', '0x40c00000'), ('V_PS_SETPOINT_MIN+0', '0x0'), ('V_PS_ERROR_LIMIT+0', '0x3dcccccd'), ('V_PS_LIMITED_TIME+0', '0x3f800000'), ('V_PS_SIGNAL_TOLERANCE+0', '0x3e99999a')]
+Sending rollback (command 21); the board resets if it succeeds.
+  before: bank 1, state INSTALLED, error NONE, last result INSTALLED
+  after:  bank 0, state IDLE, error NONE, last result 16
+ROLLBACK DONE
+exit 0
+the register map of the board does not agree with the headers of this checkout: nothing was written
+Sending rollback (command 21); the board resets if it succeeds.
+  before: bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+  after:  bank 1, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+ROLLBACK DONE
+exit 0
+pars: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+132 compared, 0 different [] new: [('V_PS_SETPOINT_MAX+0', '0x40c00000'), ('V_PS_SETPOINT_MIN+0', '0x0'), ('V_PS_ERROR_LIMIT+0', '0x3dcccccd'), ('V_PS_LIMITED_TIME+0', '0x3f800000'), ('V_PS_SIGNAL_TOLERANCE+0', '0x3e99999a')]
+
+# after the correction of fw_update.py: it uses the registers only if the map agrees
+Sending rollback (command 21); the board resets if it succeeds.
+  before: bank 1, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+  after:  bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+ROLLBACK DONE
+exit 0
+Sending rollback (command 21); the board resets if it succeeds.
+  before: bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+  after:  bank 1, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+ROLLBACK DONE
+exit 0
+python3: can't open file '/pars.py': [Errno 2] No such file or directory

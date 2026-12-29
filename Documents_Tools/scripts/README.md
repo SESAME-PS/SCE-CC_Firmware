@@ -14,7 +14,7 @@ These scripts are the shared tools of the project. Operators use them, and each 
 
 | Script | Use |
 |---|---|
-| `dsreg.py [udp] ARG ...` | Datastream: `ctl` take the write control and `rel` release it (the firmware also releases it when the TCP connection closes, so put `ctl` and the writes in one command), `sys:N` system command, `r:I` / `rf:I` read a register (raw / float), `w:I=V` write (V: integer, `0x` hex, or float such as `1.0`); `p:I` read and `wp:I=V` write a parameter (live, no Save) |
+| `dsreg.py [udp] ARG ...` | Datastream. I is a number or a name from the headers (`r:V_PS_MEAS`, `r:ADC[3]`): `ctl` take the write control and `rel` release it (the firmware also releases it when the TCP connection closes, so put `ctl` and the writes in one command), `sys:N` system command, `r:I` / `rf:I` read a register (raw / float), `w:I=V` write (V: integer, `0x` hex, or float such as `1.0`); `p:I` read and `wp:I=V` write a parameter (live, no Save) |
 | `con.py [-t S] [LINE ...]` | USB console: send lines, print the reply; log in `$TMPDIR/sce_console.log` |
 | `quiet.sh` | Stop the 1 s info page of the USB console |
 | `stats.py [CMD ...]` | TCP console (port 2008); default `sys-stats` and `task-stats` |
@@ -42,7 +42,7 @@ TMPDIR=$TMPDIR setsid nohup python3 ../../scripts/testdash.py logs 8765 >/dev/nu
 | `build_flash_jlink.sh` | Build, flash with the J-Link, reset |
 | `flash_stlink.sh [HEX]` | Flash the combined CM4 hex (it holds CM7) with the ST-LINK, verify, reset |
 | `make_image.py BIN` / `--check FWU` | Make or check the update image `.fwu` |
-| `fw_update.py IP FWU [--apply]` / `--rollback` | Firmware update over Ethernet (port 2025) |
+| `fw_update.py IP FWU [--apply]` / `--rollback` | Firmware update over Ethernet (port 2025). It reads the update state from `FW:STATUS` (port 2008), so it works between firmwares with different register numbers |
 
 ## Diagnostics
 

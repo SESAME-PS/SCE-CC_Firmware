@@ -1,0 +1,10 @@
+watch: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+# before (b3d2d651): the write of V_PS_SETPOINT gives -5, because DS_REGISTERS_READ_ONLY_COUNT was 87
+PASS write of register 85 (read only): -5, of V_PS_SETPOINT (86): 2
+4 0.9998652338981628 0x17
+PASS write 2: the watchdog stopped the output 10 ms after the setpoint changed: state 0
+0 1 0x0 0x0
+12:43:22 WATCH OFF: setpoint 1.0199999809265137 waveform 0
+  reply 0
+  state 0 after 23 ms
+WATCH: 1 times ON, 2 s in ON, V_PS_MEAS 1.000 to 1.000 V (after 1 s in ON), 1 trips, longest poll gap 35 ms, 0 UDP retries, state 0

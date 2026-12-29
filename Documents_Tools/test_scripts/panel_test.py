@@ -369,7 +369,7 @@ def fuzz_control(a, p, rnd, pieces, skip):
     b = Board(a)
     result = {"OFF": 0, "STANDBY": 3, "Yes, ON": 4, "Soft interlock": 20}
     state = b.u("MACHINE_STATE")
-    setpoint, limit = b.f("V_PS_SETPOINT"), b.pf("V_PS_INTERLOCK_VAL")
+    setpoint, limit = b.f("V_PS_SETPOINT"), b.pf("V_PS_SETPOINT_MAX")
     n = enters = bad = dialogs = writes = 0
     pages = PageCheck(b) if a.pages else None
     changes = {}
@@ -426,7 +426,7 @@ def fuzz_control(a, p, rnd, pieces, skip):
         if pages:
             p.read(0.3 if focus in ("Yes, load", "Yes, save") else 0)      # a Load needs some time
             new = b.f("V_PS_SETPOINT")
-            limit = max(limit, b.pf("V_PS_INTERLOCK_VAL"))
+            limit = max(limit, b.pf("V_PS_SETPOINT_MAX"))
             good, _ = pages.check(p, before, own, new != setpoint)
             bad += not good
             if focus == "Yes, load":
@@ -526,6 +526,15 @@ class Board:
     def __init__(self, a):
         self.s = socket.create_connection((a.ip, a.ds_port), 3)
         self.reg, self.par = words("registers"), words("parameters")
+        self.check_map()
+
+    def check_map(self):
+        """A firmware with a different number of registers has other numbers: a write goes to a wrong register."""
+        end = max(self.reg.values())                # the last register has one word
+        for address, good in ((end, True), (end + 1, False)):
+            self.s.sendall(struct.pack("<HHI", 1, address, 0))
+            if (struct.unpack("<hHI", self.s.recv(8))[0] > 0) != good:
+                raise SystemExit("FAIL  the register map of the board does not agree with the headers of this checkout")
 
     def ask(self, kind, address, value=0):
         self.s.sendall(struct.pack("<HHI", kind, address, value))
@@ -597,7 +606,7 @@ def t_values(a):
         p.read(0.6)
         want_state, want_owner = state.get(b.u("MACHINE_STATE"), "?"), owner.get(b.ask(6, OWNER_INDEX), "other interface")
         check(cell(2, 15, 39) == want_state, "%s: Machine %s" % (title, cell(2, 15, 39)))
-        runs = b.u("REGULATOR_STATE") != 0
+        runs = b.u("PS_STATUS") & 1 != 0
         check(cell(3, 16, 39).lower().startswith("on" if runs else "off"), "%s: Output %s" % (title, cell(3, 16, 39)))
         check(cell(4, 16, 39) == want_owner, "%s: In control %s" % (title, cell(4, 16, 39)))
         for reg, c in (("INTERLOCKS", 2), ("WARNINGS", 42)):
@@ -832,7 +841,7 @@ def t_entry(a):
     b, p = Board(a), connect(a)
     if b.u("MACHINE_STATE") != 0 or b.u("WAVEFORM_MODE") != 0:
         raise SystemExit("FAIL  entry needs the state OFF and no waveform")
-    start, limit = b.f("V_PS_SETPOINT"), b.pf("V_PS_INTERLOCK_VAL")
+    start, limit = b.f("V_PS_SETPOINT"), b.pf("V_PS_SETPOINT_MAX")
     UP, DOWN, RIGHT, LEFT, ESC, BS = b"\x1b[A", b"\x1b[B", b"\x1b[C", b"\x1b[D", b"\x1b", b"\x7f"
     now = lambda: b.f("V_PS_SETPOINT")
     same = lambda x, y: abs(x - y) < 1e-6
@@ -1116,7 +1125,7 @@ def t_wave(a):
     t = Page(a, b"w", "WAVEFORM")
     b, p = t.b, t.p
     old = [b.u(n) for n in WAVE]
-    limit = b.pf("V_PS_INTERLOCK_VAL")
+    limit = b.pf("V_PS_SETPOINT_MAX")
     regs = lambda: tuple(b.u(n) if n == WAVE[0] else round(b.f(n), 4) for n in WAVE)
 
     def values(*v):

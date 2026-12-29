@@ -1,0 +1,5 @@
+ilk: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS 20 starts: no interlock, no warning
+PASS 20 Resets: as above
+PASS 3 ADC configurations (last status 0): as above
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0

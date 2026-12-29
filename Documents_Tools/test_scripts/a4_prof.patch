@@ -1,0 +1,80 @@
+--- a/CM7/application/header/isr_profile.h
++++ b/CM7/application/header/isr_profile.h
+@@ -77,6 +77,9 @@
+  * CONTAINS g_prof_sample_publish, g_prof_adc_filter and g_prof_regulator - do
+  * not add those to it when totalling, they are already inside. */
+ extern volatile isr_profile_stat_t g_prof_dma1_s0;
++/* A4: 0 loop off, 1 loop on without regulation, 2 regulation sample */
++extern volatile isr_profile_stat_t g_prof_cls[3];
++extern volatile uint32_t g_prof_class;
+ 
+ /* Decoding one row into the live ring of the ADC store, publishing the index
+  * and, at the end of a block, starting the block copy; inside the above. */
+--- a/CM7/application/source/pwm.c
++++ b/CM7/application/source/pwm.c
+@@ -237,8 +237,12 @@
+   __HAL_HRTIM_TIMER_ENABLE_IT(&hhrtim, PWM_TIMER, HRTIM_TIM_IT_REP);
+ }
+ 
++volatile uint32_t g_a4_checks, g_a4_deficit, g_a4_surplus, g_a4_cnt_min = 0xFFFFu, g_a4_cnt_max;
+ uint32_t PWM_CheckModulatorProgress(uint32_t regulation_divider)
+ {
++  const uint32_t a4_cnt = HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].CNTxR;
++  if (a4_cnt < g_a4_cnt_min) { g_a4_cnt_min = a4_cnt; }
++  if (a4_cnt > g_a4_cnt_max) { g_a4_cnt_max = a4_cnt; }
+   uint32_t now     = m_periods_serviced;      // single atomic read
+   uint32_t elapsed = now - m_periods_previous; // wrap-safe
+   m_periods_previous = now;
+@@ -267,8 +271,11 @@
+   // sample, M samples per iteration.
+   uint32_t expected = m_adc_divider * regulation_divider;
+ 
++  g_a4_checks++;
++  if (elapsed > expected) { g_a4_surplus += elapsed - expected; }
+   if (elapsed < expected)
+   {
++    g_a4_deficit += expected - elapsed;
+     m_underruns += (expected - elapsed);
+   }
+   return m_underruns;
+--- a/CM7/application/source/regulator.c
++++ b/CM7/application/source/regulator.c
+@@ -151,6 +151,8 @@
+ // square/trapezoid edge, stay near or below a tenth of the loop rate.
+ #define REGULATOR_WAVEFORM_MAX_FREQ_RATIO (float)0.25
+ 
++volatile isr_profile_stat_t g_prof_cls[3];
++volatile uint32_t g_prof_class;
+ static buck_controller_t m_controller;
+ static volatile uint8_t  m_enabled = 0;
+ 
+@@ -592,6 +594,7 @@
+     }
+ 
+     *out = m_loop;
++    g_prof_class = !m_enabled ? 0u : (m_sample_count == 0u) ? 2u : 1u;
+ }
+ 
+ void Regulator_ApplyConfig(void)
+--- a/CM7/Core/Src/stm32h7xx_it.c
++++ b/CM7/Core/Src/stm32h7xx_it.c
+@@ -244,7 +244,7 @@
+   /* USER CODE END DMA1_Stream0_IRQn 0 */
+   HAL_DMA_IRQHandler(&hdma_spi2_rx);
+   /* USER CODE BEGIN DMA1_Stream0_IRQn 1 */
+-  ISR_PROFILE_SCOPE_END(profile, g_prof_dma1_s0);
++  ISR_PROFILE_SCOPE_END(profile, g_prof_cls[g_prof_class]);
+   /* USER CODE END DMA1_Stream0_IRQn 1 */
+ }
+ 
+--- a/Common/header/application_config.h
++++ b/Common/header/application_config.h
+@@ -45,7 +45,7 @@
+  * cross-check matters: that one perturbs nothing.
+  *
+  * Measure on Release. Debug is -Og and its numbers mean nothing. */
+-#define ENABLE_ISR_PROFILING        0
++#define ENABLE_ISR_PROFILING        1
+ 
+ /****************************************************
+  ********** Power On reset definitions **************

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""a4_short.py check|run CM7.elf NAME : short A4 measurement (interlock_review), ST-LINK, below 10 s in ON.
+"""a4_short.py check|run CM7.elf NAME : short A4 measurement (REGRESSION A4), ST-LINK, below 10 s in ON.
 
   check  output off: print the state, the setpoint and the parameters, and check the V_PS wire. No ON.
   run    the same checks, then ON at 1.0 V (live, not saved), 4 s of measurement, OFF.
-Needs a profiling build with the separate classes g_prof_cls[3] and the counters g_a4_*: loop off,
+Needs the profiling build of a4_prof.patch (git apply, build, git apply -R), with g_prof_cls[3] and g_a4_*: loop off,
 loop on without regulation, regulation sample. So the loop share does not change the means.
 CAUTION: "run" switches the output on.
 The script gives OFF if V_PS is 0.2 V above the setpoint, if the duty does not agree with V_PS (open V_PS
@@ -87,13 +87,13 @@ mb.check("SWD read", len(read()) == WORDS * 3 + 5)
 if mb.fails or MODE == "check":
     sys.exit(1 if mb.fails else 0)
 try:
-    mb.tx(5, 0)
+    mb.tx(5, 0, 1)
     mb.tx(2, mb.REG["V_PS_SETPOINT"], struct.unpack("<I", struct.pack("<f", SETPOINT))[0])
     mb.check(f"setpoint {rf('V_PS_SETPOINT'):.3f} V", abs(rf("V_PS_SETPOINT") - SETPOINT) < 1e-4)
     if mb.fails or mb.cmd(2) < 0:
         off("no STANDBY or a wrong setpoint")
     t_on = time.time()
-    mb.tx(5, 0)
+    mb.tx(5, 0, 1)
     mb.tx(0, 3)
     while time.time() - t_on < 0.5:       # the start: check the voltage at the full rate
         if rf("V_PS_MEAS") > SETPOINT + 0.2:
@@ -115,7 +115,7 @@ finally:
             pass
     # Only with the loop off: the start setpoint can be higher than the test value.
     if mb.state() != 4:
-        mb.tx(5, 0)
+        mb.tx(5, 0, 1)
         mb.tx(2, mb.REG["V_PS_SETPOINT"], start)
     mb.check(f"start setpoint written back: {rf('V_PS_SETPOINT'):.3f} V", mb.tx(1, mb.REG["V_PS_SETPOINT"])[2] == start)
     print(f"  output on for {time.time() - t_on if t_on else 0:.1f} s")

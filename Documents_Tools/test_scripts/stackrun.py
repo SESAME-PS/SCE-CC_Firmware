@@ -76,7 +76,7 @@ MASTER = {
     "[A] SDCard Logg": 960, "[A] USB CLI": 640, "[A] Flash store": 512,
     "[A] TCP DEBUG C": 512, "[A] TCP CLI": 384, "[A] FW Update": 384,
     "[A] USB Info": 384, "[A] Log Dump": 256, "[A] ADC Cal": 192,
-    "[A] ANA Board": 160, "[A] Supervisor": 128, "[A] LED1": 64, "[A] LED2": 64,
+    "[A] ANA Board": 160, "[A] Supervisor": 128, "[A] PS": 128, "[A] LED1": 64, "[A] LED2": 64,
     "Tmr Svc": 128, "IDLE": 64,
 }
 K2 = dict(MASTER, **{

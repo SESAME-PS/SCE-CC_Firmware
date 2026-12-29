@@ -1,0 +1,7 @@
+setpoint: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+# setpoint_limit load 2026-12-29 13:00:25, ELF ../../../CM7/Release_Combined/SCE-CC_Firmware_CM7.elf, with the setpoint range
+PASS machine in OFF, boot set 0
+PASS saved set 7 with the start setpoint 7.000 V
+PASS load of set 7, active set 7: warning 19: register 6.000 V, CM7 reference 6.000 V, range 0.000 to 6.000 V, WARNINGS 0x80000
+PASS the boot set is loaded again: register 1.000 V, CM7 reference 1.000 V, range 0.000 to 6.000 V, WARNINGS 0x0
+0 failure(s)

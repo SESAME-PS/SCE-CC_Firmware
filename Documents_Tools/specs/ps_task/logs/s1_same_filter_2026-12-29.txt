@@ -1,0 +1,26 @@
+s1_supply_092006.bin: filter fit 0.0000 V, largest normal difference 0.0133 V
+s1_supply_092033.bin: filter fit 0.0000 V, largest normal difference 0.0142 V
+s1_wave_092834.bin: filter fit 0.0000 V, largest normal difference 0.0210 V
+s1_wave_092835.bin: filter fit 0.0000 V, largest normal difference 0.0396 V
+s1_wave_092836.bin: filter fit 0.0000 V, largest normal difference 0.0049 V
+s1_wave_092837.bin: filter fit 0.0000 V, largest normal difference 0.0439 V
+s1_wave_092839.bin: filter fit 0.0000 V, largest normal difference 0.0122 V
+s1_wave_092840.bin: filter fit 0.0000 V, largest normal difference 0.0000 V
+s1_wave_092841.bin: filter fit 0.0000 V, largest normal difference 0.0280 V
+s1_wave_092843.bin: filter fit 0.0000 V, largest normal difference 0.0365 V
+s1_wave_092844.bin: filter fit 0.0000 V, largest normal difference 0.0020 V
+s1_wave_092845.bin: filter fit 0.0000 V, largest normal difference 0.0445 V
+s1_wave_092847.bin: filter fit 0.0000 V, largest normal difference 0.0094 V
+s1_wave_092848.bin: filter fit 0.0000 V, largest normal difference 0.0000 V
+s1_wire_092246.bin: first loss of contact 12584.4 ms after the ON
+   tolerance 0.2 V: found 1.8 to 111.4 ms after it, duty x DC link then 0.87 to 1.14 V
+   tolerance 0.3 V: found 131.6 to 511.3 ms after it, duty x DC link then 0.83 to 0.88 V
+   tolerance 0.5 V: found 590.6 to 610.4 ms after it, duty x DC link then 0.57 to 0.65 V
+s1_wire_092419.bin: first loss of contact 6365.5 ms after the ON
+   tolerance 0.2 V: found 1.8 to 2.7 ms after it, duty x DC link then 1.98 to 2.03 V
+   tolerance 0.3 V: found 2.1 to 3.0 ms after it, duty x DC link then 2.00 to 2.03 V
+   tolerance 0.5 V: found 2.6 to 7.3 ms after it, duty x DC link then 2.03 to 2.22 V
+s1_wire_092606.bin: first loss of contact 3686.1 ms after the ON
+   tolerance 0.2 V: found 5.4 to 6.3 ms after it, duty x DC link then 0.81 to 0.87 V
+   tolerance 0.3 V: found 5.7 to 6.5 ms after it, duty x DC link then 0.79 to 0.85 V
+   tolerance 0.5 V: found 6.0 to 6.9 ms after it, duty x DC link then 0.79 to 0.82 V

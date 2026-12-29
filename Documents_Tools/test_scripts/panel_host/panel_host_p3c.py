@@ -16,7 +16,7 @@ def fw(*lines):
     for l in lines: h.stdin.write(l + "\n"); h.stdin.flush(); h.stdout.readline()
 reg = lambda n, v: fw("reg %d %s" % (R[n], hx(v) if isinstance(v, float) else "%x" % v))
 par = lambda n, v: fw("par %d %s" % (P[n], hx(v) if isinstance(v, float) else "%x" % v))
-GOOD = dict(V_PS_SETPOINT=2., V_PS_INTERLOCK_VAL=5.5, I_PS_INTERLOCK_VAL=7.5, DC_LINK_LOW_WARNING_VAL=5.5, DC_LINK_HIGH_WARNING_VAL=6.5,
+GOOD = dict(V_PS_SETPOINT=2., V_PS_INTERLOCK_VAL=5.5, V_PS_SETPOINT_MAX=5.5, I_PS_INTERLOCK_VAL=7.5, DC_LINK_LOW_WARNING_VAL=5.5, DC_LINK_HIGH_WARNING_VAL=6.5,
             DC_LINK_LOW_INTERLOCK_VAL=5., DC_LINK_HIGH_INTERLOCK_VAL=7., ANA_TEMP_WARNING_VAL=60., ANA_TEMP_INTERLOCK_VAL=70.)
 def good():
     for n, v in GOOD.items(): par(n, v)

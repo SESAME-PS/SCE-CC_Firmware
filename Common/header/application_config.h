@@ -435,29 +435,12 @@
     #define FLASH_STORE_FACTORY_RESET_MS    3000u
 
 /**************** PS **********************/
-    // Task Priority
-    #define PS_TASK_PRIORITY           tskIDLE_PRIORITY + 3
-    // Task stack size
-    #define PS_TASK_STACK_SIZE         2 * configMINIMAL_STACK_SIZE
+    // Task Priority: the same as the Supervisor, above the network tasks (spec ps_task, F13)
+    #define PS_TASK_PRIORITY           SUPERVISOR_TASK_PRIORITY
+    // Task stack size in words
+    #define PS_TASK_STACK_SIZE         ( 128 )
     // Task name
     #define PS_TASK_NAME               "[A] PS"
-    // Transient count
-    #define PS_TRANSIENT_COUNT         50
-    // number of bits to shift for general status register
-    #define PS_STATUS_BIT_SHIFT        8
-
-/**************** Regulator **********************/
-// If the application regulation task is running or not
-    // Task Priority
-    #define REGULATOR_TASK_PRIORITY     tskIDLE_PRIORITY + 8
-    // Task stack size
-    #define REGULATOR_TASK_STACK_SIZE   3 * configMINIMAL_STACK_SIZE
-    // regulation sample rate for the STANBY regulation, this is tied to the FreeRTOS timer
-    #define REGULATOR_STANDBY_FREQUENCY (float) 100
-    // Task name
-    #define REGULATOR_TASK_NAME         "[A] Regulator"
-    // number of bits to shift for general status register
-    #define REGULATOR_STATUS_BIT_SHIFT  12
 
 /**************** sd card logger ***********************/
 // Task Priority: below the Supervisor, so that a slow card cannot delay the

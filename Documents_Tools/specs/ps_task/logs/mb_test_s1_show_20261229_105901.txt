@@ -1,0 +1,2 @@
+s1_show: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+MCU UID 

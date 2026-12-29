@@ -14,7 +14,8 @@ def fw(*lines):
     for l in lines or ("get",): h.stdin.write(l + "\n"); h.stdin.flush(); r = h.stdout.readline().split()
     return int(r[0])
 sp = lambda v: fw("reg %d %s" % (R["V_PS_SETPOINT"], hx(v)))
-lim = lambda v: fw("par %d %s" % (P["V_PS_INTERLOCK_VAL"], hx(v)))
+lim = lambda v: fw("par %d %s" % (P["V_PS_SETPOINT_MAX"], hx(v)))
+lowest = lambda v: fw("par %d %s" % (P["V_PS_SETPOINT_MIN"], hx(v)))
 time.sleep(0.5); lim(6); sp(2); fw("par %d %s" % (P["DC_LINK_LOW_INTERLOCK_VAL"], hx(5)), "reg %d %s" % (R["V_DC_LINK"], hx(6)))
 b = t.Board(A); now = lambda: b.f("V_PS_SETPOINT")
 p = connect(A); check(take(p), "the panel has the control"); go(p, "Setpoint")
@@ -34,6 +35,9 @@ for v, want in ((float("nan"), "0.000"), (7.5, "6.000"), (-2.0, "0.000"), (1e30,
     sp(v); p.read(0.3); enter(); f = field(p); still = now(); enter(); check(f == want and abs(now() - float(want)) < 1e-6 and (still != still or still != now()), "setpoint %g now: the field starts at %s, and Enter writes it" % (v, f))
 sp(1.23456); p.read(0.3); enter(); f = field(p); enter(); check(f == "1.235" and abs(now() - 1.23456) < 1e-6, "Enter two times keeps 1.23456 (the field shows %s)" % f)
 sp(2); fw("reg %d 1" % R["WAVEFORM_MODE"]); enter(); text(b"3"); enter(); check(now() == 3 and "no effect while the waveform runs" in message(p), message(p)); fw("reg %d 0" % R["WAVEFORM_MODE"])
+
+sp(2); lowest(0.5); enter(); text(b"0.4"); enter(); check(now() == 2 and "0.500 to 6.000" in message(p), "minimum 0.5 V: 0.4 V is refused: " + message(p)); close()
+lowest(-1.0); enter(); text(b"-0.5"); enter(); check(now() == 2 and "0.000 to 6.000" in message(p), "minimum -1 V: the panel starts at 0 V: " + message(p)); close(); lowest(0)
 
 # events while the field is open
 sp(2); fw("state 4"); enter(); text(b"\x1b[A"); check(now() == 2 and fw() == 4, "ON: the setpoint stays before Enter"); enter(); check(abs(now() - 2.1) < 1e-6 and fw() == 4, "ON: " + message(p))

@@ -1,0 +1,137 @@
+--- a/CM4/application/source/ps.c
++++ b/CM4/application/source/ps.c
+@@ -130,6 +130,10 @@
+ {
+     REGS.byName.V_PS_MEAS       = SHARED.vout_measured;
+     REGS.byName.V_DC_LINK       = SHARED.vin_measured;
++    if (STOP_TEST_ACTIVE == STOP_TEST_NAN)              // TEST BUILD ONLY
++    {
++        REGS.byName.V_PS_MEAS = NAN;
++    }
+     REGS.byName.PWM_DUTY        = SHARED.duty_applied;
+     REGS.byName.ERROR           = SHARED.error;
+     REGS.byName.PI_FEEDFORWARD  = SHARED.feedforward;
+@@ -472,6 +476,10 @@
+         switch (message.Received_message)
+         {
+             case ps_message_POLL:
++                while (STOP_TEST_ACTIVE == STOP_TEST_PS)    // TEST BUILD ONLY
++                {
++                    vTaskDelay(1);
++                }
+                 ps_poll();
+                 break;
+             default:
+--- a/CM4/application/source/supervisor.c
++++ b/CM4/application/source/supervisor.c
+@@ -546,6 +546,18 @@
+                     supervisorTestingAction();
+                 #endif
+                 
++                while (STOP_TEST_ACTIVE == STOP_TEST_SUPERVISOR)    // TEST BUILD ONLY
++                {
++                    vTaskDelay(1);
++                }
++                if (STOP_TEST_ACTIVE == STOP_TEST_CM4)
++                {
++                    taskENTER_CRITICAL();
++                    while (STOP_TEST_ACTIVE == STOP_TEST_CM4)
++                    {
++                    }
++                    taskEXIT_CRITICAL();
++                }
+                 readInputs();
+ 
+                 m_cm7_ok = check_cm7_heartbeat();
+--- a/CM7/application/source/regulator.c
++++ b/CM7/application/source/regulator.c
+@@ -558,8 +558,53 @@
+     SHARED.modulator_underruns = PWM_CheckModulatorProgress(m_active_divider);
+ }
+ 
++/* TEST BUILD ONLY (stop_test.patch) */
++static void StopTest_OnSample(void)
++{
++    static uint32_t part = 0u, samples = 0u, accepted = 0u;
++
++    if (part == 0u)
++    {
++        const uint32_t request = STOP_TEST_REQUEST;
++        STOP_TEST_REQUEST = 0u;
++        if (m_enabled && (request > STOP_TEST_MAGIC) && (request <= STOP_TEST_MAGIC + STOP_TEST_NOTHING))
++        {
++            part    = request - STOP_TEST_MAGIC;
++            samples = 0u;
++            accepted++;
++            STOP_TEST_OFF_SAMPLES = 0u;
++            STOP_TEST_BY_LIMIT    = 0u;
++        }
++    }
++    else
++    {
++        const bool on = (HRTIM1->sCommonRegs.OENR & (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)) != 0u;
++
++        samples++;
++        if (!on && (STOP_TEST_OFF_SAMPLES == 0u))
++        {
++            STOP_TEST_OFF_SAMPLES = samples;
++        }
++        // The time limit, 0.5 s at 48 kHz: it needs no other part of the firmware.
++        if (on && (samples >= 24000u))
++        {
++            STOP_TEST_BY_LIMIT = 1u;
++            PWM_DisableOutputsFromIsr();
++            Regulator_StopFromTick(&SHARED.adc_readings_lost);
++        }
++        if (samples >= 48000u)
++        {
++            part = 0u;      // the stopped part continues
++        }
++    }
++    STOP_TEST_ACTIVE = part;
++    STOP_TEST_COUNT  = accepted;
++}
++
+ void Regulator_OnAdcSample(volatile loop_values_t *out)
+ {
++    StopTest_OnSample();
++
+     // The filtered measurements of this sample. The only place that reads them:
+     // the loop and Regulator_ValuesUpdate() use m_loop.
+     m_loop.vin  = read_ADC(REGULATOR_ADC_CHANNEL_VIN)  * REGULATOR_VIN_SCALE;
+--- a/CM7/Core/Src/main.c
++++ b/CM7/Core/Src/main.c
+@@ -244,6 +244,10 @@
+     }
+ #endif
+ 
++    while (STOP_TEST_ACTIVE == STOP_TEST_CM7_MAIN)     // TEST BUILD ONLY
++    {
++    }
++
+     // Non-blocking housekeeping scheduler. The fast voltage loop runs in the ADC
+     // ISR; here we only do slow, non-time-critical work off the HAL tick.
+     static uint32_t last_housekeeping_tick = 0;
+--- a/Common/header/shared_data.h
++++ b/Common/header/shared_data.h
+@@ -322,6 +322,20 @@
+                "the AD7606C settings and the shared ADC arrays must agree on channels");
+ _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
+                "shared_data_t must contain only 4-byte-aligned 32-bit fields");
++/* TEST BUILD ONLY (stop_test.patch): stops one part while the loop runs.
++ * REQUEST: the script writes 0x57000000 + part. Only the ADC interrupt of CM7
++ * accepts it, and only while the loop runs. The other code looks at ACTIVE.
++ * The loop and its protection always use the real readings. */
++#define STOP_TEST_WORD(n)       (*(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 64u + 4u * (n)))
++#define STOP_TEST_REQUEST       STOP_TEST_WORD(0)
++#define STOP_TEST_ACTIVE        STOP_TEST_WORD(1)
++#define STOP_TEST_OFF_SAMPLES   STOP_TEST_WORD(2)   /* samples until the outputs were off */
++#define STOP_TEST_BY_LIMIT      STOP_TEST_WORD(3)   /* 1 = the time limit switched them off */
++#define STOP_TEST_COUNT         STOP_TEST_WORD(4)   /* accepted requests since the boot */
++#define STOP_TEST_MAGIC         0x57000000u
++enum { STOP_TEST_PS = 1, STOP_TEST_SUPERVISOR, STOP_TEST_CM4, STOP_TEST_CM7_MAIN, STOP_TEST_NAN, STOP_TEST_NOTHING };
++
++_Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE - 64u, "the test words overlap SHARED");
+ _Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE,
+                "shared_data_t is larger than its AXI_SHARED slot");
+ 

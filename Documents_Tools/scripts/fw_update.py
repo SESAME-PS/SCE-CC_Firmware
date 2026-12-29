@@ -20,6 +20,7 @@ Spec: Documents_Tools/specs/Done/firmware_update/firmware_update.md (section 6.3
 """
 
 import argparse
+import re
 import select
 import socket
 import struct
@@ -38,6 +39,7 @@ ERRORS = ["NONE", "BAD_MAGIC", "BAD_HEADER_CRC", "BAD_HEADER_VERSION", "BAD_BOAR
 STATES = ["IDLE", "STAGED", "SWAPPING", "INSTALL_READY", "INSTALLED", "FAILED", "DOWNLOADING", "INSTALLING",
           "ROLLED_BACK"]
 DS_PORT = 2009
+CONSOLE_PORT = 2008
 
 
 def error_name(code):
@@ -179,9 +181,45 @@ def register_index(name):
     return names.index(name)
 
 
+def fw_status(ip):
+    """The update state from the command FW:STATUS (TCP console, port 2008), or None if the text is not complete."""
+    s = socket.create_connection((ip, CONSOLE_PORT), 5)
+    try:
+        s.settimeout(0.5)
+        s.sendall(b"FW:STATUS\r\n")
+        text, end = "", time.time() + 3
+        while time.time() < end:
+            try:
+                part = s.recv(2048)
+            except socket.timeout:
+                continue
+            if not part:
+                break
+            text += part.decode(errors="replace")
+            m = re.search(r"state (\d+), progress \d+, error (\d+), active bank (\d+), staged \w+, other (0x[0-9A-Fa-f]+), last result (\d+)\D", text)
+            if m:
+                return dict(zip(["FW_UPDATE_STATE", "FW_UPDATE_ERROR", "FW_ACTIVE_BANK", "FW_OTHER_VERSION", "FW_LAST_RESULT"],
+                                (int(x, 0) for x in m.groups())))
+    finally:
+        s.close()
+    return None
+
+
 def fw_registers(ip):
+    """The update state. An update can change the register numbers, so the text of the console comes first: it is
+    the same before and after the update. If the board does not give the text, use the registers, but only if their
+    number agrees with the headers of this checkout."""
+    try:
+        status = fw_status(ip)
+    except OSError:
+        status = None
+    if status:
+        return status
     ds = Datastream(ip)
     try:
+        last = register_index("RTC_SET_TIME")       # the last register
+        if ds.tx(1, last)[0] <= 0 or ds.tx(1, last + 1)[0] > 0:
+            raise OSError("no FW:STATUS text, and the register map of the board is different")
         return {n: ds.tx(1, register_index(n))[2] for n in
                 ["FW_UPDATE_STATE", "FW_UPDATE_ERROR", "FW_ACTIVE_BANK", "FW_LAST_RESULT", "FW_OTHER_VERSION"]}
     finally:

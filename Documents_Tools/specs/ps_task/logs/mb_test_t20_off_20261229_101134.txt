@@ -1,0 +1,6 @@
+t20_off: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS write 7.0: reply -10, register unchanged True
+PASS write -1.0: reply -10, register unchanged True
+PASS write nan: reply -10, register unchanged True
+PASS write 1.0: reply 2, register unchanged True
+machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0

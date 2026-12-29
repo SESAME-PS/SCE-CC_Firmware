@@ -1,0 +1,9 @@
+s1_quiet: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+MCU UID 00310017 3033510B 34323437
+machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST_INTERLOCK 0x0
+measured: V_PS_MEAS -0.0002, V_DC_LINK 6.0227, I_PS_MEAS 4.8181, V_PS_SETPOINT 1.0000
+parameters: KP 0.1, KI 20, V_PS_INTERLOCK_VAL 6, I_PS_INTERLOCK_VAL 7.5, DC_LINK_LOW_INTERLOCK_VAL 5, DC_LINK_HIGH_INTERLOCK_VAL 7
+channels: V_PS_ADC_CH 1, I_PS_ADC_CH 0, PWM_PERIOD_COUNTS 2000, ADC_FREQ_DIVIDER 5, REGULATION_FREQ_DIVIDER 2, ADC range codes 9 9, INTERLOCKS_MASK 0xFFFFFFFF, waveform 0
+SUMMARY: {"packets": 24593, "frames": 1254243, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 26.1, "index_span": 1254243, "frame_rate_hz": 47995.8, "nominal_rate_hz": 48000.0} CLEAN
+record: 1254243 rows, 26.13 s, 48000 Hz, missing rows 0
+the loop was never on in this record

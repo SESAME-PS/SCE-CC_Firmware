@@ -15,7 +15,6 @@
 #include "application_config.h"
 
 #include "machine.h"
-#include "regulator.h"
 #include "supervisor.h"
 #include "logger.h"
 #include "ps.h"
@@ -175,8 +174,6 @@ static void prv10HzTimerCallback(TimerHandle_t xTimer)
     // notify functions without overwrite, this way the state machine has superiority over this notification
     // Machine poll: the backup check for a lost INTERLOCK event (spec machine_task, MT6).
     (void)app_notify(xCreatedMachineTask, machine_message_POLL, eSetValueWithoutOverwrite);
-    // The PS task is not created (no PS pins yet).
-    // xTaskNotify(xCreatedPsTask         , ps_message_POLL      , eSetValueWithoutOverwrite);
     // TODO: enable I2C temperature reading
     // trigTempReading();
 }
@@ -184,8 +181,9 @@ static void prv10HzTimerCallback(TimerHandle_t xTimer)
 static void prv100HzTimerCallback(TimerHandle_t xTimer)
 {
     // notify functions without overwrite, this way the state machine has superiority over this notification
+    // The PS task first: it runs before the Supervisor (same priority, spec ps_task).
+    (void)app_notify(xCreatedPsTask, ps_message_POLL, eSetValueWithoutOverwrite);
     xTaskNotify(xCreatedSupervisorTask  , supervisor_message_POLL   , eSetValueWithoutOverwrite);
-    // xTaskNotify(xCreatedRegulatorTask   , regulator_message_POLL    , eSetValueWithoutOverwrite);
     // RTC_TIME and RTC_STATUS: at 100 Hz, so that a new second shows within 10 ms
     rtc_time_update_registers();
 }

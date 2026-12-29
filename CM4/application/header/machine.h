@@ -40,8 +40,7 @@ typedef enum
     machine_refusal_SUPERVISOR,     // an interlock is active (the Supervisor is not ON)
     machine_refusal_ANA_BOARD,      // the ANA board does not answer, or is not set up
     machine_refusal_ADC_CAL,        // an ADC calibration runs
-    machine_refusal_ADC_READINGS,   // no ADC readings
-    machine_refusal_DC_LINK,        // the DC link is below its interlock limit
+    machine_refusal_PS,             // the PS task does not permit a start: PS_STATUS gives the reason
     machine_refusal_CONDITION       // another condition of the rule
 } machine_refusal_t;
 machine_refusal_t machine_refusal(machine_message_t message);

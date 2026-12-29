@@ -28,7 +28,6 @@
 #include "ADC.h"
 #include "machine.h"
 #include "logger.h"
-#include "regulator.h"
 #include "supervisor.h"
 #include "ps.h"
 #include "dsRegisters.h"
@@ -285,9 +284,7 @@ void dsControlLostCallback(ds_control_interface_t controlType)
     }
     if (get_machine_state() == machine_state_ON)
     {
-        taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= CONTROL_LOST_WARNING_BIT;
-        taskEXIT_CRITICAL();
+        setWarning(CONTROL_LOST_WARNING_BIT);
     }
 }
 
@@ -389,9 +386,8 @@ static BaseType_t prvGeneralStateReadCommand( char *pcWriteBuffer, size_t xWrite
     ( void ) pcCommandString;
     configASSERT( pcWriteBuffer );
 
-    /* The second number is the PS state: always 0, because there is no PS task. */
-    snprintf(pcWriteBuffer, xWriteBufferLen, "%d %d %d %d %d 0x%08lX 0x%08lX 0x%08lX 0x%08lX\n\r",
-             get_machine_state(), 0, get_regulator_state(), get_logger_state(), get_supervisor_state(),
+    snprintf(pcWriteBuffer, xWriteBufferLen, "%d %d %d %d 0x%08lX 0x%08lX 0x%08lX 0x%08lX\n\r",
+             get_machine_state(), get_ps_state(), get_logger_state(), get_supervisor_state(),
              (unsigned long)REGS.byName.INTERLOCKS, (unsigned long)REGS.byName.WARNINGS,
              (unsigned long)REGS.byName.FIRST_INTERLOCK, (unsigned long)REGS.byName.SECOND_INTERLOCK);
 
@@ -406,8 +402,8 @@ static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t 
     ( void ) pcCommandString;
     configASSERT( pcWriteBuffer );
     
-    snprintf(pcWriteBuffer, xWriteBufferLen, "Machine:    %s \n\rPS:        %s \n\rRegulator:  %s \n\rLogger:     %s \n\rSupervisor: %s \n\r", 
-                            get_machine_state_string(), get_ps_state_string(), get_regulator_state_string(), get_logger_state_string(), get_supervisor_state_string());
+    snprintf(pcWriteBuffer, xWriteBufferLen, "Machine:    %s \n\rPS:         %s \n\rLogger:     %s \n\rSupervisor: %s \n\r",
+                            get_machine_state_string(), get_ps_state_string(), get_logger_state_string(), get_supervisor_state_string());
 
     // The interlocks and the warnings by name (spec interlock_print). The text
     // fits in one reply: both consoles have a buffer of 2048 characters.

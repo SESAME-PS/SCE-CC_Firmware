@@ -1,0 +1,5 @@
+stop: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+# stop_test hold 2026-12-29 11:51:16: DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS ON for 600 s at 1.0 V, V_PS 0.9996 to 1.0006 V: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 2, PS_STATUS 0x17
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

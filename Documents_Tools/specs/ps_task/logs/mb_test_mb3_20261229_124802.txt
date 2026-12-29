@@ -1,0 +1,10 @@
+mb3: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in STANDBY
+PASS STANDBY: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS STANDBY: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in ON
+PASS ON: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS ON: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in INTERLOCK
+PASS INTERLOCK: command 20 -> status -1, FW_UPDATE_ERROR 16: the state gate passes (not STATE; NOT_STAGED = 16)
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0

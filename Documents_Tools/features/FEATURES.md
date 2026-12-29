@@ -42,6 +42,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - A PI voltage loop (`KP`, `KI`) with feed-forward (`FEEDFORWARD_GAIN`). A gain change is in force in less than 0.5 s, without a reboot.
 - A configurable feedback filter (`FILTER_COEFFS`, `FEEDBACK_FILTER_DIVIDER`).
 - A voltage setpoint (`V_PS_SETPOINT`) that the operator changes at run time. Each parameter set holds its own start setpoint.
+- **A setpoint range** that the operator selects for the supply and the load (`V_PS_SETPOINT_MIN`, `V_PS_SETPOINT_MAX`). It applies to the setpoint, the waveform and a loaded set. A write outside it is refused, and the regulation core also limits the value.
 - The regulator runs in the ADC interrupt on the Cortex-M7, with low and measured latency.
 
 ### Machine states
@@ -51,12 +52,12 @@ The machine state controls the voltage loop. The operator changes it with system
 |---|---|---|
 | OFF | at start; command Off (1) from STANDBY or ON; Reset (5) from INTERLOCK | off |
 | STANDBY | command Standby (2) from OFF, only with no interlock, no analog board fault and no calibration; or from ON | off (ready) |
-| ON | command On (3) from STANDBY | on |
+| ON | command On (3) from STANDBY, only when the power supply is ready (`PS_STATE`) | on |
 | INTERLOCK | any interlock, or the soft interlock (4) | off |
 
 - A command that the state does not permit is refused with an error. The device never stops on a command (before: a state command stopped the controller).
 - Firmware install, parameter load, ADC configure and ADC calibration are accepted only in OFF or INTERLOCK. Measured: they are refused while the loop runs, and the ADC ranges do not change.
-- `MACHINE_STATE` shows the state, and `REGULATOR_STATE` shows what the Cortex-M7 loop does.
+- `MACHINE_STATE` shows the state of the machine. `PS_STATE` shows what the power supply does: NOT READY, READY, ON or FAULT. `PS_STATUS` gives the details: at the setpoint, limited, the duty at a limit, and the cause of a fault.
 
 ### Analog outputs
 - Four DAC outputs, with read-back of each DAC through the ADC.
@@ -107,19 +108,24 @@ The machine state controls the voltage loop. The operator changes it with system
 ### Interlocks
 The firmware stops the voltage loop when an interlock trips, and the machine goes to INTERLOCK. Measured: the INTERLOCK state about 5 ms after a limit change, and the loop off within the next 10 ms supervisor cycle. The interlocks are checked from the start. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
 - external interlock input (checked when the CC board pins are assigned);
-- power supply voltage limit, and current limit on a selectable ADC channel (`I_PS_ADC_CH`);
+- **lost measurement signal:** the regulation core compares the output voltage with the duty and the DC link. Measured with an open output voltage wire: the outputs are off after 2.9 ms at a setpoint of 1.7 V, and after 7.4 ms at 1.0 V (before: no stop and no warning);
+- power supply voltage limit and current limit, each in both directions; the current limit works on a selectable ADC channel (`I_PS_ADC_CH`);
 - analog board absent, I2C fault with no recovery for a set time (`ANA_FAULT_TIME`, default 3 s), or a power loss of the analog board;
 - ADC readings stopped (the regulation core stops its outputs by itself), ADC setup failed, or a measurement that is not a number;
 - DC link too low (in ON) or too high, and analog board temperature too high, each with its own warning limit;
-- each core checks that the other one runs: if one stops, the outputs go off in about 0.1 s;
+- each core checks that the other one runs: if a core, the supervisor or the power supply task stops, the outputs go off in about 0.1 s;
 - the default parameters are in use after a start: one Reset accepts them;
 - power stage fault input (checked when the CC board pins are assigned);
 - software interlock (on command).
+
+**CAUTION: no over-current protection without a current sensor.** The current limit works only when a current sensor is connected and `I_PS_ADC_CH` selects its channel. Until then, a short or an overload of the output does not stop the converter.
 
 ### Warnings
 The firmware reports conditions that need the attention of the operator:
 - an interlock is disabled by the mask;
 - DC link or analog board temperature near its limit;
+- the voltage loop does not follow its setpoint for a set time (`V_PS_LIMITED_TIME`);
+- a setpoint outside its range after a load: the firmware uses the limit;
 - parameter store events (a set was restored from its second copy, the defaults are in use, or a flash fault);
 - analog board I2C fault, and a separate warning for its temperature sensor;
 - PWM or ADC timing parameter refused, the default is in use;
@@ -196,7 +202,7 @@ The firmware reports conditions that need the attention of the operator:
 | Firmware update | 2025 | Firmware download |
 
 ### Datastream register interface
-- A flat register table: 79 read-only status registers and 16 read/write control registers, read and written by index. No register copies a parameter.
+- A flat register table: 86 read-only status registers and 17 read/write control registers, read and written by index. No register copies a parameter.
 - **Up to 134 000 reads per second** with pipelined TCP requests: up to 96 requests in one write, and all replies in one TCP segment.
 - About 1 700 single reads per second, request by request.
 - Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream, USB or the control panel). Write commands from the other interfaces are refused. Each interface can release the control. The control does not stay when its TCP client leaves or is lost, and the USB console releases it after 15 minutes with no input.

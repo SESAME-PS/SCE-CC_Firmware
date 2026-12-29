@@ -153,7 +153,8 @@ void ana_board_init(void);
 bool ana_board_interlock(void);
 
 /* True if the loop may start: the expander answers and the ADC setup is not
- * pending. False until the first pass of the task. No wait and no lock. */
+ * pending, or the operator disabled the ANA board interlock (then the state
+ * follows the mask at the next pass, in 100 ms). False until the first pass of the task. No wait and no lock. */
 bool ana_board_ready(void);
 
 /* WARNINGS bits from the boot (ANA_I2C_WARNING_BIT if the ADC reset pulse

@@ -104,6 +104,19 @@ typedef struct PACKED
     float           ANA_TEMP_INTERLOCK_VAL;     /* °C */
     float           ANA_FAULT_TIME;             /* s, 0.5-60: an ANA board I2C fault this long is an interlock */
 
+    /* Permitted range of the output voltage reference (spec ps_task, PT14-PT16):
+     * the V_PS_SETPOINT register and the waveform. The operator selects the
+     * range for the supply and the load. In force within 10 ms. */
+    float           V_PS_SETPOINT_MAX;          /* V */
+    float           V_PS_SETPOINT_MIN;          /* V, below 0 only for a bipolar supply */
+
+    /* When does the loop not follow its setpoint? (spec ps_task, PT5, PT7) */
+    float           V_PS_ERROR_LIMIT;           /* V, largest regulation error "at the setpoint"; 0 = off */
+    float           V_PS_LIMITED_TIME;          /* s, the loop does not follow for this time: warning; 0 = off */
+
+    /* Lost V_PS or DC link signal: CM7 stops the outputs (spec ps_task, PT5) */
+    float           V_PS_SIGNAL_TOLERANCE;      /* V, largest difference between V_PS_MEAS and duty x V_DC_LINK; 0 = off */
+
 }ds_parameter_names_t;
 
 #endif /* DS_PARAMETER_NAMES_H_ */

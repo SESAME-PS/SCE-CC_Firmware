@@ -1,0 +1,24 @@
+PASS V_PS short to 0 V at 1.00 V (s1_wire_092246.bin): stop after 1.4 to 2.4 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.70 V (s1_wire_092419.bin): stop after 1.3 to 2.3 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.00 V (s1_wire_092606.bin): stop after 1.4 to 2.4 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.00 V (s1_wire_103702.bin): stop after 1.4 to 2.4 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.00 V (s1_wire_104625.bin): stop after 1.4 to 2.4 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.00 V (s1_wire_104730.bin): stop after 1.4 to 2.4 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.70 V (s1_wire_104911.bin): stop after 1.3 to 2.3 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.00 V (s1_wire_104941.bin): stop after 1.4 to 2.4 ms in 48 of 48 phases
+PASS V_PS short to 0 V at 1.70 V (s1_wire_105703.bin): stop after 1.3 to 2.3 ms in 48 of 48 phases
+PASS find_faults, normal: 0x0
+PASS find_faults, V_PS 6.1 V: 0x10000
+PASS find_faults, V_PS -6.1 V: 0x10000
+PASS find_faults, V_PS -5.9 V: 0x0
+PASS find_faults, V_PS -6.1 V in OFF: 0x10000
+PASS find_faults, V_PS -6.1 V, interlock 2 disabled: 0x0
+PASS find_faults, current 8 A: 0x20000
+PASS find_faults, current -8 A: 0x20000
+PASS find_faults, V_PS NaN: 0x40000
+PASS find_faults, DC link NaN: 0x40000
+PASS find_faults, V_PS infinite: 0x50000
+PASS find_faults, DC link 4.9 V in ON: 0x80000
+PASS find_faults, DC link 4.9 V in OFF: 0x0
+PASS find_faults, DC link 7.1 V: 0x100000
+0 failure(s)

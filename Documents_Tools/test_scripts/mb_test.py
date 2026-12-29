@@ -24,7 +24,16 @@ TEST:
         again. Then with bits 16-18 of INTERLOCKS_MASK off (live, not saved):
         a Reset gives OFF, and STANDBY is accepted. ON is refused if the
         firmware has the check of the ADC readings (bit 17 was set). The
-        output stays off. The mask is written back and read back.
+        output stays off. The mask is written back and read back. The PS task
+        must not show READY or ON.
+        `ana supply-off` is for a board WITH the ANA board, whose power the
+        person disconnected: it restarts the board first (command 255). CAUTION:
+        before it, the output and the supply of the power stage must be off.
+  ana_end off|on  After `ana supply-off` and with the ANA power on again: the board
+        recovers, one Reset gives OFF with no interlock and no warning, the ADC
+        ranges are the set ones (code 9), and V_PS is near 0 V. `off`: the supply
+        is still off, the DC link reads near 0 V. `on`: the supply is on, the DC
+        link is between its two limits. No ON before `ana_end on` passed.
 Records: logs/mb_test_<TEST>_<date>.txt in the current folder.
 Set DS_UDP=1 to use datastream UDP 2011, for example while DSHub uses TCP 2009.
 Exit 1 when a check fails."""
@@ -79,6 +88,16 @@ def tx(t, a, v=0):
     return struct.unpack('<hHI', s.recv(8))
 
 
+def check_map():
+    """A firmware with a different number of registers has other numbers: a write goes to a wrong register."""
+    end = max(REG.values())                         # the last register has one word
+    if tx(1, end)[0] <= 0 or tx(1, end + 1)[0] > 0:
+        sys.exit('the register map of the board does not agree with the headers of this checkout: nothing was written')
+
+
+check_map()
+
+
 def reg(name, i=0):
     st, _, v = tx(1, REG[name] + i)
     if name in FLOAT_REGS:
@@ -128,9 +147,14 @@ def go(target):
     return state() == target
 
 
+def loop_on():
+    """The CM7 loop runs (PS_STATUS bit 0)."""
+    return reg('PS_STATUS') & 1
+
+
 def line():
-    return ('machine %s, regulator %d, INTERLOCKS 0x%X, WARNINGS 0x%X, CRASH_COUNT %d' %
-            (STATES.get(state(), state()), reg('REGULATOR_STATE'), reg('INTERLOCKS'),
+    return ('machine %s, loop %d, INTERLOCKS 0x%X, WARNINGS 0x%X, CRASH_COUNT %d' %
+            (STATES.get(state(), state()), loop_on(), reg('INTERLOCKS'),
              reg('WARNINGS'), reg('CRASH_COUNT')))
 
 
@@ -167,7 +191,7 @@ elif test == 'mb4':
     old = par_f('V_PS_INTERLOCK_VAL')
     check('in ON', go(4))
     time.sleep(0.3)
-    check('the CM7 loop runs (REGULATOR_STATE 3)', reg('REGULATOR_STATE') == 3)
+    check('the CM7 loop runs (PS_STATUS bit 0)', loop_on())
     v = reg('V_PS_MEAS')
     limit = v - 1.0
     print('V_PS_MEAS %.3f V, V_PS_INTERLOCK_VAL %.3f V -> %.3f V (live, not saved)' % (v, old, limit))
@@ -182,7 +206,7 @@ elif test == 'mb4':
           % (r, il, reg('FIRST_INTERLOCK')), (il & 4) != 0 and reg('FIRST_INTERLOCK') == 4)
     check('machine INTERLOCK after %.0f ms (with the read time)' % (dt * 1000), state() == 20)
     time.sleep(0.1)
-    check('the CM7 loop stopped (REGULATOR_STATE 0)', reg('REGULATOR_STATE') == 0)
+    check('the CM7 loop stopped (PS_STATUS bit 0)', not loop_on())
     check('ON refused in INTERLOCK', cmd(3) < 0 and state() == 20)
     tx(5, 0, 1)
     set_par_f('V_PS_INTERLOCK_VAL', old)
@@ -202,7 +226,7 @@ elif test == 'lim':
         try:
             r = set_par_f(par, v - 1.0)
             time.sleep(0.3)
-            il, first, st, loop = reg('INTERLOCKS'), reg('FIRST_INTERLOCK'), state(), reg('REGULATOR_STATE')
+            il, first, st, loop = reg('INTERLOCKS'), reg('FIRST_INTERLOCK'), state(), loop_on()
         finally:
             # Always write the limit back, also after an error.
             tx(5, 0, 1)
@@ -218,7 +242,28 @@ elif test == 'lim':
 
 elif test == 'ana':
     ANA, NO_ANA = 1 << 16, 7 << 16      # NO_ANA: also ADC readings stopped, ADC setup
+    if sys.argv[2:3] == ['supply-off']:
+        time.sleep(1)
+        check('ANA power off, before the restart: ' + line(), reg('INTERLOCKS') & ANA != 0 and not loop_on())
+        tx(5, 0, 1)
+        try:
+            tx(0, 255)
+        except (OSError, struct.error):
+            pass                        # the board restarts before it answers
+        time.sleep(3)
+        for _ in range(40):
+            try:
+                s = socket.create_connection((HOST, 2009), 1)
+                state()
+                break
+            except (OSError, struct.error):
+                time.sleep(0.5)
+        else:
+            sys.exit('the board does not answer after the restart')
+        time.sleep(4)                   # longer than ANA_FAULT_TIME (3 s)
     mask = tx(3, PAR['INTERLOCKS_MASK'])[2]
+    if 'PS_STATE' in REG:
+        check('PS_STATE %d, PS_STATUS 0x%X: not READY (1) and not ON (2)' % (reg('PS_STATE'), reg('PS_STATUS')), reg('PS_STATE') in (0, 3))
     check('ANA_I2C_STATUS %d: the board does not answer (1) or the bus is stuck (3)'
           % reg('ANA_I2C_STATUS'), reg('ANA_I2C_STATUS') in (1, 3))
     check('INTERLOCK with bit 16: INTERLOCKS 0x%X, FIRST 0x%X' % (reg('INTERLOCKS'), reg('FIRST_INTERLOCK')),
@@ -233,9 +278,9 @@ elif test == 'ana':
         tx(4, PAR['INTERLOCKS_MASK'], mask & ~NO_ANA)
         cmd(5)
         check('interlock disabled in the mask, Reset -> OFF: ' + line(), state() == 0 and reg('INTERLOCKS') == 0)
-        check('interlock disabled: STANDBY accepted', cmd(2) == 0 and state() == 3 and reg('REGULATOR_STATE') == 0)
+        check('interlock disabled: STANDBY accepted', cmd(2) == 0 and state() == 3 and not loop_on())
         if has_adc_check:
-            check('no ADC readings: ON refused', cmd(3) < 0 and state() == 3 and reg('REGULATOR_STATE') == 0)
+            check('no ADC readings: ON refused', cmd(3) < 0 and state() == 3 and not loop_on())
         cmd(1)
     finally:
         # Always write the mask back, also after an error.
@@ -246,12 +291,34 @@ elif test == 'ana':
     check('mask written back: 0x%08X' % now, now == mask)
     check('the interlock is active again: ' + line(), state() == 20 and reg('INTERLOCKS') & ANA != 0)
 
+elif test == 'ana_end' and sys.argv[2:3] in (['off'], ['on']):
+    def volts(name):
+        return struct.unpack('<f', struct.pack('<I', tx(1, REG[name])[2]))[0]
+
+    end = time.time() + 15
+    while time.time() < end and reg('ANA_I2C_STATUS') != 0:
+        time.sleep(0.2)
+    time.sleep(2)                       # the ADC setup after the power is back
+    check('ANA_I2C_STATUS %d' % reg('ANA_I2C_STATUS'), reg('ANA_I2C_STATUS') == 0)
+    cmd(5)
+    time.sleep(0.5)
+    check('one Reset: ' + line(), state() == 0 and reg('INTERLOCKS') == 0 and reg('WARNINGS') == 0)
+    ranges = [reg('ADC_RANGE_APPLIED', i) for i in range(2)]
+    check('ADC range codes %s' % ranges, ranges == [9, 9])
+    end = time.time() + 90              # the capacitors of the DC link lose their charge slowly
+    while sys.argv[2] == 'off' and volts('V_DC_LINK') > 0.5 and time.time() < end:
+        time.sleep(1)
+    v, dc = volts('V_PS_MEAS'), volts('V_DC_LINK')
+    low, high = (-0.1, 0.5) if sys.argv[2] == 'off' else (par_f('DC_LINK_LOW_INTERLOCK_VAL'), par_f('DC_LINK_HIGH_INTERLOCK_VAL'))
+    check('V_PS %.4f V in OFF' % v, abs(v) < 0.05)
+    check('DC link %.3f V, supply %s' % (dc, sys.argv[2]), low < dc < high)
+
 elif test == 'mb6':
     before = [reg('ADC_RANGE_APPLIED', i) for i in range(8)]
     count = reg('ADC_CONFIG_COUNT')
     check('in ON', go(4))
     time.sleep(0.3)
-    check('the CM7 loop runs (REGULATOR_STATE 3)', reg('REGULATOR_STATE') == 3)
+    check('the CM7 loop runs (PS_STATUS bit 0)', loop_on())
     r = cmd(18)
     check('ADC configure (18) refused: status %d' % r, r < 0)
     r = cmd(8)
@@ -260,7 +327,7 @@ elif test == 'mb6':
     after = [reg('ADC_RANGE_APPLIED', i) for i in range(8)]
     check('ADC_RANGE_APPLIED unchanged %s' % after, after == before)
     check('ADC_CONFIG_COUNT unchanged (%d)' % reg('ADC_CONFIG_COUNT'), reg('ADC_CONFIG_COUNT') == count)
-    check('still ON, loop runs', state() == 4 and reg('REGULATOR_STATE') == 3)
+    check('still ON, loop runs', state() == 4 and loop_on())
     cmd(1)
     print('end: ' + line())
 

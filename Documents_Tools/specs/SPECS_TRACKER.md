@@ -52,7 +52,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [tcp_control_panel](Done/tcp_control_panel/tcp_control_panel.md) | Done | 2026-12-26 | 2026-12-28 | Live screen and control in a text terminal on TCP 2030; N5 with an open panel: 0 errors |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
 | [control_release](Done/control_release/control_release.md) | Done | 2026-12-27 | 2026-12-29 | Each interface can release the write control; it does not stay after its TCP client leaves or is lost |
-| [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
+| [ps_task](ps_task/ps_task.md) | Closed | 2026-12-28 | 2026-12-29 | A lost V_PS or DC link signal stops the output in some ms; one task judges the power supply; setpoint range |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](network_ports/network_ports.md) | Draft | 2026-12-28 | — | — |
 | [fault_history](fault_history/fault_history.md) | Draft | 2026-12-29 | — | — |
@@ -62,6 +62,16 @@ One line for each spec, then a short record. Read the spec itself for the detail
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
 
 ## Finished specs
+
+### ps_task — Closed 2026-12-29
+- **Brief:** the PS task judges the power supply, the regulation and their safety, and gives `PS_STATE` and `PS_STATUS`. The Machine task uses only the states of other tasks. `REGULATOR_STATE` is removed: register numbers above 3 are one lower.
+- **Benefits:**
+  - V_PS wire open at 1.7 V: the output went to 4.1 V with no stop → stop by the board, at most 2.06 V in the fault, interlock 26.
+  - V_PS wire open at 1.0 V: 23 s with no sign → off after 7.4 ms.
+  - Setpoint outside its range: accepted → refused or limited to `V_PS_SETPOINT_MIN` to `V_PS_SETPOINT_MAX`, also for a waveform and a loaded set.
+  - A refused ON: no reason → the power supply state and its bits give the reason.
+  - No protection is slower: over-voltage stop 9.8 ms → 9.81 ms; a stop of the PS task or the Supervisor turns the outputs off in about 0.1 s.
+- **Open (misc_issues M29 to M34; the orchestrator opens this spec again when one of them is tested):** over-current protection (no current sensor: a short of the output does not stop the converter); ADC readings that stop in ON; ADC interrupt time with M = 1; V_PS shorted to 0 V or stuck; negative over-voltage; two wire tests with the final build.
 
 ### control_release — Done 2026-12-29
 - **Brief:** the write control belongs to one known interface. Each interface can take it and release it (datastream type 5 with a value, `CONTROL 0`, the panel key). Library 0.5.0.0.
@@ -94,7 +104,7 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
 - **Tests:** the interlock tests with the ANA board pass (2026-12-27). A4: this spec adds 33 cycles to the worst case of the ADC interrupt (1 406 → 1 439). The user accepted it with a new limit of 1 500 (2026-12-29).
 - **Continues in other specs:** the SD card fault test (`sd_logger` RS4); the stack of `[DS] TCP` and `[A] ADC Cal` (misc_issues M3 and M4).
-- **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `ps_task` has the fix.
+- **Corrected later:** a lost V_PS signal (IR13) stops the output since `ps_task` (2026-12-29).
 - **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
 ### rtc_enable — Done 2026-12-27 (merged 2026-12-24)
@@ -331,7 +341,6 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Active specs
 
-None.
 
 ## Draft specs
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
@@ -340,7 +349,6 @@ None.
 - **network_recovery:** faster return of UDP and TCP after a link loss, the buffers during a long loss, a test with a network switch.
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
-- **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the setpoint limit and the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
 - **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Can start now.
 - **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Start after ps_task.

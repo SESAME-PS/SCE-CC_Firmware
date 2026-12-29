@@ -483,7 +483,7 @@ def t_on(way):
     def line():
         v = [f("V_PS_MEAS") for _ in range(20)]
         mean.append(sum(v) / 20)
-        return (f"state {r('MACHINE_STATE')}, loop {r('REGULATOR_STATE')}, V {sum(v) / 20:.4f} (min {min(v):.4f}, "
+        return (f"state {r('MACHINE_STATE')}, loop {r('PS_STATUS') & 1}, V {sum(v) / 20:.4f} (min {min(v):.4f}, "
                 f"max {max(v):.4f}), warnings 0x{r('WARNINGS'):X}, owner {NAMES.get(owner())}")
 
     want_warning = way not in ("release", "other")

@@ -1,0 +1,7 @@
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+ps_task_S3b: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read

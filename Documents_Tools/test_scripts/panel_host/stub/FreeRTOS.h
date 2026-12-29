@@ -49,7 +49,7 @@ extern struct { struct { volatile uint32_t CONTROL_INTERFACE; } byName; } SYS_RE
 extern union { ds_register_names_t byName; volatile uint32_t byAddress[sizeof(ds_register_names_t) / 4]; } REGS;
 typedef union { ds_parameter_names_t byName; uint32_t byAddress[sizeof(ds_parameter_names_t) / 4]; } ds_parameters_t;
 extern ds_parameters_t PARS;
-bool ADC_readings_ok(void); bool ana_board_ready(void); bool adc_cal_is_running(void); bool supervisor_dc_link_ok(void);
+bool ADC_readings_ok(void); bool ana_board_ready(void); bool adc_cal_is_running(void);
 /* task messages */
 extern TaskHandle_t xCreatedSupervisorTask;
 enum { eSetValueWithOverwrite = 3 };

@@ -1,0 +1,14 @@
+setpoint: machine INTERLOCK, regulator 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 4
+# setpoint_limit off 2026-12-28 17:50:13, ELF $TMPDIR/base/SCE-CC_Firmware_CM7.elf, WITHOUT the setpoint range
+PASS machine in INTERLOCK, the output is off
+PASS write 3 V, reply 2 (accepted is correct): register 3.000 V, CM7 reference 3.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+FAIL write 7 V, reply 2 (refused is correct): register 7.000 V, CM7 reference 7.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS write 3 V, reply 2 (accepted is correct): register 3.000 V, CM7 reference 3.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+FAIL write -1 V, reply 2 (refused is correct): register -1.000 V, CM7 reference -1.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS write 3 V, reply 2 (accepted is correct): register 3.000 V, CM7 reference 3.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS write nan V, reply -10 (refused is correct): register 3.000 V, CM7 reference 3.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS write inf V, reply -10 (refused is correct): register 3.000 V, CM7 reference 3.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS write 0 V, reply 2 (accepted is correct): register 0.000 V, CM7 reference 0.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS write 6 V, reply 2 (accepted is correct): register 6.000 V, CM7 reference 6.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+PASS end: the start values are back: register 1.000 V, CM7 reference 1.000 V, range 0.000 to 6.000 V, WARNINGS 0x100
+2 failure(s)

@@ -10,6 +10,7 @@
               After it the board stays in INTERLOCK: flash or reset it.
   boots N     release build, no J-Link use: N restarts (command 255), then N Resets, then the ADC
               configuration (18). Pass: only the interlocks 16-18 and warning 8 of the missing board.
+  boots N ana the same on a board with the ANA board. Pass: no interlock and no warning.
   defaults    build with ILK_TEST_DEFAULTS 1: interlock 25, warnings 6 and 13, one Reset accepts.
 
 All parts but boots need the test build: git apply Documents_Tools/test_scripts/ilk_test.patch, build,
@@ -22,7 +23,7 @@ The records of interlock_review of 2026-12-24 and 2026-12-25 come from its earli
 import glob, os, re, socket, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-PART, ARG = (sys.argv + ["", ""])[1:3]
+PART, ARG, OPT = (sys.argv + [""] * 3)[1:4]
 if PART not in ("before", "v3", "v4", "time", "hold", "panel", "boots", "defaults") or \
         (PART in ("v4", "hold", "boots") and not ARG):
     sys.exit(__doc__)
@@ -33,6 +34,8 @@ JL = sorted(glob.glob("/opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.e
 RUN, COUNTS, NAN, VIN, BLOCK = 0x2405FFF8, 0x2405FFF4, 0x2405FFF0, 0x2405FFEC, 0x2405FFE8
 OWNER_INDEX = 2
 OENR, RTC_SSR = 0x40017794, 0x58004028
+# A simulated V_PS never agrees with the duty, so the check of interlock 26 is off here (spec ps_task).
+SIGNAL = 1 << 26
 ANA, STOPPED, SETUP, INVALID, V_PS = 1 << 16, 1 << 17, 1 << 18, 1 << 19, 1 << 2
 
 
@@ -61,13 +64,13 @@ def counts(volts):
 def seen(text, il, loop, oenr=None):
     st = mb.state()
     now, first = mb.reg("INTERLOCKS"), mb.reg("FIRST_INTERLOCK")
-    ok = (now & il == il if il else now == 0) and mb.reg("REGULATOR_STATE") == loop
+    ok = (now & il == il if il else now == 0) and bool(mb.loop_on()) == bool(loop)
     ok = ok and (st == 20 if il else st == 4)
     if oenr is not None:
         ok = ok and (oenr & 3 != 0) == bool(loop)
         text += f", OENR 0x{oenr:X}"
     mb.check(f"{text}: {mb.STATES.get(st, st)}, INTERLOCKS 0x{now:X}, FIRST 0x{first:X}, "
-             f"loop {mb.reg('REGULATOR_STATE')}, V_PS {mb.reg('V_PS_MEAS'):.3f}", ok)
+             f"loop {mb.loop_on()}, V_PS {mb.reg('V_PS_MEAS'):.3f}", ok)
 
 
 def to_on():
@@ -178,8 +181,8 @@ def test_v4():
                  o & 3 == 0 and now & CM7 and mb.state() == 20)
         jlink(w(BLOCK, 0))
         time.sleep(0.3)
-        mb.check(f"CM7 runs again: outputs stay off, OENR 0x{jlink(r(OENR))[0]:X}, loop {mb.reg('REGULATOR_STATE')}",
-                 jlink(r(OENR))[0] & 3 == 0 and mb.reg("REGULATOR_STATE") == 0)
+        mb.check(f"CM7 runs again: outputs stay off, OENR 0x{jlink(r(OENR))[0]:X}, loop {mb.loop_on()}",
+                 jlink(r(OENR))[0] & 3 == 0 and not mb.loop_on())
     # T9: CM7 halted completely.
     if back_to_on("CM7 main loop runs again"):
         o = jlink("h", "Sleep 300", r(OENR), "g")[0]
@@ -189,7 +192,7 @@ def test_v4():
                  o & 3 == 0 and now & CM7 and mb.state() == 20)
     # The same with the CM7 interlock disabled: no start by itself.
     mb.tx(5, 0, 1)
-    mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask & ~(ANA | SETUP | CM7))
+    mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask & ~(ANA | SETUP | CM7 | SIGNAL))
     if back_to_on("CM7 runs again, interlock 23 disabled"):
         o = jlink(w(BLOCK, 0x17E57003), "Sleep 300", r(OENR), w(BLOCK, 0), "Sleep 300", r(OENR))
         mb.check(f"T9 interlock 23 disabled: OENR blocked 0x{o[0]:X}, after 0x{o[1]:X}: {mb.line()}",
@@ -224,7 +227,7 @@ def test_hold(seconds):
         return
     w0, end, bad = mb.reg("WARNINGS"), time.time() + seconds, 0
     while time.time() < end and not bad:
-        bad = mb.state() != 4 or mb.reg("REGULATOR_STATE") != 3 or mb.reg("WARNINGS") != w0
+        bad = mb.state() != 4 or not mb.loop_on() or mb.reg("WARNINGS") != w0
         time.sleep(0.2)
     mb.check(f"{seconds:.0f} s in ON, no interlock, no new warning: " + mb.line(), not bad)
 
@@ -271,7 +274,7 @@ def test_panel(n):
             p.close(reset=way == "reset")
         time.sleep(0.3)
         want = w0 if way == "Q" else w0 | bit
-        ok = got and mb.state() == 4 and mb.reg("REGULATOR_STATE") == 3 and mb.reg("WARNINGS") == want and owner() == 0
+        ok = got and mb.state() == 4 and mb.loop_on() and mb.reg("WARNINGS") == want and owner() == 0
         if way not in ("Q", "replaced"):      # the next operator sees it, and the warning stays
             q = pt.connect(a)
             seen_it = "last session was lost" in q.text() and mb.reg("WARNINGS") == want
@@ -299,11 +302,12 @@ def reconnect():
 
 
 def test_boots(n):
-    crashes, ok_il, bad = mb.reg("CRASH_COUNT"), ANA | STOPPED | SETUP, []
+    crashes, ok_il, bad = mb.reg("CRASH_COUNT"), 0 if OPT == "ana" else ANA | STOPPED | SETUP, []
+    ok_warn, good = (0, "no interlock, no warning") if OPT == "ana" else (0x100, "only the interlocks and warnings of the missing board")
 
     def look(what):
         i, a, c = mb.reg("INTERLOCKS"), mb.reg("WARNINGS"), mb.reg("CRASH_COUNT")
-        if i & ~ok_il or a & ~0x100 or c != crashes:
+        if i & ~ok_il or a & ~ok_warn or c != crashes:
             bad.append(f"{what}: INTERLOCKS 0x{i:X}, WARNINGS 0x{a:X}, CRASH_COUNT {c}")
 
     for i in range(n):
@@ -316,7 +320,7 @@ def test_boots(n):
         reconnect()
         time.sleep(4)                  # longer than ANA_FAULT_TIME (3 s)
         look(f"start {i + 1}")
-    mb.check(f"{n} starts: {bad or 'only the interlocks and warnings of the missing board'}", not bad)
+    mb.check(f"{n} starts: {bad or good}", not bad)
     bad.clear()
     for i in range(n):
         mb.cmd(5)
@@ -348,7 +352,7 @@ if PART in ("boots", "defaults"):
 mask = mb.tx(3, mb.PAR["INTERLOCKS_MASK"])[2]
 try:
     mb.tx(5, 0, 1)
-    mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask & ~(ANA | SETUP))
+    mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask & ~(ANA | SETUP | SIGNAL))
     jlink(w(COUNTS, counts(1.0)), w(VIN, counts(6.0)), w(BLOCK, 0), w(NAN, 0), w(RUN, 0x17E57001))
     time.sleep(0.5)
 

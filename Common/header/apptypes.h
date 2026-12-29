@@ -100,34 +100,6 @@ typedef enum
     control_mode_dummy  = 0xFFFFFFFF        
 } control_mode_t;
 
-/****************** REGULATOR *******************/
-// Messages that can be sent to the task using the notifications
-typedef enum
-{
-    regulator_message_STANDBY   ,   // set PS ON
-    regulator_message_TRIGON    ,   // set PS ON
-    regulator_message_OFF       ,   // set PS OFF
-    regulator_message_INTERLOCK ,   // set PS to Interlock state
-    regulator_message_RESET     ,   // reset the state to off
-    regulator_message_POLL      ,   // trigger the regulator using the RTOS timer (STANDBY mode)
-    regulator_message_TRIG          // trigger the regulator using the exyetnal timing trigger (TRIGON mode)
-} regulator_message_t;
-// message size
-#define xregulator_message_SIZE   ( sizeof(regulator_Command_t) )
-
-// state of task
-typedef enum
-{
-    regulator_state_OFF             ,   // HV off
-    regulator_state_RAMPINGUP       ,   // AGPS is transitioning from OFF to STANDBY and has not reached desired AG Current
-    regulator_state_RAMPINGDN       ,   // AGPS is transitioning to OFF and has not reached desired AG Current
-    regulator_state_STANDBY         ,   // AGPS is in STANDBY mode (HV ON and Filament ON)
-    regulator_state_TRIGON          ,   // AGPS has transitioned from STANDBY to TRIGON by recieving the trig on command
-    regulator_state_UNDEFINED = 999 ,  // for catching things that should not happen
-
-    regulator_state_dummy     = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit 
-} regulator_state_t;
-
 /****************** SUPERVISOR *******************/
 // Messages that can be sent to the task using the notifications
 typedef enum
@@ -170,6 +142,7 @@ typedef enum
 #define CM7_STOPPED_INTERLOCK_BIT       (uint32_t)(1 << 23) // the CM7 main loop stopped, or CM7 did not turn its outputs off
 #define CM4_STOPPED_INTERLOCK_BIT       (uint32_t)(1 << 24) // CM7 turned its outputs off because the Supervisor stopped for a time
 #define DEFAULT_PARAMS_INTERLOCK_BIT    (uint32_t)(1 << 25) // the boot used the default parameters; one Reset accepts them
+#define SIGNAL_INTERLOCK_BIT            (uint32_t)(1 << 26) // V_PS_MEAS did not agree with duty x V_DC_LINK: the V_PS or the DC link signal is lost
 
 // The interlocks that this firmware checks: a mask that disables one of them
 // gives a warning. Add each new interlock here.
@@ -178,7 +151,8 @@ typedef enum
                                          ADC_SETUP_INTERLOCK_BIT | MEAS_INVALID_INTERLOCK_BIT | \
                                          DC_LINK_LOW_INTERLOCK_BIT | DC_LINK_HIGH_INTERLOCK_BIT | \
                                          ANA_TEMP_INTERLOCK_BIT | CM7_STOPPED_INTERLOCK_BIT | \
-                                         CM4_STOPPED_INTERLOCK_BIT | DEFAULT_PARAMS_INTERLOCK_BIT)
+                                         CM4_STOPPED_INTERLOCK_BIT | DEFAULT_PARAMS_INTERLOCK_BIT | \
+                                         SIGNAL_INTERLOCK_BIT)
 
 // Warnings
 #define NO_WARNINGS                     (uint32_t)0
@@ -197,13 +171,27 @@ typedef enum
 #define DC_LINK_HIGH_WARNING_BIT        (uint32_t)(1 << 16) // V_DC_LINK above DC_LINK_HIGH_WARNING_VAL; latched: only Reset clears it
 #define ANA_TEMP_HIGH_WARNING_BIT       (uint32_t)(1 << 17) // ANA_TEMPERATURE above ANA_TEMP_WARNING_VAL; latched: only Reset clears it
 #define CONTROL_LOST_WARNING_BIT        (uint32_t)(1 << 18) // the client in control left or was lost in ON (the machine stayed ON); latched: only Reset clears it
+#define SETPOINT_LIMITED_WARNING_BIT    (uint32_t)(1 << 19) // V_PS_SETPOINT was outside V_PS_SETPOINT_MIN to V_PS_SETPOINT_MAX (a Load, or a change of the range): the limit is used; latched: only Reset clears it
+#define PS_LIMITED_WARNING_BIT          (uint32_t)(1 << 20) // the loop could not follow the setpoint for the time V_PS_LIMITED_TIME; latched: only Reset clears it
 
-// Power supply status bits
-#define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)
-#define PS_STATUS_CC_CV_BIT             (uint32_t)(1 << 1)
-#define PS_STATUS_MAINS_BIT             (uint32_t)(1 << 2)
-#define PS_STATUS_FAULT_BIT             (uint32_t)(1 << 3)
-#define PS_STATUS_INTERLOCK_BIT         (uint32_t)(1 << 4)
+// Power supply status bits: PS_STATUS (spec ps_task). Bits 0-15 show the
+// present condition, bits 16-31 are faults that stay until the operator Reset.
+#define PS_STATUS_LOOP_ON_BIT           (uint32_t)(1 << 0)  // the voltage loop runs on CM7
+#define PS_STATUS_OUTPUTS_ON_BIT        (uint32_t)(1 << 1)  // the power stage switches (HRTIM outputs enabled)
+#define PS_STATUS_MEAS_VALID_BIT        (uint32_t)(1 << 2)  // readings arrive, are numbers, and show the real inputs
+#define PS_STATUS_STARTING_BIT          (uint32_t)(1 << 3)  // the loop started and did not reach the setpoint yet
+#define PS_STATUS_AT_SETPOINT_BIT       (uint32_t)(1 << 4)  // error below V_PS_ERROR_LIMIT and duty not at a limit
+#define PS_STATUS_LIMITED_BIT           (uint32_t)(1 << 5)  // the loop runs, but it cannot follow the setpoint
+#define PS_STATUS_DUTY_MIN_BIT          (uint32_t)(1 << 6)  // duty at its minimum
+#define PS_STATUS_DUTY_MAX_BIT          (uint32_t)(1 << 7)  // duty at its maximum
+#define PS_STATUS_WAVEFORM_BIT          (uint32_t)(1 << 8)  // a waveform runs: bits 3, 4 and 5 are not used
+#define PS_STATUS_DC_LINK_LOW_BIT       (uint32_t)(1 << 9)  // V_DC_LINK below DC_LINK_LOW_INTERLOCK_VAL
+#define PS_STATUS_FAULT_V_PS_BIT        (uint32_t)(1 << 16) // over-voltage, in one of the two directions
+#define PS_STATUS_FAULT_I_PS_BIT        (uint32_t)(1 << 17) // over-current, in one of the two directions
+#define PS_STATUS_FAULT_INVALID_BIT     (uint32_t)(1 << 18) // a measured value was not a number
+#define PS_STATUS_FAULT_DC_LOW_BIT      (uint32_t)(1 << 19) // the DC link was too low in ON
+#define PS_STATUS_FAULT_DC_HIGH_BIT     (uint32_t)(1 << 20) // the DC link was too high
+#define PS_STATUS_FAULT_SIGNAL_BIT      (uint32_t)(1 << 21) // V_PS did not agree with duty x V_DC_LINK: lost signal
 
 // Digital Inputs
 #define PS_FLT_MON_BIT                  (uint32_t)0x00000100
@@ -320,37 +308,18 @@ typedef enum
 // Messages that can be sent to the task using the notifications
 typedef enum
 {
-    ps_message_OFF          ,   // set PS OFF
-    ps_message_ON           ,   // set PS ON
-    ps_message_REMOTE       ,   // set PS in remote mode
-    ps_message_LOCAL        ,   // set PS in local mode
-    ps_message_INTERLOCK    ,   // set PS to Interlock state
-    ps_message_RESET        ,   // reset the state to off
-    ps_message_POLL             // poll inputs to check PS status
+    ps_message_POLL             // 100 Hz: judge the power supply
 } ps_message_t;
-// message size
-#define xps_message_SIZE           ( sizeof(ps_Command_t) )
 
-// state of task
+// state of task (spec ps_task, PT4); 0 is also the value before the task runs
 typedef enum
 {
-    ps_state_OFF            ,  // FIL off
-    ps_state_ON             ,  // FIL on
-    ps_state_FAULT          ,  // FIL fault, caused by PS itself
-    ps_state_TRANSIENT      ,  // a transient state between states
-    ps_state_LOCAL          ,  // Filament power supply in local control   
-    ps_state_TIMEOUT   = 10 ,  // time-out event after state transition, it means the power supply is not responding
-    ps_state_INTERLOCK = 20 ,  // FIL interlocked, caused by system
-    ps_state_UNDEFINED = 999,  // for catching things that should not happen
-    
-    ps_state_dummy     = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit 
+    ps_state_NOT_READY  = 0 ,   // loop off, a start is not permitted: no valid readings, or the DC link is too low
+    ps_state_READY      = 1 ,   // loop off, the power supply can start
+    ps_state_ON         = 2 ,   // the voltage loop runs
+    ps_state_FAULT      = 3 ,   // a measured value was outside a limit (PS_STATUS_FAULT_*); until the operator Reset
+
+    ps_state_dummy      = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit
 } ps_state_t;
-
-// state of control (remote / local)
-typedef enum
-{
-    ps_control_REMOTE ,   
-    ps_control_LOCAL            
-} ps_control_mode_t;
 
 #endif /* TYPES_H_ */

@@ -1,0 +1,37 @@
+s1_steady: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+MCU UID 00310017 3033510B 34323437
+machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST_INTERLOCK 0x0
+measured: V_PS_MEAS -0.0002, V_DC_LINK 5.9540, I_PS_MEAS 4.7632, V_PS_SETPOINT 1.0000
+parameters: KP 0.1, KI 20, V_PS_INTERLOCK_VAL 6, I_PS_INTERLOCK_VAL 7.5, DC_LINK_LOW_INTERLOCK_VAL 5, DC_LINK_HIGH_INTERLOCK_VAL 7
+channels: V_PS_ADC_CH 1, I_PS_ADC_CH 0, PWM_PERIOD_COUNTS 2000, ADC_FREQ_DIVIDER 5, REGULATION_FREQ_DIVIDER 2, ADC range codes 9 9, INTERLOCKS_MASK 0xFFFFFFFF, waveform 0
+--- setpoint 0.5 V, I_PS_MEAS 4.763 A
+SUMMARY: {"packets": 940, "frames": 47940, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47940, "frame_rate_hz": 47930.9, "nominal_rate_hz": 48000.0} CLEAN
+record: 47940 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.509 to 0.510 V; V_PS filtered 0.499 to 0.500 V, raw 0.497 to 0.503 V; duty 0.086 to 0.086
+PT5 difference of the 1 ms means, no extra filter: mean 0.0097 V, largest 0.0101 V, two in sequence 0.0099 V
+rows near the event: logs/s1_steady_091413.csv
+--- setpoint 1.0 V, I_PS_MEAS 4.762 A
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47787.0, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.012 to 1.013 V; V_PS filtered 1.000 to 1.001 V, raw 0.997 to 1.004 V; duty 0.170 to 0.170
+PT5 difference of the 1 ms means, no extra filter: mean 0.0126 V, largest 0.0128 V, two in sequence 0.0128 V
+rows near the event: logs/s1_steady_091415.csv
+--- setpoint 2.0 V, I_PS_MEAS 4.761 A
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47885.1, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 2.012 to 2.012 V; V_PS filtered 2.000 to 2.000 V, raw 1.998 to 2.002 V; duty 0.338 to 0.338
+PT5 difference of the 1 ms means, no extra filter: mean 0.0118 V, largest 0.0120 V, two in sequence 0.0120 V
+rows near the event: logs/s1_steady_091417.csv
+--- setpoint 3.0 V, I_PS_MEAS 4.758 A
+SUMMARY: {"packets": 941, "frames": 47991, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47991, "frame_rate_hz": 47836.6, "nominal_rate_hz": 48000.0} CLEAN
+record: 47991 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 3.013 to 3.013 V; V_PS filtered 3.000 to 3.000 V, raw 2.998 to 3.002 V; duty 0.506 to 0.507
+PT5 difference of the 1 ms means, no extra filter: mean 0.0128 V, largest 0.0131 V, two in sequence 0.0130 V
+rows near the event: logs/s1_steady_091420.csv
+--- setpoint 5.0 V, I_PS_MEAS 4.750 A
+SUMMARY: {"packets": 938, "frames": 47838, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47838, "frame_rate_hz": 47817.1, "nominal_rate_hz": 48000.0} CLEAN
+record: 47838 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 5.018 to 5.019 V; V_PS filtered 4.999 to 5.001 V, raw 4.997 to 5.004 V; duty 0.845 to 0.845
+PT5 difference of the 1 ms means, no extra filter: mean 0.0185 V, largest 0.0189 V, two in sequence 0.0188 V
+rows near the event: logs/s1_steady_091422.csv
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, values written back

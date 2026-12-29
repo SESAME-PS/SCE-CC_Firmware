@@ -85,7 +85,8 @@ void Regulator_FollowEnable(void);
  * outputs off and sets SHARED.adc_readings_lost. The loop starts again only
  * after CM4 set regulator_enable to 0 and to 1 again.
  * It does the same (SHARED.cm4_lost) if SHARED.cm4_heartbeat stops for
- * SHARED_HEARTBEAT_TIMEOUT_MS. */
+ * SHARED_HEARTBEAT_TIMEOUT_MS, and (SHARED.signal_mismatch) if V_PS does not
+ * agree with duty * V_DC_LINK (signal_check.h). */
 void Regulator_OnTick(void);
 
 /* Runs one iteration of the voltage loop on the vin and vout that

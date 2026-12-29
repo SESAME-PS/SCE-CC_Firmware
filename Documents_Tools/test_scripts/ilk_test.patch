@@ -1,3 +1,27 @@
+--- a/CM4/application/source/flash_store.c
++++ b/CM4/application/source/flash_store.c
+@@ -171,6 +171,9 @@
+  * counter, which runs before the scheduler. */
+ static bool factory_reset_held(void)
+ {
++#if (ILK_TEST_DEFAULTS == 1)
++    return true;
++#endif
+     const uint32_t cycles = (SystemCoreClock / 1000u) * FLASH_STORE_FACTORY_RESET_MS;
+ 
+     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+--- a/CM4/Core/Src/main.c
++++ b/CM4/Core/Src/main.c
+@@ -519,6 +519,9 @@
+    * CM4 has finished its own initialization and handed over a valid config. */
+   SHARED.pwm_clock_divider_power = PARS.byName.PWM_CLOCK_DIVIDER_POWER;
+   SHARED.pwm_period_counts       = PARS.byName.PWM_PERIOD_COUNTS;
++#if (ILK_TEST_DEFAULTS == 1)
++  SHARED.pwm_period_counts       = 1u;     // CM7 must refuse it (warning 13)
++#endif
+   SHARED.adc_freq_divider        = PARS.byName.ADC_FREQ_DIVIDER;
+   SHARED.regulation_divider      = PARS.byName.REGULATION_FREQ_DIVIDER;
+ 
 --- a/CM7/application/header/ADC.h
 +++ b/CM7/application/header/ADC.h
 @@ -45,6 +45,9 @@
@@ -41,9 +65,9 @@
      
 --- a/CM7/application/source/regulator.c
 +++ b/CM7/application/source/regulator.c
-@@ -331,6 +331,10 @@
- {
+@@ -352,6 +352,10 @@
      Regulator_CheckCm4();
+     Regulator_CheckSignals();
  
 +#if (ILK_TEST == 1)
 +    ADC_TestReading();
@@ -89,27 +113,3 @@
  #define DEFAULT_DEVICE_ID               (uint32_t)(0xFFFFFFFF - 0x000000AA)         // Some unique ID for the device as a default
  
  /************************
---- a/CM4/application/source/flash_store.c
-+++ b/CM4/application/source/flash_store.c
-@@ -171,6 +171,9 @@
-  * counter, which runs before the scheduler. */
- static bool factory_reset_held(void)
- {
-+#if (ILK_TEST_DEFAULTS == 1)
-+    return true;
-+#endif
-     const uint32_t cycles = (SystemCoreClock / 1000u) * FLASH_STORE_FACTORY_RESET_MS;
- 
-     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
---- a/CM4/Core/Src/main.c
-+++ b/CM4/Core/Src/main.c
-@@ -519,6 +519,9 @@
-    * CM4 has finished its own initialization and handed over a valid config. */
-   SHARED.pwm_clock_divider_power = PARS.byName.PWM_CLOCK_DIVIDER_POWER;
-   SHARED.pwm_period_counts       = PARS.byName.PWM_PERIOD_COUNTS;
-+#if (ILK_TEST_DEFAULTS == 1)
-+  SHARED.pwm_period_counts       = 1u;     // CM7 must refuse it (warning 13)
-+#endif
-   SHARED.adc_freq_divider        = PARS.byName.ADC_FREQ_DIVIDER;
-   SHARED.regulation_divider      = PARS.byName.REGULATION_FREQ_DIVIDER;
- 

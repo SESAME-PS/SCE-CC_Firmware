@@ -113,8 +113,8 @@ def step_cmds(ds):
     want = " ".join(f"0x{before[n]:08X}" for n in REGS[:4])
     for name, num, txt in (("TCP", tcp_num, tcp_txt), ("USB", usb_num, usb_txt)):
         show(num)
-        check(re.search(r"^\d+ \d+ \d+ \d+ \d+ " + want + r"\s*$", num.replace("\r", ""), re.M) is not None,
-              f"{name} STATE:GENERAL: 5 state numbers, then {want}")
+        check(re.search(r"^\d+ \d+ \d+ \d+ " + want + r"\s*$", num.replace("\r", ""), re.M) is not None,
+              f"{name} STATE:GENERAL: 4 state numbers, then {want}")
         show(txt)
         check(has_block(txt, expected(before)), f"{name} STATE:GENERAL:S: the names agree with the registers")
     body = [[x for x in lines_of(t) if x and "STATE:GENERAL" not in x] for t in (tcp_txt, usb_txt)]

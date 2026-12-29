@@ -33,6 +33,7 @@
 #include "application_config.h"
 #include "rtc_time.h"
 #include "machine.h"
+#include "ps.h"
 #include "control_panel.h"
 #include "flash_store.h"
 
@@ -41,10 +42,16 @@ __typeof__(SYS_REGS) SYS_REGS; __typeof__(REGS) REGS; __typeof__(PARS) PARS;
 static bool m_adc = true;
 bool ADC_readings_ok(void) { return m_adc; }
 static bool m_ana = true, m_cal; static uint32_t m_cause;
-bool ana_board_ready(void) { return m_ana; }
+bool ana_board_ready(void) { return m_ana || !(PARS.byName.INTERLOCKS_MASK & ANA_BOARD_INTERLOCK_BIT); }
 bool adc_cal_is_running(void) { return m_cal; }
-bool supervisor_dc_link_ok(void)    /* as supervisor.c */
-{ const float l = PARS.byName.DC_LINK_LOW_INTERLOCK_VAL; return !(PARS.byName.INTERLOCKS_MASK & DC_LINK_LOW_INTERLOCK_BIT) || !((l > 0.0f) && (REGS.byName.V_DC_LINK < l)); }
+ps_state_t get_ps_state(void)   /* as ps.c: the state, and the bits that give the reason */
+{
+    const float l = PARS.byName.DC_LINK_LOW_INTERLOCK_VAL;
+    const bool low = (PARS.byName.INTERLOCKS_MASK & DC_LINK_LOW_INTERLOCK_BIT) && (l > 0.0f) && (REGS.byName.V_DC_LINK < l);
+    const bool on = (REGS.byName.MACHINE_STATE == machine_state_ON) && !REGS.byName.INTERLOCKS;
+    REGS.byName.PS_STATUS = (on ? PS_STATUS_LOOP_ON_BIT : 0u) | (m_adc ? PS_STATUS_MEAS_VALID_BIT : 0u) | (low ? PS_STATUS_DC_LINK_LOW_BIT : 0u);
+    return on ? ps_state_ON : (m_adc && !low) ? ps_state_READY : ps_state_NOT_READY;
+}
 static int m_port; static ds_control_interface_t m_type;
 
 TickType_t xTaskGetTickCount(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (TickType_t)(t.tv_sec * 1000 + t.tv_nsec / 1000000); }
@@ -138,7 +145,7 @@ static void *supervisor(void *p)
             { REGS.byName.INTERLOCKS = REGS.byName.FIRST_INTERLOCK = REGS.byName.SECOND_INTERLOCK = 0; usleep(50000); REGS.byName.SUPERVISOR_STATE = supervisor_state_ON; }
         }
         for (uint32_t b = 1; b; b <<= 1) if (m_cause & b) setInterlock(b);
-        REGS.byName.REGULATOR_STATE = ((REGS.byName.MACHINE_STATE == machine_state_ON) && !REGS.byName.INTERLOCKS) ? regulator_state_STANDBY : regulator_state_OFF;
+        (void)get_ps_state();   /* PS_STATUS: the loop runs or not */
     }
     return NULL;
 }

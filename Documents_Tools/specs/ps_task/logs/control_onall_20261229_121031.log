@@ -1,0 +1,38 @@
+12:10:31 control_test.py onall --no-usb, board 10.1.22.208
+12:10:34 --- close: state 4
+12:10:34 before: state 4, loop 3, V 1.0000 (min 0.9999, max 1.0002), warnings 0x0, owner nobody
+12:10:34 after:  state 4, loop 3, V 1.0000 (min 0.9999, max 1.0002), warnings 0x40000, owner nobody
+12:10:34 PASS  T7 close: stays ON, the control is free, warning 18 set
+12:10:34 PASS  T7 close: the output voltage stays at 1.000 V (change +0.0000 V)
+12:10:37 --- reset: state 4
+12:10:38 before: state 4, loop 3, V 1.0001 (min 0.9999, max 1.0001), warnings 0x0, owner nobody
+12:10:38 after:  state 4, loop 3, V 1.0000 (min 1.0000, max 1.0001), warnings 0x40000, owner nobody
+12:10:38 PASS  T7 reset: stays ON, the control is free, warning 18 set
+12:10:38 PASS  T7 reset: the output voltage stays at 1.000 V (change -0.0000 V)
+12:10:41 --- cli: state 4
+12:10:41 before: state 4, loop 3, V 1.0000 (min 0.9998, max 1.0001), warnings 0x0, owner nobody
+12:10:41 after:  state 4, loop 3, V 1.0000 (min 1.0000, max 1.0001), warnings 0x40000, owner nobody
+12:10:41 PASS  T7 cli: stays ON, the control is free, warning 18 set
+12:10:41 PASS  T7 cli: the output voltage stays at 1.000 V (change +0.0000 V)
+12:10:44 --- panel: state 4
+12:10:46 before: state 4, loop 3, V 1.0000 (min 0.9999, max 1.0001), warnings 0x0, owner nobody
+12:10:46 after:  state 4, loop 3, V 1.0000 (min 0.9999, max 1.0002), warnings 0x40000, owner nobody
+12:10:46 PASS  T7 panel: stays ON, the control is free, warning 18 set
+12:10:46 PASS  T7 panel: the output voltage stays at 1.000 V (change +0.0001 V)
+12:10:49 --- release: state 4
+12:10:50 before: state 4, loop 3, V 1.0000 (min 0.9999, max 1.0001), warnings 0x0, owner nobody
+12:10:50 after:  state 4, loop 3, V 1.0001 (min 1.0000, max 1.0004), warnings 0x0, owner nobody
+12:10:50 PASS  T7 release: stays ON, the control is free, warning 18 not set
+12:10:50 PASS  T7 release: the output voltage stays at 1.000 V (change +0.0001 V)
+12:10:52 --- other: state 4
+12:10:53 before: state 4, loop 3, V 1.0001 (min 0.9999, max 1.0002), warnings 0x0, owner nobody
+12:10:53 after:  state 4, loop 3, V 1.0001 (min 0.9999, max 1.0002), warnings 0x0, owner nobody
+12:10:53 PASS  T7 other: stays ON, the control is free, warning 18 not set
+12:10:53 PASS  T7 other: the output voltage stays at 1.000 V (change -0.0001 V)
+12:10:54 --- race: state 3
+12:10:56 before: state 3, loop 0, V -0.0002 (min -0.0002, max -0.0001), warnings 0x0, owner nobody
+12:10:56 after:  state 4, loop 3, V 1.0001 (min 1.0000, max 1.0001), warnings 0x40000, owner nobody
+12:10:56 PASS  T7 race: stays ON, the control is free, warning 18 set
+12:10:56 PASS  T7 race: the output voltage stays at 1.000 V (change +0.0001 V)
+12:10:57 PASS  the machine is in OFF at the end
+12:10:57 0 checks failed

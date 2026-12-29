@@ -124,7 +124,7 @@ typedef struct
      *     ref = waveform_offset + waveform_amplitude * shape(theta)
      * The waveform is generated on CM7 because the reference must be updated at
      * the control-loop rate (~1-4 kHz) and this block is only refreshed at the
-     * CM4 supervisor's 100 Hz poll. See CM7/application/header/waveform.h. */
+     * 100 Hz poll of the PS task on CM4. See CM7/application/header/waveform.h. */
     volatile uint32_t waveform_mode;      // waveform_mode_t: 0=off, 1=sine, 2=square,
                                           // 3=triangle, 4=saw up, 5=saw down, 6=trapezoid
     volatile float    waveform_amplitude; // peak amplitude (peak-to-peak is twice this), Volts
@@ -132,9 +132,9 @@ typedef struct
     volatile float    waveform_frequency; // waveform frequency, Hz
     volatile float    waveform_phase;     // starting phase, degrees; latched when the
                                           // generator starts, not applied while running
-    volatile float    vout_setpoint_max;  // upper clamp on the generated reference, Volts
-                                          // (mirrored from the over-voltage interlock
-                                          // threshold). 0 => CM7 uses its own default.
+    volatile float    vout_setpoint_max;  // highest reference CM7 may use, Volts: the
+                                          // setpoint and the waveform (V_PS_SETPOINT_MAX).
+                                          // Its partner vout_setpoint_min is at the end.
 
     /* Feedback anti-alias filter corner, as the DIVISOR of the ADC sample rate:
      * the corner sits at F_ADC / this. CM7 snaps it to the nearest entry of the
@@ -166,7 +166,7 @@ typedef struct
      * offset and ~0.05% of gain - and this is what corrects it.
      *
      * MUST be seeded before shared_data_publish_ready(), not only from the 100 Hz
-     * supervisor poll: the block is zeroed at boot, and a gain of 0 would make CM7
+     * poll of the PS task: the block is zeroed at boot, and a gain of 0 would make CM7
      * read every channel as 0 V - Vout included - which winds the integrator
      * straight to the duty limit. CM7 additionally treats a non-positive gain as
      * uncalibrated and falls back to unity. */
@@ -287,14 +287,27 @@ typedef struct
     volatile uint32_t timebase_rejected;
 
     /* Heartbeat of each core (spec interlock_review, IR8). A core adds 1 at
-     * 100 Hz: CM4 in the Supervisor poll, CM7 in its main loop. The other core
-     * only looks if the value changes. A value that stays means "stopped". */
+     * 100 Hz: CM4 when the PS task and the Supervisor both finished their polls,
+     * CM7 in its main loop. The other core only looks if the value changes. A
+     * value that stays means "stopped". */
     volatile uint32_t cm4_heartbeat;    // writer: CM4
     volatile uint32_t cm7_heartbeat;    // writer: CM7
 
     /* CM7 sets 1 when it turned its outputs off, or refused a start, because
      * cm4_heartbeat stopped. CM7 clears it only while regulator_enable is 0. */
     volatile uint32_t cm4_lost;
+
+    /* CM4 -> CM7: lowest reference CM7 may use, Volts (V_PS_SETPOINT_MIN). Until
+     * CM4 writes the range, both ends are 0, so the reference is 0 V. */
+    volatile float    vout_setpoint_min;
+
+    /* The check of the V_PS and DC link signals (spec ps_task, PT3, PT5).
+     * CM4 -> CM7: largest permitted difference between V_PS and duty * V_DC_LINK,
+     * Volts. 0 = check off (also when its interlock is disabled).
+     * CM7 -> CM4: 1 when CM7 turned its outputs off because of it. CM7 clears it
+     * only while regulator_enable is 0. */
+    volatile float    signal_tolerance; // writer: CM4
+    volatile uint32_t signal_mismatch;  // writer: CM7
 
     /* ---- add more 32-bit registers here ---- */
 } shared_data_t;

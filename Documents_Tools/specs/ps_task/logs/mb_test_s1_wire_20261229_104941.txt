@@ -1,0 +1,17 @@
+s1_wire: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+MCU UID 00310017 3033510B 34323437
+machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST_INTERLOCK 0x0, PS_STATE 1, PS_STATUS 0x4
+measured: V_PS_MEAS -0.0001, V_DC_LINK 5.9537, I_PS_MEAS 4.7629, V_PS_SETPOINT 1.0000
+parameters: KP 0.1, KI 20, V_PS_INTERLOCK_VAL 6, I_PS_INTERLOCK_VAL 7.5, DC_LINK_LOW_INTERLOCK_VAL 5, DC_LINK_HIGH_INTERLOCK_VAL 7
+channels: V_PS_ADC_CH 1, I_PS_ADC_CH 0, PWM_PERIOD_COUNTS 2000, ADC_FREQ_DIVIDER 5, REGULATION_FREQ_DIVIDER 2, ADC range codes 9 9, INTERLOCKS_MASK 0xFFFFFFFF, waveform 0
+>>> NOW open the wire
+largest duty x DC link in the registers 1.013 V; machine INTERLOCK, regulator 0, INTERLOCKS 0x4100000, WARNINGS 0x8000, CRASH_COUNT 0, FIRST_INTERLOCK 0x100000, PS_STATE 3, PS_STATUS 0x280204
+SUMMARY: {"packets": 23448, "frames": 1195848, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 24.9, "index_span": 1195848, "frame_rate_hz": 47995.3, "nominal_rate_hz": 48000.0} CLEAN
+record: 1195848 rows, 24.91 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.719 to 1.597 V; V_PS filtered 0.002 to 2.307 V, raw 0.224 to 2.406 V; duty 0.146 to 0.412
+PT5 difference of the 1 ms means, no extra filter: mean 0.0121 V, largest 0.8444 V, two in sequence 0.2801 V
+loop off at 24101.60 ms
+VIN crossed 5.000 V at 24099.15 ms: the loop was off after 2.46 ms
+ADC0 crossed 5.000 V at 24099.00 ms: the loop was off after 2.60 ms
+rows near the event: logs/s1_wire_104941.csv
+end: machine INTERLOCK, regulator 0, INTERLOCKS 0x4100000, WARNINGS 0x8000, CRASH_COUNT 0, values written back

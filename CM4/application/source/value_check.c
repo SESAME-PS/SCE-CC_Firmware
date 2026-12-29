@@ -3,12 +3,15 @@
  *
  * Write-time checks for parameter and register values (see value_check.h).
  *
- * Two kinds of rule:
+ * Three kinds of rule:
  *  - every float must be finite. A NaN never trips an interlock (comparisons
  *    with NaN are false), and a NaN gain or setpoint drives CM7's duty to its
  *    limit, because fminf/fmaxf drop the NaN;
- *  - values used as array indices or loop counts must stay in range.
- * No physical limits are imposed here.
+ *  - values used as array indices or loop counts must stay in range;
+ *  - the setpoint must stay in the range that the operator selected
+ *    (V_PS_SETPOINT_MIN to V_PS_SETPOINT_MAX, spec ps_task, PT15).
+ * The limits themselves have no maximum here: the operator selects them for
+ * the supply and the load.
  *
  * Timebase and AD7606C settings are not checked: CM7 validates them where they
  * are applied (timebase_derive(), ad7606c_validate()).
@@ -53,8 +56,8 @@ static const float_span_t m_par_floats[] = {
     { PAR_WORD(ADC_GAIN),          PAR_WORDS(ADC_GAIN) },
     { PAR_WORD(FILTER_COEFFS),     PAR_WORDS(FILTER_COEFFS) },
     { PAR_WORD(ADC_CAL_REFERENCE), PAR_WORDS(ADC_CAL_REFERENCE) },
-    // DC_LINK_LOW_WARNING_VAL .. ANA_FAULT_TIME: 7 consecutive floats
-    { PAR_WORD(DC_LINK_LOW_WARNING_VAL), (uint16_t)(PAR_WORD(ANA_FAULT_TIME) - PAR_WORD(DC_LINK_LOW_WARNING_VAL) + 1u) },
+    // DC_LINK_LOW_WARNING_VAL .. V_PS_SIGNAL_TOLERANCE: 12 consecutive floats
+    { PAR_WORD(DC_LINK_LOW_WARNING_VAL), (uint16_t)(PAR_WORD(V_PS_SIGNAL_TOLERANCE) - PAR_WORD(DC_LINK_LOW_WARNING_VAL) + 1u) },
 };
 
 static const float_span_t m_reg_floats[] = {
@@ -84,6 +87,12 @@ static float as_float(uint32_t value)
     float f;
     memcpy(&f, &value, sizeof(f));
     return f;
+}
+
+bool value_check_setpoint(float volts)
+{
+    // An infinite limit is not possible: a parameter write must be finite.
+    return (volts >= PARS.byName.V_PS_SETPOINT_MIN) && (volts <= PARS.byName.V_PS_SETPOINT_MAX);
 }
 
 bool value_check_parameter(uint16_t address, uint32_t value)
@@ -122,6 +131,12 @@ bool value_check_parameter(uint16_t address, uint32_t value)
 
 bool value_check_register(uint16_t address, uint32_t value)
 {
+    // The live setpoint: in its range. False for a value that is not a number.
+    if (address == REG_WORD(V_PS_SETPOINT))
+    {
+        return value_check_setpoint(as_float(value));
+    }
+
     // Floats: finite only. No integer register needs a range check here.
     if (in_spans(m_reg_floats, sizeof(m_reg_floats) / sizeof(m_reg_floats[0]), address))
     {

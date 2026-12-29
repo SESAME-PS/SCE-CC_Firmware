@@ -1,0 +1,3 @@
+compare SCE-CC_Firmware_CM4.hex md5 1b04775d: segments ['0x8100000', '0x81c0000'], 271892 bytes, 0 different
+reset rc 0
+{'FIRMWARE_VERSION': '0x3dcccccd', 'MACHINE_STATE': '0x14', 'INTERLOCKS': '0x70000', 'WARNINGS': '0x100', 'FW_ACTIVE_BANK': '0x2', 'CRASH_COUNT': '0x4', 'PARAMS_SET_ACTIVE': '0x7', 'PARAMS_SETS_VALID': '0xc3'} setpoint 1.0 V limit 6.0

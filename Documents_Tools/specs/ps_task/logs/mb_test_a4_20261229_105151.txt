@@ -1,0 +1,17 @@
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+ps_task_S3: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.954 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS in ON at the end: V_PS 1.0000 V, duty 0.1702, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS start setpoint written back: 1.000 V
+  output on for 5.0 s
+ps_task_S3: cycles of one ADC interrupt; the loop ran in 50.0 % of 197316 samples
+  loop off                 count       0  mean     0.0  worst  1105
+  loop on, no regulation   count   98658  mean   857.0  worst   902
+  regulation sample        count   98658  mean  1283.2  worst  1512
+  checks 98662, missing periods 0, surplus periods 0; PWM timer count at the check 2 to 1998 (since the start)
+PASS in OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0

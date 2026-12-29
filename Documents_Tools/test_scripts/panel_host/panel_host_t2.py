@@ -18,7 +18,7 @@ vdc = lambda v: "reg %d %s" % (R["V_DC_LINK"], hx(v))
 mask = lambda m: "par %d %08x" % (P["INTERLOCKS_MASK"], m)
 OFF, STANDBY, ON, INTERLOCK = 0, 3, 4, 20
 time.sleep(0.5)
-fw("par %d %s" % (P["V_PS_INTERLOCK_VAL"], hx(6)), "par %d %s" % (P["DC_LINK_LOW_INTERLOCK_VAL"], hx(5)),
+fw("par %d %s" % (P["V_PS_INTERLOCK_VAL"], hx(6)), "par %d %s" % (P["V_PS_SETPOINT_MAX"], hx(6)), "par %d %s" % (P["DC_LINK_LOW_INTERLOCK_VAL"], hx(5)),
    "reg %d %s" % (R["V_PS_SETPOINT"], hx(3.3)), vdc(6.02))
 p = connect(A)
 check(take(p), "the panel has the control")
@@ -32,7 +32,7 @@ def refused(state, control, text, *faults, undo=()):
 refused(OFF, "STANDBY", "the ANA board", "ana 0", undo=["ana 1"])
 refused(OFF, "STANDBY", "an ADC calibration runs", "cal 1", undo=["cal 0"])
 refused(OFF, "STANDBY", "an interlock is active", "reg %d 14" % R["SUPERVISOR_STATE"], undo=["state 0"])
-refused(STANDBY, "ON", "there are no ADC readings", "adc 0", undo=["adc 1"])
+refused(STANDBY, "ON", "there are no valid ADC readings", "adc 0", undo=["adc 1"])
 refused(STANDBY, "ON", "the DC link is 3.12 V. The minimum is 5.00 V.", vdc(3.12), undo=[vdc(6.02)])
 refused(INTERLOCK, "ON", "an interlock is active")
 

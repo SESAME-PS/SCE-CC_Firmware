@@ -80,14 +80,14 @@ class Link:
 
 
 def state(l):
-    d = {k: l.reg(k) for k in ('MACHINE_STATE', 'REGULATOR_STATE',
+    d = {k: l.reg(k) for k in ('MACHINE_STATE', 'PS_STATUS',
                                'SUPERVISOR_STATE', 'INTERLOCKS', 'WARNINGS', 'CRASH_COUNT')}
     return d
 
 
 def show(d):
-    return ('machine %s, regulator %s, supervisor %s, INTERLOCKS 0x%X, WARNINGS 0x%X, CRASH_COUNT %s' %
-            (STATES.get(d['MACHINE_STATE'], d['MACHINE_STATE']), d['REGULATOR_STATE'],
+    return ('machine %s, loop %s, supervisor %s, INTERLOCKS 0x%X, WARNINGS 0x%X, CRASH_COUNT %s' %
+            (STATES.get(d['MACHINE_STATE'], d['MACHINE_STATE']), (d['PS_STATUS'] or 0) & 1,
              SUP.get(d['SUPERVISOR_STATE'], d['SUPERVISOR_STATE']), d['INTERLOCKS'] or 0, d['WARNINGS'] or 0,
              d['CRASH_COUNT']))
 
@@ -152,13 +152,13 @@ elif test == 't1':
 
 elif test == 't3':
     def step(cmd, want_status_ok, want_state, want_loop):
-        # want_loop: REGULATOR_STATE, what CM7 does (3 = regulating, 0 = off).
+        # want_loop: PS_STATUS bit 0, what CM7 does (1 = the loop runs, 0 = off).
         l.ctl()
         st = l.sys(cmd)
         time.sleep(0.3)   # the Machine acts; the Supervisor and CM7 follow in 10 ms each
         d = state(l)
         ok = ((st >= 0) == want_status_ok and d['MACHINE_STATE'] == want_state and
-              d['REGULATOR_STATE'] == want_loop)
+              (d['PS_STATUS'] or 0) & 1 == want_loop)
         check('command %d -> status %d, %s' % (cmd, st, show(d)), ok)
         return d
 
@@ -172,12 +172,12 @@ elif test == 't3':
     step(1, False, 0, 0)       # OFF refused from OFF
     step(2, True, 3, 0)        # OFF -> STANDBY, loop off
     step(2, False, 3, 0)       # STANDBY refused from STANDBY
-    step(3, True, 4, 3)        # STANDBY -> ON, loop on
+    step(3, True, 4, 1)        # STANDBY -> ON, loop on
     step(2, True, 3, 0)        # ON -> STANDBY, loop off
-    step(3, True, 4, 3)        # STANDBY -> ON
+    step(3, True, 4, 1)        # STANDBY -> ON
     step(1, True, 0, 0)        # ON -> OFF
     step(2, True, 3, 0)        # OFF -> STANDBY
-    step(3, True, 4, 3)        # -> ON
+    step(3, True, 4, 1)        # -> ON
     d = step(4, True, 20, 0)   # soft interlock: INTERLOCK, loop off
     check('INTERLOCKS has SOFT_INTERLOCK (bit 15)', (d['INTERLOCKS'] or 0) & (1 << 15))
     step(2, False, 20, 0)      # STANDBY refused in INTERLOCK

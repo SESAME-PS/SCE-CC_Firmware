@@ -1,0 +1,68 @@
+s1_wave: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+MCU UID 00310017 3033510B 34323437
+machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST_INTERLOCK 0x0
+measured: V_PS_MEAS -0.0001, V_DC_LINK 5.9541, I_PS_MEAS 4.7632, V_PS_SETPOINT 1.0000
+parameters: KP 0.1, KI 20, V_PS_INTERLOCK_VAL 6, I_PS_INTERLOCK_VAL 7.5, DC_LINK_LOW_INTERLOCK_VAL 5, DC_LINK_HIGH_INTERLOCK_VAL 7
+channels: V_PS_ADC_CH 1, I_PS_ADC_CH 0, PWM_PERIOD_COUNTS 2000, ADC_FREQ_DIVIDER 5, REGULATION_FREQ_DIVIDER 2, ADC range codes 9 9, INTERLOCKS_MASK 0xFFFFFFFF, waveform 0
+--- sine 50 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 940, "frames": 47940, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47940, "frame_rate_hz": 47837.3, "nominal_rate_hz": 48000.0} CLEAN
+record: 47940 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.507 to 2.518 V; V_PS filtered 1.495 to 2.505 V, raw 1.493 to 2.506 V; duty 0.253 to 0.423
+PT5 difference of the 1 ms means, no extra filter: mean 0.0222 V, largest 0.0448 V, two in sequence 0.0440 V
+--- sine 250 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47882.0, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.500 to 2.525 V; V_PS filtered 1.488 to 2.512 V, raw 1.485 to 2.513 V; duty 0.252 to 0.424
+PT5 difference of the 1 ms means, no extra filter: mean 0.0985 V, largest 0.1497 V, two in sequence 0.0722 V
+--- sine 500 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 937, "frames": 47787, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47787, "frame_rate_hz": 47784.1, "nominal_rate_hz": 48000.0} CLEAN
+record: 47787 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.475 to 2.549 V; V_PS filtered 1.466 to 2.534 V, raw 1.462 to 2.539 V; duty 0.248 to 0.429
+PT5 difference of the 1 ms means, no extra filter: mean 0.1516 V, largest 0.1640 V, two in sequence 0.1396 V
+--- sine 730 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47875.9, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.430 to 2.595 V; V_PS filtered 1.434 to 2.567 V, raw 1.416 to 2.583 V; duty 0.240 to 0.436
+PT5 difference of the 1 ms means, no extra filter: mean 0.1143 V, largest 0.1913 V, two in sequence 0.1313 V
+--- sine 1000 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 941, "frames": 47991, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47991, "frame_rate_hz": 47831.2, "nominal_rate_hz": 48000.0} CLEAN
+record: 47991 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.333 to 2.691 V; V_PS filtered 1.381 to 2.619 V, raw 1.321 to 2.678 V; duty 0.224 to 0.452
+PT5 difference of the 1 ms means, no extra filter: mean 0.0120 V, largest 0.0122 V, two in sequence 0.0122 V
+--- sine 1500 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 938, "frames": 47838, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47838, "frame_rate_hz": 47822.1, "nominal_rate_hz": 48000.0} CLEAN
+record: 47838 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 1.035 to 2.986 V; V_PS filtered 1.314 to 2.686 V, raw 1.023 to 2.976 V; duty 0.174 to 0.502
+PT5 difference of the 1 ms means, no extra filter: mean 0.1596 V, largest 0.1706 V, two in sequence 0.1492 V
+--- square 50 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 941, "frames": 47991, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47991, "frame_rate_hz": 47797.4, "nominal_rate_hz": 48000.0} CLEAN
+record: 47991 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.914 to 3.110 V; V_PS filtered 1.238 to 2.768 V, raw 0.357 to 3.642 V; duty 0.154 to 0.523
+PT5 difference of the 1 ms means, no extra filter: mean 0.0418 V, largest 0.2751 V, two in sequence 0.0685 V
+--- square 250 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47791.1, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.915 to 3.108 V; V_PS filtered 1.239 to 2.766 V, raw 0.357 to 3.640 V; duty 0.154 to 0.522
+PT5 difference of the 1 ms means, no extra filter: mean 0.1652 V, largest 0.2799 V, two in sequence 0.0736 V
+--- square 500 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47827.1, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.907 to 3.116 V; V_PS filtered 1.235 to 2.769 V, raw 0.345 to 3.648 V; duty 0.152 to 0.524
+PT5 difference of the 1 ms means, no extra filter: mean 0.3320 V, largest 0.3429 V, two in sequence 0.3217 V
+--- square 730 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 939, "frames": 47889, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47889, "frame_rate_hz": 47883.9, "nominal_rate_hz": 48000.0} CLEAN
+record: 47889 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.939 to 3.083 V; V_PS filtered 1.248 to 2.754 V, raw 0.386 to 3.608 V; duty 0.158 to 0.518
+PT5 difference of the 1 ms means, no extra filter: mean 0.1425 V, largest 0.2619 V, two in sequence 0.1691 V
+--- square 1000 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 938, "frames": 47838, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47838, "frame_rate_hz": 47808.0, "nominal_rate_hz": 48000.0} CLEAN
+record: 47838 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.887 to 3.135 V; V_PS filtered 1.241 to 2.764 V, raw 0.332 to 3.668 V; duty 0.149 to 0.527
+PT5 difference of the 1 ms means, no extra filter: mean 0.0092 V, largest 0.0095 V, two in sequence 0.0094 V
+--- square 1500 Hz, 2.0 V +/- 0.5 V
+SUMMARY: {"packets": 940, "frames": 47940, "seq_lost": 0, "gap_frames": 0, "index_errors": 0, "descriptor_changes": 0, "frozen_packets": 0, "bad_packets": 0, "seconds": 1.0, "index_span": 47940, "frame_rate_hz": 47801.9, "nominal_rate_hz": 48000.0} CLEAN
+record: 47940 rows, 1.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.716 to 3.298 V; V_PS filtered 1.155 to 2.846 V, raw 0.130 to 3.863 V; duty 0.120 to 0.554
+PT5 difference of the 1 ms means, no extra filter: mean 0.1892 V, largest 0.1972 V, two in sequence 0.1818 V
+PASS still ON, no interlock: machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, values written back

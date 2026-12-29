@@ -412,6 +412,12 @@ void dsInitializeParameters(ds_parameters_t * parList)
     parList->byName.ANA_TEMP_WARNING_VAL               = 60.0f;
     parList->byName.ANA_TEMP_INTERLOCK_VAL             = 70.0f;
     parList->byName.ANA_FAULT_TIME                     = 3.0f;
+    // Range of the setpoint and the waveform: a buck converter on a 6 V supply.
+    parList->byName.V_PS_SETPOINT_MAX                  = 6.0f;
+    parList->byName.V_PS_SETPOINT_MIN                  = 0.0f;
+    parList->byName.V_PS_ERROR_LIMIT                   = 0.1f;
+    parList->byName.V_PS_LIMITED_TIME                  = 1.0f;
+    parList->byName.V_PS_SIGNAL_TOLERANCE              = 0.3f;
     
     parList->byName.I_PS_ADC_CH                       = 0;
     parList->byName.V_PS_ADC_CH                       = 1;

@@ -47,7 +47,7 @@ Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 | A1 | `REGS.ADC` with the inputs as before | the same values as on master, within noise |
 | A2 | Calibration commands 10, then 11, with one channel in a single-ended code and one in a differential code (`test_scripts/t_range.py IP a_t7 CODE`, run from the spec folder) | both DONE; `ANA_GPIO_APPLIED` is the same before and after |
 | A3 | `ADC:STORE` after at least 10 minutes | RUNNING; 0 blocks dropped; 0 MDMA errors; headers continuous |
-| A4 | ISR profile (profiling build, `read_prof.py`) | the worst case of `dma1_s0` is at most 1 500 cycles (user, 2026-12-29; measured 1 439 at 48 kHz, M = 2, in a profiling build). Compare the mean values only at an equal loop share: count the samples with and without regulation separately, or keep the loop on for the full measurement |
+| A4 | ISR profile (profiling build: `a4_prof.patch` with `a4_short.py run`, or `read_prof.py`) | the worst case of `dma1_s0` is at most 1 500 cycles (user, 2026-12-29; measured 1 439 at 48 kHz, M = 2, in a profiling build). Compare the mean values only at an equal loop share: count the samples with and without regulation separately, or keep the loop on for the full measurement |
 | A5 | Regulator on, at its normal rate, 10 minutes | the same behaviour as on master; no fault |
 | A6 | Input switches (ANA board): `test_scripts/t_range.py IP a_boot`, then `a_t3`. It needs a floating DC source on ADC7 as a differential input (for another input, set `ADC_INPUT` to its number 1-8); it changes the code of that input and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
@@ -77,6 +77,7 @@ Scripts: `test_scripts/pset.py` (P1, P3), `test_scripts/pset_names.py` (P4), `te
 | P3 | `PARAMS_SET` select, save and load over the TCP CLI | as in the spec parameter_sets_qspi, T4 |
 | P4 | `pset_names.py list names:SET empty:SET` from the spec folder (SET 1-8; `names` writes the name of a stored set and puts the old name back) | 0 checks failed |
 | P5 | `ab_host_test.sh` (no rig), after a change of `ab_record.c` or of the parameter list. New parameters go only at the end of `ds_sce2_cc_parameters.h`; `PARAMETERS_LAYOUT_VERSION` stays | 0 checks failed; the sets of the earlier firmware still load |
+| P6 | `setpoint_limit.py off ELF` (ELF = the CM7 ELF of the build; J-Link; the output stays off), after a change to the setpoint, its range or the CM7 reference | 0 failures: a write outside `V_PS_SETPOINT_MIN` to `V_PS_SETPOINT_MAX` is refused, and the reference of CM7 is always in the range |
 
 ## Console and CLI (USB console, TCP CLI, commands)
 | # | Check | Pass |
@@ -112,13 +113,33 @@ Scripts: `test_scripts/check_notify.py`, `test_scripts/mt_test.py`, `test_script
 
 | # | Check | Pass |
 |---|---|---|
-| S1 | `check_notify.py` (no board) | 0 raw notifies to a task that is not created |
+| S1 | `check_notify.py` and `check_machine_states.py` (no board) | 0 raw notifies to a task that is not created; 0 measured values, limits or masks in the Machine task |
 | S2 | `mt_test.py t1 tcp`, `mt_test.py t1 udp`; `SYS:COM 1`–`7`, `12`–`17` on the USB console and the TCP CLI | no crash; `CRASH_COUNT` does not change; the board answers after each command |
 | S3 | `mt_test.py t3` | all checks pass: OFF → STANDBY → ON → STANDBY → OFF; refusals; soft interlock → INTERLOCK and the loop off; Reset → OFF, `INTERLOCKS` 0, and `WARNINGS` 0 without the bits whose cause is still there (8, 12, 13, 14) |
-| S4 | `mb_test.py mb4` (a live interlock limit, not saved; the old value is written back) | the interlock bit and `FIRST_INTERLOCK`; INTERLOCK; `REGULATOR_STATE` 0 |
+| S4 | `mb_test.py mb4` (a live interlock limit, not saved; the old value is written back) | the interlock bit and `FIRST_INTERLOCK`; INTERLOCK; `PS_STATUS` bit 0 is 0 (the loop is off) |
 | S5 | `mb_test.py mb6` and `mb_test.py mb3` | in ON: commands 8 and 18 refused, the ADC ranges unchanged; commands 20 and 21 refused with `FW_UPDATE_ERROR` 19 in STANDBY and ON |
-| S6 | `mb_test.py ana`, on a board without the ANA board | all checks pass: "ANA board" interlock (bit 16) about 3 s after the boot; commands 2 and 3 refused; a Reset gives it again; with the mask bits 16–18 off, OFF and STANDBY are possible, and ON is refused (no ADC readings) |
-| S7 | `ilk_test.py boots 20`, on a board without the ANA board, after a change of an interlock or a warning | 20 starts, 20 Resets and 3 ADC configurations: only the interlocks 16–18 and warning 8 of the missing board |
-| S8 | `ilk_test.py v3`, `v4 ELF`, `time` and `hold 600` with the test build (`git apply Documents_Tools/test_scripts/ilk_test.patch`, build, `git apply -R`). It switches the output on: nothing must be connected | 0 checks failed: over-voltage, DC link, temperature, stopped readings and a stop of each core turn the outputs off; no trip in 10 minutes in ON |
+| S6 | Missing ANA board, on a board with the ANA board. A person does the steps at the board; the output stays off. Sequence: section "S6: missing ANA board" below | all checks pass: "ANA board" interlock (bit 16) about 3 s after the boot; commands 2 and 3 refused; a Reset gives it again; `PS_STATE` is not READY; with the mask bits 16–18 off, OFF and STANDBY are possible, and ON is refused if there are no ADC readings. At the end: one Reset gives no interlock and no warning, range codes 9, V_PS near 0 V, the DC link correct |
+| S7 | `ilk_test.py boots 20 ana`, release build, on a board with the ANA board, after a change of an interlock or a warning. The output stays off | 20 starts, 20 Resets and 3 ADC configurations: no interlock and no warning |
+| S8 | On a board with the ANA board, real readings, **the output is on at 1.0 V**. Release build: `stop_test.py limits --on-approved`, `refuse`, `range` and `stop_test.py hold 600 --on-approved`. Test build (`git apply Documents_Tools/test_scripts/stop_test.patch`, build, `git apply -R`): `stop_test.py stop ELF --on-approved`. After a change to an interlock, the PS task, the Supervisor, the heartbeat or the stop of the loop | 0 failures: each interlock (over-voltage, over-current, DC link high and low, temperature, soft) with its number; after a stop of the PS task, the Supervisor, CM4 or the CM7 main loop, the outputs are off in 130 ms, not by the time limit; no trip in 10 minutes in ON. Not included: ADC readings that stop in ON, because the time limit of the test build needs the ADC interrupt |
+| S9 | `ps_state.py real --on-approved`, release build, on a board with the ANA board (**switches the output on, up to 95 % of the DC link**), after a change to the PS task, its limits or the machine states | 0 failures: the states and status bits of the PS task, LIMITED with its warning, a fault, and the Reset with the cause gone |
 
-S3–S5 go to ON, so they need ADC readings: the ANA board, or the test build of S8 with the simulated readings on.
+S3–S5 go to ON, so they need ADC readings: a board with the ANA board.
+
+**Only if a board with the ANA board is not available** (user rule, 2026-12-29): use a board without it, with nothing connected to the output.
+
+- S6: `mb_test.py ana`. S7: `ilk_test.py boots 20`; then the interlocks 16–18 and warning 8 of the missing board are correct.
+- S3–S5, S8 and S9: the test build of `ilk_test.patch` gives simulated readings. S8: `ilk_test.py v3`, `v4 ELF`, `time` and `hold 600`. S9: `ps_state.py sim`.
+- CAUTION: never use the build with simulated readings on a board with a power stage. The loop follows the simulated values, and the real output voltage can become too high.
+
+### S6: missing ANA board
+
+CAUTION: do not switch the output on while the ANA board has no power. The board cannot measure V_PS or the DC link then.
+
+1. Switch the output off (command 1).
+2. Switch off the supply of the power stage.
+3. Disconnect the power of the ANA board. Wait 5 s.
+4. Run `mb_test.py ana supply-off`. It restarts the board and does the checks.
+5. Connect the power of the ANA board.
+6. Run `mb_test.py ana_end off`.
+7. Only if it passes: switch on the supply of the power stage.
+8. Run `mb_test.py ana_end on`. No ON before it passes.

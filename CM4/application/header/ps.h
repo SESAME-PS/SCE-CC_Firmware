@@ -1,15 +1,19 @@
 /*
  * ps.h
- * 
- * This is a FreeRTOS task that handles the Power Supply
- * 
+ *
+ * The PS task judges the power supply and the regulation (spec ps_task).
+ * See ps.c.
+ *
  * Created: 2/15/2021 11:25:23 AM
  *  Author: Sofian.jafar
- */ 
+ */
 
 
 #ifndef PS_H_
 #define PS_H_
+
+#include <stdbool.h>
+#include <stdint.h>
 
 /* FreeRTOS includes. */
 #include "FreeRTOS.h"
@@ -22,7 +26,18 @@ extern TaskHandle_t    xCreatedPsTask;
 
 void            task_app_ps_create(void);
 
-ps_state_t     get_ps_state(void);
+ps_state_t      get_ps_state(void);
 const char *    get_ps_state_string(void);
+
+/* True if ADC channel `ch` measures its input. In OFF, STANDBY and INTERLOCK,
+ * the calibration source or a switch change can replace the input for a short
+ * time (ADC_INPUT_SETTLING, IR5). In ON the check never stops. */
+bool            ps_input_valid(uint32_t ch);
+
+/* For the Supervisor */
+uint32_t        ps_faults(void);            /* PS_STATUS_FAULT_* since the last Reset */
+void            ps_reset_faults(void);      /* the operator Reset */
+void            ps_stop_loop(void);         /* stops the CM7 loop now */
+uint32_t        ps_poll_count(void);        /* finished polls, for the heartbeat */
 
 #endif /* PS_H_ */

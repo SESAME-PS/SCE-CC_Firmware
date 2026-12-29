@@ -396,7 +396,7 @@ Release build eb03eca2, no ANA board. The test code is not in the firmware: it i
 | Test | Needs |
 |---|---|
 | N4, IR12: an SD card fault does not stop the interlock checks | **Moved** to [sd_logger](../../sd_logger/sd_logger.md) (RS4) by the user on 2026-12-28. No longer a condition of this spec. |
-| IR13: a lost V_PS signal is not detected (confirmed, section 7.12) | continues in [ps_task](../../ps_task/ps_task.md) |
+| IR13: a lost V_PS signal is not detected (confirmed, section 7.12) | corrected in [ps_task](../../ps_task/ps_task.md) (2026-12-29): interlock 26 stops the output after 2.9 ms at 1.7 V |
 | B3: two tasks have less than 25 % free stack (section 7.12) | continues in [misc_issues](../../misc_issues/misc_issues.md) M3 and M4 |
 | A4: the longer ADC interrupt (section 7.13) | **Accepted** by the user on 2026-12-29, with a new limit: worst case 1 500 cycles in a profiling build. No fix in this spec |
 | T7: a value that is not a number, with a real signal | not possible with a real signal; passed with simulated readings (section 7.6) |

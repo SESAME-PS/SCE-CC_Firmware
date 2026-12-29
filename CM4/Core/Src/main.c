@@ -42,7 +42,6 @@
 #include "flash_store.h"
 #include "fw_update.h"
 #include "ad7606c_params.h"
-#include "regulator.h"
 #include "ps.h"
 #include "FreeRTOSTimer.h"
 #include "TCPIP.h"
@@ -571,8 +570,12 @@ int main(void)
 
   task_app_supervisor_create();
 
+  // Power supply: judges the measurements and the regulation (spec ps_task).
+  // After the Supervisor, which enables the HRTIM clock at its start.
+  task_app_ps_create();
+
   // State machine: OFF / STANDBY / ON / INTERLOCK, owns the CM7 loop
-  // request (spec machine_task). The PS, Logger and CM4 Regulator tasks are
+  // request (spec machine_task). The Logger and CM4 Regulator tasks are
   // not created; app_notify() refuses their commands.
   task_app_machine_create();
 

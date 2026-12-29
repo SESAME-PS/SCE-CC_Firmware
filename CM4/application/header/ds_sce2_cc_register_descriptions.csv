@@ -1,8 +1,7 @@
 register,unit,access,description
 FIRMWARE_VERSION,,RO,Firmware version number reported by the controller.
 MACHINE_STATE,,RO,Overall machine state (0=OFF 3=STANDBY: ready with the loop off 4=ON: the voltage loop runs 20=INTERLOCK).
-PS_STATE,,RO,Filament power-supply state (0=OFF 1=ON 2=FAULT 3=TRANSIENT 4=LOCAL 10=TIMEOUT 20=INTERLOCK 999=UNDEFINED).
-REGULATOR_STATE,,RO,State of the CM7 voltage loop (0=OFF 3=ON: regulating).
+PS_STATE,,RO,Power supply state (0=NOT READY: a start is not permitted 1=READY 2=ON: the voltage loop runs 3=FAULT). PS_STATUS gives the details.
 LOGGER_STATE,,RO,Data logger state (0=OFF 1=ON 2=POSTMORTEM 3=SCOPE_OFF 4=SCOPE_ON 5=SCOPE_TRIGGERED 6=SCOPE_FINISHED 20=INTERLOCK 999=UNDEFINED).
 LOG_DUMP_STATE,,RO,State of the log-buffer dump/transfer operation.
 SUPERVISOR_STATE,,RO,Supervisor task state (1=ON 20=INTERLOCK 999=UNDEFINED).

@@ -13,6 +13,9 @@ Arguments, done in sequence:
   wp:INDEX=VALUE write parameter INDEX (live only: a parameter set changes only with a Save)
   INDEX          the same as r:INDEX
 
+INDEX is a number, or a name from the headers of this repository (V_PS_MEAS, ADC[3]). A name is
+better: the numbers move when a field is added or removed.
+
 VALUE can be:
   an integer     5, -3           sent as a 32-bit integer
   a hex word     0x3F800000      sent as it is (raw bits)
@@ -24,10 +27,26 @@ command with rel: a connection that closes with the control sets warning 18.
 The board IP is DS_BOARD_IP (default 10.1.22.208).
 Take the indices from ds_sce2_cc_registers.h and ds_sce2_cc_parameters.h: they move when a field is added.
 Prints (status, address, value) for each request; status > 0 = OK, < 0 = error."""
-import socket, struct, sys
+import os, re, socket, struct, sys
 
-import os
 IP = os.environ.get('DS_BOARD_IP', '10.1.22.208')
+
+
+def index(text, kind='register'):
+    """The number of a register or a parameter, from a number or a name."""
+    if text[:1].isdigit():
+        return int(text, 0)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'CM4', 'application', 'header', f'ds_sce2_cc_{kind}s.h')
+    body = open(path, encoding='utf-8').read()
+    body = body[body.index('{', body.index('typedef struct')):]
+    body = re.sub(r'/\*.*?\*/|//[^\n]*', '', body[:body.index('}')], flags=re.S)
+    name, _, element = text.rstrip(']').partition('[')
+    n = 0
+    for field, count in re.findall(r'\b(?:uint32_t|int32_t|float)\s+(\w+)\s*(?:\[(\d+)\])?\s*;', body):
+        if field == name and int(element or 0) < int(count or 1):
+            return n + int(element or 0)
+        n += int(count or 1)
+    sys.exit(f'no {kind} {text}')
 
 
 def word(text):
@@ -71,20 +90,20 @@ def main(args):
             print(arg, tx(5, 0, 0))     # CAUTION: a firmware before control_release takes the control here
         elif arg.startswith('wp:'):
             a, v = arg[3:].split('=')
-            print(arg, tx(4, int(a, 0), word(v)))
+            print(arg, tx(4, index(a, 'parameter'), word(v)))
         elif arg.startswith('p:'):
-            r = tx(3, int(arg[2:], 0), 0)
+            r = tx(3, index(arg[2:], 'parameter'), 0)
             print(arg, r, as_float(r[2]) if isinstance(r, tuple) and r[0] > 0 else '')
         elif arg.startswith('w:'):
             a, v = arg[2:].split('=')
-            print(arg, tx(2, int(a, 0), word(v)))
+            print(arg, tx(2, index(a), word(v)))
         elif arg.startswith('rf:'):
-            r = tx(1, int(arg[3:], 0), 0)
+            r = tx(1, index(arg[3:]), 0)
             # Show the float only for a valid reply.
             print(arg, r, as_float(r[2]) if isinstance(r, tuple) and r[0] > 0 else '')
         else:
             idx = arg[2:] if arg.startswith('r:') else arg
-            print(arg, tx(1, int(idx, 0), 0))
+            print(arg, tx(1, index(idx), 0))
 
 
 if __name__ == '__main__':

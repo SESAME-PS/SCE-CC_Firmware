@@ -1,0 +1,14 @@
+== s1_step_091459.csv
+record: 143871 rows, 3.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.411 to 2.614 V; V_PS filtered 0.736 to 2.272 V, raw -0.156 to 3.153 V; duty 0.069 to 0.439
+PT5 difference of the 1 ms means, no extra filter: mean 0.0122 V, largest 0.2754 V, two in sequence 0.0675 V
+loop off at 1614.71 ms
+step 1.0 -> 2.0 V: raw 0.999 to 3.153 V, filtered 1.000 to 2.272 V, in 2 % after 0.79 ms, duty 0.315 to 0.439, PT5 1 ms means: largest 0.220 V, two in sequence 0.013 V
+step 2.0 -> 1.0 V: raw -0.156 to 2.000 V, filtered 0.736 to 2.000 V, in 2 % after 0.85 ms, duty 0.069 to 0.193, PT5 1 ms means: largest 0.199 V, two in sequence 0.014 V
+== s1_step_091504.csv
+record: 143820 rows, 3.00 s, 48000 Hz, missing rows 0
+loop on: duty x DC link 0.297 to 4.215 V; V_PS filtered 0.575 to 3.553 V, raw -0.716 to 5.253 V; duty 0.050 to 0.708
+PT5 difference of the 1 ms means, no extra filter: mean 0.0129 V, largest 0.5393 V, two in sequence 0.1108 V
+loop off at 1618.71 ms
+step 1.0 -> 3.0 V: raw 1.000 to 5.253 V, filtered 1.000 to 3.553 V, in 2 % after 0.83 ms, duty 0.457 to 0.708, PT5 1 ms means: largest 0.429 V, two in sequence 0.013 V
+step 3.0 -> 1.0 V: raw -0.716 to 3.001 V, filtered 0.575 to 3.000 V, in 2 % after 0.92 ms, duty 0.050 to 0.209, PT5 1 ms means: largest 0.409 V, two in sequence 0.017 V

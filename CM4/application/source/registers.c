@@ -233,15 +233,15 @@ void vRegisterRegisters_CLICommands( void )
     FreeRTOS_CLIRegisterCommand( &readRegister );
 }
 
+// The first read/write register is V_PS_SETPOINT. A wrong count refuses writes to
+// it, or permits writes to a status register.
+_Static_assert((offsetof(ds_register_names_t, V_PS_SETPOINT) / sizeof(uint32_t)) == DS_REGISTERS_READ_ONLY_COUNT,
+               "DS_REGISTERS_READ_ONLY_COUNT must change with the register map");
+
 void dsInitializeRegisters(ds_registers_t * regList)
 {
     regList->byName.FIRMWARE_VERSION                   = FW_VERSION ;
     
-    // The registers that start from a parameter; a Load Parameters sets
-    // them again (flash_store.c). Gains, filter divider and interlock limits
-    // have no register: the firmware reads the parameters.
-    registers_parameters_loaded(&PARS);
-
     regList->byName.INTERLOCKS                         = NO_INTERLOCKS;
     regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;
     regList->byName.SECOND_INTERLOCK                   = NO_INTERLOCKS;
@@ -254,6 +254,12 @@ void dsInitializeRegisters(ds_registers_t * regList)
                                                          ana_board_boot_warnings() |
                                                          fw_update_boot_warnings() |
                                                          crash_log_boot_warnings();
+
+    // The registers that start from a parameter; a Load Parameters sets
+    // them again (flash_store.c). Gains, filter divider and interlock limits
+    // have no register: the firmware reads the parameters. After WARNINGS,
+    // because it can set a warning.
+    registers_parameters_loaded(&PARS);
 
     // ADC board: the temperature reads NaN until the TMP117 first answers.
     // The expander outputs have no register: the firmware sets them
@@ -300,7 +306,18 @@ void registers_parameters_loaded(const ds_parameters_t *pars)
 {
     // The live setpoint starts at the value of the loaded set. The operator
     // may change it later; Save Parameters does not store it.
-    REGS.byName.V_PS_SETPOINT = pars->byName.V_PS_SETPOINT;
+    // A Load does not go through the write check, so limit the value here
+    // (spec ps_task, PT15). The maximum is last: it wins if the range is wrong.
+    const float setpoint = fminf(pars->byName.V_PS_SETPOINT_MAX,
+                                 fmaxf(pars->byName.V_PS_SETPOINT, pars->byName.V_PS_SETPOINT_MIN));
+
+    REGS.byName.V_PS_SETPOINT = setpoint;
+    // No lock here: the callers are the boot (no tasks yet) and do_load(),
+    // which is in a critical section.
+    if (setpoint != pars->byName.V_PS_SETPOINT)
+    {
+        REGS.byName.WARNINGS |= SETPOINT_LIMITED_WARNING_BIT;
+    }
 }
 
 /* datastream hook, called before a writable register is written from DSHub or

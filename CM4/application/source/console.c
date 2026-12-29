@@ -26,7 +26,6 @@
 #include "TCPIP.h"
 #include "ADC.h"
 #include "machine.h"
-#include "regulator.h"
 #include "supervisor.h"
 #include "logger.h"
 #include "ps.h"
@@ -451,8 +450,8 @@ static void _os_show_statistics(void)
     // str_write(szList2);
 
     //print states of the system
-    str_write("Machine\t\tPS\t\tRegulator\tLogger\t\tSupervisor\r\n");
-    sprintf(szList1, "%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\r\n", get_machine_state_string(), get_ps_state_string(), get_regulator_state_string(), get_logger_state_string(), get_supervisor_state_string());
+    str_write("Machine\t\tPS\t\tLogger\t\tSupervisor\r\n");
+    sprintf(szList1, "%-8.11s\t%-8.11s\t%-8.11s\t%-8.11s\r\n", get_machine_state_string(), get_ps_state_string(), get_logger_state_string(), get_supervisor_state_string());
     str_write(szList1);
 
     // interlocks and warnings by name, the same text as STATE:GENERAL:S

@@ -13,6 +13,7 @@
 
 #include "controller.h"
 #include "waveform.h"
+#include "signal_check.h"
 #include "ADC.h"
 #include "pwm.h"
 #include "shared_data.h"
@@ -150,11 +151,6 @@
 // square/trapezoid edge, stay near or below a tenth of the loop rate.
 #define REGULATOR_WAVEFORM_MAX_FREQ_RATIO (float)0.25
 
-// Fallback upper clamp on the generated reference, used until CM4 publishes an
-// over-voltage interlock threshold in SHARED.vout_setpoint_max. Below the
-// normal DC link of about 6 V.
-#define REGULATOR_WAVEFORM_REF_MAX_DEFAULT (float)5.0
-
 static buck_controller_t m_controller;
 static volatile uint8_t  m_enabled = 0;
 
@@ -164,10 +160,12 @@ static volatile uint8_t  m_enabled = 0;
 // is running it owns the controller setpoint; while it is off, Regulator_ApplyConfig() does.
 static waveform_t m_waveform;
 
-// Upper clamp applied to the generated reference. Written by the housekeeping
-// task, read by the control loop - a single 32-bit field, same lock-free
-// handoff as m_active_divider below.
-static volatile float m_ref_max = REGULATOR_WAVEFORM_REF_MAX_DEFAULT;
+// Range of each reference, the setpoint and the waveform (spec ps_task, PT14).
+// Written by the housekeeping task, read by the control loop - single 32-bit
+// fields, same lock-free handoff as m_active_divider below. 0 until CM4 gives
+// the range.
+static volatile float m_ref_min = 0.0f;
+static volatile float m_ref_max = 0.0f;
 
 // ADC-sample divider state. m_active_divider (= M) is written by the 100 Hz
 // housekeeping task (Regulator_ApplyConfig, thread context) and read by
@@ -195,6 +193,10 @@ static uint32_t          m_cm4_beat;                        // cm4_heartbeat at 
 static uint32_t          m_cm4_idle_ticks;                  // ticks since the last change
 static volatile uint8_t  m_cm4_ok = 0;                      // the Supervisor of CM4 runs
 
+// Check of the V_PS and DC link signals (spec ps_task, PT3): the ADC interrupt
+// adds the samples, the tick interrupt compares.
+static signal_check_t    m_signal_check;
+
 // The newest loop values, for the ADC store. Used only in the ADC ISR.
 static loop_values_t     m_loop;
 
@@ -218,16 +220,24 @@ void Regulator_Init(void)
     // operator selects a waveform. Also builds the generator's sine table, which
     // is why this must run from thread context (it calls sinf()).
     waveform_init(&m_waveform);
-    m_ref_max = REGULATOR_WAVEFORM_REF_MAX_DEFAULT;
+    m_ref_min = 0.0f;
+    m_ref_max = 0.0f;
 
     m_active_divider = REGULATION_DIVIDER_DEFAULT;
     m_sample_count   = 0;
     m_enabled        = 0;
 }
 
+/* The reference in its permitted range. A value that is not a number gives the
+ * minimum. The maximum is last: it wins if the range is wrong (min > max). */
+static float Regulator_LimitReference(float vout_ref)
+{
+    return fminf(m_ref_max, fmaxf(vout_ref, m_ref_min));
+}
+
 void Regulator_SetSetpoint(float vout_setpoint)
 {
-    controller_set_setpoint(&m_controller, vout_setpoint);
+    controller_set_setpoint(&m_controller, Regulator_LimitReference(vout_setpoint));
 }
 
 void Regulator_SetGains(float kp, float ki, float feedforward_gain)
@@ -281,14 +291,14 @@ static biquad_corner_t Regulator_FilterCorner(void)
  * and installs the result as the controller reference. A no-op while the
  * generator is off, so CM4's static setpoint (applied by Regulator_ApplyConfig)
  * stands. The result is clamped so a mis-set amplitude or offset cannot command
- * a reference past the over-voltage interlock threshold. */
+ * a reference outside the permitted range. */
 static void Regulator_AdvanceSetpoint(void)
 {
     float wave_ref;
     m_ref_source = waveform_next(&m_waveform, &wave_ref);
     if (m_ref_source != 0u)
     {
-        controller_set_setpoint(&m_controller, fmaxf(0.0f, fminf(wave_ref, m_ref_max)));
+        Regulator_SetSetpoint(wave_ref);
     }
 }
 
@@ -327,9 +337,24 @@ static void Regulator_CheckCm4(void)
     }
 }
 
+/* A lost V_PS or DC link signal (spec ps_task, PT3). CM4 gives the tolerance; it
+ * gives 0 if the operator disabled the interlock. */
+static void Regulator_CheckSignals(void)
+{
+    // CM4 can turn the outputs off directly (IR8). V_PS then falls, but no signal
+    // is lost.
+    const bool outputs_on = (HRTIM1->sCommonRegs.OENR & (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)) != 0u;
+
+    if (signal_check_tick(&m_signal_check, (m_enabled != 0u) && outputs_on, SHARED.signal_tolerance))
+    {
+        Regulator_StopFromTick(&SHARED.signal_mismatch);
+    }
+}
+
 void Regulator_OnTick(void)
 {
     Regulator_CheckCm4();
+    Regulator_CheckSignals();
 
     // CM7 writes live_count in the ADC interrupt, for each complete reading.
     const uint32_t count = ADC_STORE.ctrl.live_count;
@@ -445,12 +470,14 @@ void Regulator_FollowEnable(void)
         // CM4 took the request back: the next request is a new start.
         SHARED.adc_readings_lost = 0u;
         SHARED.cm4_lost          = 0u;
+        SHARED.signal_mismatch   = 0u;
     }
 
-    // After lost readings or a stop of CM4 the loop stays off, also when the
-    // cause is gone.
+    // After lost readings, a stop of CM4 or a lost signal the loop stays off,
+    // also when the cause is gone.
     if (wanted && !Regulator_IsEnabled() &&
-        (SHARED.adc_readings_lost == 0u) && (SHARED.cm4_lost == 0u))
+        (SHARED.adc_readings_lost == 0u) && (SHARED.cm4_lost == 0u) &&
+        (SHARED.signal_mismatch == 0u))
     {
         Regulator_Enable();
     }
@@ -553,6 +580,21 @@ void Regulator_OnAdcSample(volatile loop_values_t *out)
 
     Regulator_ValuesUpdate(regulation_sample);
 
+    // Compare V_PS with the duty of this sample. ROW_FLAG_LOOP_ON: the duty is
+    // valid from the first iteration of the loop. The interrupt of a regulation
+    // sample is the longest one: keep its values for the next interrupt. With
+    // M = 1 each sample is a regulation sample, so there is no later one.
+    const bool loop_on = (m_enabled != 0u) && ((m_loop.flags & ROW_FLAG_LOOP_ON) != 0u);
+    if (loop_on && regulation_sample && (m_active_divider > 1u))
+    {
+        signal_check_hold(&m_signal_check, m_loop.duty * m_loop.vin, m_loop.vout);
+    }
+    else
+    {
+        signal_check_sample(&m_signal_check, loop_on, ADC_FilterCorner(),
+                            m_loop.duty * m_loop.vin, m_loop.vout);
+    }
+
     // LAST: the reference for the NEXT iteration. It must stay after
     // Regulator_ValuesUpdate(), because it overwrites vout_ref and its source,
     // and the published reference must be the one of this iteration. It is also
@@ -570,6 +612,11 @@ void Regulator_ApplyConfig(void)
     // ADC gain and offset from CM4 into the DTCM copy that read_ADC() uses.
     ADC_RefreshCalibration();
 
+    // The range of the reference. Before the setpoint, so that a new range is
+    // in force for it in this pass.
+    m_ref_min = SHARED.vout_setpoint_min;
+    m_ref_max = SHARED.vout_setpoint_max;
+
     uint32_t waveform_mode = SHARED.waveform_mode;
     if (waveform_mode >= (uint32_t)WAVEFORM_MODE_COUNT)
     {
@@ -581,7 +628,7 @@ void Regulator_ApplyConfig(void)
     // writing it here would stomp the waveform every 10 ms.
     if (waveform_mode == (uint32_t)WAVEFORM_MODE_OFF)
     {
-        controller_set_setpoint(&m_controller, SHARED.vout_setpoint);
+        Regulator_SetSetpoint(SHARED.vout_setpoint);
     }
 
     // PI and feedforward gains commanded by CM4 over shared memory (the
@@ -651,11 +698,6 @@ void Regulator_ApplyConfig(void)
     // ---- Setpoint function generator -------------------------------------
     // All of the parameter conversion happens here, in thread context: the
     // control loop only gets a precomputed phase increment to add.
-
-    // Upper clamp on the generated reference. CM4 mirrors the operator's
-    // over-voltage interlock threshold here; 0 means it has not been configured.
-    float ref_max = SHARED.vout_setpoint_max;
-    m_ref_max = (ref_max > 0.0f) ? ref_max : REGULATOR_WAVEFORM_REF_MAX_DEFAULT;
 
     // The waveform is sampled once per control-loop iteration, so its frequency
     // is bounded by the loop rate. Prefer the rate CM7 published at boot; fall

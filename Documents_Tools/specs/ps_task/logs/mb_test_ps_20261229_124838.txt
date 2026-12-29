@@ -1,0 +1,22 @@
+ps: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+# ps_state real 2026-12-29 12:48:38
+V_DC_LINK 5.954 V, V_PS_MEAS -0.0002 V, range codes [9, 9], KP 0.10000000149011612, KI 20.0
+PASS OFF: READY, 0x4 (valid); machine OFF, INTERLOCKS 0x0, WARNINGS 0x0
+PASS STANDBY: READY, 0x4 (valid); machine STANDBY, INTERLOCKS 0x0, WARNINGS 0x0
+PASS ON at 1 V: ON, 0x17 (loop, outputs, valid, at setpoint); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS ON with a waveform: ON, 0x107 (loop, outputs, valid, waveform); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS ON at 4.8 V: ON, 0x17 (loop, outputs, valid, at setpoint); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS no warning 20 yet
+PASS setpoint above the DC link, after 0.4 s: ON, 0xA7 (loop, outputs, valid, limited, duty max); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS no warning 20 yet
+PASS the same after 1.4 s: ON, 0xA7 (loop, outputs, valid, limited, duty max); machine ON, INTERLOCKS 0x0, WARNINGS 0x100000
+PASS warning 20 is set, no interlock
+PASS back at 1 V: ON, 0x17 (loop, outputs, valid, at setpoint); machine ON, INTERLOCKS 0x0, WARNINGS 0x100000
+PASS warning 20 stays until the Reset
+PASS over-voltage limit 0.8 V in ON: FAULT, 0x10004 (valid, F V_PS); machine INTERLOCK, INTERLOCKS 0x4, WARNINGS 0x100000
+PASS INTERLOCK with interlock 2
+PASS the cause is gone, no Reset: FAULT, 0x10004 (valid, F V_PS); machine INTERLOCK, INTERLOCKS 0x4, WARNINGS 0x100000
+PASS after the Reset: READY, 0x4 (valid); machine OFF, INTERLOCKS 0x0, WARNINGS 0x0
+PASS OFF, no automatic start, warning 20 cleared
+PASS OFF, values written back: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+0 failure(s)

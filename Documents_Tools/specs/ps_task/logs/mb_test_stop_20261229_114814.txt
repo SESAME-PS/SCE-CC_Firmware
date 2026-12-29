@@ -1,0 +1,23 @@
+stop: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+# stop_test stop 2026-12-29 11:48:15: DC link 5.953 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS nothing stopped: the time limit: outputs off after 500.0 ms by the time limit
+PASS nothing stopped: the time limit: interlock 17: machine INTERLOCK, regulator 0, INTERLOCKS 0x20000, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x20000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the PS task: outputs off after 94.8 ms by the function under test
+PASS the PS task: interlock 24: machine INTERLOCK, regulator 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the Supervisor: outputs off after 95.9 ms by the function under test
+PASS the Supervisor: interlock 24: machine INTERLOCK, regulator 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS CM4: outputs off after 100.5 ms by the function under test
+PASS CM4: interlock 24: machine INTERLOCK, regulator 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the CM7 main loop: outputs off after 95.5 ms by the function under test
+PASS the CM7 main loop: interlock 23: machine INTERLOCK, regulator 0, INTERLOCKS 0x4800000, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x800000, PS_STATE 3, PS_STATUS 0x200004
+PASS Reset: OFF, no interlock, PS READY: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS V_PS not a number on CM4: outputs off after 8.6 ms by the function under test
+PASS V_PS not a number on CM4: interlock 19: machine INTERLOCK, regulator 0, INTERLOCKS 0x80000, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x80000, PS_STATE 3, PS_STATUS 0x40004
+PASS Reset: OFF, no interlock, PS READY: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS old checks: 190 polls with a fault, 0 missed by the PS task, interlocks 0x0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

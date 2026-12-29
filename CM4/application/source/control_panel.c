@@ -38,6 +38,7 @@
 #include "flash_store.h"
 #include "interlock_text.h"
 #include "machine.h"
+#include "ps.h"
 #include "rtc_time.h"
 #include "tcp_server.h"
 #include "TCPDebugLog.h"
@@ -710,7 +711,7 @@ static void check_control(void)
  * machine asked for. */
 static bool loop_runs(void)
 {
-    return REGS.byName.REGULATOR_STATE != regulator_state_OFF;
+    return (REGS.byName.PS_STATUS & PS_STATUS_LOOP_ON_BIT) != 0u;
 }
 
 /* The lowest bit of a value, or 0. */
@@ -939,11 +940,24 @@ static void say_refused(focus_t focus, machine_refusal_t why)
             reason = "an ADC calibration runs.";
             next = "Wait until it is finished.";
             break;
-        case machine_refusal_ADC_READINGS:
-            reason = "there are no ADC readings.";
-            next = "Examine the ANA board and the ADC settings.";
-            break;
-        case machine_refusal_DC_LINK:
+        case machine_refusal_PS:
+            // The PS task gives the reason as bits.
+            if (get_ps_state() == ps_state_FAULT)
+            {
+                reason = "the power supply has a fault.";
+                next = "Remove the cause, then select Reset.";
+                break;
+            }
+            if ((REGS.byName.PS_STATUS & PS_STATUS_MEAS_VALID_BIT) == 0u)
+            {
+                reason = "there are no valid ADC readings.";
+                next = "Examine the ANA board and the ADC settings.";
+                break;
+            }
+            if ((REGS.byName.PS_STATUS & PS_STATUS_DC_LINK_LOW_BIT) == 0u)
+            {
+                break;      // the reason is gone now
+            }
             snprintf(text, sizeof(text), "the DC link is %s V. The minimum is %s V.", number(value, REGS.byName.V_DC_LINK, 2),
                      number(low, PARS.byName.DC_LINK_LOW_INTERLOCK_VAL, 2));
             reason = text;
@@ -1085,14 +1099,22 @@ static float wave_high(void)
     return REGS.byName.WAVEFORM_OFFSET + fabsf(REGS.byName.WAVEFORM_AMPLITUDE);
 }
 
-/* CM7 cuts a waveform that goes out of 0 to the over-voltage limit, so the
- * panel refuses it. The margin is less than one step of the fields. A value
+/* The lowest setpoint that the panel can write: its fields take no negative
+ * number, also if V_PS_SETPOINT_MIN permits one. */
+static float setpoint_low(void)
+{
+    return fmaxf(PARS.byName.V_PS_SETPOINT_MIN, 0.0f);
+}
+
+/* CM7 cuts a waveform that goes out of the setpoint range (V_PS_SETPOINT_MIN to
+ * V_PS_SETPOINT_MAX), so the panel refuses it. The margin is less than one step of the fields. A value
  * that is not a number is not good. */
 static bool wave_fits(float amplitude, float offset)
 {
     const float size = fabsf(amplitude);
 
-    return ((offset - size) >= -0.0001f) && ((offset + size) <= (PARS.byName.V_PS_INTERLOCK_VAL + 0.0001f));
+    return ((offset - size) >= (PARS.byName.V_PS_SETPOINT_MIN - 0.0001f)) &&
+           ((offset + size) <= (PARS.byName.V_PS_SETPOINT_MAX + 0.0001f));
 }
 
 /***** Entry fields: the operator edits a copy, and only Enter writes it. *****/
@@ -1166,9 +1188,12 @@ static field_info_t field_info(field_t field)
 
     if (info.high == 0.0f)
     {
-        /* TP12: until the firmware has its own limit, the panel checks the
-         * setpoint against the over-voltage interlock. */
-        info.high = PARS.byName.V_PS_INTERLOCK_VAL;
+        /* The setpoint range of the operator (tcp_control_panel TP12, ps_task PT14). */
+        info.high = PARS.byName.V_PS_SETPOINT_MAX;
+    }
+    if (field == FIELD_SETPOINT)
+    {
+        info.low = setpoint_low();
     }
     if ((field == FIELD_FREQUENCY) && (REGS.byName.REGULATION_FREQUENCY > 0.0f))
     {
@@ -1274,7 +1299,7 @@ static void open_field(field_t field)
     if (high < low)
     {
         snprintf(m_text, sizeof(m_text), "%s refused: the limit is not valid.", info.name);
-        say(m_text, "Correct the output voltage interlock limit first.", LOOK_RED);
+        say(m_text, "Correct V_PS_SETPOINT_MIN and V_PS_SETPOINT_MAX first.", LOOK_RED);
         return;
     }
     m_s.entry = field;
@@ -1441,7 +1466,7 @@ static bool limits_in_order(field_t field, float value)
 static bool value_fits(field_t field, int32_t steps)
 {
     const float value = steps_value(field, steps);
-    char text[12], reason[60];
+    char text[12], low[12], reason[60];
 
     if ((field == FIELD_AMPLITUDE) || (field == FIELD_OFFSET))
     {
@@ -1452,7 +1477,8 @@ static bool value_fits(field_t field, int32_t steps)
         if (!wave_fits((field == FIELD_AMPLITUDE) ? value : amplitude, (field == FIELD_OFFSET) ? value : offset) &&
             ((waveform_name() != NULL) || wave_fits(amplitude, offset)))
         {
-            snprintf(reason, sizeof(reason), "the waveform goes out of 0.000 to %s V.", number(text, PARS.byName.V_PS_INTERLOCK_VAL, 3));
+            snprintf(reason, sizeof(reason), "the waveform goes out of %s to %s V.",
+                     number(low, PARS.byName.V_PS_SETPOINT_MIN, 3), number(text, PARS.byName.V_PS_SETPOINT_MAX, 3));
             not_sent(reason, "Change the amplitude or the offset.");
             return false;
         }
@@ -1764,11 +1790,12 @@ static bool wave_allowed(void)
 {
     const field_info_t frequency = field_info(FIELD_FREQUENCY);
     const char *why = NULL, *next = "";
-    char text[12], reason[48];
+    char text[12], low[12], reason[48];
 
     if (!wave_fits(REGS.byName.WAVEFORM_AMPLITUDE, REGS.byName.WAVEFORM_OFFSET))
     {
-        snprintf(reason, sizeof(reason), "it goes out of 0.000 to %s V.", number(text, PARS.byName.V_PS_INTERLOCK_VAL, 3));
+        snprintf(reason, sizeof(reason), "it goes out of %s to %s V.",
+                 number(low, PARS.byName.V_PS_SETPOINT_MIN, 3), number(text, PARS.byName.V_PS_SETPOINT_MAX, 3));
         why = reason;
         next = "Change the amplitude or the offset.";
     }
@@ -2316,7 +2343,7 @@ static const char *step_text(char text[24])
 static void draw_controls(void)
 {
     const bool focus = (m_s.dialog == DIALOG_NONE) && (m_s.entry == FIELD_NONE);
-    char value[12];
+    char value[12], low[12];
     int c = 2;
 
     box(14, 0, 7, 80, "CONTROLS");
@@ -2331,7 +2358,7 @@ static void draw_controls(void)
     draw_field(18, 11, FIELD_SETPOINT, focus && (m_s.focus == FOCUS_SETPOINT));
     if (m_s.entry == FIELD_NONE)
     {
-        snprintf(m_text, sizeof(m_text), "V   0.000 to %s", number(value, PARS.byName.V_PS_INTERLOCK_VAL, 3));
+        snprintf(m_text, sizeof(m_text), "V   %s to %s", number(low, setpoint_low(), 3), number(value, PARS.byName.V_PS_SETPOINT_MAX, 3));
     }
     else
     {
@@ -2458,7 +2485,7 @@ static void draw_wave(void)
     put(12, 4, "Reference", 0);
     snprintf(m_text, sizeof(m_text), "%s to %s V", number(a, wave_low(), 3), number(b, wave_high(), 3));
     put(12, 18, m_text, LOOK_BOLD | (wave_fits(REGS.byName.WAVEFORM_AMPLITUDE, REGS.byName.WAVEFORM_OFFSET) ? 0u : LOOK_RED));
-    snprintf(m_text, sizeof(m_text), "permitted 0.000 to %s V", number(a, PARS.byName.V_PS_INTERLOCK_VAL, 3));
+    snprintf(m_text, sizeof(m_text), "permitted %s to %s V", number(a, PARS.byName.V_PS_SETPOINT_MIN, 3), number(b, PARS.byName.V_PS_SETPOINT_MAX, 3));
     put(12, 42, m_text, LOOK_DIM);
     (void)button(14, 17, (runs != NULL) ? "Stop the waveform" : "Start the waveform", can, focus && (m_s.row == (WAVE_ROWS - 1)));
 

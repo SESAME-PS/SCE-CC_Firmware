@@ -1,0 +1,26 @@
+tolerance 0.3 V
+PASS s1_supply_092006.bin: trip in 0 of 48 phases
+PASS s1_supply_092033.bin: trip in 0 of 48 phases
+PASS s1_wave_092834.bin: trip in 0 of 48 phases
+PASS s1_wave_092835.bin: trip in 0 of 48 phases
+PASS s1_wave_092836.bin: trip in 0 of 48 phases
+PASS s1_wave_092837.bin: trip in 0 of 48 phases
+PASS s1_wave_092839.bin: trip in 0 of 48 phases
+PASS s1_wave_092840.bin: trip in 0 of 48 phases
+PASS s1_wave_092841.bin: trip in 0 of 48 phases
+PASS s1_wave_092843.bin: trip in 0 of 48 phases
+PASS s1_wave_092844.bin: trip in 0 of 48 phases
+PASS s1_wave_092845.bin: trip in 0 of 48 phases
+PASS s1_wave_092847.bin: trip in 0 of 48 phases
+PASS s1_wave_092848.bin: trip in 0 of 48 phases
+PASS s1_wire_092246.bin: trip in 48 of 48 phases, 131.5 to 530.5 ms after the loss; until then duty x DC link up to 1.53 V (with the start), after the loss up to 1.14 V, raw V_PS up to 1.23 V
+PASS s1_wire_092419.bin: trip in 48 of 48 phases, 2.0 to 3.0 ms after the loss; until then duty x DC link up to 2.60 V (with the start), after the loss up to 2.03 V, raw V_PS up to 2.00 V
+PASS s1_wire_092606.bin: trip in 48 of 48 phases, 5.6 to 6.5 ms after the loss; until then duty x DC link up to 1.53 V (with the start), after the loss up to 1.03 V, raw V_PS up to 2.20 V
+PASS s1_step_091459.csv: trip in 0 of 48 phases
+PASS s1_step_091504.csv: trip in 0 of 48 phases
+PASS s1_supply_092006.csv: trip in 0 of 48 phases
+PASS s1_supply_092033.csv: trip in 0 of 48 phases
+PASS s1_trip_091441.csv: trip in 0 of 48 phases
+PASS s1_trip_091447.csv: trip in 0 of 48 phases
+PASS s1_trip_091453.csv: trip in 0 of 48 phases
+0 failure(s)

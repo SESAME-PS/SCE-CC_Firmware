@@ -13,7 +13,7 @@ for m in re.finditer(r'^\s*(float|uint32_t|int32_t)\s+(\w+)(\[(\d+)\])?;', body,
         name = m.group(2) + (f'{k}' if m.group(3) else '')
         idx[name] = i + k; typ[name] = m.group(1)
     i += n
-NAMES = ['MACHINE_STATE', 'REGULATOR_STATE', 'INTERLOCKS', 'V_PS_MEAS', 'I_PS_MEAS', 'V_DC_LINK', 'ERROR',
+NAMES = ['MACHINE_STATE', 'PS_STATE', 'PS_STATUS', 'INTERLOCKS', 'V_PS_MEAS', 'I_PS_MEAS', 'V_DC_LINK', 'ERROR',
          'PWM_DUTY', 'ACTIVE_SETPOINT', 'MODULATOR_UNDERRUNS'] + [f'ADC{k}' for k in range(8)]
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 0; rate = float(sys.argv[2]) if len(sys.argv) > 2 else 5
 if len(sys.argv) > 3: NAMES = sys.argv[3].split(',')

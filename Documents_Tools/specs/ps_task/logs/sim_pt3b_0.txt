@@ -1,0 +1,12 @@
+KP 0.1 V_PS short    no limit, CM7 tick              | 0.5: 0.96V  2.8ms | 1.0: 1.87V  2.5ms | 2.0: 3.72V  2.4ms | 3.0: 5.55V  2.3ms | 5.0: 5.89V  2.0ms
+KP 0.1 V_PS short    no limit, CM4 means             | 0.5: 1.47V 11.4ms | 1.0: 2.94V 11.4ms | 2.0: 5.67V 10.9ms | 3.0: 5.68V 10.9ms | 5.0: 5.89V 10.9ms
+KP 0.1 V_PS short    limit 0.1, CM7 tick             | 0.5: 0.96V  2.8ms | 1.0: 1.61V  2.5ms | 2.0: 2.68V  2.4ms | 3.0: 3.71V  2.3ms | 5.0: 5.79V  2.0ms
+KP 0.1 V_PS short    limit 0.1, CM4 means            | 0.5: 1.10V 11.4ms | 1.0: 1.61V 11.4ms | 2.0: 2.68V 10.9ms | 3.0: 3.71V 10.9ms | 5.0: 5.79V 10.9ms
+KP 0.1 V_PS short    limit 0.1 floor 5 V, CM7 tick   | 0.5: 0.96V  2.8ms | 1.0: 1.61V  2.5ms | 2.0: 2.68V  2.4ms | 3.0: 3.71V  2.3ms | 5.0: 5.79V  2.0ms
+KP 0.1 V_PS short    limit 0.1 floor 5 V, CM4 means  | 0.5: 1.10V 11.4ms | 1.0: 1.61V 11.4ms | 2.0: 2.68V 10.9ms | 3.0: 3.71V 10.9ms | 5.0: 5.79V 10.9ms
+KP 0.1 DC link lost  no limit, CM7 tick              | 0.5: 2.02V  5.0ms | 1.0: 2.95V  4.0ms | 2.0: 4.97V  3.5ms | 3.0: 5.69V  3.0ms | 5.0: 5.69V  3.0ms
+KP 0.1 DC link lost  no limit, CM4 means             | 0.5: 5.70V 14.0ms | 1.0: 5.70V 13.0ms | 2.0: 5.70V 12.5ms | 3.0: 5.70V 12.0ms | 5.0: 5.69V 12.0ms
+KP 0.1 DC link lost  limit 0.1, CM7 tick             | 0.5: 2.02V  5.0ms | 1.0: 2.95V  4.0ms | 2.0: 4.97V  3.5ms | 3.0: 5.70V  3.0ms | 5.0: 5.69V  3.0ms
+KP 0.1 DC link lost  limit 0.1, CM4 means            | 0.5: 5.70V 14.0ms | 1.0: 5.70V 13.0ms | 2.0: 5.70V 12.5ms | 3.0: 5.70V 12.0ms | 5.0: 5.69V 12.0ms
+KP 0.1 DC link lost  limit 0.1 floor 5 V, CM7 tick   | 0.5: 1.20V  5.0ms | 1.0: 1.80V  4.0ms | 2.0: 3.00V  3.5ms | 3.0: 4.20V  3.0ms | 5.0: 5.69V  3.0ms
+KP 0.1 DC link lost  limit 0.1 floor 5 V, CM4 means  | 0.5: 1.20V 14.0ms | 1.0: 1.80V 13.0ms | 2.0: 3.00V 12.5ms | 3.0: 4.20V 12.0ms | 5.0: 5.69V 12.0ms

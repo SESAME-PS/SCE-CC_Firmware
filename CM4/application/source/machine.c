@@ -24,13 +24,12 @@
  * (the system commands) and the task both use machine_next_state(), so the
  * reply to a command and the action of the task follow the same rules.
  *
- * The loop runs in ON only: the Supervisor starts it from MACHINE_STATE (MT3;
- * the REGULATOR_ENABLE register is removed). REGULATOR_STATE shows what CM7
- * does. The Supervisor also stops the loop by itself while INTERLOCKS is not
- * 0 (MT6).
+ * The loop runs in ON only: the PS task starts it from MACHINE_STATE (MT3).
+ * PS_STATE and PS_STATUS bit 0 show what CM7 does. The Supervisor also stops
+ * the loop by itself while INTERLOCKS is not 0 (MT6).
  *
- * The PS, Logger and CM4 Regulator tasks are not created: there are no PS
- * pins yet, the ADC store replaces the logger, and the loop is on CM7.
+ * The Logger task is not created: the ADC store replaces it. The voltage loop
+ * is on CM7.
  *
  * Created: 2/17/2021 9:45:39 AM
  *  Author: Sofian.jafar
@@ -47,9 +46,8 @@
 #include "supervisor.h"
 #include "adc_cal.h"
 #include "ana_board.h"
-#include "ADC.h"
+#include "ps.h"
 #include "dsRegisters.h"
-#include "dsParameters.h"
 #include "crash_record.h"
 
 // Task handle
@@ -67,29 +65,32 @@ static void prvMachineTask( void *pvParameters );
 
 /* ---- The rules: one source of truth for commands and task --------------- */
 
-/* The ANA board does not prevent a start: it answers and is set up, or the
- * operator disabled its interlock in INTERLOCKS_MASK. A fault refuses the
- * start at once, not only after the time limit of the interlock. */
-static bool machine_ana_board_ok(void)
-{
-    return ana_board_ready() ||
-           ((PARS.byName.INTERLOCKS_MASK & ANA_BOARD_INTERLOCK_BIT) == 0u);
-}
+/* This task uses only the states of the other tasks (spec ps_task, R1). It reads
+ * no measured value, no limit and no INTERLOCKS_MASK; check_machine_states.py
+ * checks this. */
 
 /* The voltage loop may start: no interlock, no ANA board fault, and no ADC
  * calibration (the calibration source replaces the feedback input). */
 static bool machine_ready_to_run(void)
 {
     return (get_supervisor_state() == supervisor_state_ON) &&
-           machine_ana_board_ok() && !adc_cal_is_running();
+           ana_board_ready() && !adc_cal_is_running();
 }
 
-/* ON also needs ADC readings: without them the loop has no feedback. The mask
- * does not disable this (IR4). CM7 refuses the start too. And it needs the DC
- * link (IR7). */
+/* The PS task permits a start: it has valid readings, the DC link is not too low
+ * (IR7), and there is no fault. Its state is still ON for some ms after the
+ * command STANDBY; a start is also permitted then. */
+static bool machine_ps_ready(void)
+{
+    const ps_state_t ps = get_ps_state();
+
+    return (ps == ps_state_READY) || (ps == ps_state_ON);
+}
+
+/* ON also needs the power supply. CM7 refuses a start with no ADC readings too. */
 static bool machine_ready_for_on(void)
 {
-    return machine_ready_to_run() && ADC_readings_ok() && supervisor_dc_link_ok();
+    return machine_ready_to_run() && machine_ps_ready();
 }
 
 /* One permitted state change. condition NULL = no extra condition. */
@@ -175,7 +176,7 @@ machine_refusal_t machine_refusal(machine_message_t message)
     {
         return machine_refusal_SUPERVISOR;
     }
-    if (!machine_ana_board_ok())
+    if (!ana_board_ready())
     {
         return machine_refusal_ANA_BOARD;
     }
@@ -183,16 +184,9 @@ machine_refusal_t machine_refusal(machine_message_t message)
     {
         return machine_refusal_ADC_CAL;
     }
-    if (rule->condition == machine_ready_for_on)
+    if ((rule->condition == machine_ready_for_on) && !machine_ps_ready())
     {
-        if (!ADC_readings_ok())
-        {
-            return machine_refusal_ADC_READINGS;
-        }
-        if (!supervisor_dc_link_ok())
-        {
-            return machine_refusal_DC_LINK;
-        }
+        return machine_refusal_PS;
     }
     return machine_refusal_CONDITION;   // a new condition, or it is permitted again now
 }

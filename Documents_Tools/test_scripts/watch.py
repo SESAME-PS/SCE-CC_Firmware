@@ -13,7 +13,7 @@ class UBoard(t.Board):
     lost=0
     def __init__(self,a):
         self.s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); self.s.connect((a.ip,2011)); self.s.settimeout(0.1)
-        self.reg,self.par=t.words("registers"),t.words("parameters")
+        self.reg,self.par=t.words("registers"),t.words("parameters"); self.check_map()
     def raw(self,kind,address,value=0):
         for _ in range(5):
             self.s.setblocking(False)

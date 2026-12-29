@@ -22,10 +22,10 @@
 extern TaskHandle_t        xCreatedSupervisorTask;
 
 void                setInterlock( uint32_t interlock );
+void                setWarning(uint32_t warnings);
 
-/* True if the DC link is high enough for ON: not below DC_LINK_LOW_INTERLOCK_VAL,
- * or this interlock is disabled (limit 0, or INTERLOCKS_MASK). */
-bool                supervisor_dc_link_ok(void);
+/* False with an interlock, or after CM7 stopped in ON. */
+bool                supervisor_permits_loop(void);
 
 void                task_app_supervisor_create(void);
 

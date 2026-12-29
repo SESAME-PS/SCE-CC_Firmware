@@ -67,7 +67,7 @@ static uint32_t m_status        = (uint32_t)ana_i2c_status_OK;
 /* For the Supervisor and the Machine (spec interlock_review). Only the ANA
  * board task writes them; each is one 32-bit word or less. m_fault_tick is
  * written before m_fault. */
-static volatile bool        m_ready         = false;    /* the board answers and is set up */
+static volatile bool        m_ready         = false;    /* the board does not prevent a start */
 static volatile bool        m_setup_pending = false;    /* board power came back, ADC setup to do */
 static volatile bool        m_fault         = false;    /* the expander does not answer, or the bus is stuck */
 static volatile TickType_t  m_fault_tick    = 0u;       /* start of the present fault */
@@ -343,7 +343,10 @@ static void ana_board_update_state(void)
     }
     m_fault         = fault;
     m_setup_pending = m_task.adc_setup_pending;
-    m_ready         = !fault && !m_task.adc_setup_pending;
+    // A fault prevents a start at once, not only after the time limit of the
+    // interlock. The operator can disable the interlock in INTERLOCKS_MASK.
+    m_ready         = (!fault && !m_task.adc_setup_pending) ||
+                      ((PARS.byName.INTERLOCKS_MASK & ANA_BOARD_INTERLOCK_BIT) == 0u);
 }
 
 uint32_t ana_board_boot_warnings(void)

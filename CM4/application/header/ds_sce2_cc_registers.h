@@ -31,7 +31,6 @@ typedef struct PACKED
     float           FIRMWARE_VERSION;
     uint32_t        MACHINE_STATE;
     uint32_t        PS_STATE;
-    uint32_t        REGULATOR_STATE;
     uint32_t        LOGGER_STATE;
     uint32_t        LOG_DUMP_STATE;
     uint32_t        SUPERVISOR_STATE;
@@ -195,6 +194,6 @@ typedef struct PACKED
     uint32_t        RTC_SET_TIME;    /* s */
 
 }ds_register_names_t;
-#define DS_REGISTERS_READ_ONLY_COUNT    87
+#define DS_REGISTERS_READ_ONLY_COUNT    86
 
 #endif /* DS_REGISTER_NAMES_H_ */

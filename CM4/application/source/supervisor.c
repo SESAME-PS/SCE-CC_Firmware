@@ -27,6 +27,7 @@
 
 #include "ADC.h"
 #include "machine.h"
+#include "ps.h"
 #include "LED.h"
 #include "ni_test.h"
 #include "crash_record.h"
@@ -54,11 +55,6 @@ _Static_assert(ADC_CHANNELS == SHARED_ADC_CHANNELS,
 // Task handle
 TaskHandle_t        xCreatedSupervisorTask;
 
-// ADC channel of the output voltage (REGULATOR_ADC_CHANNEL_VOUT on CM7)
-#define REGULATOR_V_PS_CHANNEL  1u
-// ADC channel of the DC link (REGULATOR_ADC_CHANNEL_VIN on CM7)
-#define REGULATOR_V_IN_CHANNEL  0u
-
 // Longest time from the boot of CM4 to the first heartbeat of CM7
 #define CM7_FIRST_BEAT_MS       2000u
 // Polls that CM7 has to turn its outputs off after the stop command (50 ms)
@@ -79,6 +75,10 @@ static void prvSupervisorTask( void *pvParameters );
 
 static void supervisorResetAction(void)
 {
+    // The PS task forgets its faults. Its next poll finds each one that is
+    // still there.
+    ps_reset_faults();
+
     if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) || 
          (REGS.byName.SUPERVISOR_STATE == supervisor_state_UNDEFINED) )
     {
@@ -166,137 +166,6 @@ static void readInputs(void)
 #endif
 }
 
-/*
- * Copy the CM7 regulator telemetry from shared memory into the datastream
- * registers for monitoring. Each field is a single 32-bit read from shared
- * SRAM - no lock needed (see shared_data.h).
- */
-static void readSharedData(void)
-{
-    REGS.byName.V_PS_MEAS       = SHARED.vout_measured;
-    REGS.byName.V_DC_LINK       = SHARED.vin_measured;
-    REGS.byName.PWM_DUTY        = SHARED.duty_applied;
-    REGS.byName.ERROR           = SHARED.error;
-    REGS.byName.PI_FEEDFORWARD  = SHARED.feedforward;
-    REGS.byName.PI_PROPORTIONAL = SHARED.proportional;
-    REGS.byName.PI_INTEGRAL     = SHARED.integrator;
-
-    // Reference the loop is actually tracking: the waveform generator output
-    // while a waveform is selected, otherwise V_PS_SETPOINT.
-    REGS.byName.ACTIVE_SETPOINT = SHARED.vout_setpoint_active;
-
-    // Actual HRTIM frequencies CM7 computed from the boot config (constant after
-    // startup - CM7 publishes them once in HRTIM_ApplyBootConfig).
-    REGS.byName.PWM_FREQUENCY        = SHARED.pwm_frequency;
-    REGS.byName.ADC_FREQUENCY        = SHARED.adc_frequency;
-    REGS.byName.REGULATION_FREQUENCY = SHARED.regulation_frequency;
-
-    // PWM periods the duty modulator did not get to service since the regulator
-    // was enabled. Expected to sit at zero; a value that grows means something on
-    // CM7 is starving the modulator, which shows up as lost duty resolution and
-    // nothing else. See CM7/application/header/pwm.h.
-    REGS.byName.MODULATOR_UNDERRUNS = SHARED.modulator_underruns;
-
-    // The feedback anti-alias filter corner CM7 actually applied, in Hz. The
-    // operator's request in FEEDBACK_FILTER_DIVIDER is snapped to a table entry,
-    // so this is the only place the result of that snap is visible.
-    REGS.byName.FEEDBACK_FILTER_FREQUENCY = SHARED.feedback_filter_frequency;
-
-    // AD7606C configuration result. BUSY while a reconfigure CM4 requested has
-    // not been acted on yet; otherwise whatever CM7 last published.
-    REGS.byName.ADC_CONFIG_STATUS = (SHARED.adc_config_request != SHARED.adc_config_handled)
-                                    ? (uint32_t)ad7606c_status_BUSY
-                                    : SHARED.adc_config_status;
-    REGS.byName.ADC_CONFIG_DETAIL = SHARED.adc_config_detail;
-    REGS.byName.ADC_ID            = SHARED.adc_id;
-    REGS.byName.ADC_CHIP_STATUS   = SHARED.adc_status_reg;
-    REGS.byName.ADC_DIAG_ERR      = SHARED.adc_digital_diag_err;
-    REGS.byName.ADC_OPEN_DETECTED = SHARED.adc_open_detected;
-    REGS.byName.ADC_OV_ERR        = SHARED.adc_ov_err;
-    REGS.byName.ADC_UV_ERR        = SHARED.adc_uv_err;
-    for (uint32_t ch = 0; ch < SHARED_ADC_CHANNELS; ch++)
-    {
-        REGS.byName.ADC_RANGE_APPLIED[ch] = SHARED.adc_range_applied[ch];
-    }
-    REGS.byName.ADC_CONFIG_COUNT  = SHARED.adc_config_count;
-
-    // What CM7's loop is actually doing, which can lag the machine state by one
-    // housekeeping pass and is paused during an ADC reconfigure.
-    REGS.byName.REGULATOR_STATE = (SHARED.regulator_status != 0u) ? regulator_state_STANDBY
-                                                                   : regulator_state_OFF;
-}
-
-/*
- * Push the operator-set output-voltage setpoint, PI/feedforward gains and
- * setpoint-waveform parameters from the datastream registers out to CM7's
- * regulator via shared memory. Single 32-bit stores; CM4 is the only writer of
- * these shared fields (KD is a placeholder, not used yet).
- *
- * The waveform itself is generated on CM7, at the control-loop rate - this poll
- * only runs at 100 Hz, so it carries parameters, never samples. While
- * WAVEFORM_MODE is non-zero CM7 ignores vout_setpoint and follows the waveform.
- *
- * Note: regulation_divider is initialized at boot from PARS.byName.REGULATION_FREQ_DIVIDER
- * in CM4/Core/Src/main.c and is not re-written after that.
- */
-static void writeSharedData(void)
-{
-    // Voltage loop on/off. CM7 follows this at its 100 Hz housekeeping and
-    // reports what it actually did in regulator_status.
-    // The loop runs only in the machine state ON (spec machine_task, MT3).
-    // Never while a calibration has the inputs on the calibration source, and
-    // never with an interlock: this stop does not wait for the Machine task
-    // (MT6).
-    // Also not after CM7 stopped in ON: with that interlock disabled, the loop
-    // must not start again by itself.
-    SHARED.regulator_enable   = ((REGS.byName.MACHINE_STATE == machine_state_ON) &&
-                                 !adc_cal_is_running() && !m_cm7_lost_in_on &&
-                                 (REGS.byName.INTERLOCKS == NO_INTERLOCKS)) ? 1u : 0u;
-
-    SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
-    SHARED.kp                 = PARS.byName.KP;
-    SHARED.ki                 = PARS.byName.KI;
-
-    // Gains, interlock limits and the filter divider come straight from the
-    // parameters, so a parameter write or a Load is in force within 10 ms.
-    // Scales CM7's feedforward duty term (1 = full Vout_ref/Vin, 0 = pure PI).
-    // CM7 clamps it to [0, 2].
-    SHARED.feedforward_gain   = PARS.byName.FEEDFORWARD_GAIN;
-
-    SHARED.waveform_mode      = REGS.byName.WAVEFORM_MODE;
-    SHARED.waveform_amplitude = REGS.byName.WAVEFORM_AMPLITUDE;
-    SHARED.waveform_offset    = REGS.byName.WAVEFORM_OFFSET;
-    SHARED.waveform_frequency = REGS.byName.WAVEFORM_FREQUENCY;
-    SHARED.waveform_phase     = REGS.byName.WAVEFORM_PHASE;
-
-    // Upper clamp CM7 applies to the generated reference, so a mis-set waveform
-    // amplitude/offset cannot command its way past the over-voltage interlock.
-    SHARED.vout_setpoint_max  = PARS.byName.V_PS_INTERLOCK_VAL;
-
-    // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
-    // Zero means automatic; anything else is the operator overriding it. CM7
-    // validates and snaps it, applies it only at points where the ADC
-    // interrupt is not mid-sample, and reports the result in
-    // FEEDBACK_FILTER_FREQUENCY.
-    SHARED.feedback_filter_divisor = PARS.byName.FEEDBACK_FILTER_DIVIDER;
-
-    // Firmware ADC offset/gain calibration for CM7's control-loop measurements,
-    // straight from the ADC_OFFSET / ADC_GAIN parameters - there are no
-    // registers for them. Seeded at boot in main() before the cores handshake -
-    // see shared_data.h for why that matters - and refreshed here so an edit or
-    // a firmware calibration (command 11) takes effect without a reboot. CM7
-    // has no access to PARS, which is the whole reason these travel through
-    // shared memory.
-    for (uint32_t i = 0; i < SHARED_ADC_CHANNELS; i++)
-    {
-        SHARED.adc_offset[i] = PARS.byName.ADC_OFFSET[i];
-        SHARED.adc_gain[i]   = PARS.byName.ADC_GAIN[i];
-    }
-
-    // Last: this poll checked the interlocks and gave the commands (IR8).
-    SHARED.cm4_heartbeat++;
-}
-
 /* Heartbeat of CM7 (IR8). False if its main loop, which follows the commands of
  * CM4, stopped. */
 static bool check_cm7_heartbeat(void)
@@ -316,8 +185,15 @@ static bool check_cm7_heartbeat(void)
     return (now - since) < pdMS_TO_TICKS((seen == 0u) ? CM7_FIRST_BEAT_MS : SHARED_HEARTBEAT_TIMEOUT_MS);
 }
 
+bool supervisor_permits_loop(void)
+{
+    // Also not after CM7 stopped in ON: with that interlock disabled, the loop
+    // must not start again by itself.
+    return (REGS.byName.INTERLOCKS == NO_INTERLOCKS) && !m_cm7_lost_in_on;
+}
+
 /* Turns the power stage off directly if CM7 cannot do it or does not do it
- * (IR8). Runs after writeSharedData(), so CM7 has the command. INTERLOCKS_MASK
+ * (IR8). Runs after the stop command, so CM7 has it. INTERLOCKS_MASK
  * does not disable this stop, only the interlock bit. */
 static void check_outputs_obey(void)
 {
@@ -344,31 +220,6 @@ static bool above(float value, float limit)
     return (limit > 0.0f) && (value > limit);
 }
 
-static bool below(float value, float limit)
-{
-    return (limit > 0.0f) && (value < limit);
-}
-
-bool supervisor_dc_link_ok(void)
-{
-    return ((PARS.byName.INTERLOCKS_MASK & DC_LINK_LOW_INTERLOCK_BIT) == 0u) ||
-           !below(REGS.byName.V_DC_LINK, PARS.byName.DC_LINK_LOW_INTERLOCK_VAL);
-}
-
-/* True if ADC channel `ch` measures its input. In OFF, STANDBY and INTERLOCK,
- * the calibration source or a switch change can replace the input for a short
- * time (ADC_INPUT_SETTLING, IR5). In ON the check never stops. */
-static bool input_valid(uint32_t ch)
-{
-    return (REGS.byName.MACHINE_STATE == machine_state_ON) ||
-           (!adc_cal_is_running() && ((REGS.byName.ADC_INPUT_SETTLING & (1uL << ch)) == 0u));
-}
-
-static bool dc_link_valid(void)
-{
-    return input_valid(REGULATOR_V_IN_CHANNEL);
-}
-
 /* True if the last ADC setup did not give a good result. NOT_CONFIGURED (CM7
  * did not run it yet) and BUSY are not faults: the check of the readings has
  * a time limit for them. */
@@ -385,8 +236,18 @@ static bool adc_setup_bad(void)
     }
 }
 
-/* Warnings that the Supervisor finds. Runs after writeSharedData(), so the
- * critical section cannot delay the stop of the loop. */
+void setWarning(uint32_t warnings)
+{
+    if (warnings != NO_WARNINGS)
+    {
+        // Two tasks set warnings.
+        taskENTER_CRITICAL();
+        REGS.byName.WARNINGS |= warnings;
+        taskEXIT_CRITICAL();
+    }
+}
+
+/* Warnings that the Supervisor finds. The PS task finds the electrical ones. */
 static void checkWarnings(void)
 {
     uint32_t warnings = NO_WARNINGS;
@@ -401,32 +262,23 @@ static void checkWarnings(void)
     {
         warnings |= INTERLOCK_OFF_WARNING_BIT;
     }
-    // Limits of IR7. A low DC link is normal while the supply is off.
-    if ((REGS.byName.MACHINE_STATE == machine_state_ON) &&
-        below(REGS.byName.V_DC_LINK, PARS.byName.DC_LINK_LOW_WARNING_VAL))
-    {
-        warnings |= DC_LINK_LOW_WARNING_BIT;
-    }
-    if (dc_link_valid() && above(REGS.byName.V_DC_LINK, PARS.byName.DC_LINK_HIGH_WARNING_VAL))
-    {
-        warnings |= DC_LINK_HIGH_WARNING_BIT;
-    }
     if (above(REGS.byName.ANA_TEMPERATURE, PARS.byName.ANA_TEMP_WARNING_VAL))
     {
         warnings |= ANA_TEMP_HIGH_WARNING_BIT;
     }
 
     // Set only, never clear: only the operator Reset clears them.
-    if (warnings != NO_WARNINGS)
-    {
-        taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= warnings;
-        taskEXIT_CRITICAL();
-    }
+    setWarning(warnings);
 }
 
 static void checkInterlocks(void)
 {
+    // The PS task judges the electrical values; only this task sets the
+    // interlocks (spec ps_task, PT9). The PS task ran before this one in this
+    // period, so there is no delay. The sequence of the checks gives the order
+    // of the first and the second interlock.
+    const uint32_t ps = ps_faults();
+
     if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) || 
          (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) )
     {
@@ -444,16 +296,13 @@ static void checkInterlocks(void)
         }
 #endif
 
-        // PS current interlock, in both directions. The user selects the channel
-        // (I_PS_ADC_CH).
-        if (input_valid(PARS.byName.I_PS_ADC_CH) &&
-            (fabsf(REGS.byName.I_PS_MEAS) > PARS.byName.I_PS_INTERLOCK_VAL))
+        // ps current interlock
+        if ((ps & PS_STATUS_FAULT_I_PS_BIT) != 0u)
         {
             setInterlock(I_PS_INTERLOCK_BIT);
         }
         // ps voltage interlock
-        if (input_valid(REGULATOR_V_PS_CHANNEL) &&
-            (REGS.byName.V_PS_MEAS > PARS.byName.V_PS_INTERLOCK_VAL))
+        if ((ps & PS_STATUS_FAULT_V_PS_BIT) != 0u)
         {
             setInterlock(V_PS_INTERLOCK_BIT);
         }
@@ -473,21 +322,16 @@ static void checkInterlocks(void)
         {
             setInterlock(ADC_SETUP_INTERLOCK_BIT);
         }
-        // A comparison with a value that is not a number is always false, so
-        // the limits above do not see it.
-        if (!isfinite(REGS.byName.V_PS_MEAS) || !isfinite(REGS.byName.V_DC_LINK) ||
-            !isfinite(REGS.byName.I_PS_MEAS))
+        // a measured value is not a number
+        if ((ps & PS_STATUS_FAULT_INVALID_BIT) != 0u)
         {
             setInterlock(MEAS_INVALID_INTERLOCK_BIT);
         }
-        // DC link: the low limit only in ON, because the supply can be off in
-        // the other states (IR7).
-        if ((REGS.byName.MACHINE_STATE == machine_state_ON) &&
-            below(REGS.byName.V_DC_LINK, PARS.byName.DC_LINK_LOW_INTERLOCK_VAL))
+        if ((ps & PS_STATUS_FAULT_DC_LOW_BIT) != 0u)
         {
             setInterlock(DC_LINK_LOW_INTERLOCK_BIT);
         }
-        if (dc_link_valid() && above(REGS.byName.V_DC_LINK, PARS.byName.DC_LINK_HIGH_INTERLOCK_VAL))
+        if ((ps & PS_STATUS_FAULT_DC_HIGH_BIT) != 0u)
         {
             setInterlock(DC_LINK_HIGH_INTERLOCK_BIT);
         }
@@ -506,12 +350,17 @@ static void checkInterlocks(void)
         {
             setInterlock(CM4_STOPPED_INTERLOCK_BIT);
         }
+        // CM7 stopped its outputs: V_PS does not agree with the duty
+        if ((ps & PS_STATUS_FAULT_SIGNAL_BIT) != 0u)
+        {
+            setInterlock(SIGNAL_INTERLOCK_BIT);
+        }
         // processing interlocks
         if ( (REGS.byName.INTERLOCKS) && (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) )
         {
             REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
-            // The Machine goes to INTERLOCK. writeSharedData() has already
-            // stopped the CM7 loop in this poll (MT6).
+            // The Machine goes to INTERLOCK. The stop of the CM7 loop does not
+            // wait for it (MT6).
             (void)app_notify(xCreatedMachineTask, machine_message_INTERLOCK, eSetValueWithOverwrite);
 
             // show Interlock on LED2
@@ -578,6 +427,9 @@ static void prvSupervisorTask( void *pvParameters )
     float   DAC_setpoint_previous[4];
     #endif
 
+    // Polls of the PS task at the last heartbeat
+    uint32_t ps_polls_seen = 0u;
+
     // ON from boot, so the interlocks are checked at once (spec machine_task,
     // MT5). WARNINGS are not cleared: only the operator Reset clears them.
     REGS.byName.SUPERVISOR_STATE    = supervisor_state_ON;
@@ -629,21 +481,6 @@ static void prvSupervisorTask( void *pvParameters )
                 xLastPoll = xNow;
             }
 #endif
-                // Pick up a new per-channel scale if CM7 reconfigured the ADC.
-                ADC_RefreshScaling();
-
-                for (uint32_t i = 0; i < ADC_CHANNELS; i++)
-                {
-                    REGS.byName.ADC[i] = read_ADC(i, 1);
-                }
-
-                // sync with CM7 regulator over shared memory
-                readSharedData();   // CM7 telemetry  -> datastream registers
-
-                // CM7 gives V_PS_MEAS. The current comes from the channel that
-                // the user selected (IR6).
-                REGS.byName.I_PS_MEAS = read_I_ps();
-                
                 #if (TESTING == 1)
                     supervisorTestingAction();
                 #endif
@@ -662,12 +499,23 @@ static void prvSupervisorTask( void *pvParameters )
 
                 checkInterlocks();
 
-                // After the interlock check, so a new interlock stops the CM7
-                // loop in this poll, not 10 ms later.
-                writeSharedData();  // setpoint/gains -> CM7 regulator
+                // The PS task commands the loop, but it ran before the interlock
+                // check: a new interlock stops the loop now, not 10 ms later.
+                if (!supervisor_permits_loop())
+                {
+                    ps_stop_loop();
+                }
                 check_outputs_obey();
 
                 checkWarnings();
+
+                // Last: one heartbeat for the checks of both tasks (PT11). If one
+                // of them stops, CM7 turns its outputs off.
+                if (ps_poll_count() != ps_polls_seen)
+                {
+                    ps_polls_seen = ps_poll_count();
+                    SHARED.cm4_heartbeat++;
+                }
 
                 break;
             default:
