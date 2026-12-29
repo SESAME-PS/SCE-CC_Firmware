@@ -2,10 +2,10 @@
 
 All firmware versions of the SCE2-CC controller, the newest first.
 
-- **Version format:** `major.minor`. The major number increases when an old client, script or stored parameter set does not work without a change. The minor number increases at each other merge that changes the firmware. A change of documents, scripts or specs only gives no new number.
-- **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.2`.
+- **Version format:** `X.YZ`, from version 0.31. The last digit increases at each merge that changes the firmware (0.31, 0.32, and 0.40 after 0.39). A larger step is a decision of the user. A change of documents, scripts or specs only gives no new number.
+- **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.31`.
 
-## Not in a version yet
+## 0.31 (2026-12-29)
 
 - **All network ports have new numbers.** The old numbers are registered for other services. The new numbers are in one range, and none of them is registered.
 

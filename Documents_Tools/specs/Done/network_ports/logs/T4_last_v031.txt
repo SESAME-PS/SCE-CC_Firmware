@@ -1,0 +1,24 @@
+# last test before the merge, 2026-12-29 23:25:57 +0300: 9e61f77 + version 0.31, hex md5 34b1fa6833de611da05ff988031ec120
+PASS  TCP 22008 Text console             b'AGPS command server.\r\nType "help" to vie'
+PASS  TCP 22009 Datastream TCP           register 0 read
+PASS  TCP 22010 Log dump                 b'COMMAND ERROR\n'
+PASS  UDP 22011 Datastream UDP           register 0 read
+PASS  UDP 22011 Discovery                it gives TCP 22009, UDP 22011, name SCE2-CC
+PASS  UDP 22012 Data stream              STATUS OK
+PASS  TCP 22020 Debug log                b'SCE2-CC firmware 0.31, debug output.\r\n20'
+PASS  TCP 22025 Firmware update          a bad header is refused
+PASS  TCP 22030 Control panel            b'\xff\xfb\x01\xff\xfb\x03\xff\xfd\x1f\r\x1b[K\x1b[?1049h\x1b[?25l'
+PASS  TCP 2008 old number                refused
+PASS  TCP 2009 old number                refused
+PASS  TCP 2011 old number                refused
+PASS  TCP 2020 old number                refused
+PASS  TCP 2025 old number                refused
+PASS  TCP 2030 old number                refused
+0 checks failed
+before: 7 crash records, IP-task 146 words free, up 11.5226 s
+after:  7 crash records, IP-task 106 words free, up 20.093 s
+PASS  101 questions for SCE2-CC: 101 answers, 0 bad, 0 with no answer
+PASS  no restart
+PASS  no new crash record
+PASS  IP-task: 106 of 288 words free (36 %)
+0 failure(s)

@@ -1,6 +1,6 @@
 # Spec: the best port numbers for all network services
 
-**Status:** active 2026-12-29 (draft 2026-12-28, user request of the same day). The decisions are made. All tests passed.
+**Status:** done 2026-12-29, version 0.31 (draft 2026-12-28, user request of the same day). All tests passed.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 
@@ -184,15 +184,16 @@ T1 is a scan of the test board only, never of other devices in the network.
 - An earlier try on the same day gave no result: the J-Link software waited for an answer to its terms of use, and the board was not flashed.
 
 **Build on version 0.3** (`141bd11`): clean build, CM7 2 and CM4 38 warnings. The sizes of both cores are the same as those of 0.3 on master.
-**Last test of this build on a board before the merge** (`check_interfaces.py`, `name_test.py`): open.
-**Version (user, 2026-12-29):** the firmware stays at 0.3 for now, and the root `CHANGELOG.md` has the ports under "Not in a version yet". The library is 0.5.1.0.
+**Last test before the merge, 2026-12-29 23:25: pass** (`logs/T4_last_v031.txt`). Version 0.31, hex md5 `34b1fa6833de611da05ff988031ec120`, the same board, output OFF.
+- `check_interfaces.py`: 0 of 15 checks failed. `name_test.py 100`: 101 of 101 answers, no restart.
+- Installation from 0.3 (old ports) and the rollback, both over Ethernet with the new `fw_update.py`: pass. `p2.py` and 50 reconnects: 0 failures.
+
+**Version (user, 2026-12-29):** the new ports are version 0.31, the first in the format X.YZ. The library is 0.5.1.0.
 
 **C3:** the text for DSHub is in `dshub_prompt.md`.
 
 **Open items:**
 - The test with DSHub is part of the change in the DSHub repository (`dshub_prompt.md`).
-- `SCE2-CC_1.dshub-profile` still has "TCP port 2025" in one description. The builder has the new number. The profile must be generated again with the DSHub example.
-- The commit number and the date in the datasheet and `FEATURES.md` change at the merge.
 
 ## 8. Sources
 

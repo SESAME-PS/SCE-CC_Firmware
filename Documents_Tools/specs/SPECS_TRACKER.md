@@ -54,7 +54,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [control_release](Done/control_release/control_release.md) | Done | 2026-12-27 | 2026-12-29 | Each interface can release the write control; it does not stay after its TCP client leaves or is lost |
 | [ps_task](Done/ps_task/ps_task.md) | Closed | 2026-12-28 | 2026-12-29 | A lost V_PS or DC link signal stops the output in some ms; one task judges the power supply; setpoint range |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
-| [network_ports](network_ports/network_ports.md) | Active | 2026-12-28 | — | — |
+| [network_ports](Done/network_ports/network_ports.md) | Done | 2026-12-28 | 2026-12-29 | All services in one free range, 22008–22030; the build stops at a double number |
 | [fault_history](fault_history/fault_history.md) | Draft | 2026-12-29 | — | — |
 
 ## Pending specs
@@ -62,6 +62,15 @@ One line for each spec, then a short record. Read the spec itself for the detail
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
 
 ## Finished specs
+
+### network_ports — Done 2026-12-29
+- **Brief:** all network services have new port numbers in one range (22008–22030), from version 0.31. Datastream library 0.5.1.0 has the same defaults.
+- **Benefits:**
+  - The old numbers were registered for other services. The new range has no registered service, and one firewall rule is enough.
+  - Two services with the same number: not found before → the build stops and names the port.
+  - Port numbers in the documents: 6 differences → 0, with a check script. All scripts take the ports from the firmware headers.
+  - The investigation found the CM4 restart by a name question (`misc_issues` M35, corrected in 0.3).
+- **Follow-up (DSHub repository):** search and connect on the new numbers (`dshub_prompt.md`).
 
 ### ps_task — Closed 2026-12-29
 - **Brief:** the PS task judges the power supply, the regulation and their safety, and gives `PS_STATE` and `PS_STATUS`. The Machine task uses only the states of other tasks. `REGULATOR_STATE` is removed: register numbers above 3 are one lower.
@@ -341,7 +350,6 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Active specs
 
-- **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change.
 
 
 ## Draft specs

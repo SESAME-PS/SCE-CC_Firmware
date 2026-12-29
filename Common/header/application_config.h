@@ -271,7 +271,7 @@
 // Rule for a new port: a free number in 22008-22030, not used by any other
 // service, also not with the other protocol. IANA has no service in 22006-22124
 // (list of 2026-12-24). The check in TCPIP.c stops the build at a double number:
-// add the new port there. Spec: Documents_Tools/specs/network_ports/network_ports.md
+// add the new port there. Spec: Documents_Tools/specs/Done/network_ports/network_ports.md
 
 /**************** TCP Debug CLI ***********************/
 #define TCP_DEBUG_LOG_TASK_CREATE           1

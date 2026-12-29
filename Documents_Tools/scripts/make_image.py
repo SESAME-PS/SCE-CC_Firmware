@@ -47,13 +47,14 @@ def read_define(path, name):
 
 
 def firmware_version():
-    """The version of the source: high byte = major, low byte = minor."""
-    return read_define(FW_VERSION_H, "FW_VERSION_MAJOR") << 8 | read_define(FW_VERSION_H, "FW_VERSION_MINOR")
+    """The version X.YZ of the source as a code: high byte = X, low byte = YZ."""
+    x, y, z = (read_define(FW_VERSION_H, "FW_VERSION_" + n) for n in ("MAJOR", "MINOR", "PATCH"))
+    return x << 8 | (y * 10 + z)
 
 
 def version_text(code):
-    """0x0002 -> '0.2'"""
-    return f"{code >> 8}.{code & 0xFF}"
+    """0x001F -> '0.31'. The first versions had one digit: 0x0002 -> '0.2', 0x0003 -> '0.3'."""
+    return f"0.{code}" if code in (2, 3) else f"{code >> 8}.{code & 0xFF:02}"
 
 
 def constants():

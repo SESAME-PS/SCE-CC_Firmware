@@ -22,12 +22,12 @@
 
 ## Firmware version
 
-`Common/header/fw_version.h` holds the version number of the firmware (`major.minor`), and only this file. `CHANGELOG.md` lists all versions (user rule, 2026-12-29).
+`Common/header/fw_version.h` holds the version number of the firmware, and only this file. The format is `X.YZ`, for example 0.31. `CHANGELOG.md` lists all versions (user rule, 2026-12-29).
 
 1. The orchestrator sets the number at each merge that changes the firmware. A spec session does not change it.
-2. Major + 1 (and minor 0): an old client, script or stored parameter set does not work without a change. Minor + 1: each other change of the firmware. Documents, scripts and specs only: no new number.
+2. Each merge that changes the firmware adds 1 to the last digit (0.31 → 0.32, 0.39 → 0.40). The user decides a larger step: ask when old clients, scripts or stored parameter sets do not work without a change. Documents, scripts and specs only: no new number.
 3. In the same commit, add the version to `CHANGELOG.md` with the changes that a user can see, and set it in `FEATURES.md` and the datasheet.
-4. After the user approves the commit, set the git tag `v<major>.<minor>`.
+4. After the user approves the commit, set the git tag `v<X.YZ>`.
 5. The name of the board is **SCE2-CC**. The file and folder names with `SCE-CC` stay.
 
 ## Datasheet
