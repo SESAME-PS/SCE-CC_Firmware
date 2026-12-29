@@ -55,6 +55,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](network_ports/network_ports.md) | Draft | 2026-12-28 | — | — |
+| [fault_history](fault_history/fault_history.md) | Draft | 2026-12-29 | — | — |
 
 ## Pending specs
 
@@ -333,6 +334,7 @@ None.
 - **control_release:** the write control belongs to one known client. The owner can release it, and it does not stay when its client leaves. It changes the datastream library; can start now.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Start after control_release.
 - **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Start after control_release.
+- **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Start after ps_task and control_release.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M28 (for example M4 the ADC Cal stack below 25 %).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).
