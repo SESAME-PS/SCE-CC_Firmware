@@ -18,7 +18,7 @@
  * The interrupt only writes two totals and never sets them back, so no lock is
  * necessary.
  *
- * No HAL: Documents_Tools/specs/ps_task/sim/replay_check.c tests this file on a
+ * No HAL: Documents_Tools/specs/Done/ps_task/sim/replay_check.c tests this file on a
  * computer with recorded faults.
  */
 

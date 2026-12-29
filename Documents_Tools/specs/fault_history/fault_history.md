@@ -96,7 +96,7 @@ Use the board with the ANA board. T1 to T7 run with the outputs off. An interloc
 **CAUTION:** the Flash store task has a low priority (idle + 1) and a stack of only 192 words. Measure its stack in C2.
 
 **Other specs**
-- `ps_task` (active) and `control_release` (done): they add and rename bits. Start after `ps_task`.
+- `ps_task` and `control_release` (both done): they added and renamed bits.
 - `sd_logger` (draft): its log on the SD card can also contain events. The history in the flash must work with no SD card.
 - `core_supervision` (draft): a watchdog restart is one more cause for the event "start of the board".
 - `usb_console` (draft): the two consoles share one command interpreter with no lock (T11).

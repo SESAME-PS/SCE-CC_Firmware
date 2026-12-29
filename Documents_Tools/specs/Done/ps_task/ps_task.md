@@ -1,6 +1,6 @@
 # Spec: the PS task – state and safety of the power supply and the regulation
 
-**Status:** Closed by the user on 2026-12-29, with the open tests of section 9.16. They are misc_issues M29 to M34. When one of them is tested, the orchestrator opens this spec again. Active since 2026-12-28. The user approved the plan and made the decisions PT1–PT18 on that day (section 5.1). **Safety.** This spec replaces [vps_signal_loss](../vps_signal_loss/vps_signal_loss.md): the detection of a lost V_PS signal is a part of it.
+**Status:** Closed by the user on 2026-12-29, with the open tests of section 9.16. They are misc_issues M29 to M34. When one of them is tested, the orchestrator opens this spec again. Active since 2026-12-28. The user approved the plan and made the decisions PT1–PT18 on that day (section 5.1). **Safety.** This spec replaces [vps_signal_loss](../../vps_signal_loss/vps_signal_loss.md): the detection of a lost V_PS signal is a part of it.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 
@@ -30,7 +30,7 @@ Facts from the code of master 44c6422, not tested, if the text does not say "mea
 - **F7b:** the over-voltage limit `V_PS_INTERLOCK_VAL` has the default 6.0 V. It cannot protect a load on a 6 V supply, and it uses the lost signal itself.
 - **F8, measured on 2026-12-27:** a lost DC link signal in ON trips interlock 20 after 8.5 ms. Before that, the output went from 1.0 V to 2.55 V, because the feedforward uses the DC link value.
 - **F9, measured:** in normal operation, duty × `V_DC_LINK` agrees with `V_PS_MEAS`: 1.006 V against 1.000 V, and 5.68 V against 5.65 V at the maximum duty. A comparison is possible, but it is not tested as a detector.
-- Records: section 7.12 of [interlock_review](../Done/interlock_review/interlock_review.md) and its `logs/pending_ana_lost_*`.
+- Records: section 7.12 of [interlock_review](../interlock_review/interlock_review.md) and its `logs/pending_ana_lost_*`.
 
 ### 2.3 Limits for the design
 - **F10: a check on CM4 is too slow, and a quick check alone is not sufficient.** Simulated largest output voltage for a V_PS signal shorted to 0 V (supply 6 V, KP 0.2, KI 100, tolerance 0.5 V, averaged output filter, assumed load of 3.6 and 100 ohm):
@@ -52,7 +52,7 @@ Facts from the code of master 44c6422, not tested, if the text does not say "mea
 - **F13: the priority in `application_config.h` is too low for safety work.** `PS_TASK_PRIORITY` is 3, below the network tasks. The Supervisor has 7.
 
 ### 2.4 The setpoint limit
-Moved here from [power_stage_protection](../power_stage_protection/power_stage_protection.md) by the user on 2026-12-28 (F3, R5, PP4–PP6, T6, P3 there).
+Moved here from [power_stage_protection](../../power_stage_protection/power_stage_protection.md) by the user on 2026-12-28 (F3, R5, PP4–PP6, T6, P3 there).
 - **F14: a fixed setpoint has no upper limit.** The value check of `V_PS_SETPOINT` accepts each finite number (`CM4/application/source/value_check.c`, `value_check_register()`). `V_PS_MAX` does not limit it. The Supervisor copies the value to `SHARED.vout_setpoint`, and CM7 applies it with no limit (`CM7/application/source/regulator.c:584`). Only the waveform generator has a limit (`SHARED.vout_setpoint_max`). The control panel has its own check. The duty limits still apply, and the over-voltage interlock acts after the output is already too high.
 - The duty limit of PT13 uses the setpoint. So it protects nothing if the setpoint itself is too high.
 
@@ -223,7 +223,7 @@ S3 comes before S4, so that the safety fault is corrected first.
 - **Replay:** the recorded DC link fault gives the logged duty with a largest difference of 0.00001 (`sim_replay_dc_link.txt`, KP 0.2, KI 100).
 - **File names:** V = model against the record. B and U = V_PS shorted. C = other faults. D and UD = normal operation. E = setpoint step and lost DC link signal. The number gives KP/KI: 0 = 0.1/20, 1 = 0.2/100, 2 = 0.3/123, 3 = 0.6/20.
 - `sim4.c` limits the duty only upward (U, UD, `sim_E_only_upward.txt`). `sim3.c` limits it in both directions (the other files).
-- **Build** from the root of the repository: `gcc -O3 -I CM7/application/header Documents_Tools/specs/ps_task/sim/sim4.c CM7/application/source/controller.c CM7/application/source/biquad.c -lm -o <folder outside the repository>/sim4`. Modes: `V FILE`, `B N`, `C`, `D N`, `E` (N = the number of the gains).
+- **Build** from the root of the repository: `gcc -O3 -I CM7/application/header Documents_Tools/specs/Done/ps_task/sim/sim4.c CM7/application/source/controller.c CM7/application/source/biquad.c -lm -o <folder outside the repository>/sim4`. Modes: `V FILE`, `B N`, `C`, `D N`, `E` (N = the number of the gains).
 
 ### 9.2 S0: check of the facts (2026-12-28, master d3cd2de)
 
@@ -547,7 +547,7 @@ Supply 5.95 V, set 1, KP 0.1, KI 20, resistive load. **Final build 43a8627e** (c
 
 ### 9.16 Open tests (2026-12-29)
 
-Decision of the user (2026-12-29): the spec is Closed. The tests below are in [misc_issues](../misc_issues/misc_issues.md) as M29 to M34. When one of them runs, the orchestrator opens this spec again.
+Decision of the user (2026-12-29): the spec is Closed. The tests below are in [misc_issues](../../misc_issues/misc_issues.md) as M29 to M34. When one of them runs, the orchestrator opens this spec again.
 
 | Item | Test | Reason | Risk if it stays open |
 |---|---|---|---|
@@ -559,5 +559,3 @@ Decision of the user (2026-12-29): the spec is Closed. The tests below are in [m
 | M34 | T4 (V_PS wire open at 1.0 V) and T7 (DC link wire open) with the final build | they passed with an earlier build; T5 and T14 passed with the final build | low: the same check stops all of them |
 
 Bank addresses: the flash bank that runs is always at 0x08100000 and the other one at 0x08000000, with or without SWAP_BANK. So the address does not give the bank number; `FW:STATUS` does.
-
-(The spec session writes the before/after results, the findings and the open items here.)

@@ -24,7 +24,7 @@ import json, os, re, signal, struct, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 UID = ("00310017", "3033510B", "34323437")
 MASK, NAMES = 0xC703, ("ADC0", "ADC1", "VIN", "VOUT", "VOUT_REF", "DUTY", "FLAGS")
 LOOP_ON = 2

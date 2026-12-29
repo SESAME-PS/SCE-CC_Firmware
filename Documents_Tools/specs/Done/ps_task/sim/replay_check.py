@@ -7,7 +7,7 @@ one sample. For the wire records the times are from the first loss of contact.""
 import glob, json, os, struct, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..", "..", "..", "..")
+ROOT = os.path.join(HERE, "..", "..", "..", "..", "..")
 NOT_OPENED = ("103702", "104625")          # wire tests with no opened wire: no trip is correct
 NAMES = ("ADC0", "ADC1", "VIN", "VOUT", "VOUT_REF", "DUTY", "FLAGS")
 

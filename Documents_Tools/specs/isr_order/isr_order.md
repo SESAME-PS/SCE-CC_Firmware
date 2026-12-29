@@ -12,6 +12,7 @@ Is the duty update earlier, in a way that matters, if the CM7 ADC interrupt runs
 
 - `PWM_CheckModulatorProgress()` runs in the ADC interrupt (`Regulator_OnAdcSample()`). It compares the PWM periods since the last check with N × M. At M = 2 it runs only 0.4–0.7 µs before the end of a PWM period. If the interrupt starts a little later, one check sees one period less, and the next check one more. It counts the first as an underrun and ignores the second.
 - **Measured:** a build with a delay of 290 cycles gave 151 underruns and 148 surplus periods in 30 s; without the delay 0 and 0. The profiling build of 2026-12-27 counted 150 206 underruns in about 60 s, with a correct regulation.
+- **Measured on 2026-12-29 (ps_task, a profiling build):** 1 missing and 1 surplus period in 97 986 checks, and 0 of each in 99 766 checks of the last build. The two counts are equal, so no period was lost. Record: [ps_task](../Done/ps_task/ps_task.md) section 9.12, `logs/mb_test_a4_20261229_121304.txt`.
 - **Risk:** false counts hide real underruns. `MODULATOR_UNDERRUNS` is the main health value of the modulator.
 - **Relation to the order:** a regulator that runs earlier moves the check away from the period boundary by the same time. This reduces the false counts, but it does not remove the cause.
 
