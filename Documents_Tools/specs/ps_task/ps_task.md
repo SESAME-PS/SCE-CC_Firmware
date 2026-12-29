@@ -30,7 +30,7 @@ Facts from the code of master 44c6422, not tested, if the text does not say "mea
 - **F7b:** the over-voltage limit `V_PS_INTERLOCK_VAL` has the default 6.0 V. It cannot protect a load on a 6 V supply, and it uses the lost signal itself.
 - **F8, measured on 2026-12-27:** a lost DC link signal in ON trips interlock 20 after 8.5 ms. Before that, the output went from 1.0 V to 2.55 V, because the feedforward uses the DC link value.
 - **F9, measured:** in normal operation, duty × `V_DC_LINK` agrees with `V_PS_MEAS`: 1.006 V against 1.000 V, and 5.68 V against 5.65 V at the maximum duty. A comparison is possible, but it is not tested as a detector.
-- Records: section 7.12 of [interlock_review](../Pending/interlock_review/interlock_review.md) and its `logs/pending_ana_lost_*`.
+- Records: section 7.12 of [interlock_review](../Done/interlock_review/interlock_review.md) and its `logs/pending_ana_lost_*`.
 
 ### 2.3 Limits for the design
 - **F10: a check on CM4 is too slow, and a quick check alone is not sufficient.** Simulated largest output voltage for a V_PS signal shorted to 0 V (supply 6 V, KP 0.2, KI 100, tolerance 0.5 V, averaged output filter, assumed load of 3.6 and 100 ohm):

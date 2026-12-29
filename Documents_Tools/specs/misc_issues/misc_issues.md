@@ -62,7 +62,7 @@ How to use this spec:
 - **Risk:** the task can be near the 25 % limit, or below it, in a sequence that no test covers.
 - **Proposed action:** add command 18, the parameter Load and the calibration commands over the datastream to `stackrun.py`. Find the sequence that gives the low value. Then set the stack size from the measured value.
 - **Test:** `stackrun.py` with the new steps, the N5 stress test and a DSHub connection. Confirms if a value below 48 words free occurs. After the action: at least 25 % free in all steps.
-- **Seen again 2026-12-27** (master eb03eca2): 35 of 192 words free (18.2 %) after the 30-minute N5; 71 before it. `Pending/interlock_review/logs/pending_ana_n5_stats.txt`.
+- **Seen again 2026-12-27** (master eb03eca2): 35 of 192 words free (18.2 %) after the 30-minute N5; 71 before it. `Done/interlock_review/logs/pending_ana_n5_stats.txt`.
 - **Data of 2026-12-27** (tcp_control_panel P4, fresh boot, requests over TCP): 105 → 71 of 192 words free in the step with the first ON, the same on master eb03eca2 and on build 1b04775d. The difference is 34 words, the size of the FPU registers that a context switch saves. In a later run from a fresh boot, step T1 alone (float writes over TCP, no ON) gave the same 105 → 71. So the requests cause it, not the state ON.
 
 ### M4 – `[A] ADC Cal` stack is below the 25 % limit
@@ -72,7 +72,7 @@ How to use this spec:
 - **Risk:** a small change in the calibration path can take the task below 25 %.
 - **Proposed action:** increase the stack to 208 words (or 224), and update the heap diagram (`heap_section.py`).
 - **Test:** calibration commands 10 and 11, then `task-stats`. Confirms 42–48 words free (below or at 25 %). After the action: more than 25 % free.
-- **2026-12-27** (master eb03eca2, a calibration with the ANA board): 47 of 192 words free (24.5 %). `Pending/interlock_review/logs/pending_ana_stackrun_out.txt`.
+- **2026-12-27** (master eb03eca2, a calibration with the ANA board): 47 of 192 words free (24.5 %). `Done/interlock_review/logs/pending_ana_stackrun_out.txt`.
 
 ### M5 – ANA board I2C errors during wiring changes
 
@@ -124,7 +124,7 @@ How to use this spec:
 - **Risk:** the counter is the main health value of the modulator. False counts hide real underruns and give false alarms.
 - **Proposed action:** count the net deficit (expected − elapsed, summed) over many iterations, or check at a point far from the period boundary. Keep a separate count of the surplus for diagnostics.
 - **Test (after):** the experiment build with the 290-cycle delay gives a net deficit of 0 ± 1; a real lost period (forced) is still counted.
-- **2026-12-27** (master eb03eca2, M = 2): 1 underrun in 10 minutes of ON, in the same second as the console command `ADC:STORE`. The profiling build counted about 2 500 each second (150 206 in 60 s). The ADC interrupt is 69 cycles longer than on 2026-12-23, so the margin to the period boundary is smaller. The regulation was correct (1.0001 V). The surplus was not counted, so it is not proved that these counts are false. `Pending/interlock_review/logs/pending_ana_a4.txt`.
+- **2026-12-27** (master eb03eca2, M = 2): 1 underrun in 10 minutes of ON, in the same second as the console command `ADC:STORE`. The profiling build counted about 2 500 each second (150 206 in 60 s). The ADC interrupt is 69 cycles longer than on 2026-12-23, so the margin to the period boundary is smaller. The regulation was correct (1.0001 V). The surplus was not counted, so it is not proved that these counts are false. `Done/interlock_review/logs/pending_ana_a4.txt`.
 
 ### M12 – A full CubeMX generation of master breaks the build
 

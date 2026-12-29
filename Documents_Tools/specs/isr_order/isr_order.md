@@ -1,6 +1,6 @@
 # Spec: timing of the ADC interrupt (regulator first, false underruns)
 
-**Status:** draft 2026-12-03. No target has started. The false underruns (misc_issues M11) moved into this spec, and it uses the result of A4 (user, 2026-12-28). [memory_layout](../Done/memory_layout/memory_layout.md) is finished. **Start after the A4 measurement of [interlock_review](../Pending/interlock_review/interlock_review.md)**, because A4 can change the interrupt.
+**Status:** draft 2026-12-03. No target has started. The false underruns (misc_issues M11) moved into this spec, and it uses the result of A4 (user, 2026-12-28). [memory_layout](../Done/memory_layout/memory_layout.md) is finished. **Start after the A4 measurement of [interlock_review](../Done/interlock_review/interlock_review.md)**, because A4 can change the interrupt.
 
 How to use this spec: do the targets in order. T1 measures. T2 is done only if the T1 gate is met. T3 (M11) does not depend on the gate. Tick a target only when its acceptance checks pass, and write the date and the commit next to it.
 

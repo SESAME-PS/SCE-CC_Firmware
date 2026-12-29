@@ -43,7 +43,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [rtc_timestamps](Done/rtc_timestamps/rtc_timestamps.md) | Done | 2026-12-23 | 2026-12-24 | UTC time in the crash records, interlock, Save and update registers and the debug log; ADC anchor error below 2.4 ms |
 | [interlock_print](Done/interlock_print/interlock_print.md) | Closed | 2026-12-24 | 2026-12-24 | The active interlocks and warnings by name, with the order and the UTC times, on the USB info page and in `STATE:GENERAL:S` |
 | [ps_commands](ps_commands/ps_commands.md) | Draft | 2026-12-24 | — | — |
-| [interlock_review](Pending/interlock_review/interlock_review.md) | Pending | 2026-12-24 | 2026-12-25 | 13 of 15 interlocks can trip (before: 2 of 11); outputs off about 0.1 s after a core stops |
+| [interlock_review](Done/interlock_review/interlock_review.md) | Done | 2026-12-24 | 2026-12-25 | 13 of 15 interlocks can trip (before: 2 of 11); outputs off about 0.1 s after a core stops |
 | [power_stage_protection](power_stage_protection/power_stage_protection.md) | Draft | 2026-12-24 | — | — |
 | [core_supervision](core_supervision/core_supervision.md) | Draft | 2026-12-24 | — | — |
 | [network_identity](network_identity/network_identity.md) | Draft | 2026-12-24 | — | — |
@@ -60,18 +60,6 @@ One line for each spec, then a short record. Read the spec itself for the detail
 
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
 
-### interlock_review — Pending, merged 2026-12-25
-- **Brief:** a review of all fault conditions. New interlocks for the ANA board, the ADC, the DC link, the temperature, a stopped core and the default parameters; dead bits removed.
-- **Benefits:**
-  - Interlocks that can trip: 2 of 11 → 13 of 15.
-  - ADC readings stop in ON: the outputs stayed on → outputs off, interlock.
-  - A core stops in ON: the outputs stayed on → outputs off in 90 to 109 ms.
-  - `V_PS_MEAS` and `V_DC_LINK` are live in all states: an over-voltage in OFF trips, and the Reset works after it is gone.
-  - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
-- **Remaining tests:** the interlock tests with the ANA board ran on 2026-12-27 and pass. The SD card fault test moved to `sd_logger` on 2026-12-28 (user). Two regression checks do not meet their limits: B3 (stack of `[DS] TCP` and `[A] ADC Cal`, M3 and M4) and A4 (the ADC interrupt is 69 cycles longer) (section 7.12).
-- **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `ps_task` has the fix.
-- **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
-
 ### tcp_control_panel — Pending, merged 2026-12-28
 - **Brief:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits.
 - **Benefits:**
@@ -84,6 +72,19 @@ These specs are merged. They wait for the remaining tests, or for the decision o
 - **Note:** `release_control()` in the panel is a work-around until the spec `control_release` is finished.
 
 ## Finished specs
+
+### interlock_review — Done 2026-12-29 (merged 2026-12-25)
+- **Brief:** a review of all fault conditions. New interlocks for the ANA board, the ADC, the DC link, the temperature, a stopped core and the default parameters; dead bits removed.
+- **Benefits:**
+  - Interlocks that can trip: 2 of 11 → 13 of 15.
+  - ADC readings stop in ON: the outputs stayed on → outputs off, interlock.
+  - A core stops in ON: the outputs stayed on → outputs off in 90 to 109 ms.
+  - `V_PS_MEAS` and `V_DC_LINK` are live in all states: an over-voltage in OFF trips, and the Reset works after it is gone.
+  - No false trip in 20 starts, 20 Resets, N5 (30 min), one Save, two firmware updates and 10 minutes in ON.
+- **Tests:** the interlock tests with the ANA board pass (2026-12-27). A4: this spec adds 33 cycles to the worst case of the ADC interrupt (1 406 → 1 439). The user accepted it with a new limit of 1 500 (2026-12-29).
+- **Continues in other specs:** the SD card fault test (`sd_logger` RS4); the stack of `[DS] TCP` and `[A] ADC Cal` (misc_issues M3 and M4).
+- **Open:** a lost V_PS signal is not detected (IR13, confirmed 2026-12-27). The draft spec `ps_task` has the fix.
+- **Note:** stored sets keep the old current limit of 8.5 A, which cannot trip (the range ends at 8 A). Set `I_PS_INTERLOCK_VAL` to 7.5 A and do a Save.
 
 ### rtc_enable — Done 2026-12-27 (merged 2026-12-24)
 The CM4 runs the RTC from the external 32.768 kHz oscillator of the Portenta (LSE in bypass mode) and gives the UTC time: registers `RTC_TIME`, `RTC_STATUS`, `RTC_SET_TIME`, command 22, console `RTC:GET` and `RTC:SET`. One time function `rtc_time_get()` for the spec rtc_timestamps.
@@ -334,7 +335,7 @@ None.
 - **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Start after control_release.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M27 (for example M4 the ADC Cal stack below 25 %).
-- **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). Start after the A4 measurement of interlock_review.
+- **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
 - **udp_multi_request:** many datastream requests in one UDP datagram, and one reply datagram for all of them (up to 184 records). Starts after datastream_reply_batching.

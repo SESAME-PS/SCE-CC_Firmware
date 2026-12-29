@@ -25,7 +25,7 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
 | `t_range.py IP TEST [CODE]` | A2, A6 | ANA input ranges and switches; `ADC_INPUT=N` selects the hardware input with the source (default 7); `a_t7 CODE` runs calibration commands 10 and 11 and restores the trims (log in `logs/`) |
 | `mt_test.py TEST [tcp\|udp]` | S2, S3 | Machine states and system commands: `state`, `t1`, `t3`, `sys N`. `t3` switches the loop on (records in `logs/`) |
-| `mb_test.py TEST` | S4, S5 | Interlocks and state gates: `mb3`, `mb4`, `mb6` switch the loop on; `lim` trips the V_PS and I_PS limits in OFF (live limits, no Save); `ana` tests the interlock of a missing ANA board (records in `logs/`) |
+| `mb_test.py TEST` | S4, S5 | Interlocks and state gates: `mb3`, `mb4`, `mb6` switch the loop on; `lim` trips the V_PS and I_PS limits in OFF (live limits, no Save); `ana` tests the interlock of a missing ANA board (records in `logs/`). `DS_UDP=1`: use UDP 2011 when another client has TCP 2009 |
 | `ilk_test.py PART [ARG]` | S7, S8 | Interlock tests on a board without the ANA board: `boots N` (no false trip; release build), `v3`, `v4 ELF`, `time`, `hold SECONDS` (they switch the output on), `defaults` (records in `logs/`) |
 | `ilk_test.patch` | S8 | Test code for `ilk_test.py`: simulated ADC readings at 1 kHz, a stop of the CM7 main loop, a start on default parameters. Never in the firmware |
 | `s2_read.py [SECONDS] [RATE] [NAME,...]` | A5 | Regulation registers (or the named registers) over datastream TCP 2009, one CSV line for each sample (holds port 2009) |

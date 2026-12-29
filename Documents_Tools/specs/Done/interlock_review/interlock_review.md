@@ -1,6 +1,6 @@
 # Spec: review of the interlocks and the warnings (what to add, what to remove)
 
-**Status:** Pending (decision of the user, 2026-12-25). V0 to V6 are implemented, tested as far as possible without the ANA board, and merged (`903b73b`, 2026-12-25). Decisions IR1–IR14 are in section 3.4. The open tests are in section 7.11. The spec `interlock_print` is merged (`057652c`). It added the table of bit names (`interlock_text.c`) that this spec changes.
+**Status:** Done (decision of the user, 2026-12-29). V0 to V6 are implemented and merged (`903b73b`, 2026-12-25). The tests with the ANA board ran on 2026-12-27 and 2026-12-29 (sections 7.12 and 7.13). Decisions IR1–IR14 are in section 3.4. Section 7.11 shows where the items that this spec does not solve continue. The spec `interlock_print` is merged (`057652c`). It added the table of bit names (`interlock_text.c`) that this spec changes.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. **The first target is an analysis with no code change.** When the spec starts, the spec session checks the facts below on the latest master and completes the analysis. Then it presents the final list of interlocks and warnings, its plan and the decisions to the user, and waits for approval. The lists in section 3 are proposals, not decisions.
 
@@ -170,13 +170,13 @@ T2–T8 need a board with the ANA board. T1 needs a board without it.
 
 ## 5. Targets
 
-- [ ] **V0 – Analysis (no code change).** *Part A finished 2026-12-24 (section 7); Part B needs the ANA board.* Check the facts of section 1 on the latest master. List all fault conditions of both cores (each error status, each time-out, each limit). Measure the I2C errors in N5 (`ANA_I2C_ERRORS`, `ANA_I2C_RECOVERIES`; misc_issues M5 and M6), so that IR2 has a measured basis. Run the "before" part of the tests that need no new code.
+- [x] **V0 – Analysis (no code change).** *Part A finished 2026-12-24 (section 7); Part B needs the ANA board.* Check the facts of section 1 on the latest master. List all fault conditions of both cores (each error status, each time-out, each limit). Measure the I2C errors in N5 (`ANA_I2C_ERRORS`, `ANA_I2C_RECOVERIES`; misc_issues M5 and M6), so that IR2 has a measured basis. Run the "before" part of the tests that need no new code. *Part B finished 2026-12-27 (section 7.12).*
 - [x] **V1 – Decisions** IR1–IR14 and the final list, with the user (2026-12-24, section 3.4).
-- [ ] **V2 – ANA board and I2C:** the interlock, the time limit, the start rule. *Accept:* T1–T4. *T1 passes 2026-12-24 (section 7.5); T2–T4 are open: they need the ANA board.*
-- [ ] **V3 – ADC and measurements:** stopped ADC, failed set-up, NaN, old values, over-current. *Accept:* T5–T8. *T5, T6 and T7 pass 2026-12-24 with simulated readings or without the ANA board (section 7.6); T8 and the tests with real signals are open: they need the ANA board.*
-- [x] **V4 – New limits and the heartbeat** (IR7, IR8, IR9), as decided. *Accept:* T9. *T9 passes 2026-12-25 with simulated readings (sections 7.9 and 7.10). Open: the limits with real signals.*
-- [ ] **V5 – Remove the dead bits** and their names. *Accept:* T10, T11. *T10 passes 2026-12-25; T11 passes for all bits but warning 12, which needs the ANA board (section 7.10).*
-- [ ] **V6 – Records.** *Accept:* T12, T13. *Pass 2026-12-25 without the ANA board (section 7.10); the ADC configuration, the calibration, A4 worst case and A5 with real readings are open.*
+- [x] **V2 – ANA board and I2C:** the interlock, the time limit, the start rule. *Accept:* T1–T4. *T1 passes 2026-12-24 (section 7.5); T2–T4 are open: they need the ANA board.* *T2–T4 pass 2026-12-27 (section 7.12).*
+- [x] **V3 – ADC and measurements:** stopped ADC, failed set-up, NaN, old values, over-current. *Accept:* T5–T8. *T5, T6 and T7 pass 2026-12-24 with simulated readings or without the ANA board (section 7.6); T8 and the tests with real signals are open: they need the ANA board.* *T8 and the tests with real signals pass 2026-12-27 (section 7.12); a real NaN signal is not possible.*
+- [x] **V4 – New limits and the heartbeat** (IR7, IR8, IR9), as decided. *Accept:* T9. *T9 passes 2026-12-25 with simulated readings (sections 7.9 and 7.10). Open: the limits with real signals.* *Limits with real signals pass 2026-12-27 (section 7.12).*
+- [x] **V5 – Remove the dead bits** and their names. *Accept:* T10, T11. *T10 passes 2026-12-25; T11 passes for all bits but warning 12, which needs the ANA board (section 7.10).* *Warning 12 seen 2026-12-27 (section 7.12).*
+- [x] **V6 – Records.** *Accept:* T12, T13. *Pass 2026-12-25 without the ANA board (section 7.10); the ADC configuration, the calibration, A4 worst case and A5 with real readings are open.* *The remaining checks ran 2026-12-27 and 2026-12-29 (sections 7.12 and 7.13). B3 is below its stack limit: misc_issues M3 and M4.*
 
 ## 6. Files
 
@@ -392,11 +392,13 @@ Release build eb03eca2, no ANA board. The test code is not in the firmware: it i
 - Records: `v6_*.txt`, `v6_stack.csv`, `mb_test_*_20261225_01*`, `mb_test_prof_20261225_020656.txt`.
 - Board at the end: master b3a8284a in bank 2, OFF, 125 parameters equal, the same 4 crash records. Bank 1 contains the V4 build. Set 2 contains 132 words: master reads it as empty.
 
-### 7.11 Open tests
+### 7.11 Items at the end of the spec
 | Test | Needs |
 |---|---|
 | N4, IR12: an SD card fault does not stop the interlock checks | **Moved** to [sd_logger](../../sd_logger/sd_logger.md) (RS4) by the user on 2026-12-28. No longer a condition of this spec. |
-| IR13: a lost V_PS signal is not detected (confirmed, section 7.12) | decision of the user |
+| IR13: a lost V_PS signal is not detected (confirmed, section 7.12) | continues in [ps_task](../../ps_task/ps_task.md) |
+| B3: two tasks have less than 25 % free stack (section 7.12) | continues in [misc_issues](../../misc_issues/misc_issues.md) M3 and M4 |
+| A4: the longer ADC interrupt (section 7.13) | **Accepted** by the user on 2026-12-29, with a new limit: worst case 1 500 cycles in a profiling build. No fix in this spec |
 | T7: a value that is not a number, with a real signal | not possible with a real signal; passed with simulated readings (section 7.6) |
 
 ### 7.12 Tests with the ANA board, 2026-12-27
@@ -426,3 +428,29 @@ Build: master eb03eca2, flash compared with the hex file (246 392 bytes, 0 diffe
 
 - **Scripts for these tests:** `ana_loss.py`, `n6_setup.py`, `lost_vps.py`, `i2c_fault.py`, `lim_real.py`, `lim_on.py`, `stream_loss.py` in this folder.
 - **Board at the end:** master eb03eca2, OFF, live parameters equal to the values before the tests, no new crash record, the other bank not changed. The master image is staged in the QSPI (T3g), not installed.
+
+### 7.13 A4: why the ADC interrupt is longer, 2026-12-29
+
+The two values of section 7.12 are not directly comparable. The mean contains the samples with the loop off, and the loop ran in 28.7 % of the samples on 2026-12-23 and in 43.3 % on 2026-12-27 (site `regulator`). A new test counts each type of sample separately.
+
+- **Builds (profiling, never committed):** all from the master before the control panel (`51df9d1`); only `regulator.c` differs. "Old": `Regulator_Update()` and `Regulator_OnAdcSample()` in the form before this spec. "New": the present code. "Experiment": the present code, with the modulator check directly after the duty command.
+- **Conditions:** the same board with the ANA board and a resistive load, 1.0 V, DC link 5.95 V, 48 kHz, M = 2. Each run: about 4 s, about 98 000 samples of each type.
+
+| Build | No regulation, mean / worst | Regulation, mean / worst | PWM timer count at the modulator check (period 2 000) |
+|---|---|---|---|
+| Old, run 1 | 776.2 / 829 | 1182.0 / 1406 | 1902 to 1970 |
+| Old, run 2 | 776.2 / 837 | 1182.0 / 1406 | 1902 to 1974 |
+| New, run 1 | 778.5 / 835 | 1213.9 / 1434 | 2 to 1998 (it crosses the period boundary) |
+| New, run 2 | 778.5 / 839 | 1215.3 / 1439 | 2 to 1998 |
+| Experiment, one run | 774.2 / 831 | 1217.4 / 1440 | 1874 to 1974 |
+
+- **Cost of the code of this spec:** 32 to 33 cycles in a sample with regulation and 2 cycles in the other samples. This is 18 cycles in the mean at M = 2, not 69. It agrees with the 16.5 cycles measured in section 7.8.
+- **The remaining part of the 69 cycles:** the different loop share is the probable cause. It is not proved, because the earlier records do not give the mean time with the loop off.
+- **Worst case:** 1 406 → 1 439 cycles (+2.3 %). This is 14.4 % of the time between two ADC samples (10 000 cycles).
+- **The modulator check:** the present code does the check about 30 cycles later. In the profiling build this is at the boundary of the PWM period. That can explain the false underruns of 2026-12-27 (misc_issues M11). In these short runs, no build counted a missing or a surplus period, so the false count did not occur again and the explanation is not proved.
+- **The experiment** moves the check away from the boundary, but it does not make the interrupt shorter. The planned spec `isr_order` changes this sequence.
+- **Decision of the user, 2026-12-29:** the longer time is accepted. The new limit of A4 is a worst case of 1 500 cycles in a profiling build (REGRESSION A4).
+- **Limit of the test:** it does not measure the control panel or other changes of master.
+- **Finding, default ADC range:** the board had no stored parameter set. The default range code 3 (single ended) does not agree with the differential wiring: V_PS read −1.05 V and the DC link 4.9 V with the output off, with 50 Hz ripple. With range code 9 and command 18: −0.0002 V and 5.953 V. The interlock "Default parameters" was set, but one Reset accepts it. The user permitted a Save into set 1: range code 9, oversampling 3, M = 2, all other values are defaults.
+- **Records:** `a4_short_2026-12-29.txt`, `mb_test_a4_20261229_*`. Script: `a4_short.py`.
+- **Board at the end:** master 1b04775d, compared with the hex file, OFF, no interlock, no warning, no crash record, live parameters equal to set 1.

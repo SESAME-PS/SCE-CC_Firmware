@@ -1,0 +1,229 @@
+=== old 2026-12-29T08:09:21 ca2d48c7d40fc03dc832e446f85c828e
+Download verified successfully
+a4_old.hex compared 248228 different 0
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+old: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+old: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS start setpoint written back: 1.000 V
+  output on for 0.9 s
+Traceback (most recent call last):
+  File "Documents_Tools/specs/Pending/interlock_review/a4_short.py", line 101, in <module>
+    swd(*[a for k in range(3) for a in ("-w32", hex(CLS + 48 * k + 8), "0x0")],
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        *[a for n in CNT for a in ("-w32", hex(SYM[n]), "0xFFFF" if n.endswith("min") else "0x0")])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Documents_Tools/specs/Pending/interlock_review/a4_short.py", line 66, in swd
+    raise RuntimeError(text[-300:])
+RuntimeError: ================================================] 100% 
+
+32-bit data download complete
+Write 32-bit data
+w @0x20000ce0:  0x00000000
+
+
+Downloading...
+[==================================================] 100% 
+
+
+Error: Failed to download data! If it's a Flash memory, it may be not erased or protected
+
+=== old 2026-12-29T08:09:53 ca2d48c7d40fc03dc832e446f85c828e
+Download verified successfully
+a4_old.hex compared 248228 different 0
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+old: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+old: setpoint 1.000 V, V_PS -0.0001 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0001 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS in ON at the end: V_PS 1.0001 V, duty 0.1700, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS start setpoint written back: 1.000 V
+  output on for 5.0 s
+old: cycles of one ADC interrupt; the loop ran in 50.0 % of 196575 samples
+  loop off                 count       0  mean     0.0  worst  1063
+  loop on, no regulation   count   98287  mean   776.2  worst   829
+  regulation sample        count   98288  mean  1182.0  worst  1406
+  checks 98289, missing periods 0, surplus periods 0; PWM timer count at the check 1902 to 1970 (since the start)
+PASS in OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+=== new 2026-12-29T08:10:31 6a6672139b0588df569b9f8489509a97
+Download verified successfully
+a4_new.hex compared 248268 different 0
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+new: setpoint 1.000 V, V_PS -0.0001 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0001 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+new: setpoint 1.000 V, V_PS -0.0001 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0001 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS in ON at the end: V_PS 1.0000 V, duty 0.1700, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS start setpoint written back: 1.000 V
+  output on for 5.0 s
+new: cycles of one ADC interrupt; the loop ran in 50.0 % of 196592 samples
+  loop off                 count       0  mean     0.0  worst  1076
+  loop on, no regulation   count   98296  mean   778.5  worst   835
+  regulation sample        count   98296  mean  1213.9  worst  1434
+  checks 98328, missing periods 0, surplus periods 0; PWM timer count at the check 2 to 1998 (since the start)
+PASS in OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+=== fix 2026-12-29T08:10:57 3ef8fa7a0079cd2340d1c68e6e51911a
+Download verified successfully
+a4_fix.hex compared 248276 different 0
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+fix: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+fix: setpoint 1.000 V, V_PS -0.0001 V, DC link 5.953 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0001 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS in ON at the end: V_PS 0.9999 V, duty 0.1701, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS start setpoint written back: 1.000 V
+  output on for 6.0 s
+fix: cycles of one ADC interrupt; the loop ran in 50.0 % of 206263 samples
+  loop off                 count       0  mean     0.0  worst  1074
+  loop on, no regulation   count  103131  mean   774.2  worst   831
+  regulation sample        count  103132  mean  1217.4  worst  1440
+  checks 103138, missing periods 0, surplus periods 0; PWM timer count at the check 1874 to 1974 (since the start)
+PASS in OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+=== new 2026-12-29T08:11:45 6a6672139b0588df569b9f8489509a97
+(the run above was interrupted before its measurement: the PC program stopped; the board was in OFF)
+=== new 2026-12-29T08:29:31 6a6672139b0588df569b9f8489509a97
+Download verified successfully
+a4_new.hex compared 248268 different 38164
+FLASH DIFFERENT
+=== old 2026-12-29T08:29:51 ca2d48c7d40fc03dc832e446f85c828e
+Download verified successfully
+a4_old.hex compared 248228 different 38124
+FLASH DIFFERENT
+(NOTE: the compares before this line read only to 0x08180000, and the images end at about 0x081C9448. The two
+"FLASH DIFFERENT" lines count the part that was not read. The ST-LINK verified the complete image each time.
+From here the compare reads the complete 2 MB.)
+=== old 2026-12-29T08:30:44 ca2d48c7d40fc03dc832e446f85c828e
+Download verified successfully
+a4_old.hex compared 248228 different 0
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+old: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.954 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+old: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.954 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS in ON at the end: V_PS 1.0003 V, duty 0.1700, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS start setpoint written back: 1.000 V
+  output on for 5.0 s
+old: cycles of one ADC interrupt; the loop ran in 50.0 % of 196490 samples
+  loop off                 count       0  mean     0.0  worst  1063
+  loop on, no regulation   count   98245  mean   776.2  worst   837
+  regulation sample        count   98245  mean  1182.0  worst  1406
+  checks 98241, missing periods 0, surplus periods 0; PWM timer count at the check 1902 to 1974 (since the start)
+PASS in OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+=== new 2026-12-29T08:31:12 6a6672139b0588df569b9f8489509a97
+Download verified successfully
+a4_new.hex compared 248268 different 0
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+new: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.954 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+a4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+new: setpoint 1.000 V, V_PS -0.0002 V, DC link 5.954 V, warnings 0x0
+  V_PS limit 6.00 V, DC link limits 5.00 to 7.00 V, M 2, active set 1
+PASS machine in OFF, no interlock: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS V_PS wire: -0.0002 V in OFF (an open input reads 1.1 to 1.5 V)
+PASS DC link 5.95 V is 5.5 to 6.5 V
+PASS SWD read
+PASS setpoint 1.000 V
+PASS in ON at the end: V_PS 1.0001 V, duty 0.1700, machine ON, regulator 3, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS start setpoint written back: 1.000 V
+  output on for 5.0 s
+new: cycles of one ADC interrupt; the loop ran in 50.0 % of 197409 samples
+  loop off                 count       0  mean     0.0  worst  1074
+  loop on, no regulation   count   98705  mean   778.5  worst   839
+  regulation sample        count   98704  mean  1215.3  worst  1439
+  checks 98709, missing periods 0, surplus periods 0; PWM timer count at the check 2 to 1998 (since the start)
+PASS in OFF: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+=== master back 2026-12-29T08:31:49 1b04775d460edf5ba8555d1a94e5c6e7
+Download verified successfully
+master.hex compared 271892 different 0
+0x40017794 : 00000008
+r:1 (1, 1, 0)
+r:3 (1, 3, 0)
+r:8 (1, 8, 0)
+r:11 (1, 11, 0)
+r:44 (1, 44, 1)
+r:52 (1, 52, 9)
+r:62 (1, 62, 4)
+r:63 (1, 63, 0)
+r:68 (1, 68, 512)
+rf:16 (1, 16, 1086226784) 5.9532928466796875
+rf:17 (1, 17, 0) 0.0
+132 parameters equal to set 1
+STATE:GENERAL:S
+Machine:    OFF 
+PS:        OFF 
+Regulator:  OFF 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00000000
+FW:CRASH
+crash log: 0 records
+PARS:LIST
+Set  Stored  Name
+  1  yes     (no name)  [active]  [selected]
+  2  empty   -
+  3  empty   -
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  empty   -
+  8  empty   -
+

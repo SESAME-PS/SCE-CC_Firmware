@@ -26,6 +26,7 @@ TEST:
         firmware has the check of the ADC readings (bit 17 was set). The
         output stays off. The mask is written back and read back.
 Records: logs/mb_test_<TEST>_<date>.txt in the current folder.
+Set DS_UDP=1 to use datastream UDP 2011, for example while DSHub uses TCP 2009.
 Exit 1 when a check fails."""
 import os, re, socket, struct, sys, time
 
@@ -65,7 +66,12 @@ class Tee:
         self.f.flush()
 
 
-s = socket.create_connection((HOST, 2009), 3)
+if os.environ.get('DS_UDP') == '1':       # UDP 2011: another client can keep the TCP connection
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect((HOST, 2011))
+    s.settimeout(3)
+else:
+    s = socket.create_connection((HOST, 2009), 3)
 
 
 def tx(t, a, v=0):

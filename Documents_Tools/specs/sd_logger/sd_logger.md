@@ -71,7 +71,7 @@ Moved here from [rtc_timestamps](../Done/rtc_timestamps/rtc_timestamps.md) by th
 | RS2 | T3 | Read a new log line and the file name | the time in each line is correct, ± 1 s; the file name is `YYYYMMDD_HHMMSS.csv` |
 | RS3 | T7, SD part | The same files with the time not set | the file name is `NOTSET_<uptime>.csv`, each line starts with `NOTSET +<uptime>`, the FAT date is 0 (1980-01-01) |
 
-Moved here from [interlock_review](../Pending/interlock_review/interlock_review.md) by the user on 2026-12-28. That spec gave the logger task a priority below the Supervisor (IR12, commit `903b73b`), but no test with a card was done. The test needs an SD card that starts (misc_issues M22).
+Moved here from [interlock_review](../Done/interlock_review/interlock_review.md) by the user on 2026-12-28. That spec gave the logger task a priority below the Supervisor (IR12, commit `903b73b`), but no test with a card was done. The test needs an SD card that starts (misc_issues M22).
 
 | ID | Source | Test | Passes if |
 |---|---|---|---|

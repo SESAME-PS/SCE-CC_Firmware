@@ -46,7 +46,7 @@ Scripts: `scripts/read_prof.py` (profiling build), `scripts/con.py`.
 | A1 | `REGS.ADC` with the inputs as before | the same values as on master, within noise |
 | A2 | Calibration commands 10, then 11, with one channel in a single-ended code and one in a differential code (`test_scripts/t_range.py IP a_t7 CODE`, run from the spec folder) | both DONE; `ANA_GPIO_APPLIED` is the same before and after |
 | A3 | `ADC:STORE` after at least 10 minutes | RUNNING; 0 blocks dropped; 0 MDMA errors; headers continuous |
-| A4 | ISR profile (profiling build, `read_prof.py`) | the mean and the worst case of each site are not higher than on master |
+| A4 | ISR profile (profiling build, `read_prof.py`) | the worst case of `dma1_s0` is at most 1 500 cycles (user, 2026-12-29; measured 1 439 at 48 kHz, M = 2, in a profiling build). Compare the mean values only at an equal loop share: count the samples with and without regulation separately, or keep the loop on for the full measurement |
 | A5 | Regulator on, at its normal rate, 10 minutes | the same behaviour as on master; no fault |
 | A6 | Input switches (ANA board): `test_scripts/t_range.py IP a_boot`, then `a_t3`. It needs a floating DC source on ADC7 as a differential input (for another input, set `ADC_INPUT` to its number 1-8); it changes the code of that input and puts it back | after a boot, the inputs (not the calibration line) are on the ADC; for each code, `ANA_GPIO_APPLIED` bit `ADC7_SE` is 1 for codes 0–7 and 0 for codes 8–11; `ADC_INPUT_SETTLING` clears; the source reads the same value in each differential code |
 
