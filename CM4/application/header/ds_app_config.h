@@ -57,7 +57,8 @@
 // Board identification for auto-detection
 #define DS_BOARD_TYPE           101             // Your custom board type
 #define DS_BOARD_NAME           "SCE2-CC"       // Your board name
-#define DS_FIRMWARE_VERSION     0x0010          // Version 0.1
+#include "fw_version.h"
+#define DS_FIRMWARE_VERSION     FW_VERSION_CODE // Change the version in fw_version.h only
 #define DS_BOARD_ID             99              // Unique board ID
 
 /****** Custom Register/Parameter Definitions (Optional) ******/

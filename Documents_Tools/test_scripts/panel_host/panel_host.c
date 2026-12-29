@@ -249,6 +249,9 @@ static void *datastream(void *p)
         {
             const bool owner = SYS_REGS.byName.CONTROL_INTERFACE == ds_control_TCP_DATASTREAM;
             int16_t ok = 1;
+            /* As the board: an address outside the map is refused (check_map() of panel_test.py uses it). */
+            if ((((m.type == 1) || (m.type == 2)) && (m.address >= sizeof(REGS) / 4u)) ||
+                (((m.type == 3) || (m.type == 4)) && (m.address >= sizeof(PARS) / 4u))) { m.type = -1; }
             switch (m.type)
             {
                 case 0: ok = (owner && sys_command(m.address)) ? 0 : -1; break;

@@ -21,8 +21,6 @@
 
 // define base address of SRAM3
 #define D2_SRAM3_BASE               0x30040000UL
-/* Firmware version */
-#define FW_VERSION                  0.1f
 
 /* Enable ICache and DCache */
 #define ENABLE_ICACHE               0

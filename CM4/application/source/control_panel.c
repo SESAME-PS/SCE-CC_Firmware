@@ -36,6 +36,7 @@
 #include "dsParameters.h"
 #include "dsRegisters.h"
 #include "flash_store.h"
+#include "fw_version.h"
 #include "interlock_text.h"
 #include "machine.h"
 #include "ps.h"
@@ -2115,7 +2116,7 @@ static void draw_header(void)
 
     snprintf(m_text, sizeof(m_text), "%80s", "");
     put(0, 0, m_text, LOOK_REVERSE);
-    put(0, 1, "SCE2-CC control panel", LOOK_REVERSE);
+    put(0, 1, "SCE2-CC control panel " FW_VERSION_TEXT, LOOK_REVERSE);
     FreeRTOS_inet_ntoa(ip, m_text);
     put(0, 28, m_text, LOOK_REVERSE);
     if (now != 0u)

@@ -38,6 +38,7 @@
 #include "ad7606c_settings.h"
 #include "crash_record.h"
 #include "rtc_time.h"
+#include "fw_version.h"
 #include "interlock_text.h"
 
 /* Dimensions the buffer into which input characters are placed. */
@@ -376,6 +377,7 @@ static void _os_show_statistics(void)
         sprintf(szList1, "--- UTC time: \t\t\t\t%s\r\n", when);
         str_write(szList1);
     }
+    str_write("--- Firmware: \t\t\t\tSCE2-CC " FW_VERSION_TEXT "\r\n");
     str_write("\nTasks Statistics:\r\n");
     taskStats(szList2, sizeof(szList2));
     str_write(szList2);

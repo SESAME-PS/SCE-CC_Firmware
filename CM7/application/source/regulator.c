@@ -22,7 +22,7 @@
 
 /* ---------------------------------------------------------------------------
  * Power stage configuration. These are placeholders and MUST be reviewed
- * against the real SCE-CC buck hardware (sense-divider ratios, tuning, target
+ * against the real SCE2-CC buck hardware (sense-divider ratios, tuning, target
  * voltage, loop rate) before this is used to regulate a real power supply.
  * ---------------------------------------------------------------------------*/
 

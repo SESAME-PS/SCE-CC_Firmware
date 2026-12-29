@@ -7,7 +7,7 @@
 import glob, os, re, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT, T, bad = os.path.join(HERE, "..", "..", "..", ".."), tempfile.mkdtemp(), 0
+ROOT, T, bad = os.path.join(HERE, "..", "..", "..", "..", ".."), tempfile.mkdtemp(), 0
 src = open(f"{HERE}/replay_check.py").read()
 exec(src[:src.index("exe, bad")])
 CC = ["gcc", "-O2", "-Wall", "-Wextra", "-I", f"{ROOT}/CM7/application/header"]

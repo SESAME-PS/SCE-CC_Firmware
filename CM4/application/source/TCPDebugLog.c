@@ -98,6 +98,7 @@
 
 #include "application_config.h"
 #include "rtc_time.h"
+#include "fw_version.h"
 
 /* Dimensions the buffer into which string outputs can be placed. */
 #define debugMAX_OUTPUT_SIZE	DEBUG_MAX_MESSAGE_SIZE
@@ -131,7 +132,7 @@ static void prvTCPDebugConsoleTask( void *pvParameters );
 static char cOutputString[ debugMAX_OUTPUT_SIZE ];
 
 /* Const messages output by the command console. */
-static const char * const pcWelcomeMessage = "Portenta debug output.\r\n";
+static const char * const pcWelcomeMessage = "SCE2-CC firmware " FW_VERSION_TEXT ", debug output.\r\n";
 
 /**
  * \brief Create OS task for console input/output

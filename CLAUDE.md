@@ -20,6 +20,16 @@
 3. Use measured numbers from the specs. Do not claim more than the tests show.
 4. Change the release and the date at the top at each update.
 
+## Firmware version
+
+`Common/header/fw_version.h` holds the version number of the firmware (`major.minor`), and only this file. `CHANGELOG.md` lists all versions (user rule, 2026-12-29).
+
+1. The orchestrator sets the number at each merge that changes the firmware. A spec session does not change it.
+2. Major + 1 (and minor 0): an old client, script or stored parameter set does not work without a change. Minor + 1: each other change of the firmware. Documents, scripts and specs only: no new number.
+3. In the same commit, add the version to `CHANGELOG.md` with the changes that a user can see, and set it in `FEATURES.md` and the datasheet.
+4. After the user approves the commit, set the git tag `v<major>.<minor>`.
+5. The name of the board is **SCE2-CC**. The file and folder names with `SCE-CC` stay.
+
 ## Datasheet
 
 `Documents_Tools/datasheet/SCE-CC_datasheet.html` is the datasheet and operator reference of the firmware, in an infographic style. It shows the features, the options and how to use them. Keep it current at all times (user rule, 2026-12-17).

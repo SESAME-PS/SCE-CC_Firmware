@@ -43,7 +43,7 @@
 /* Define names that will be used for DNS, LLMNR and NBNS searches.  This allows
 mainHOST_NAME to be used when the IP address is not known.  For example
 "ping RTOSDemo" to resolve RTOSDemo to an IP address then send a ping request. */
-#define mainHOST_NAME           "SCE2-tCC"
+#define mainHOST_NAME           "SCE2-CC"
 #define mainDEVICE_NICK_NAME    "AGPS Power Supply"
 
 /* The default IP and MAC address used by the device. The address configuration

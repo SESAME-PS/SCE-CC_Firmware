@@ -25,7 +25,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 FW_IMAGE_H = REPO / "Common/header/fw_image.h"
-DS_APP_CONFIG_H = REPO / "CM4/application/header/ds_app_config.h"
+FW_VERSION_H = REPO / "Common/header/fw_version.h"
 
 # magic, header_version, header_size, board_id, fw_version, load_address,
 # length, payload_crc32, build_time, git_hash, reserved; header_crc32 follows
@@ -44,6 +44,16 @@ def read_define(path, name):
     if not match:
         raise ImageError(f"{name} not found in {path}")
     return int(match.group(1), 0)
+
+
+def firmware_version():
+    """The version of the source: high byte = major, low byte = minor."""
+    return read_define(FW_VERSION_H, "FW_VERSION_MAJOR") << 8 | read_define(FW_VERSION_H, "FW_VERSION_MINOR")
+
+
+def version_text(code):
+    """0x0002 -> '0.2'"""
+    return f"{code >> 8}.{code & 0xFF}"
 
 
 def constants():
@@ -139,10 +149,10 @@ def main():
         data = Path(args.file).read_bytes()
         if args.check:
             info = parse_image(data)
-            print(f"OK: version 0x{info['fw_version']:04X}, {info['length']} bytes, "
+            print(f"OK: version {version_text(info['fw_version'])}, {info['length']} bytes, "
                   f"CRC 0x{info['payload_crc32']:08X}, git {info['git_hash'] or '-'}")
             return 0
-        image = build_image(data, read_define(DS_APP_CONFIG_H, "DS_FIRMWARE_VERSION"))
+        image = build_image(data, firmware_version())
         out = Path(args.out) if args.out else Path(args.file).with_name("SCE-CC_Firmware.fwu")
         out.write_bytes(image)
         parse_image(image)

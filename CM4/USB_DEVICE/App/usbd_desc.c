@@ -66,7 +66,7 @@
 #define USBD_LANGID_STRING     1033
 #define USBD_MANUFACTURER_STRING     "STMicroelectronics"
 #define USBD_PID_HS     22336
-#define USBD_PRODUCT_STRING_HS     "SCE2-bCC"
+#define USBD_PRODUCT_STRING_HS     "SCE2-CC"
 #define USBD_CONFIGURATION_STRING_HS     "CDC Config"
 #define USBD_INTERFACE_STRING_HS     "CDC Interface"
 #define DEVICE_SERIAL0     (0x11223344)

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SCE-CC firmware datasheet</title>
-<meta name="claude:search" content="A one-page datasheet of the SCE-CC controller firmware in an infographic style. It shows the system block diagram, the key figures, the machine states, the system commands, the console commands, the datastream packet format, the network ports and the main registers, with short procedures to use each one. Similar to an electronic component datasheet or a quick reference card.">
+<title>SCE2-CC firmware datasheet</title>
+<meta name="claude:search" content="A one-page datasheet of the SCE2-CC controller firmware in an infographic style. It shows the system block diagram, the key figures, the machine states, the system commands, the console commands, the datastream packet format, the network ports and the main registers, with short procedures to use each one. Similar to an electronic component datasheet or a quick reference card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -74,10 +74,10 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <header class="hero">
 <div class="wrap">
   <div class="top">
-    <h1>SCE-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · master <span class="mono">f5f0ce5</span> · 2026-12-29</div>
+    <h1>SCE2-CC controller firmware</h1>
+    <div class="meta">Datasheet and operator reference · version 0.2 · master <span class="mono">v0.2</span> · 2026-12-29</div>
   </div>
-  <p class="lead">Dual-core control of the SCE-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
+  <p class="lead">Dual-core control of the SCE2-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
   <div class="diagram" role="img" aria-label="Block diagram: the operator talks to the Cortex-M4 over Ethernet and USB; the M4 shares data with the M7; the M7 drives the HRTIM PWM outputs and reads the 8-channel ADC; the ADC readings and the loop values go into a 2.5-second SDRAM ring; parameters and crash records are in QSPI flash.">
   <svg viewBox="0 0 1200 395" xmlns="http://www.w3.org/2000/svg">
@@ -354,7 +354,7 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 2.5-second ADC store: blocks written and dropped, MDMA errors, bad headers and gaps, copy time. Freeze or resume the copy.</td></tr>
         <tr><td><code>ADC:STORE REG [n]</code></td><td>The same, then the newest <i>n</i> regulation samples (1–20, default 10): sample number, flags, Vin, Vout, setpoint and error in µV; P, I, feedforward and duty in millionths</td></tr>
         <tr><td><code>SDRAM:TEST</code></td><td>Pattern test of the 7.5 MB store ring. Erases the stored history.</td></tr>
-        <tr><td><code>FW:STATUS</code></td><td>Update state, progress, error, active bank, versions</td></tr>
+        <tr><td><code>FW:STATUS</code></td><td>Update state, progress, error, active bank, version of the running, the staged and the other image</td></tr>
         <tr><td><code>FW:APPLY</code> · <code>FW:ROLLBACK</code></td><td>The same as commands 20 and 21</td></tr>
         <tr><td><code>FW:CRASH [seq|CLR]</code></td><td>List the crash records, show one, or erase the log</td></tr>
         <tr><td><code>FW:RESET</code></td><td>Restart and load the parameters from flash</td></tr>
@@ -753,7 +753,7 @@ Warnings:   0x00000100
     <h3 style="margin-top:0">Prepare the update image (<code>make_image.py</code>)</h3>
     <p style="margin:0 0 12px;font-size:14px;color:var(--dim)">The update tool sends a <code>.fwu</code> file: a 64-byte header, then the combined CM4 + CM7 binary. The build does not make this file. Run <code>make_image.py</code> after each build that you want to send.</p>
     <ol class="steps">
-      <li><div><b>Set the version.</b> Change <code>DS_FIRMWARE_VERSION</code> in <code>CM4/application/header/ds_app_config.h</code> (now <code>0x0010</code>, version 0.1). The firmware does not refuse an older version, so the version is for the operator only.</div></li>
+      <li><div><b>Set the version.</b> Change <code>FW_VERSION_MAJOR</code> or <code>FW_VERSION_MINOR</code> in <code>Common/header/fw_version.h</code> (now 0.2). <code>CHANGELOG.md</code> gives the rule and the changes of each version. The firmware does not refuse an older version, so the version is for the operator only.</div></li>
       <li><div><b>Build.</b> Build CM7, then CM4, in the configuration <code>Release_Combined</code>. The CM4 binary holds the code of both cores.</div></li>
       <li><div><b>Make the image.</b> Run the first command below. The script writes <code>SCE-CC_Firmware.fwu</code> next to the binary.</div></li>
       <li><div><b>Check the image.</b> Run the second command. It makes the same checks as the firmware.</div></li>
@@ -762,11 +762,11 @@ Warnings:   0x00000100
 <pre id="ex5">cd Documents_Tools/scripts
 python3 make_image.py ../../CM4/Release_Combined/SCE-CC_Firmware_CM4.bin
 python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pre>
-    <p style="margin:8px 0 12px;font-size:14px;color:var(--dim)">Output of the check: <code>OK: version 0x0010, 822628 bytes, CRC 0x5EF5743B, git c02a5a1c</code>. Use <code>-o FILE</code> to give another output file.</p>
+    <p style="margin:8px 0 12px;font-size:14px;color:var(--dim)">Output of the check: <code>OK: version 0.2, 822628 bytes, CRC 0x5EF5743B, git c02a5a1c</code>. Use <code>-o FILE</code> to give another output file.</p>
     <table class="stack"><thead><tr><th>Header field</th><th>Value</th></tr></thead><tbody>
       <tr><td>Magic · header version</td><td><code>SCFW</code> · 1</td></tr>
       <tr><td>Board ID</td><td><code>0x5CE2CC01</code>: an image for another board is refused</td></tr>
-      <tr><td>Firmware version</td><td><code>DS_FIRMWARE_VERSION</code> of the build</td></tr>
+      <tr><td>Firmware version</td><td>Major in the high byte, minor in the low byte: version 0.2 is <code>0x0002</code></td></tr>
       <tr><td>Load address · length</td><td><code>0x08100000</code> · at most 896 KB</td></tr>
       <tr><td>Payload CRC-32 · header CRC-32</td><td>Checked by the script and by the firmware</td></tr>
       <tr><td>Build time · git hash</td><td>For the operator: <code>make_image.py --check</code> shows the git hash. The firmware does not use them.</td></tr>
@@ -809,7 +809,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE-CC controller firmware · master <span class="mono">f5f0ce5</span> · 2026-12-29. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE2-CC controller firmware · version 0.2 · master <span class="mono">v0.2</span> · 2026-12-29. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

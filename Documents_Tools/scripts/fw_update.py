@@ -281,7 +281,7 @@ def main():
         print(f"fw_update: the image is not valid: {exc}", file=sys.stderr)
         return 1
     total = info["length"]
-    print(f"Image: version 0x{info['fw_version']:04X}, {total} bytes, CRC 0x{info['payload_crc32']:08X}, git {info['git_hash'] or '-'}")
+    print(f"Image: version {make_image.version_text(info['fw_version'])}, {total} bytes, CRC 0x{info['payload_crc32']:08X}, git {info['git_hash'] or '-'}")
 
     shown = [-1]
 

@@ -1,7 +1,7 @@
-//! Builds the SCE2-CC Profile: maps read straight from the SCE-CC firmware
+//! Builds the SCE2-CC Profile: maps read straight from the SCE2-CC firmware
 //! headers, entry metadata, application commands and four dashboards.
 //!
-//! Lives in the SCE-CC firmware repository (Documents_Tools/dshub/) next to
+//! Lives in the SCE2-CC firmware repository (Documents_Tools/dshub/) next to
 //! the profile it generates; DSHub's own repository is only built against.
 //!
 //! Run from the DSHub repository root (copy this file to examples/ first):
@@ -1924,7 +1924,7 @@ fn firmware_maps(fw: &std::path::Path) -> (String, String, String) {
     let header = read(registers_h);
     let read_only = define(&header, "DS_REGISTERS_READ_ONLY_COUNT");
     let mut registers = format!(
-        "// SCE2-CC user registers from the SCE-CC firmware's {registers_h}.\n\
+        "// SCE2-CC user registers from the SCE2-CC firmware's {registers_h}.\n\
          // Bitmask registers are declared hex.\n\n/**** read only ****/\n"
     );
     let mut elements = 0;
@@ -1942,7 +1942,7 @@ fn firmware_maps(fw: &std::path::Path) -> (String, String, String) {
     assert!(elements > read_only, "registers end before the read/write section");
 
     let mut parameters = format!(
-        "// SCE2-CC parameters from the SCE-CC firmware's {parameters_h}.\n\
+        "// SCE2-CC parameters from the SCE2-CC firmware's {parameters_h}.\n\
          // Persistent configuration stored in flash.\n\n"
     );
     for (ty, decl, _) in struct_fields(&read(parameters_h), "ds_parameter_names_t", &config) {

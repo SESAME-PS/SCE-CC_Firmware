@@ -422,7 +422,7 @@ def step_T3e():
 def step_T3g():
     # A good image of the build in CM4/Release_Combined (no file is written).
     data = make_image.build_image(BIN.read_bytes(),
-                                  make_image.read_define(make_image.DS_APP_CONFIG_H, "DS_FIRMWARE_VERSION"))
+                                  make_image.firmware_version())
     bad = b"\x00\x00\x00\x00" + data[4:]
     r = fu.send_image(IP, bad)
     log(f"bad image: {r}")

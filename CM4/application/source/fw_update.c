@@ -16,6 +16,7 @@
 
 #include "fw_update.h"
 #include "rtc_time.h"
+#include "fw_version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -810,7 +811,7 @@ static BaseType_t prvFwStatusCommand(char *out, size_t max, const char *cmd)
     char when[24];
     (void)rtc_time_format_iso(when, sizeof(when), REGS.byName.FW_UPDATE_TIME);
     snprintf(out, max, "state %lu, progress %lu, error %lu, active bank %lu, staged 0x%04lX, other 0x%04lX, last result %lu, "
-             "last step %s\r\n",
+             "last step %s, running version " FW_VERSION_TEXT "\r\n",
              (unsigned long)REGS.byName.FW_UPDATE_STATE, (unsigned long)REGS.byName.FW_UPDATE_PROGRESS,
              (unsigned long)REGS.byName.FW_UPDATE_ERROR, (unsigned long)REGS.byName.FW_ACTIVE_BANK,
              (unsigned long)REGS.byName.FW_STAGED_VERSION, (unsigned long)REGS.byName.FW_OTHER_VERSION,

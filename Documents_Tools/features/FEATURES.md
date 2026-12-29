@@ -1,10 +1,10 @@
-# SCE-CC Controller Firmware
+# SCE2-CC Controller Firmware
 
 ## Features and Capabilities
 
-**Firmware release:** master `f5f0ce5` · **Date:** 2026-12-29
+**Firmware version:** 0.2 · **Release:** master `v0.2` · **Date:** 2026-12-29
 
-The SCE-CC controller firmware gives precise, safe and connected control of the SCE-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
+The SCE2-CC controller firmware gives precise, safe and connected control of the SCE2-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
 ---
 
@@ -251,6 +251,7 @@ The firmware reports conditions that need the attention of the operator:
 - **One-command rollback.** The previous firmware stays in the other bank. A rollback is a bank swap, with no copy.
 - **Safe operation.** The install and the rollback are accepted only from the interface in control, and only when the supply is off or in interlock.
 - Status registers show the update state, the progress, the image version and the last result.
+- Each firmware has a version number (`major.minor`). The control panel, the USB page, the debug log, `FW:STATUS`, the discovery and the register `FIRMWARE_VERSION` show it. `CHANGELOG.md` lists the changes of each version.
 
 ---
 

@@ -39,7 +39,7 @@ import os, socket, subprocess, sys, time
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 HERE = os.path.dirname(os.path.abspath(__file__))
-WELCOME = {2008: b"AGPS command server", 2020: b"Portenta debug output"}
+WELCOME = {2008: b"AGPS command server", 2020: b"SCE2-CC firmware"}
 BAD = b"Command not recognised"
 
 args = sys.argv[1:]

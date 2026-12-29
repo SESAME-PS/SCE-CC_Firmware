@@ -22,6 +22,7 @@
 /* Other includes. */
 #include <math.h>
 #include "printf.h"
+#include "fw_version.h"
 #include "ana_board.h"
 #include "application_config.h"
 #include "dsParameters.h"
@@ -240,7 +241,7 @@ _Static_assert((offsetof(ds_register_names_t, V_PS_SETPOINT) / sizeof(uint32_t))
 
 void dsInitializeRegisters(ds_registers_t * regList)
 {
-    regList->byName.FIRMWARE_VERSION                   = FW_VERSION ;
+    regList->byName.FIRMWARE_VERSION                   = FW_VERSION_FLOAT;
     
     regList->byName.INTERLOCKS                         = NO_INTERLOCKS;
     regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;

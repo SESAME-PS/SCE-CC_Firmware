@@ -5,7 +5,9 @@ packet), prints the board's reply, and appends the whole exchange to $TMPDIR/sce
   >>> what was sent      <<< what the board answered (raw)
 Set DS_CONSOLE to use another serial port."""
 import os, sys, termios, time, select, re
-PORT = os.environ.get("DS_CONSOLE", "/dev/serial/by-id/usb-STMicroelectronics_SCE2-bCC_235689BC5566-if00")
+# The USB name is SCE2-CC from version 0.2 on, and SCE2-bCC before it.
+NAMES = ["/dev/serial/by-id/usb-STMicroelectronics_%s_235689BC5566-if00" % n for n in ("SCE2-CC", "SCE2-bCC")]
+PORT = os.environ.get("DS_CONSOLE") or next((n for n in NAMES if os.path.exists(n)), NAMES[0])
 LOG  = os.path.join(os.environ.get("TMPDIR", "/tmp"), "sce_console.log")
 args = sys.argv[1:]; wait = 2.0
 if args[:1] == ["-t"]: wait = float(args[1]); args = args[2:]
