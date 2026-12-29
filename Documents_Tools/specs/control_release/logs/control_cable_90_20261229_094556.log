@@ -1,0 +1,7 @@
+09:45:56 control_test.py cable 90, board 10.1.22.208
+09:45:57 Stlink connected, UID 00310017 3033510B 34323437, PHY BMCR 0x3100
+09:47:35 TCP: UDP answers 98.5 s after the loss; owner nobody
+09:47:35 PASS  TCP, link lost for 90 s: owner nobody at 98.5 s, write of B False
+09:49:16 CLI: UDP answers 98.5 s after the loss; owner nobody
+09:49:17 PASS  CLI, link lost for 90 s: owner nobody at 98.5 s, write of B False
+09:49:19 0 checks failed

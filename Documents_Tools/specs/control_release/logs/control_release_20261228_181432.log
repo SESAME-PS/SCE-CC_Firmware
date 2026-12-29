@@ -1,0 +1,25 @@
+18:14:32 control_test.py --no-usb release, board 10.1.22.208
+18:14:32 FAIL  T1 TCP: before a take False, take True, write True, release 5, owner 1, write True, second release 5, take again True
+18:14:33 FAIL  T1 UDP: before a take True, take True, write True, release 5, owner 2, write True, second release 5, take again True
+18:14:34 FAIL  T1 CLI: before a take False, take True, write True, release Incorrect command parameter(s).  Enter "help" to view a list of available commands., owner 101, write True, second release Incorrect command parameter(s).  Enter "help" to view a list of available commands., take again True
+18:14:39 PASS  T1 panel: before a take False, take True, write True, release 5, owner 0, write False, second release -6, take again True
+18:14:39 FAIL  T2 UDP releases the control of TCP: reply 5, owner 2, write of TCP False
+18:14:40 FAIL  T2 CLI releases the control of TCP: reply Incorrect command parameter(s).  Enter "help" to view a list of available commands., owner 1, write of TCP True
+18:14:40 FAIL  T2 TCP releases the control of UDP: reply 5, owner 1, write of UDP False
+18:14:41 FAIL  T2 CLI releases the control of UDP: reply Incorrect command parameter(s).  Enter "help" to view a list of available commands., owner 2, write of UDP True
+18:14:41 FAIL  T2 TCP releases the control of CLI: reply 5, owner 1, write of CLI False
+18:14:42 FAIL  T2 UDP releases the control of CLI: reply 5, owner 2, write of CLI False
+18:14:43 FAIL  T2 TCP releases the control of panel: reply 5, owner 1, write of panel False
+18:14:45 FAIL  T2 UDP releases the control of panel: reply 5, owner 2, write of panel False
+18:14:46 FAIL  T2 CLI releases the control of panel: reply Incorrect command parameter(s).  Enter "help" to view a list of available commands., owner 103, write of panel False
+18:14:47 PASS  CLI: CONTROL takes the control
+18:14:47 FAIL  CLI: CONTROL 1 takes the control
+18:14:47 FAIL  CLI: CONTROL TAKE takes the control
+18:14:47 FAIL  CLI: CONTROL 0 releases the control
+18:14:47 FAIL  CLI: CONTROL RELEASE releases the control
+18:14:47 FAIL  CLI: CONTROL 2: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.', no change
+18:14:47 FAIL  CLI: CONTROL 10: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.', no change
+18:14:48 FAIL  CLI: CONTROL REL: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.', no change
+18:14:48 FAIL  CLI: CONTROL 0 1: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.', no change
+18:14:48 FAIL  CLI: CONTROL release: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.', no change
+18:14:48 21 checks failed

@@ -1,0 +1,6 @@
+18:47:03 control_test.py owner 200, board 10.1.22.208
+18:47:19 FAIL  step 28, panel take: owner nobody, expected panel
+18:47:22 FAIL  step 32, panel take: owner nobody, expected panel
+18:48:08 FAIL  step 109, panel take: owner nobody, expected panel
+18:48:55 FAIL  T13 197 of 200 steps show the true owner; {'come': 59, 'reset': 31, 'take': 63, 'leave': 24, 'release': 23}
+18:48:55 4 checks failed

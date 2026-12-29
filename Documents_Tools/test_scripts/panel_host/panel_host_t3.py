@@ -3,7 +3,7 @@
 import struct, subprocess, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "test_scripts"))
+sys.path.insert(0, str(HERE.parent))
 import panel_test as t
 from panel_test import check, connect, field, go, message, push, take, wait
 class A: ip = "127.0.0.1"; port = int(sys.argv[2]) if len(sys.argv) > 2 else 2121; ds_port = port + 1

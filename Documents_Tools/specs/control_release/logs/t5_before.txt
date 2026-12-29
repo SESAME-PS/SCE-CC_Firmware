@@ -1,0 +1,7 @@
+T5 before: library 42e4912 (0.4.0.0)
+FAIL test_control.c:41: !may_write(TASK_X)
+FAIL test_control.c:42: may_write(TASK_A) && owner() == ds_control_TCP_DATASTREAM
+FAIL test_control.c:51: nobody()
+FAIL test_control.c:56: nobody()
+19 checks, 4 failed
+make: *** [Makefile:23: control] Error 1

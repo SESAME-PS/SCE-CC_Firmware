@@ -1,0 +1,5 @@
+2026-12-29 09:40:46 lost 30 --control
+PASS  30 of 30 connections work and start as view only
+PASS  30 of 30 sessions took the control
+longest connection time 0.1 s, total 16 s
+RESULT: PASS

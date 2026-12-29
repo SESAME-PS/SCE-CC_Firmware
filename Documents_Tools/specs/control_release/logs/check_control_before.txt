@@ -1,0 +1,47 @@
+FAIL  Documents_Tools/scripts/fw_update.py:196: ds.tx(5, 0, 0)                                  # take control
+FAIL  Documents_Tools/scripts/dsreg.py:65: print(arg, tx(5, 0, 0))
+FAIL  Documents_Tools/test_scripts/t_range.py:88: self.tx(5, 0, 0)                    # take control
+FAIL  Documents_Tools/test_scripts/state_text.py:152: ds.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/state_text.py:177: ds.tx(5, 0)     # the console commands do not take the control, but be sure
+FAIL  Documents_Tools/test_scripts/state_text.py:194: ds.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/stackrun.py:258: res.append(("control", ds.tx(CTRL, 0)[0]))
+FAIL  Documents_Tools/test_scripts/stackrun.py:399: ds.tx(CTRL, 0)
+FAIL  Documents_Tools/test_scripts/stackrun.py:413: ds.tx(CTRL, 0)
+FAIL  Documents_Tools/test_scripts/stackrun.py:446: ("control", [rec(CTRL, 0)]),
+FAIL  Documents_Tools/test_scripts/stackrun.py:468: ds.tx(CTRL, 0)
+FAIL  Documents_Tools/test_scripts/stackrun.py:492: ds.tx(CTRL, 0)
+FAIL  Documents_Tools/test_scripts/rtc_stamps.py:195: ds.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/rtc_stamps.py:245: ds.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/pset_names.py:107: s = socket.create_connection((IP, 2009), 3); s.sendall(struct.pack("<HHI", 5, 0, 0)); s.recv(8)
+FAIL  Documents_Tools/test_scripts/pset.py:41: tx(5, 0)                      # control interface
+FAIL  Documents_Tools/test_scripts/pset.py:60: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:675: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:767: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:844: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:922: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:929: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:955: self.b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1051: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1086: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1098: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1110: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1123: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1183: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1216: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_test.py:1232: b.ask(5, 0)
+FAIL  Documents_Tools/test_scripts/p2.py:39: self.tx(5, 0, 0)
+FAIL  Documents_Tools/test_scripts/mt_test.py:72: return self.tx(5, 0)[0] >= 0
+FAIL  Documents_Tools/test_scripts/mb_test.py:92: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/mb_test.py:168: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/mb_test.py:181: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/mb_test.py:195: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/mb_test.py:202: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/mb_test.py:236: tx(5, 0)
+FAIL  Documents_Tools/test_scripts/ilk_test.py:191: mb.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/ilk_test.py:310: mb.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/ilk_test.py:350: mb.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/ilk_test.py:406: mb.tx(5, 0)
+FAIL  Documents_Tools/test_scripts/panel_host/panel_host_p3c.py:41: s.enter(row(0)); b.ask(5, 0); p.read(0.5); check("Load parameter set" not in p.text() and "took the control" in message(p), message(p)); time.sleep(1.1); s.open()
+FAIL  Documents_Tools/test_scripts/panel_host/panel_host_p3c.py:62: s.enter(row(5)); s.answer(True); b.ask(5, 0); p.read(0.5); check(b.u("WAVEFORM_MODE") != 0 and "Stop the waveform" in p.text(), "another interface takes the control: the waveform goes on"); s.enter(); check(b.u("WAVEFORM_MODE") != 0 and "not in control" in message(p), message(p))
+36 files, 0 intended releases, 45 old take requests
+RESULT: FAIL

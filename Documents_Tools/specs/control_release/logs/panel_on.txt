@@ -1,0 +1,83 @@
+2026-12-29 09:37:39 states --control --on
+PASS  OFF       OFF            -> OFF       (command: refused, OFF): OFF refused: the machine is in OFF now.
+PASS  OFF       STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done.
+PASS  OFF       ON             -> OFF       (command: refused, OFF): ON refused: the machine is in OFF. / Go to STANDBY first.
+PASS  OFF       Reset          -> OFF       (command: OK, OFF): Reset done. The machine is in OFF.
+PASS  OFF       Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  STANDBY   OFF            -> OFF       (command: OK, OFF): OFF done.
+PASS  STANDBY   STANDBY        -> STANDBY   (command: refused, STANDBY): STANDBY refused: the machine is in STANDBY now.
+PASS      the ON dialog starts on No
+PASS  STANDBY   ON             -> ON        (command: OK, ON): ON done.
+PASS  STANDBY   Reset          -> STANDBY   (command: OK, STANDBY): Reset done. The machine is in STANDBY.
+PASS  STANDBY   Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  INTERLOCK OFF            -> INTERLOCK (command: refused, INTERLOCK): OFF refused: the output is off now, with an active interlock. / Remove the cause, then select Reset.
+PASS  INTERLOCK STANDBY        -> INTERLOCK (command: refused, INTERLOCK): STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK ON             -> INTERLOCK (command: refused, INTERLOCK): ON refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK Reset          -> OFF       (command: OK, OFF): Reset done. The machine is in OFF.
+PASS  INTERLOCK Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  ON        OFF            -> OFF       (command: OK, OFF): OFF done.
+PASS  ON        STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done.
+PASS  ON        ON             -> ON        (command: refused, ON): ON refused: the machine is in ON now.
+PASS  ON        Reset          -> ON        (command: OK, ON): Reset done. The machine is in ON.
+PASS  ON        Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set. The output is off. / Only Reset clears it.
+PASS  Q in ON asks first, default No
+PASS  No keeps the session and the state
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+exit 0
+2026-12-29 09:39:07 sets --control --on
+PASS  the 8 lines agree with PARAMS_SETS_VALID 0x01 and PARAMS_SET_ACTIVE 0
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE -  
+┌─ PARAMETER SETS ─────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Set   Name                              Stored    Use                      │
+│  > 1    (no name)                         yes       active <                 │
+│    2    -                                 empty                              │
+│    3    -                                 empty                              │
+│    4    -                                 empty                              │
+│    5    -                                 empty                              │
+│    6    -                                 empty                              │
+│    7    -                                 empty                              │
+│    8    -                                 empty                              │
+│                                                                              │
+│                                                                              │
+│  >( Load )<  ( Save here )                                                   │
+│                                                                              │
+│   Load:  only in OFF or INTERLOCK. The setpoint then comes from the set.     │
+│   Save:  writes the present parameters and limits into the selected set.     │
+│          The live setpoint and the waveform are not stored.                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Up/Down set   Left/Right Load or Save   Enter select   Esc back   Q leave      
+PASS  without the control: Save refused: this panel is not in control. / On the main screen, select "Take control" first.
+PASS  OFF       Load: asks, system command 8 OK: This panel has the control.
+PASS  OFF       Load, No: nothing is changed
+PASS  OFF       Load, Esc: nothing is changed
+PASS  OFF       Load, Yes: Set 1 loaded. The setpoint is 1.000 V now. (status 4, the same as command 8)
+PASS  OFF       Save asks first, default No
+PASS  OFF       Save, No: nothing is changed
+PASS  OFF       an empty set: Load refused: set 8 is empty.
+PASS  STANDBY   Load: refused, system command 8 refused: Load refused: the machine is in STANDBY. / Go to OFF first.
+PASS  STANDBY   the reason is on the screen, nothing is changed
+PASS  STANDBY   Save asks first, default No
+PASS  STANDBY   Save, No: nothing is changed
+PASS  STANDBY   an empty set: Load refused: set 8 is empty.
+PASS  INTERLOCK Load: asks, system command 8 OK: This panel has the control.
+PASS  INTERLOCK Load, No: nothing is changed
+PASS  INTERLOCK Load, Esc: nothing is changed
+PASS  INTERLOCK Load, Yes: Set 1 loaded. The setpoint is 1.000 V now. (status 4, the same as command 8)
+PASS  INTERLOCK Save asks first, default No
+PASS  INTERLOCK Save, No: nothing is changed
+PASS  INTERLOCK an empty set: Load refused: set 8 is empty.
+PASS  ON        Load: refused, system command 8 refused: Load refused: the machine is in ON. / Go to OFF first.
+PASS  ON        the reason is on the screen, nothing is changed
+PASS  ON        Save asks first, default No
+PASS  ON        Save, No: nothing is changed
+PASS  ON        an empty set: Load refused: set 8 is empty.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+exit 0

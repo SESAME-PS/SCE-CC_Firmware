@@ -208,6 +208,17 @@ void dsSetParameter(uint16_t address, uint32_t value, reply_t *reply)
     PARS.byAddress[address] = value; reply->val = WRITE_PARAMETER_OK_REPLY_VAL;
 }
 bool dsProcessControlInterfaceCommand(void) { SYS_REGS.byName.CONTROL_INTERFACE = m_type; return true; }
+bool dsReleaseOwnControl(void)
+{
+    if (SYS_REGS.byName.CONTROL_INTERFACE != m_type) return false;
+    SYS_REGS.byName.CONTROL_INTERFACE = ds_control_UNDECIDED; return true;
+}
+bool dsControlClientLost(void)      /* with the callback of the firmware */
+{
+    if (!dsReleaseOwnControl()) return false;
+    if (get_machine_state() == machine_state_ON) REGS.byName.WARNINGS |= CONTROL_LOST_WARNING_BIT;
+    return true;
+}
 bool dsRegisterControlTask(TaskHandle_t h, ds_control_interface_t t, const char *n) { (void)h; (void)n; m_type = t; return true; }
 BaseType_t print_debug(char *s) { fprintf(stderr, "debug: %s", s); return pdPASS; }
 uint32_t rtc_time_now_s(void) { return (uint32_t)time(NULL); }
@@ -238,7 +249,7 @@ static void *datastream(void *p)
                 case 2: if (owner) REGS.byAddress[m.address] = m.value; else ok = -1; break;
                 case 3: m.value = PARS.byAddress[m.address]; break;
                 case 4: if (owner) PARS.byAddress[m.address] = m.value; else ok = -1; break;
-                case 5: SYS_REGS.byName.CONTROL_INTERFACE = ds_control_TCP_DATASTREAM; break;
+                case 5: SYS_REGS.byName.CONTROL_INTERFACE = m.value ? ds_control_TCP_DATASTREAM : ds_control_UNDECIDED; break;
                 case 6: if (m.address == 2) m.value = SYS_REGS.byName.CONTROL_INTERFACE; else ok = -1; break;
                 default: ok = -1; break;
             }

@@ -1,0 +1,10 @@
+09:49:55 control_test.py onall usb, board 10.1.22.208
+09:49:58 --- usb: state 4
+09:49:59 USB: wait for the time limit (15 minutes)
+10:04:59 USB: free after 900 s
+10:04:59 before: state 4, loop 3, V 1.0000 (min 0.9998, max 1.0002), warnings 0x0, owner nobody
+10:04:59 after:  state 4, loop 3, V 0.9999 (min 0.9998, max 1.0000), warnings 0x40000, owner nobody
+10:04:59 PASS  T7 usb: stays ON, the control is free, warning 18 set
+10:04:59 PASS  T7 usb: the output voltage stays at 1.000 V (change -0.0001 V)
+10:05:00 PASS  the machine is in OFF at the end
+10:05:00 0 checks failed

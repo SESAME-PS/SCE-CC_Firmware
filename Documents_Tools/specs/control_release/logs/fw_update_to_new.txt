@@ -1,0 +1,29 @@
+new build md5 14d4ac2cc0e0501fc1152053465fd293  -
+Image: version 0x0010, 822720 bytes, CRC 0x2B4F24A1, git d3cd2deb
+  staged    4096 of 822720 bytes (  0 %)
+  staged   86016 of 822720 bytes ( 10 %)
+  staged  167936 of 822720 bytes ( 20 %)
+  staged  249856 of 822720 bytes ( 30 %)
+  staged  331776 of 822720 bytes ( 40 %)
+  staged  413696 of 822720 bytes ( 50 %)
+  staged  495616 of 822720 bytes ( 60 %)
+  staged  577536 of 822720 bytes ( 70 %)
+  staged  659456 of 822720 bytes ( 80 %)
+  staged  741376 of 822720 bytes ( 90 %)
+STAGED in 7.5 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0
+0x08100000 + 0x298: 0 different bytes
+0x081002A0 + 0x32A44: 0 different bytes
+0x08132CE8 + 0x6E10: 0 different bytes
+0x081C0000 + 0x8DC0: 0 different bytes
+RESULT: same 272556 bytes
+MACHINE_STATE 0x14
+INTERLOCKS 0x70000
+WARNINGS 0x100
+CRASH_COUNT 0x4
+FW_ACTIVE_BANK 0x1
+owner 0

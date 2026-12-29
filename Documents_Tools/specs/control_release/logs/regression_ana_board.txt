@@ -1,0 +1,1076 @@
+10:59:35 == install 14d4ac2c
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result ROLLED_BACK
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+10:59:58 == B2 ping 100
+100 packets transmitted, 100 received, 0% packet loss, time 20586ms
+rtt min/avg/max/mdev = 0.306/0.430/0.662/0.073 ms
+new.hex 0x8100000 different bytes 0 of 272556
+master.hex 0x8000000 different bytes 0 of 271892
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+11:00:30 == B3 after the boot
+11:00:30 record file /home/sofian/UserWorkspace/STM32CubeIDE/workspace_SCE-CC_Firmware/SCE-CC_Firmware/.claude/worktrees/control-release-55ea67/Documents_Tools/specs/control_release/logs/k_regression.csv
+11:00:33 stored boot: 22 tasks; below 25 %: none
+sys-stats
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			132440
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	47
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 237, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 240, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		41.1484
+
+11:00:37 == B5 FW:CRASH
+FW:CRASH
+crash log: 0 records
+
+11:00:39 == B6 cm7tick 120
+# cm7tick.sh 2026-12-29T11:00:39+03:00 interval 120 s, uwTick CM7 0x20000890, CM4 0x30000948
+CM7 DHCSR=0x01010000
+start: CM7 uwTick=45045 ms, CM4 uwTick=46156 ms
+end:   CM7 uwTick=166392 ms, CM4 uwTick=167763 ms
+CM7 uwTick: +121347 ms in 121.27 s of host time: rate 1.0006
+CM4 uwTick: +121607 ms in 121.50 s of host time: rate 1.0009
+T1 ratio CM7/CM4 = 0.9979 -> FAIL (1.000 +/- 0.001)
+11:02:42 == C1 help, sys-stats, task-stats
+con help: 2468 characters, not recognised: 0, last line:  Calls FreeRTOS_netstat()
+stats help: 2539 characters, not recognised: 0, last line:  Calls FreeRTOS_netstat()
+con sys-stats: 555 characters, not recognised: 0, last line: --- Time since startup [s]: 		182.6355
+stats sys-stats: 557 characters, not recognised: 0, last line: --- Time since startup [s]: 		186.2823
+con task-stats: 1153 characters, not recognised: 0, last line: [A] Supervisor 	B	7	63	6	449.5           <1%
+stats task-stats: 1166 characters, not recognised: 0, last line: [A] Supervisor 	B	7	63	6	458.2           <1%
+11:02:58 == C4 state_text.py help seq
+CONTROL
+OK
+RTC:SET 1798531378
+ERROR (UNIX seconds 946684800..4102444799, RTC running)
+
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			129360
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	45
+--- Time since startup [s]: 		195.9160
+--- UTC time: 				not set
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	160	4	0.3             <1%
+IDLE           	R	0	51	13	193601.3        98%
+[DS] Stream    	B	1	257	19	105.7           <1%
+Tmr Svc        	B	10	53	14	258.2           <1%
+[A] ANA Board  	B	2	82	8	217.1           <1%
+EMAC-task      	B	12	66	15	30.8            <1%
+[A] LED1       	B	12	41	2	0.8             <1%
+[A] FW Update  	B	1	51	11	4.6             <1%
+IP-task        	B	11	81	1	24.3            <1%
+[A] LED2       	B	12	41	3	129.1           <1%
+[DS] UDP       	B	6	89	18	2.3             <1%
+[A] USB CLI    	B	1	110	5	1054.7          <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] TCP DEBUG C	B	8	35	22	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[DS] TCP       	B	6	105	17	0.1             <1%
+[A] SDCard Logg	S	1	168	12	0.1             <1%
+[A] Flash store	B	1	109	10	7.7             <1%
+[A] TCP CLI    	B	5	154	16	4.6             <1%
+[A] Machine    	B	4	97	7	7.8             <1%
+[A] Supervisor 	B	7	63	6	467.5           <1%
+
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+
+AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+5.953522	0.000000	0.000534	0.006561	0.002823	-0.005646	0.002670	0.001144
+
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	ON      
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00000000
+This is Bank 1 
+SDRAM timer register: 195 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+
+state_text.py help seq  host 2026-12-29T08:03:02.128463+00:00
+--- help
+  USB STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  USB: the help does not say 'a hex number'
+  USB STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+  TCP STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  TCP: the help does not say 'a hex number'
+  TCP STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+--- seq
+  V_PS_INTERLOCK_VAL (parameter word 13) before the test: 0x40C00000 = 6.000 V
+  -- no interlock
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 0, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 0 0 0 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 0 0 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		208.7518
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	154	4	13.3            <1%
+      | IDLE           	R	0	51	13	206338.6        98%
+      | Tmr Svc        	B	10	53	14	275.3           <1%
+      | [DS] Stream    	B	1	257	19	112.2           <1%
+      | [A] ANA Board  	B	2	82	8	230.9           <1%
+      | EMAC-task      	B	12	66	15	34.2            <1%
+      | [DS] TCP       	B	6	105	17	3.1             <1%
+      | [A] LED1       	B	12	41	2	1.0             <1%
+      | [A] FW Update  	B	1	51	11	5.0             <1%
+      | IP-task        	B	11	81	1	29.4            <1%
+      | [DS] UDP       	B	6	89	18	2.3             <1%
+      | [A] LED2       	B	12	41	3	129.1           <1%
+      | [A] USB CLI    	B	1	110	5	1057.1          <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	7.4             <1%
+      | [A] Machine    	B	4	91	7	8.3             <1%
+      | [A] Supervisor 	B	7	63	6	497.9           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953140	-0.000153	0.000305	0.006561	0.002747	-0.005722	0.002823	0.001144
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | OFF     	OFF     	OFF     	OFF     	ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 208
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		209.8254
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	154	4	15.5            <1%
+      | IDLE           	R	0	51	13	207403.0        98%
+      | [DS] Stream    	B	1	257	19	113.5           <1%
+      | Tmr Svc        	B	10	53	14	276.9           <1%
+      | [DS] TCP       	B	6	105	17	3.4             <1%
+      | EMAC-task      	B	12	66	15	34.4            <1%
+      | [A] ANA Board  	B	2	82	8	232.0           <1%
+      | [A] FW Update  	B	1	51	11	5.0             <1%
+      | IP-task        	B	11	81	1	29.4            <1%
+      | [DS] UDP       	B	6	89	18	2.3             <1%
+      | [A] LED2       	B	12	41	3	129.1           <1%
+      | [A] LED1       	B	12	41	2	1.0             <1%
+      | [A] USB CLI    	B	1	110	5	1057.6          <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	7.4             <1%
+      | [A] Machine    	B	4	91	7	8.4             <1%
+      | [A] Supervisor 	B	7	63	6	500.7           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953751	-0.000153	0.000305	0.006561	0.002823	-0.005646	0.002594	0.001144
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | OFF     	OFF     	OFF     	OFF     	ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 209
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  FAIL  the same text on TCP and USB
+  0 pages in 5 s
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+  PASS  command 4: the first interlock only
+  FAIL  FIRST_INTERLOCK_TIME - host = -1798531402.764 s (limit 1 s + 0.5 s)
+  -- one interlock
+  registers: {'INTERLOCKS': 32768, 'WARNINGS': 0, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 20 0 0 0 20 0x00008000 0x00000000 0x00008000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00008000 0x00000000 0x00008000 0x00000000
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 0 0 0 20 0x00008000 0x00000000 0x00008000 0x00000000
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		222.1576
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	145	4	26.6            <1%
+      | IDLE           	R	0	51	13	219647.5        98%
+      | Tmr Svc        	B	10	53	14	293.1           <1%
+      | [DS] Stream    	B	1	257	19	119.4           <1%
+      | EMAC-task      	B	12	66	15	36.9            <1%
+      | [DS] TCP       	B	6	105	17	6.6             <1%
+      | [A] LED2       	B	12	41	3	129.2           <1%
+      | [A] ANA Board  	B	2	82	8	245.8           <1%
+      | IP-task        	B	11	81	1	31.5            <1%
+      | [A] FW Update  	B	1	51	11	5.4             <1%
+      | [A] LED1       	B	12	41	2	1.0             <1%
+      | [DS] UDP       	B	6	89	18	2.4             <1%
+      | [A] USB CLI    	B	1	110	5	1058.2          <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	8.3             <1%
+      | [A] Machine    	B	4	91	7	8.9             <1%
+      | [A] Supervisor 	B	7	63	6	530.0           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953751	0.000000	0.000381	0.006485	0.002899	-0.005493	0.002670	0.001221
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | INTERLOCK	OFF     	OFF     	OFF     	INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 222
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00008000 0x00000000 0x00008000 0x00000000
+      | STATE:GENERAL:--- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		223.2290
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	145	4	29.0            <1%
+      | IDLE           	R	0	51	13	220711.0        98%
+      | Tmr Svc        	B	10	53	14	294.6           <1%
+      | [DS] Stream    	B	1	257	19	119.5           <1%
+      | EMAC-task      	B	12	66	15	37.1            <1%
+      | [A] LED2       	B	12	41	3	129.2           <1%
+      | [A] ANA Board  	B	2	82	8	246.8           <1%
+      | [DS] TCP       	B	6	105	17	6.9             <1%
+      | IP-task        	B	11	81	1	31.6            <1%
+      | [A] LED1       	B	12	41	2	1.0             <1%
+      | [A] FW Update  	B	1	51	11	5.4             <1%
+      | [DS] UDP       	B	6	89	18	2.4             <1%
+      | [A] USB CLI    	B	1	110	5	1058.4          <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	8.3             <1%
+      | [A] Machine    	B	4	91	7	8.9             <1%
+      | [A] Supervisor 	B	7	63	6	532.2           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953522	-0.000076	0.000229	0.006485	0.002823	-0.005569	0.002747	0.001144
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | INTERLOCK	OFF     	OFF     	OFF     	INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 223
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		224.3067
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  FAIL  the same text on TCP and USB
+  0 pages in 5 s
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+  V_PS_MEAS -0.000 V, V_PS_INTERLOCK_VAL 6.000 V -> -1.000 V (live, not saved)
+  PASS  the old limit is written back
+  PASS  the limit gives the second interlock (V_PS)
+  FAIL  SECOND_INTERLOCK_TIME - host = -1798531415.681 s (limit 1 s + 0.5 s)
+  -- two interlocks
+  registers: {'INTERLOCKS': 32772, 'WARNINGS': 0, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 4, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 20 0 0 0 20 0x00008004 0x00000000 0x00008000 0x00000004
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00008004 0x00000000 0x00008000 0x00000004
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     V_PS over-voltage, time not known
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 0 0 0 20 0x00008004 0x00000000 0x00008000 0x00000004
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		235.7421
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	145	4	40.5            <1%
+      | IDLE           	R	0	51	13	233131.9        98%
+      | Tmr Svc        	B	10	53	14	311.0           <1%
+      | [DS] Stream    	B	1	257	19	127.4           <1%
+      | [DS] TCP       	B	6	71	17	9.9             <1%
+      | [A] LED2       	B	12	41	3	129.7           <1%
+      | [A] ANA Board  	B	2	82	8	260.7           <1%
+      | [A] FW Update  	B	1	51	11	5.7             <1%
+      | EMAC-task      	B	12	66	15	40.3            <1%
+      | [A] LED1       	B	12	41	2	1.2             <1%
+      | IP-task        	B	11	76	1	34.7            <1%
+      | [DS] UDP       	B	6	89	18	2.4             <1%
+      | [A] USB CLI    	B	1	110	5	1059.2          <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	9.1             <1%
+      | [A] Machine    	B	4	91	7	9.6             <1%
+      | [A] Supervisor 	B	7	63	6	562.1           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.952988	-0.000229	0.000153	0.006409	0.002899	-0.005646	0.002747	0.001144
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | INTERLOCK	OFF     	OFF     	OFF     	INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     V_PS over-voltage, time not known
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 235
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  USB STATE:GENERAL: 5 state numbers, then 0x00008004 0x00000000 0x00008000 0x00000004
+      | STATE:GENERAL:S--- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		236.8198
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	145	4	42.6            <1%
+      | IDLE           	R	0	51	13	234201.8        98%
+      | Tmr Svc        	B	10	53	14	312.3           <1%
+      | [DS] Stream    	B	1	257	19	127.7           <1%
+      | [A] ANA Board  	B	2	82	8	261.9           <1%
+      | [DS] TCP       	B	6	71	17	10.2            <1%
+      | [A] FW Update  	B	1	51	11	5.8             <1%
+      | EMAC-task      	B	12	66	15	40.3            <1%
+      | IP-task        	B	11	76	1	34.9            <1%
+      | [A] LED2       	B	12	41	3	129.8           <1%
+      | [A] LED1       	B	12	41	2	1.2             <1%
+      | [DS] UDP       	B	6	89	18	2.4             <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	9.1             <1%
+      | [A] Machine    	B	4	91	7	9.6             <1%
+      | [A] Supervisor 	B	7	63	6	565.2           <1%
+      | [A] USB CLI    	B	1	110	5	1059.3          <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953827	-0.000153	0.000153	0.006485	0.002670	-0.005722	0.002747	0.001144
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | INTERLOCK	OFF     	OFF     	OFF     	INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     V_PS over-voltage, time not known
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 236
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, time not known
+      | Second:     V_PS over-voltage, time not known
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | --- Number of tasks: 			22
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  FAIL  the same text on TCP and USB
+  0 pages in 5 s
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+  PASS  the order and the times stay until the Reset
+  PASS  V_PS_INTERLOCK_VAL after the test: 0x40C00000 = 6.000 V
+  PASS  command 5 clears the interlocks, their order and times
+  PASS  the machine is in OFF
+  -- after the Reset
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 0, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 0 0 0 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		251.4621
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	145	4	51.7            <1%
+      | IDLE           	R	0	51	13	248744.9        98%
+      | [DS] Stream    	B	1	257	19	135.9           <1%
+      | Tmr Svc        	B	10	53	14	331.6           <1%
+      | [DS] TCP       	B	6	71	17	13.8            <1%
+      | [A] ANA Board  	B	2	82	8	277.9           <1%
+      | EMAC-task      	B	12	66	15	43.5            <1%
+      | [A] FW Update  	B	1	51	11	6.1             <1%
+      | [A] LED1       	B	12	41	2	1.2             <1%
+      | [A] LED2       	B	12	41	3	130.1           <1%
+      | IP-task        	B	11	76	1	37.9            <1%
+      | [DS] UDP       	B	6	89	18	2.4             <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	9.5             <1%
+      | [A] USB CLI    	B	1	110	5	1059.6          <1%
+      | [A] Machine    	B	4	91	7	10.2            <1%
+      | [A] Supervisor 	B	7	63	6	600.1           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953751	-0.000305	0.000229	0.006485	0.002747	-0.005646	0.002823	0.001221
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | OFF     	OFF     	OFF     	OFF     	ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 246
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+      | S
+      | Command not recognised.  Enter 'help' to view a list of available commands.
+  FAIL  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:        OFF
+      | Regulator:  OFF
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | --- Number of tasks: 			22
+      | --- Free Heap: 				133960
+      | --- Minimum Free Heap: 			126816
+      | --- Free Network Buffers: 		48
+      | --- Minimum Free Network Buffers: 	45
+      | --- Time since startup [s]: 		253.6113
+      | --- UTC time: 				not set
+      | Tasks Statistics:
+      | Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+      | **********************************************************************
+      | [A] USB Info   	X	1	145	4	56.3            <1%
+      | IDLE           	R	0	51	13	250877.6        98%
+      | Tmr Svc        	B	10	53	14	334.5           <1%
+      | [DS] Stream    	B	1	257	19	136.4           <1%
+      | [A] ANA Board  	B	2	82	8	280.3           <1%
+      | [DS] TCP       	B	6	71	17	14.4            <1%
+      | EMAC-task      	B	12	66	15	43.9            <1%
+      | [A] FW Update  	B	1	51	11	6.2             <1%
+      | [A] LED2       	B	12	41	3	130.1           <1%
+      | IP-task        	B	11	76	1	37.9            <1%
+      | [A] LED1       	B	12	41	2	1.2             <1%
+      | [DS] UDP       	B	6	89	18	2.4             <1%
+      | [A] USB CLI    	B	1	110	5	1059.9          <1%
+      | [A] ADC Cal    	B	3	161	9	0.0             <1%
+      | [A] TCP DEBUG C	B	8	35	22	0.0             <1%
+      | [A] Log Dump   	B	2	123	20	0.0             <1%
+      | [A] Panel      	B	2	305	21	0.0             <1%
+      | [A] SDCard Logg	S	1	168	12	0.1             <1%
+      | [A] Flash store	B	1	109	10	7.7             <1%
+      | [A] TCP CLI    	B	5	154	16	9.5             <1%
+      | [A] Machine    	B	4	91	7	10.3            <1%
+      | [A] Supervisor 	B	7	63	6	604.6           <1%
+      | Phy Link UP
+      | IP Address: 10.1.22.208
+      | Net mask:   255.255.255.0
+      | Gateway:    10.1.22.1
+      | DNS server: 88.88.88.88
+      | AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+      | ADC Readings:
+      | CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+      | 5.953751	-0.000229	0.000305	0.006332	0.002747	-0.005493	0.002823	0.001068
+      | I_PS		V_PS		I_GUN
+      | Machine		PS		Regulator	Logger		Supervisor
+      | OFF     	OFF     	OFF     	OFF     	ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 253
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  FAIL  the same text on TCP and USB
+  0 pages in 5 s
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+15 checks failed
+record: logs/state_text_20261229_110404.txt
+exit 1
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+11:04:04 == N5, 30 min, output off
+exit 0
+  1794s heap 133944 min 119808 netbuf 48 min 38 fail ? | {'tcp': 4174848, 'udp_tx': 451392, 'udp_rx': 451296, 'bursts': 4701, 'full': 4701, 'udp_min': 96, 'conn': 180, 'err': 0}
+PING: 358482 packets transmitted, 358482 received, 0% packet loss, time 1799027ms | rtt min/avg/max/mdev = 0.536/0.785/3.036/0.126 ms
+  1817s heap 138064 min 119808 netbuf 48 min 38 fail ? | {'tcp': 4186752, 'udp_tx': 459456, 'udp_rx': 459456, 'bursts': 4786, 'full': 4786, 'udp_min': 96, 'conn': 180, 'err': 0}
+DONE {'tcp': 4186752, 'udp_tx': 459456, 'udp_rx': 459456, 'bursts': 4786, 'full': 4786, 'udp_min': 96, 'conn': 180, 'err': 0}
+11:34:25 stored N5: 22 tasks; below 25 %: none
+# k_regression.csv
+task              size   boot     N5   worst  used  free%  by
+[A] SDCard Logg    608    168    168     168   440  27.6  boot
+[A] USB Info       384    361    129     129   255  33.6  N5
+[A] Panel          384    305    305     305    79  79.4  boot
+[A] TCP CLI        352    259    154     154   198  43.8  N5
+[A] USB CLI        320    242     85      85   235  26.6  N5
+[DS] Stream        320    257    257     257    63  80.3  boot
+IP-task            224     99     57      57   167  25.4  N5
+[A] Log Dump       224    123    123     123   101  54.9  boot
+[DS] UDP           192     89     89      89   103  46.4  boot
+[A] ADC Cal        192    161    161     161    31  83.9  boot
+[A] Flash store    192    109    109     109    83  56.8  boot
+[DS] TCP           192    105     71      71   121  37.0  N5
+[A] ANA Board      160     82     55      55   105  34.4  N5
+EMAC-task          128     68     57      57    71  44.5  N5
+[A] FW Update      128     51     45      45    83  35.2  N5
+[A] TCP DEBUG C    128     35     35      35    93  27.3  boot
+[A] Machine        128     97     91      91    37  71.1  N5
+[A] Supervisor     128     63     57      57    71  44.5  N5
+Tmr Svc             96     53     47      47    49  49.0  N5
+IDLE                64     51     51      51    13  79.7  boot
+[A] LED2            64     41     41      41    23  64.1  boot
+[A] LED1            64     41     41      41    23  64.1  boot
+sys-stats
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			119808
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 5008130, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 9194436, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		2177.2168
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			119808
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Time since startup [s]: 		2178.0691
+--- UTC time: 				not set
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	129	4	641.5           <1%
+IDLE           	R	0	51	13	1321678.8       60%
+Tmr Svc        	B	10	47	14	2896.4          <1%
+[DS] Stream    	B	1	257	19	1148.7          <1%
+EMAC-task      	B	12	57	15	251065.3        11%
+[A] ANA Board  	B	2	55	8	1819.3          <1%
+[A] LED2       	B	12	41	3	134.1           <1%
+IP-task        	B	11	57	1	484864.8        22%
+[A] FW Update  	B	1	45	11	58.0            <1%
+[A] LED1       	B	12	41	2	10.6            <1%
+[DS] UDP       	B	6	89	18	11182.3         <1%
+[A] USB CLI    	B	1	85	5	1083.2          <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] TCP DEBUG C	B	8	35	22	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.1             <1%
+[A] Flash store	B	1	109	10	7.7             <1%
+[A] TCP CLI    	B	5	154	16	9.5             <1%
+[DS] TCP       	B	6	71	17	96103.2         4%
+[A] Supervisor 	B	7	57	6	5271.9          <1%
+[A] Machine    	B	4	91	7	94.9            <1%
+
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+
+AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+5.952988	-0.000153	0.000305	0.006104	0.002670	-0.005951	0.002899	0.001221
+
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	ON      
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00001100
+  bit  8  ANA board I2C
+  bit 12  ANA temp sensor
+This is Bank 1 
+SDRAM timer register: 2178 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			119808
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Time since startup [s]: 		2179.1460
+--- UTC time: 				not set
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	129	4	643.8           <1%
+IDLE           	R	0	51	13	1322747.0       60%
+Tmr Svc        	B	10	47	14	2898.0          <1%
+[DS] Stream    	B	1	257	19	1148.7          <1%
+EMAC-task      	B	12	57	15	251065.7        11%
+[A] ANA Board  	B	2	55	8	1820.4          <1%
+[A] LED1       	B	12	41	2	10.6            <1%
+IP-task        	B	11	57	1	484864.9        22%
+[A] FW Update  	B	1	45	11	58.0            <1%
+[A] LED2       	B	12	41	3	134.1           <1%
+[DS] UDP       	B	6	89	18	11182.3         <1%
+[A] USB CLI    	B	1	85	5	1083.2          <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] TCP DEBUG C	B	8	35	22	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.1             <1%
+[A] Flash store	B	1	109	10	7.7             <1%
+[A] TCP CLI    	B	5	154	16	9.5             <1%
+[DS] TCP       	B	6	71	17	96103.2         4%
+[A] Machine    	B	4	91	7	95.0            <1%
+[A] Supervisor 	B	7	57	6	5274.8          <1%
+
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+
+AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+5.953522	-0.000229	0.000305	0.005951	0.002747	-0.005951	0.002823	0.001144
+
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	ON      
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00001100
+  bit  8  ANA board I2C
+  bit 12  ANA temp sensor
+This is Bank 1 
+SDRAM timer register: 2179 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+--- Number of tasks: 			22
+--- Free Heap: 				138064
+--- Minimum Free Heap: 			119808
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Time since startup [s]: 		2180.2195
+--- UTC time: 				not set
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	129	4	646.0           <1%
+IDLE           	R	0	51	13	1323813.2       60%
+Tmr Svc        	B	10	47	14	2899.3          <1%
+[DS] Stream    	B	1	257	19	1149.2          <1%
+EMAC-task      	B	12	57	15	251065.9        11%
+[A] ANA Board  	B	2	55	8	1821.6          <1%
+[A] LED1       	B	12	41	2	10.6            <1%
+[A] LED2       	B	12	41	3	134.1           <1%
+IP-task        	B	11	57	1	484864.9        22%
+[A] FW Update  	B	1	45	11	58.1            <1%
+[DS] UDP       	B	6	89	18	11182.3         <1%
+[A] USB CLI    	B	1	85	5	1083.2          <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] TCP DEBUG C	B	8	35	22	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.1             <1%
+[A] Flash store	B	1	109	10	7.7             <1%
+[A] TCP CLI    	B	5	154	16	9.5             <1%
+[DS] TCP       	B	6	71	17	96103.2         4%
+[A] Machine    	B	4	91	7	95.0            <1%
+[A] Supervisor 	B	7	57	6	5276.6          <1%
+
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+
+AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+5.953751	-0.000076	0.000305	0.005951	0.002899	-0.005875	0.002747	0.001144
+
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	ON      
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00001100
+  bit  8  ANA board I2C
+  bit 12  ANA temp sensor
+This is Bank 1 
+SDRAM timer register: 2180 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x1100 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+11:35:25 == B6 second run
+CM7 uwTick: +121154 ms in 121.15 s of host time: rate 1.0000
+CM4 uwTick: +121137 ms in 121.14 s of host time: rate 1.0000
+T1 ratio CM7/CM4 = 1.0001 -> PASS (1.000 +/- 0.001)
+11:37:27 == C4 again: info page off, clock set
+CONTROL
+OK
+RTC:SET 1798533450
+ERROR (UNIX seconds 946684800..4102444799, RTC running)
+
+--- Number of tasks: 			22
+--- Free Heap: 				146264
+--- Minimum Free Heap: 			143144
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Time since startup [s]: 		153.0176
+--- UTC time: 				not set
+
+Tasks Statistics:
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB Info   	X	1	160	4	0.3             <1%
+IDLE           	R	0	51	13	150995.0        98%
+Tmr Svc        	B	10	56	14	201.7           <1%
+[DS] Stream    	B	1	257	19	84.4            <1%
+EMAC-task      	B	12	66	15	21.3            <1%
+[A] ANA Board  	B	2	82	8	169.9           <1%
+[A] FW Update  	B	1	51	11	3.9             <1%
+[A] LED2       	B	12	41	3	101.7           <1%
+[A] LED1       	B	12	41	2	0.7             <1%
+IP-task        	B	11	99	1	15.4            <1%
+[DS] UDP       	B	6	89	18	2.9             <1%
+[A] USB CLI    	B	1	190	5	1046.6          <1%
+[A] ADC Cal    	B	3	161	9	0.0             <1%
+[A] Flash store	B	1	109	10	3.5             <1%
+[A] TCP DEBUG C	B	8	35	22	0.1             <1%
+[DS] TCP       	B	6	117	17	0.0             <1%
+[A] TCP CLI    	B	5	259	16	0.1             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.0             <1%
+[A] Machine    	B	4	97	7	7.0             <1%
+[A] Supervisor 	B	7	63	6	364.1           <1%
+
+Phy Link UP
+IP Address: 10.1.22.208
+Net mask:   255.255.255.0
+Gateway:    10.1.22.1
+DNS server: 88.88.88.88
+
+AD7606C: OK  detail 0x00  ID 0x32  STATUS 0x80  DIAG_ERR 0x00  OPEN 0x00  OV 0x00  UV 0x00
+
+ADC Readings:
+CH1		CH2		CH3		CH4		CH5		CH6		CH7		CH8
+5.953445	-0.000229	0.000458	0.006180	0.002823	-0.006866	0.002594	0.000992
+
+I_PS		V_PS		I_GUN
+Machine		PS		Regulator	Logger		Supervisor
+OFF     	OFF     	OFF     	OFF     	ON      
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00000000
+This is Bank 1 
+SDRAM timer register: 153 
+QSPI flash: ID 0xC22018, init 0
+
+--- Press ENTER to stop the info print
+
+exit 1
+  FAIL  the same text on TCP and USB
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+  FAIL  FIRST_INTERLOCK_TIME - host = -1798533474.524 s (limit 1 s + 0.5 s)
+  FAIL  the same text on TCP and USB
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+  FAIL  SECOND_INTERLOCK_TIME - host = -1798533487.449 s (limit 1 s + 0.5 s)
+  FAIL  the same text on TCP and USB
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+  FAIL  USB STATE:GENERAL: 5 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+  FAIL  the same text on TCP and USB
+  FAIL  0 of 0 pages agree with the registers
+  FAIL  0 of 0 pages have a lost or double line
+15 checks failed
+24
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+11:41:42 == C4 third run: after a reset, no STM32_Programmer_CLI before it
+2026-12-29T08:41:57.000Z unix=1798533717 (valid)
+status=0x7: running LSE valid
+exit 1
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  FAIL  FIRST_INTERLOCK_TIME - host = -2.786 s (limit 1 s + 0.5 s)
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  FAIL  SECOND_INTERLOCK_TIME - host = -2.571 s (limit 1 s + 0.5 s)
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+2 checks failed
+37
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+11:43:09 == C4 fourth run: clock set over UDP at a full second
+set 0
+exit 0
+0 checks failed
+39
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+11:44:31 == return to master
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state STAGED, error NONE, last result INSTALLED
+  after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0
+master.hex 0x8100000 different bytes 0 of 271892
+new.hex 0x8000000 different bytes 0 of 272556
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x2 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []
+UID 00310017 3033510B 34323437 RTC bus clock 1
+RTC_STATUS 7 RTC_TIME 1798533906
+1798533906

@@ -3,7 +3,7 @@
 import struct, subprocess, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "test_scripts"))
+sys.path.insert(0, str(HERE.parent))
 import panel_test as t
 from panel_test import check, message, wait, UP, DOWN, RIGHT, ESC
 port = int(sys.argv[2]) if len(sys.argv) > 2 else 2131
@@ -38,7 +38,7 @@ s.open(); s.enter(row(1)); fw("noset 1"); p.read(0.5); check("Load parameter set
 p.key(RIGHT + b"\r", 0.4); check("set 2 is empty" in message(p), "a late answer is dropped"); time.sleep(1); fw("set 1 -")
 s.open(); s.enter(row(0)); fw("cal 1"); p.read(0.5); check("Load parameter set" not in p.text() and "ADC calibration" in message(p), message(p)); fw("cal 0"); time.sleep(1)
 s.enter(row(0)); fw("state 4"); p.read(0.5); check("the machine is in ON" in message(p), message(p)); fw("state 0"); time.sleep(1)
-s.enter(row(0)); b.ask(5, 0); p.read(0.5); check("Load parameter set" not in p.text() and "took the control" in message(p), message(p)); time.sleep(1.1); s.open()
+s.enter(row(0)); b.ask(5, 0, 1); p.read(0.5); check("Load parameter set" not in p.text() and "took the control" in message(p), message(p)); time.sleep(1.1); s.open()
 s.enter(row(0) + RIGHT); p.key(RIGHT + b"\r\r", 0.12); check("in progress" in message(p), "a second Save at once: " + message(p)); done()
 fw("refuse 1"); s.open(); s.enter(row(0)); s.answer(True); check("refused" in message(p), "the register write is refused: " + message(p)); fw("refuse 0")
 
@@ -59,7 +59,7 @@ p.key(row(0)); s.enter(); p.key(UP); fw("refuse 1"); s.enter(); check(b.u("WAVEF
 s.edit(1, "0.6"); check("refused the value" in message(p) and b.f("WAVEFORM_AMPLITUDE") == 0.5, message(p)); fw("refuse 0")
 p.key(row(0)); s.enter(); before = b.u("WAVEFORM_MODE"); p.key(DOWN); p.key(ESC); check("cancelled" in message(p) and b.u("WAVEFORM_MODE") == before, "Esc leaves the shape as it was")
 s.edit(1, "0.7"); check(abs(b.f("WAVEFORM_AMPLITUDE") - 0.7) < 1e-6, message(p))
-s.enter(row(5)); s.answer(True); b.ask(5, 0); p.read(0.5); check(b.u("WAVEFORM_MODE") != 0 and "Stop the waveform" in p.text(), "another interface takes the control: the waveform goes on"); s.enter(); check(b.u("WAVEFORM_MODE") != 0 and "not in control" in message(p), message(p))
+s.enter(row(5)); s.answer(True); b.ask(5, 0, 1); p.read(0.5); check(b.u("WAVEFORM_MODE") != 0 and "Stop the waveform" in p.text(), "another interface takes the control: the waveform goes on"); s.enter(); check(b.u("WAVEFORM_MODE") != 0 and "not in control" in message(p), message(p))
 
 # limits
 page(b"l", "LIMITS")

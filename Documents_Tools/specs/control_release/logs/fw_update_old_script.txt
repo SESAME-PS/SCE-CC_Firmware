@@ -1,0 +1,12 @@
+fw_update.py of master, nothing staged:
+fw_update: apply refused: bank 1, state INSTALLED, error NONE, last result INSTALLED
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state INSTALLED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+exit 1
+fw_update.py of this spec, nothing staged:
+fw_update: apply refused: bank 1, state INSTALLED, error NOT_STAGED, last result INSTALLED
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state INSTALLED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NOT_STAGED, last result INSTALLED
+exit 1

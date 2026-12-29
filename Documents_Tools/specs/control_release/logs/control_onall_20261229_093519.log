@@ -1,0 +1,38 @@
+09:35:19 control_test.py onall, board 10.1.22.208
+09:35:22 --- close: state 4
+09:35:22 before: state 4, loop 3, V 1.0000 (min 0.9998, max 1.0001), warnings 0x0, owner UDP
+09:35:22 after:  state 4, loop 3, V 1.0001 (min 0.9999, max 1.0002), warnings 0x0, owner TCP
+09:35:22 FAIL  T7 close: stays ON, the control is free, warning 18 set
+09:35:22 PASS  T7 close: the output voltage stays at 1.000 V (change +0.0001 V)
+09:35:25 --- reset: state 4
+09:35:26 before: state 4, loop 3, V 1.0000 (min 0.9999, max 1.0002), warnings 0x0, owner UDP
+09:35:26 after:  state 4, loop 3, V 1.0001 (min 0.9998, max 1.0002), warnings 0x0, owner TCP
+09:35:26 FAIL  T7 reset: stays ON, the control is free, warning 18 set
+09:35:26 PASS  T7 reset: the output voltage stays at 1.000 V (change +0.0000 V)
+09:35:29 --- cli: state 4
+09:35:30 before: state 4, loop 3, V 1.0000 (min 0.9999, max 1.0002), warnings 0x0, owner UDP
+09:35:30 after:  state 4, loop 3, V 1.0000 (min 0.9998, max 1.0002), warnings 0x0, owner CLI
+09:35:30 FAIL  T7 cli: stays ON, the control is free, warning 18 set
+09:35:30 PASS  T7 cli: the output voltage stays at 1.000 V (change -0.0000 V)
+09:35:33 --- panel: state 4
+09:35:35 before: state 4, loop 3, V 1.0000 (min 0.9998, max 1.0001), warnings 0x0, owner UDP
+09:35:35 after:  state 4, loop 3, V 1.0000 (min 0.9999, max 1.0000), warnings 0x40000, owner nobody
+09:35:35 PASS  T7 panel: stays ON, the control is free, warning 18 set
+09:35:35 PASS  T7 panel: the output voltage stays at 1.000 V (change -0.0000 V)
+09:35:38 --- release: state 4
+09:35:38 before: state 4, loop 3, V 1.0000 (min 0.9999, max 1.0003), warnings 0x0, owner UDP
+09:35:38 after:  state 4, loop 3, V 1.0001 (min 0.9999, max 1.0002), warnings 0x0, owner TCP
+09:35:38 FAIL  T7 release: stays ON, the control is free, warning 18 not set
+09:35:38 PASS  T7 release: the output voltage stays at 1.000 V (change +0.0000 V)
+09:35:41 --- other: state 4
+09:35:42 before: state 4, loop 3, V 1.0001 (min 1.0000, max 1.0001), warnings 0x0, owner UDP
+09:35:42 after:  state 4, loop 3, V 0.9999 (min 0.9998, max 0.9999), warnings 0x0, owner UDP
+09:35:42 FAIL  T7 other: stays ON, the control is free, warning 18 not set
+09:35:42 PASS  T7 other: the output voltage stays at 1.000 V (change -0.0002 V)
+09:35:43 --- race: state 3
+09:35:45 before: state 3, loop 0, V -0.0002 (min -0.0002, max -0.0001), warnings 0x0, owner UDP
+09:35:45 after:  state 4, loop 3, V 1.0001 (min 1.0000, max 1.0002), warnings 0x0, owner TCP
+09:35:45 FAIL  T7 race: stays ON, the control is free, warning 18 set
+09:35:45 PASS  T7 race: the output voltage stays at 1.000 V (change +0.0001 V)
+09:35:46 PASS  the machine is in OFF at the end
+09:35:46 6 checks failed

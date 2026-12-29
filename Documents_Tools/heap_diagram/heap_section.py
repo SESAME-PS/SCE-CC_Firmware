@@ -59,7 +59,7 @@ TASKS = [
     ("[A] TCP CLI",       "app",   352, 259, 129, "m"),   # interlock_print: STATE:GENERAL:S; stackrun.py and N5, 2026-12-24
     ("[A] Panel",         "app",   384, 305, 118, "m"),   # tcp_control_panel: ON and OFF from the panel, two cable pulls and 2-minute floods, 2026-12-29
     ("[A] FW Update",     "app",   128,  51,  45, "m"),
-    ("[A] USB Info",      "app",   384, 361, 131, "m"),   # interlock_print: the info page with names; stackrun.py and N5, 2026-12-24
+    ("[A] USB Info",      "app",   384, 361, 129, "m"),   # interlock_print: the info page with names; stackrun.py and N5, 2026-12-24
     ("[A] Log Dump",      "app",   224, 123,  73, "m"),
     ("[A] ADC Cal",       "app",   192, 161,  49, "m"),
     ("[A] ANA Board",     "app",   160,  82,  55, "m"),   # interlock_review: 104 at boot, 95 after N5 without the ANA board; the older lower values stay

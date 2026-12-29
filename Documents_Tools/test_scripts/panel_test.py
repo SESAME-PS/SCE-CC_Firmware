@@ -672,7 +672,7 @@ def t_values(a):
         if b.u("MACHINE_STATE") not in (0, 20):
             raise SystemExit("FAIL  the machine is not in OFF or INTERLOCK: nothing is changed")
         keep = {n: b.u(n) for n in ("V_PS_SETPOINT", "WAVEFORM_MODE", "WAVEFORM_FREQUENCY")}
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         try:
             times = []
             for k in range(20):
@@ -764,7 +764,7 @@ def t_states(a):
 
     def command(c):
         """A system command over the datastream: (accepted, state after it)."""
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         b.s.sendall(struct.pack("<HHI", 0, CONTROLS[c], 0))
         status = struct.unpack("<hHI", b.s.recv(8))[0]
         time.sleep(0.45 if c in ("Reset", "Soft interlock") else 0.2)
@@ -841,7 +841,7 @@ def t_entry(a):
         """The field is closed, the panel has the control, and the setpoint is 2.000 V."""
         if field(p) is not None:
             p.key(ESC, 0.4)
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         b.write("V_PS_SETPOINT", 2.0)
         wait(p, lambda: "Take control" in p.text())
         go(p, "Take control")
@@ -919,14 +919,14 @@ def t_entry(a):
         # another interface takes the control while the field is open
         p.send(b"5")
         p.read(0.4)
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         wait(p, lambda: field(p) is None)
         closed = field(p) is None
         p.key(b"\r", 0.4)
         check(closed and same(now(), 2.0) and "took the control" in message(p), "the control is lost: the field closes and Enter writes nothing: " + message(p))
         p.read(1.1)
     finally:
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         b.write("V_PS_SETPOINT", start)
     check(same(now(), start), "the setpoint is back: %.3f" % now())
     check(not p.unknown, "no unknown output bytes %s" % p.unknown[:5])
@@ -952,7 +952,7 @@ class Page:
 
     def command(self, number):
         """A system command over the datastream. True = accepted."""
-        self.b.ask(5, 0)
+        self.b.ask(5, 0, 1)
         self.b.s.sendall(struct.pack("<HHI", 0, number, 0))
         return struct.unpack("<hHI", self.b.s.recv(8))[0] >= 0
 
@@ -1048,7 +1048,7 @@ def t_sets(a):
     try:
         for name in t.states:
             t.state(name)
-            b.ask(5, 0)
+            b.ask(5, 0, 1)
             b.write("PARAMS_SET", active)
             accepted, status = result(8)
             t.open()
@@ -1083,7 +1083,7 @@ def t_sets(a):
                 t.state(name)
                 value = 0.5 + 0.25 * t.states.index(name)
                 par = t.all_words(3, t.words)
-                b.ask(5, 0)
+                b.ask(5, 0, 1)
                 b.ask(4, b.par["FEEDFORWARD_GAIN"], struct.unpack("<I", struct.pack("<f", value))[0])
                 t.open()
                 p.key(UP * 9 + DOWN * k + RIGHT, 0.4)
@@ -1095,7 +1095,7 @@ def t_sets(a):
                 t.answer(True)
                 wait(p, lambda: "progress" not in message(p), 3)
                 check("already" in message(p) and b.u("PARAMS_STORE_STATUS") == 3, "%-9s Save again: %s" % (name, message(p)))
-                b.ask(5, 0)
+                b.ask(5, 0, 1)
                 b.ask(4, b.par["FEEDFORWARD_GAIN"], par[b.par["FEEDFORWARD_GAIN"]])
                 if name in ("OFF", "INTERLOCK"):
                     for line, want in ((k, value), (active, None)):
@@ -1107,7 +1107,7 @@ def t_sets(a):
                         got = b.pf("FEEDFORWARD_GAIN")
                         check("Set %d loaded" % (line + 1) in message(p) and b.u("PARAMS_SET_ACTIVE") == line and (want is None or got == want), "%-9s %s FEEDFORWARD_GAIN %g" % (name, message(p), got))
     finally:
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         b.write("PARAMS_SET", old_set)
         t.end()
 
@@ -1120,7 +1120,7 @@ def t_wave(a):
     regs = lambda: tuple(b.u(n) if n == WAVE[0] else round(b.f(n), 4) for n in WAVE)
 
     def values(*v):
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         for n, x in zip(WAVE, v):
             b.write(n, x)
         t.open()
@@ -1180,7 +1180,7 @@ def t_wave(a):
             said2 = t.edit(2, "1.5")
             check("still out of range" in said and "still" not in said2 and regs()[1:3] == (0.5, 1.5), "%-9s two bad values can be corrected: %s" % (name, said))
     finally:
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         for n, x in zip(WAVE, old):
             b.write(n, x)
         t.end()
@@ -1213,7 +1213,7 @@ def t_limits(a):
                 said = t.answer(True)
                 want = start[:k] + [round(v, 2)] + start[k + 1:]
                 check(ok and "is in force" in said and f() == want, "%-9s %s" % (name, said))
-                b.ask(5, 0)
+                b.ask(5, 0, 1)
                 b.ask(4, b.par[LIMITS[k]], old[k])
                 t.open()
             low_w, low_i, high_w, high_i, warm, hot = start[2:]
@@ -1229,7 +1229,7 @@ def t_limits(a):
                 p.key(ESC, 0.3)
             check(b.u("MACHINE_STATE") == STATES[name], "%-9s the state did not change" % name)
     finally:
-        b.ask(5, 0)
+        b.ask(5, 0, 1)
         for n, x in zip(LIMITS, old):
             b.ask(4, b.par[n], x)
         t.end()

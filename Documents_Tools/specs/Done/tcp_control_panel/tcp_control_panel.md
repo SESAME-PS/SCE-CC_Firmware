@@ -206,7 +206,7 @@ Board: the state agrees with master 7af6b88 in bank 2 (`PARS:NAME` in `help`, no
 
 **Cost against the baseline build eb03eca2:** flash 6.5 KB, static RAM 8.3 KB. The two pictures (the new one and the sent one) use 7.7 KB. The estimate of 3 KB did not include them. 25 KB of static RAM stays free. Warnings: the same as the baseline (2 for CM7, 41 for CM4, clean build).
 
-**Tests on the PC (not a board test):** `host/` runs the real `control_panel.c` and `tcp_server.c` on PC sockets, with the address and undefined-behaviour checks of gcc. Record: `logs/p1_host.txt`.
+**Tests on the PC (not a board test):** `host/` runs the real `control_panel.c` and `tcp_server.c` on PC sockets, with the address and undefined-behaviour checks of gcc. Record: `logs/p1_host.txt`. (The harness moved to `Documents_Tools/test_scripts/panel_host/` on 2026-12-28, spec control_release.)
 
 | Test | Result on the PC |
 |---|---|
@@ -342,7 +342,7 @@ Board without the ANA board. Records: `logs/p1_board.txt`, `logs/t7_board.txt`, 
 | Free heap | 138192 bytes without a TCP client, 133248 with one panel client; the same before and after T4 |
 | Crash records | 19 before and after |
 
-**Independent stop:** `watch.py` read the output over the UDP datastream in each test with ON. It was not necessary to stop. The TCP datastream permits only one client.
+**Independent stop:** `watch.py` (moved to `Documents_Tools/test_scripts/` with control_release) read the output over the UDP datastream in each test with ON. It was not necessary to stop. The TCP datastream permits only one client.
 
 **Script error:** the first T5 run stopped at the Reset. The datastream gives 0 for an accepted system command, and the script and the PC harness used 1. Both use 0 now, and T2 on the PC passes again.
 

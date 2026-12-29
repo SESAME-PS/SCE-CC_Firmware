@@ -180,7 +180,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
   <div class="grid2">
     <div class="card">
       <ol class="steps">
-        <li><div><b>Take control.</b> Datastream type 5, or the console command <code>CONTROL</code>. Only the interface in control can write and send commands.</div></li>
+        <li><div><b>Take control.</b> Datastream type 5 with value 1, or the console command <code>CONTROL</code>. Only the interface in control can write and send commands. Release the control at the end: value 0, or <code>CONTROL 0</code>.</div></li>
         <li><div><b>Set the setpoint.</b> Write the output voltage to register <code>V_PS_SETPOINT</code> (87, float).</div></li>
         <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set, the ANA board has a fault or an ADC calibration runs. ON also needs ADC readings.</div></li>
         <li><div><b>Go to ON.</b> System command 3. <code>MACHINE_STATE</code> reads 4, and <code>REGULATOR_STATE</code> reads 3 when the M7 regulates.</div></li>
@@ -200,7 +200,7 @@ SYS:COM 1</pre>
       <div class="copyrow"><button class="copy" data-for="ex2">Copy</button></div>
 <pre id="ex2">python3 dsreg.py ctl w:87=1.0 sys:2 sys:3 r:1
 python3 dsreg.py ctl sys:1</pre>
-      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends a value with a decimal point or an exponent (<code>1.0</code>, <code>2.5e-1</code>) as a float, a <code>0x</code> value as raw bits, and other values as integers. Use <code>rf:87</code> to read a register as a float. Each run opens a new connection, so each line takes control again (<code>ctl</code>). The script is in <code>Documents_Tools/scripts/</code>. Set <code>DS_BOARD_IP</code> for another board address.</p>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends a value with a decimal point or an exponent (<code>1.0</code>, <code>2.5e-1</code>) as a float, a <code>0x</code> value as raw bits, and other values as integers. Use <code>rf:87</code> to read a register as a float. Each run opens a new connection, so each line takes control again (<code>ctl</code>): the firmware releases the control when the connection closes. In ON, end the line with <code>rel</code>, or warning 18 comes. The script is in <code>Documents_Tools/scripts/</code>. Set <code>DS_BOARD_IP</code> for another board address.</p>
       <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Do not send an empty line on the USB console: it can stop the console (open item F-F).</p>
     </div>
   </div>
@@ -308,7 +308,8 @@ python3 dsreg.py ctl sys:1</pre>
     <div class="card">
       <h3 style="margin-top:0">Control and data</h3>
       <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
-        <tr><td><code>CONTROL</code></td><td>Make this interface the interface in control</td></tr>
+        <tr><td><code>CONTROL [1|TAKE]</code></td><td>Take the control for this interface</td></tr>
+        <tr><td><code>CONTROL 0|RELEASE</code></td><td>Release the control, also when another interface has it. Nobody can write until an interface takes it. The machine keeps its state.</td></tr>
         <tr><td><code>SYS:COM n</code></td><td>Send system command n</td></tr>
         <tr><td><code>REG:R a i|f</code></td><td>Read register a</td></tr>
         <tr><td><code>REG:W a v i|f</code></td><td>Write register a (read/write registers only)</td></tr>
@@ -349,7 +350,7 @@ python3 dsreg.py ctl sys:1</pre>
 
 <section id="panel">
   <h2>Control panel in a text terminal<small>Connect a terminal program to TCP port 2030. The firmware draws the screen, so the PC needs no other software. The window must have 80 columns and 24 lines or more, with UTF-8 characters.</small></h2>
-  <div class="warn"><b>WARNING:</b> if the connection is lost in ON, the machine stays ON. The control is then free, and warning 18 "Panel connection lost" stays until Reset. Connect again, or use another interface, to stop the output.</div>
+  <div class="warn"><b>WARNING:</b> if the connection is lost in ON, the machine stays ON. The control is then free, and warning 18 "Control client lost" stays until Reset. Connect again, or use another interface, to stop the output.</div>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Connect</h3>
@@ -409,7 +410,7 @@ s = socket.create_connection(("10.1.22.208", 2009), 3)
 def tx(t, a, v=0):
     s.sendall(struct.pack("&lt;HHI", t, a, v))
     return struct.unpack("&lt;hHI", s.recv(8))
-tx(5, 0)                      # take control
+tx(5, 0, 1)                   # take control (value 0 releases it)
 tx(0, 2); tx(0, 3)            # STANDBY, then ON
 st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
     </div>
@@ -421,8 +422,9 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">2</td><td>Write register</td><td>register no.</td><td>new value</td></tr>
         <tr><td class="n">3</td><td>Read parameter</td><td>parameter word</td><td>—</td></tr>
         <tr><td class="n">4</td><td>Write parameter</td><td>parameter word</td><td>new value</td></tr>
-        <tr><td class="n">5</td><td>Take control</td><td>—</td><td>—</td></tr>
+        <tr><td class="n">5</td><td>Take or release control</td><td>—</td><td>0 = release, each other value = take</td></tr>
       </tbody></table>
+      <p style="margin:8px 0 0">The control belongs to one interface. The firmware releases it when its TCP client leaves or is lost: take it again after each new connection. If the link is lost and the client cannot close the connection, the datastream server (port 2009) needs up to about 60 s to release the control. Until then, another interface can take or release it. On UDP, all clients share one control, and only a request releases it.</p>
       <h3>Error codes</h3>
       <table class="stack"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
         <tr><td class="n">−1</td><td>Command refused (state, interlock, task not present)</td></tr>
@@ -430,7 +432,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">−3</td><td>Wrong packet size</td></tr>
         <tr><td class="n">−4</td><td>Address out of range</td></tr>
         <tr><td class="n">−5</td><td>Read-only register. Often an old DSHub profile.</td></tr>
-        <tr><td class="n">−6</td><td>This interface is not in control</td></tr>
+        <tr><td class="n">−6</td><td>This interface is not in control, or nobody had the control (release)</td></tr>
         <tr><td class="n">−10</td><td>Value outside its permitted limits</td></tr>
       </tbody></table>
     </div>
@@ -627,7 +629,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
     <div class="card">
       <h3 style="margin-top:0">Set and read the time</h3>
       <ol class="steps">
-        <li><div>Take control (<code>CONTROL</code>, or datastream type 5).</div></li>
+        <li><div>Take control (<code>CONTROL</code>, or datastream type 5 with value 1).</div></li>
         <li><div>Write the UTC time in UNIX seconds to <code>RTC_SET_TIME</code> (103), then send command 22. Or type <code>RTC:SET &lt;unix s&gt;</code>.</div></li>
         <li><div>Read <code>RTC_TIME</code> (79) and <code>RTC_STATUS</code> (80), or type <code>RTC:GET</code>.</div></li>
       </ol>
@@ -693,7 +695,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <p style="margin:0 0 8px"><b>Current limit:</b> select the ADC channel of the current sensor in <code>I_PS_ADC_CH</code> (0 to 7). The default is 0, which is the DC link channel: the firmware does not check that a current sensor is on the selected channel. 10 V at the input is <code>I_PS_MAX</code>.</p>
       <p style="margin:0;font-size:14px;color:var(--dim)">The external interlock and power stage fault inputs are checked when the CC board pins are assigned (not in this release). <code>V_PS_MEAS</code> and <code>V_DC_LINK</code> are live in all states.</p>
       <h3>Warnings (<code>WARNINGS</code>, 11)</h3>
-      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), only the ANA board temperature sensor (bit 12), a refused PWM or ADC timing parameter (bit 13), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), an interlock that is disabled (bit 14), DC link low or high (bits 15 and 16), ANA board temperature high (bit 17), a control panel session with the control that was lost in ON (bit 18).</p>
+      <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), only the ANA board temperature sensor (bit 12), a refused PWM or ADC timing parameter (bit 13), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), an interlock that is disabled (bit 14), DC link low or high (bits 15 and 16), ANA board temperature high (bit 17), the client in control left or was lost in ON (bit 18: datastream TCP, TCP console, control panel, or 15 minutes with no input on the USB console).</p>
       <h3>Read them by name</h3>
       <p style="margin:0 0 8px">Type <code>STATE:GENERAL:S</code> on the USB console or on TCP port 2008. The USB info page shows the same lines. Example:</p>
       <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Interlocks: 0x00008004
@@ -759,7 +761,7 @@ python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pr
 python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu            # send and stage
 python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu --apply    # send and install
 python3 fw_update.py 10.1.22.208 --rollback                                                # back to the other bank</pre>
-    <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">Install and rollback need the machine in OFF or INTERLOCK and the interface in control. Read <code>FW:STATUS</code> or <code>FW_UPDATE_STATE</code> (70).</p>
+    <p style="margin:8px 0 0;font-size:14px;color:var(--dim)"><b>CAUTION:</b> use the <code>fw_update.py</code> of the same release or a later one. An older <code>fw_update.py</code> sends value 0 to take the control. This firmware reads it as a release, so the update does not start. Install and rollback need the machine in OFF or INTERLOCK and the interface in control. Read <code>FW:STATUS</code> or <code>FW_UPDATE_STATE</code> (70).</p>
   </div>
 </section>
 

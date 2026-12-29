@@ -298,6 +298,14 @@
 #define USB_CLI_TASK_STACK_SIZE         ( 320 )
 // Task name
 #define USB_CLI_TASK_NAME               "[A] USB CLI"
+// The USB console loses the write control after this time with no received
+// character: the firmware cannot see that its client is gone (spec control_release, CR10)
+#define USB_CLI_CONTROL_TIMEOUT_MS      (15u * 60u * 1000u)
+
+/**************** Write control *****************/
+// A client in control is lost in STANDBY: time for the Machine task to execute an
+// ON command that this client sent just before, so that the warning is not missed
+#define CONTROL_LOST_WAIT_MS            20u
 
 /**************** USB info print ***********************/
 // Task Priority

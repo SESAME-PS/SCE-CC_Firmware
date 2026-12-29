@@ -149,7 +149,7 @@ def w2f(w):
 
 
 def step_seq(ds):
-    ds.tx(5, 0)
+    ds.tx(5, 0, 1)
     limit = par_index("V_PS_INTERLOCK_VAL")
     old = ds.tx(3, limit)[2]
     out(f"  V_PS_INTERLOCK_VAL (parameter word {limit}) before the test: 0x{old:08X} = {w2f(old):.3f} V")
@@ -174,7 +174,7 @@ def step_seq(ds):
         check(abs(r1["FIRST_INTERLOCK_TIME"] - t1) <= 1.5,
               f"FIRST_INTERLOCK_TIME - host = {r1['FIRST_INTERLOCK_TIME'] - t1:+.3f} s (limit 1 s + 0.5 s)")
         both("one interlock")
-        ds.tx(5, 0)     # the console commands do not take the control, but be sure
+        ds.tx(5, 0, 1)     # the console commands do not take the control, but be sure
         meas = w2f(ds.reg("V_PS_MEAS"))
         out(f"  V_PS_MEAS {meas:.3f} V, V_PS_INTERLOCK_VAL {w2f(old):.3f} V -> {meas - 1.0:.3f} V (live, not saved)")
         t2 = time.time()
@@ -191,7 +191,7 @@ def step_seq(ds):
         check(all(r3[k] == r2[k] for k in REGS if k != "WARNINGS")
               and r3["FIRST_INTERLOCK_TIME"] == r1["FIRST_INTERLOCK_TIME"], "the order and the times stay until the Reset")
     finally:
-        ds.tx(5, 0)
+        ds.tx(5, 0, 1)
         ds.tx(4, limit, old)
         ds.tx(0, 5)
         time.sleep(3)

@@ -104,7 +104,7 @@ def step_names(n):
         others = all(now[k] == start[k] for k in start if k != n)
         check(re.search(want, r) is not None and now[n][1] == name and others, f"{what}: '{r}'")
     # Another interface takes the control, so the TCP CLI must be refused.
-    s = socket.create_connection((IP, 2009), 3); s.sendall(struct.pack("<HHI", 5, 0, 0)); s.recv(8)
+    s = socket.create_connection((IP, 2009), 3); s.sendall(struct.pack("<HHI", 5, 0, 1)); s.recv(8)
     tryname(f'PARS:NAME {n} "No control"', "(?i)control", old, "not in control")
     s.close(); c("CONTROL")
     tryname(f'PARS:NAME {n} "{"x" * 32}"', "at most 31", old, "32 characters")

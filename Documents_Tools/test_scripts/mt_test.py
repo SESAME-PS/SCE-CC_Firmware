@@ -69,7 +69,7 @@ class Link:
         return struct.unpack('<hHI', self.s.recv(8))
 
     def ctl(self):
-        return self.tx(5, 0)[0] >= 0
+        return self.tx(5, 0, 1)[0] >= 0
 
     def sys(self, cmd):
         return self.tx(0, cmd)[0]

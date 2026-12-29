@@ -3,7 +3,8 @@
 (port 2009). A first argument "udp" sends over UDP (port 2011).
 
 Arguments, done in sequence:
-  ctl            take the control interface (a write needs it)
+  ctl            take the write control (a write needs it)
+  rel            release the write control, also when another interface has it
   sys:N          send system command N (5 = the operator Reset)
   r:INDEX        read register INDEX; print the raw 32-bit word
   rf:INDEX       read register INDEX; also print the word as a float
@@ -17,6 +18,9 @@ VALUE can be:
   a hex word     0x3F800000      sent as it is (raw bits)
   a float        1.0, 2.5e-1     sent as a 32-bit IEEE float (it has "." or an exponent)
 
+The firmware releases the control when the TCP connection closes. So put ctl and the writes
+in one command: a separate "dsreg.py ctl" has no effect on the next command. In ON, end the
+command with rel: a connection that closes with the control sets warning 18.
 The board IP is DS_BOARD_IP (default 10.1.22.208).
 Take the indices from ds_sce2_cc_registers.h and ds_sce2_cc_parameters.h: they move when a field is added.
 Prints (status, address, value) for each request; status > 0 = OK, < 0 = error."""
@@ -62,7 +66,9 @@ def main(args):
         if arg.startswith('sys:'):
             print(arg, tx(0, int(arg[4:], 0), 0))
         elif arg == 'ctl':
-            print(arg, tx(5, 0, 0))
+            print(arg, tx(5, 0, 1))
+        elif arg == 'rel':
+            print(arg, tx(5, 0, 0))     # CAUTION: a firmware before control_release takes the control here
         elif arg.startswith('wp:'):
             a, v = arg[3:].split('=')
             print(arg, tx(4, int(a, 0), word(v)))

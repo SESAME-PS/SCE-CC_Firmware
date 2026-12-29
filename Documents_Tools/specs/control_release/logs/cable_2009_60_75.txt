@@ -1,0 +1,7 @@
+UID 00310017 3033510B 34323437
+== TCP 60 s: UDP back at 65.0 s, owner nobody
+   A: ConnectionResetError(104, 'Connection reset by peer')
+   after A left: nobody
+== TCP 75 s: UDP back at 81.1 s, owner nobody
+   A: ConnectionResetError(104, 'Connection reset by peer')
+   after A left: nobody

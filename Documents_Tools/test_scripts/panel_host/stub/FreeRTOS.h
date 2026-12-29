@@ -62,5 +62,5 @@ enum { WRITE_REGISTER_OK_REPLY_VAL = 2, WRITE_PARAMETER_OK_REPLY_VAL = 4 };
 void dsSetParameter(uint16_t address, uint32_t value, reply_t *reply);
 void dsSetRegister(uint16_t address, uint32_t value, reply_t *reply);
 bool dsProcessSysCommand(ds_sys_command_t command, uint32_t in, uint32_t *out, reply_t *reply);
-bool dsProcessControlInterfaceCommand(void); bool dsRegisterControlTask(TaskHandle_t h, ds_control_interface_t t, const char *n);
+bool dsProcessControlInterfaceCommand(void); bool dsReleaseOwnControl(void); bool dsControlClientLost(void); bool dsRegisterControlTask(TaskHandle_t h, ds_control_interface_t t, const char *n);
 BaseType_t print_debug(char *s);

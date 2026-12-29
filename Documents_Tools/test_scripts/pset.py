@@ -38,7 +38,7 @@ def cli(*cmds):
         except Exception as e: out.append(str(e))
     c.close(); return " | ".join(out)
 
-tx(5, 0)                      # control interface
+tx(5, 0, 1)                      # control interface
 show("start")
 if sys.argv[1] == "save":
     # Caution: a save replaces the set. Refuse a set that already holds data.
@@ -57,7 +57,7 @@ else:
     print("TCP CLI SYS:COM 8:", cli("CONTROL", "SYS:COM 8")); time.sleep(2)
     show("after load of set 7")
     # The TCP CLI holds the control now: take it back before the select.
-    tx(5, 0)
+    tx(5, 0, 1)
     print("select boot set:", tx(2, R["PARAMS_SET"], boot))
     print("load (8):", tx(0, 8)); time.sleep(2)
     show("after load of the boot set")

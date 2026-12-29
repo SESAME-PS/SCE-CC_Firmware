@@ -196,7 +196,7 @@ typedef enum
 #define DC_LINK_LOW_WARNING_BIT         (uint32_t)(1 << 15) // V_DC_LINK below DC_LINK_LOW_WARNING_VAL in ON; latched: only Reset clears it
 #define DC_LINK_HIGH_WARNING_BIT        (uint32_t)(1 << 16) // V_DC_LINK above DC_LINK_HIGH_WARNING_VAL; latched: only Reset clears it
 #define ANA_TEMP_HIGH_WARNING_BIT       (uint32_t)(1 << 17) // ANA_TEMPERATURE above ANA_TEMP_WARNING_VAL; latched: only Reset clears it
-#define PANEL_LOST_WARNING_BIT          (uint32_t)(1 << 18) // the control panel lost its client in ON with the control (the machine stayed ON); latched: only Reset clears it
+#define CONTROL_LOST_WARNING_BIT        (uint32_t)(1 << 18) // the client in control left or was lost in ON (the machine stayed ON); latched: only Reset clears it
 
 // Power supply status bits
 #define PS_STATUS_ON_BIT                (uint32_t)(1 << 0)

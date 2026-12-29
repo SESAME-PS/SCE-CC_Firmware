@@ -36,7 +36,7 @@ RO_NAMES = ["FIRMWARE_VERSION", "INTERLOCKS", "ANA_I2C_STATUS", "ANA_GPIO_APPLIE
 class Ds:
     def __init__(self, ip):
         self.s = socket.create_connection((ip, 2009), 5)
-        self.tx(5, 0, 0)
+        self.tx(5, 0, 1)
 
     def tx(self, kind, addr, value=0, f=False):
         raw = struct.unpack("<I", struct.pack("<f", value))[0] if f else value

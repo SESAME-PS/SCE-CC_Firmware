@@ -1,0 +1,3 @@
+18:14:32 control_test.py old, board 10.1.22.208
+18:14:32 T6 before: CLI; the TCP client sends type 5 with value 0: reply 5; owner now TCP; the TCP client can write: True
+18:14:32 0 checks failed

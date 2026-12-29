@@ -1,0 +1,3 @@
+19:03:38 control_test.py usbtime 900, board 10.1.22.208
+19:18:39 PASS  CR10 USB: the control is free after 900 s with no character
+19:18:39 0 checks failed

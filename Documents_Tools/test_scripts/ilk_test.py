@@ -188,7 +188,7 @@ def test_v4():
         mb.check(f"T9 CM7 halted 0.3 s in ON, OENR 0x{o:X}: {mb.line()}",
                  o & 3 == 0 and now & CM7 and mb.state() == 20)
     # The same with the CM7 interlock disabled: no start by itself.
-    mb.tx(5, 0)
+    mb.tx(5, 0, 1)
     mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask & ~(ANA | SETUP | CM7))
     if back_to_on("CM7 runs again, interlock 23 disabled"):
         o = jlink(w(BLOCK, 0x17E57003), "Sleep 300", r(OENR), w(BLOCK, 0), "Sleep 300", r(OENR))
@@ -307,7 +307,7 @@ def test_boots(n):
             bad.append(f"{what}: INTERLOCKS 0x{i:X}, WARNINGS 0x{a:X}, CRASH_COUNT {c}")
 
     for i in range(n):
-        mb.tx(5, 0)
+        mb.tx(5, 0, 1)
         try:
             mb.tx(0, 255)
         except (OSError, struct.error):
@@ -347,7 +347,7 @@ if PART in ("boots", "defaults"):
 
 mask = mb.tx(3, mb.PAR["INTERLOCKS_MASK"])[2]
 try:
-    mb.tx(5, 0)
+    mb.tx(5, 0, 1)
     mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask & ~(ANA | SETUP))
     jlink(w(COUNTS, counts(1.0)), w(VIN, counts(6.0)), w(BLOCK, 0), w(NAN, 0), w(RUN, 0x17E57001))
     time.sleep(0.5)
@@ -403,7 +403,7 @@ finally:
     # Always: the simulation off, the machine off, the mask back.
     jlink(w(BLOCK, 0), w(NAN, 0), w(RUN, 0))
     mb.cmd(1)
-    mb.tx(5, 0)
+    mb.tx(5, 0, 1)
     mb.tx(4, mb.PAR["INTERLOCKS_MASK"], mask)
 now = mb.tx(3, mb.PAR["INTERLOCKS_MASK"])[2]
 mb.check(f"mask written back: 0x{now:08X}", now == mask)

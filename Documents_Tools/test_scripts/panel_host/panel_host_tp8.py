@@ -4,7 +4,7 @@ HARNESS is the output of panel_host.sh. The board is not necessary."""
 import subprocess,sys,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "test_scripts"))
+sys.path.insert(0, str(HERE.parent))
 import panel_test
 from panel_test import check, connect, take
 class A: ip="127.0.0.1"; port=2105; count=0; control=True
@@ -35,6 +35,8 @@ case("STANDBY, control, close",S,True,"close","0x0",False)
 case("ON, control, Q",O,True,"q","0x0",False)
 case("STANDBY, control, Q",S,True,"q","0x0",False)
 case("ON, control lost to DSHub, close",O,True,"other","0x0",False)
+fw("state 4"); fw("warn 0"); fw("owner 0"); p=connect(A); assert take(p); fw("owner 0"); p.read(.6)
+check("Another interface released the control. This panel is view only now." in p.text() and fw()[2]=="0x0","a release by another interface is shown, no warning"); p.close(); time.sleep(1.2)
 fw("state 4"); fw("owner 2"); p=connect(A); p.send(b"\r"); p.read(.5); check("The UDP datastream has the control now." in p.text() and p.focus()=="No","take from another owner asks, default No"); print(p.text())
 p.send(b"\r"); p.read(.5); check(fw()[1]=="2","No changes nothing"); p.send(b"\r"); p.read(.5); p.send(b"\x1b[C"); p.read(.5); p.send(b"\r"); p.read(.5); check(fw()[1]=="103","Yes takes the control")
 h.kill()

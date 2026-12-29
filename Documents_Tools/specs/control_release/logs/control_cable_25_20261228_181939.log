@@ -1,0 +1,7 @@
+18:19:39 control_test.py cable 25, board 10.1.22.208
+18:19:39 J-Link connected, PHY BMCR 0x3100
+18:20:13 TCP: UDP answers 33.5 s after the loss; owner TCP
+18:21:04 FAIL  TCP, link lost for 25 s: owner TCP at 85.1 s, write of B True
+18:21:40 CLI: UDP answers 33.5 s after the loss; owner CLI
+18:22:32 FAIL  CLI, link lost for 25 s: owner CLI at 85.1 s, write of B True
+18:22:34 2 checks failed

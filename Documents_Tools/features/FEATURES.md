@@ -199,7 +199,7 @@ The firmware reports conditions that need the attention of the operator:
 - A flat register table: 79 read-only status registers and 16 read/write control registers, read and written by index. No register copies a parameter.
 - **Up to 134 000 reads per second** with pipelined TCP requests: up to 96 requests in one write, and all replies in one TCP segment.
 - About 1 700 single reads per second, request by request.
-- Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream, USB or the control panel). Write commands from the other interfaces are refused.
+- Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream, USB or the control panel). Write commands from the other interfaces are refused. Each interface can release the control. The control does not stay when its TCP client leaves or is lost, and the USB console releases it after 15 minutes with no input.
 - A second client is refused clearly within 50 ms, and a reconnect works on the first attempt.
 
 ### Data stream (UDP 2012)
@@ -221,7 +221,7 @@ The firmware reports conditions that need the attention of the operator:
 - **View only at the start.** A session changes nothing until the operator takes the control. If another interface has the control, the panel asks first.
 - **Safe entry.** An entry field changes nothing before Enter. ON, Load, Save, a waveform start and each change of a limit ask first, and the default answer is "No".
 - **Clear reasons.** A refused command shows why, and what to do next.
-- **A lost connection cannot go unseen.** If a session with the control is lost in ON, the machine stays ON, the control is free, and a warning stays until the operator Reset.
+- **A lost connection cannot go unseen.** If a session with the control is lost in ON, the machine stays ON, the control is free, and a warning stays until the operator Reset. The TCP datastream and the TCP console do the same.
 
 ### DSHub operator interface
 - A ready-made DSHub profile gives a graphical operator panel with all registers, parameters and commands.

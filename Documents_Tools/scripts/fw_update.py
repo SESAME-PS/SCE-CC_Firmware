@@ -193,7 +193,7 @@ def system_command(ip, command, wait=90.0):
     to reset and come back. Return (accepted, registers before, registers after)."""
     before = fw_registers(ip)
     ds = Datastream(ip)
-    ds.tx(5, 0, 0)                                  # take control
+    ds.tx(5, 0, 1)                                  # take control
     status = ds.tx(0, command, 0)[0]
     ds.close()
     if status != 0:

@@ -1,0 +1,16 @@
+== build 14d4ac2c, normal reset
+take True
+  0.0 s C2_APB4ENR 0x0 RTC clock 0
+  0.0 s C2_APB4ENR 0x10000 RTC clock 1
+  1.0 s C2_APB4ENR 0x10002 RTC clock 1
+ 12.1 s CONTROL True
+ 12.2 s RTC:SET -> '2026-12-29T08:41:07.000Z unix=1798533667 (valid)\r\nstatus=0x7: running LSE valid' after 0.1 s
+  RTC:GET 2026-12-29T08:41:07.078Z unix=1798533667 (valid)
+status=0x7: running LSE valid
+== which tool clears the RTC bus clock (build 14d4ac2c)
+OpenOCD read:
+  C2_APB4ENR 0x10002
+after STM32_Programmer_CLI, hot plug, ap=0:
+  C2_APB4ENR 0x10002
+after STM32_Programmer_CLI, hot plug, ap=3:
+  C2_APB4ENR 0x2

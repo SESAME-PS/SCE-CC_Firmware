@@ -85,7 +85,7 @@ def u2f(v):
 class Ds:
     def __init__(self, ip):
         self.s = socket.create_connection((ip, 2009), 5)
-        self.tx(5, 0, 0)                    # take control
+        self.tx(5, 0, 1)                    # take control
 
     def tx(self, kind, addr, value=0):
         self.s.sendall(struct.pack("<HHI", kind, addr, value))

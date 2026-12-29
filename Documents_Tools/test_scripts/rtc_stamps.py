@@ -192,7 +192,7 @@ def step_dbglog(seconds=8.0):
 
 def step_interlock():
     ds = Ds()
-    ds.tx(5, 0)
+    ds.tx(5, 0, 1)
     t0 = time.time()
     st = ds.tx(0, 4)[0]
     time.sleep(0.5)
@@ -242,7 +242,7 @@ def save_once(ds):
 
 def step_save():
     ds = Ds()
-    ds.tx(5, 0)
+    ds.tx(5, 0, 1)
     active = ds.reg("PARAMS_SET_ACTIVE")
     ds.tx(2, register_index("PARAMS_SET"), active)
     kd = par_index("KD")

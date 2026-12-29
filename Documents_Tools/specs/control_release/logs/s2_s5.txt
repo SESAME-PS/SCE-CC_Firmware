@@ -1,0 +1,132 @@
+STANDBY reply 0
+state 3
+OFF reply 0
+state 0 owner 0
+### ../../test_scripts/mt_test.py t1 tcp
+t1, tcp
+before: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command  1: status -1, board answers, CRASH_COUNT 0
+PASS command  2: status 0, board answers, CRASH_COUNT 0
+PASS command  3: status 0, board answers, CRASH_COUNT 0
+PASS command  4: status 0, board answers, CRASH_COUNT 0
+PASS command  5: status 0, board answers, CRASH_COUNT 0
+PASS command  6: status -1, board answers, CRASH_COUNT 0
+PASS command  7: status -1, board answers, CRASH_COUNT 0
+PASS command 12: status -1, board answers, CRASH_COUNT 0
+PASS command 13: status -1, board answers, CRASH_COUNT 0
+PASS command 14: status -1, board answers, CRASH_COUNT 0
+PASS command 15: status -1, board answers, CRASH_COUNT 0
+PASS command 16: status -1, board answers, CRASH_COUNT 0
+PASS command 17: status -1, board answers, CRASH_COUNT 0
+after: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../test_scripts/mt_test.py t1 udp
+t1, udp
+before: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command  1: status -1, board answers, CRASH_COUNT 0
+PASS command  2: status 0, board answers, CRASH_COUNT 0
+PASS command  3: status 0, board answers, CRASH_COUNT 0
+PASS command  4: status 0, board answers, CRASH_COUNT 0
+PASS command  5: status 0, board answers, CRASH_COUNT 0
+PASS command  6: status -1, board answers, CRASH_COUNT 0
+PASS command  7: status -1, board answers, CRASH_COUNT 0
+PASS command 12: status -1, board answers, CRASH_COUNT 0
+PASS command 13: status -1, board answers, CRASH_COUNT 0
+PASS command 14: status -1, board answers, CRASH_COUNT 0
+PASS command 15: status -1, board answers, CRASH_COUNT 0
+PASS command 16: status -1, board answers, CRASH_COUNT 0
+PASS command 17: status -1, board answers, CRASH_COUNT 0
+after: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### /tmp/claude-1000/s/099354190233/scratchpad/s2con.py
+PASS CLI SYS:COM 1 -> state 0 'Command error'
+PASS CLI SYS:COM 2 -> state 3 'OK'
+PASS CLI SYS:COM 3 -> state 4 'OK'
+PASS CLI SYS:COM 4 -> state 20 'OK'
+PASS CLI SYS:COM 5 -> state 0 'OK'
+PASS CLI SYS:COM 6 -> state 0 'Command error'
+PASS CLI SYS:COM 7 -> state 0 'Command error'
+PASS CLI SYS:COM 12 -> state 0 'Command error'
+PASS CLI SYS:COM 13 -> state 0 'Command error'
+PASS CLI SYS:COM 14 -> state 0 'Command error'
+PASS CLI SYS:COM 15 -> state 0 'Command error'
+PASS CLI SYS:COM 16 -> state 0 'Command error'
+PASS CLI SYS:COM 17 -> state 0 'Command error'
+PASS CLI release
+PASS USB SYS:COM 1 -> state 0 'Command error'
+PASS USB SYS:COM 2 -> state 3 'OK'
+PASS USB SYS:COM 3 -> state 4 'OK'
+PASS USB SYS:COM 4 -> state 20 'OK'
+PASS USB SYS:COM 5 -> state 0 'OK'
+PASS USB SYS:COM 6 -> state 0 'Command error'
+PASS USB SYS:COM 7 -> state 0 'Command error'
+PASS USB SYS:COM 12 -> state 0 'Command error'
+PASS USB SYS:COM 13 -> state 0 'Command error'
+PASS USB SYS:COM 14 -> state 0 'Command error'
+PASS USB SYS:COM 15 -> state 0 'Command error'
+PASS USB SYS:COM 16 -> state 0 'Command error'
+PASS USB SYS:COM 17 -> state 0 'Command error'
+PASS USB release
+end state 0 RESULT: PASS
+exit 0
+### ../../test_scripts/mt_test.py t3
+t3, tcp
+start: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 1 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status 0, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status -1, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status 0, machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status 0, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status 0, machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 1 -> status 0, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status 0, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status 0, machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 4 -> status 0, machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 0
+PASS INTERLOCKS has SOFT_INTERLOCK (bit 15)
+PASS command 2 -> status -1, machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status -1, machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 5 -> status 0, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS Reset cleared INTERLOCKS and WARNINGS (not the bits 8, 12, 13, 14)
+PASS command 12 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 13 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../test_scripts/mb_test.py mb4
+mb4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in ON
+PASS the CM7 loop runs (REGULATOR_STATE 3)
+V_PS_MEAS 1.000 V, V_PS_INTERLOCK_VAL 6.000 V -> 0.000 V (live, not saved)
+PASS parameter write status 4; INTERLOCKS 0x4 has V_PS (bit 2); FIRST_INTERLOCK 0x4
+PASS machine INTERLOCK after 9 ms (with the read time)
+PASS the CM7 loop stopped (REGULATOR_STATE 0)
+PASS ON refused in INTERLOCK
+PASS old limit written back: 6.000 V
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../test_scripts/mb_test.py mb6
+mb6: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in ON
+PASS the CM7 loop runs (REGULATOR_STATE 3)
+PASS ADC configure (18) refused: status -1
+PASS Load Parameters (8) refused: status -1
+PASS ADC_RANGE_APPLIED unchanged [9, 9, 9, 9, 9, 9, 9, 9]
+PASS ADC_CONFIG_COUNT unchanged (1)
+PASS still ON, loop runs
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../test_scripts/mb_test.py mb3
+mb3: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in STANDBY
+PASS STANDBY: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS STANDBY: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in ON
+PASS ON: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS ON: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in INTERLOCK
+PASS INTERLOCK: command 20 -> status -1, FW_UPDATE_ERROR 16: the state gate passes (not STATE; NOT_STAGED = 16)
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+WATCH: 10 times ON, 7 s in ON, V_PS_MEAS 1.000 to 1.000 V (after 1 s in ON), 0 trips, longest poll gap 14 ms, 0 UDP retries, state 0
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x1 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []

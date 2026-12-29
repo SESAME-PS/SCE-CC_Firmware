@@ -1,0 +1,439 @@
+before tp8: exit 0, 0 FAIL, 24 PASS
+before t2: exit 0, 0 FAIL, 26 PASS
+before t3: exit 0, 0 FAIL, 25 PASS
+before p3c: exit 0, 0 FAIL, 47 PASS
+after tp8: exit 0, 0 FAIL, 24 PASS
+after t2: exit 0, 0 FAIL, 26 PASS
+after t3: exit 0, 0 FAIL, 25 PASS
+after p3c: exit 1, 1 FAIL, 46 PASS
+before tp8: debug: Control panel: connection lost with the control, the machine stays ON
+before tp8: PASS  ON, control, close -> state, owner, warnings ['4', '0', '0x40000']
+before tp8: PASS    next operator sees the message: True
+before tp8: debug: Control panel: connection lost with the control, the machine stays ON
+before tp8: [' View only. The last session was lost at 15:23:16. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+before tp8: PASS  ON, control, reset -> state, owner, warnings ['4', '0', '0x40000']
+before tp8: PASS    next operator sees the message: True
+before tp8: debug: Control panel: connection lost with the control, the machine stays ON
+before tp8: [' View only. The last session was lost at 15:23:20. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+before tp8: PASS  ON, control, replaced -> state, owner, warnings ['4', '0', '0x40000']
+before tp8: PASS    next operator sees the message: True
+before tp8: [' View only. The last session was lost at 15:23:23. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+before tp8: PASS  ON, view only, close -> state, owner, warnings ['4', '0', '0x0']
+before tp8: PASS    next operator sees the message: False
+before tp8: PASS  STANDBY, control, close -> state, owner, warnings ['3', '0', '0x0']
+before tp8: PASS    next operator sees the message: False
+before tp8: PASS    dialog before leaving: True
+before tp8: PASS    session ended
+before tp8: PASS  ON, control, Q -> state, owner, warnings ['4', '0', '0x0']
+before tp8: PASS    next operator sees the message: False
+before tp8: PASS    dialog before leaving: False
+before tp8: PASS    session ended
+before tp8: PASS  STANDBY, control, Q -> state, owner, warnings ['3', '0', '0x0']
+before tp8: PASS    next operator sees the message: False
+before tp8: PASS    the loss of the control is shown
+before tp8: PASS  ON, control lost to DSHub, close -> state, owner, warnings ['4', '1', '0x0']
+before tp8: PASS    next operator sees the message: False
+before tp8: PASS  take from another owner asks, default No
+before tp8:  SCE2-CC control panel      127.0.0.1        UTC 2026-12-28 15:23:43    LIVE -  
+before tp8: ┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+before tp8: │ Machine       ON                     ││ Setpoint         0.000 V max  0.000  │
+before tp8: │ Output        on, the loop runs      ││ Output voltage   0.000 V trip 0.000  │
+before tp8: │ In control    UDP datastream         ││ Output current   0.000 A trip 0.000  │
+before tp8: │ Reference     fixed setpoint         ││ DC link           0.00 V off..off    │
+before tp8: │ Up time       0 d 06:22:21           ││ Board temp.        0.0 C trip off    │
+before tp8: └──────────┌─ Take the control? ────────────────────────────────────┐──────────┘
+before tp8: ┌─ INTERLOC│  The UDP datastream has the control now.               │──────────┐
+before tp8: │ none     │  It cannot write after you take the control.           │          │
+before tp8: │          │  The machine stays in ON.                              │          │
+before tp8: │          │                                                        │          │
+before tp8: │          │        >[ No ]<           [ Yes, take it ]             │          │
+before tp8: └──────────└────────────────────────────────────────────────────────┘──────────┘
+before tp8: ┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+before tp8: │                                                                              │
+before tp8: │  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+before tp8: │                                                                              │
+before tp8: │  Setpoint (  0.000 )  V   0.000 to 0.000      [ Take control ]               │
+before tp8: │                                                                              │
+before tp8: └──────────────────────────────────────────────────────────────────────────────┘
+before tp8:  View only. This panel changes nothing until you take the control.              
+before tp8:                                                                                 
+before tp8:  Left/Right select   Enter confirm   Esc cancel                                 
+before tp8: PASS  No changes nothing
+before tp8: PASS  Yes takes the control
+after tp8: debug: Control panel: connection lost with the control, the machine stays ON
+after tp8: PASS  ON, control, close -> state, owner, warnings ['4', '0', '0x40000']
+after tp8: PASS    next operator sees the message: True
+after tp8: debug: Control panel: connection lost with the control, the machine stays ON
+after tp8: [' View only. The last session was lost at 15:26:05. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+after tp8: PASS  ON, control, reset -> state, owner, warnings ['4', '0', '0x40000']
+after tp8: PASS    next operator sees the message: True
+after tp8: debug: Control panel: connection lost with the control, the machine stays ON
+after tp8: [' View only. The last session was lost at 15:26:08. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+after tp8: PASS  ON, control, replaced -> state, owner, warnings ['4', '0', '0x40000']
+after tp8: PASS    next operator sees the message: True
+after tp8: [' View only. The last session was lost at 15:26:11. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+after tp8: PASS  ON, view only, close -> state, owner, warnings ['4', '0', '0x0']
+after tp8: PASS    next operator sees the message: False
+after tp8: PASS  STANDBY, control, close -> state, owner, warnings ['3', '0', '0x0']
+after tp8: PASS    next operator sees the message: False
+after tp8: PASS    dialog before leaving: True
+after tp8: PASS    session ended
+after tp8: PASS  ON, control, Q -> state, owner, warnings ['4', '0', '0x0']
+after tp8: PASS    next operator sees the message: False
+after tp8: PASS    dialog before leaving: False
+after tp8: PASS    session ended
+after tp8: PASS  STANDBY, control, Q -> state, owner, warnings ['3', '0', '0x0']
+after tp8: PASS    next operator sees the message: False
+after tp8: PASS    the loss of the control is shown
+after tp8: PASS  ON, control lost to DSHub, close -> state, owner, warnings ['4', '1', '0x0']
+after tp8: PASS    next operator sees the message: False
+after tp8: PASS  take from another owner asks, default No
+after tp8:  SCE2-CC control panel      127.0.0.1        UTC 2026-12-28 15:26:32    LIVE -  
+after tp8: ┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+after tp8: │ Machine       ON                     ││ Setpoint         0.000 V max  0.000  │
+after tp8: │ Output        on, the loop runs      ││ Output voltage   0.000 V trip 0.000  │
+after tp8: │ In control    UDP datastream         ││ Output current   0.000 A trip 0.000  │
+after tp8: │ Reference     fixed setpoint         ││ DC link           0.00 V off..off    │
+after tp8: │ Up time       0 d 06:25:09           ││ Board temp.        0.0 C trip off    │
+after tp8: └──────────┌─ Take the control? ────────────────────────────────────┐──────────┘
+after tp8: ┌─ INTERLOC│  The UDP datastream has the control now.               │──────────┐
+after tp8: │ none     │  It cannot write after you take the control.           │          │
+after tp8: │          │  The machine stays in ON.                              │          │
+after tp8: │          │                                                        │          │
+after tp8: │          │        >[ No ]<           [ Yes, take it ]             │          │
+after tp8: └──────────└────────────────────────────────────────────────────────┘──────────┘
+after tp8: ┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+after tp8: │                                                                              │
+after tp8: │  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+after tp8: │                                                                              │
+after tp8: │  Setpoint (  0.000 )  V   0.000 to 0.000      [ Take control ]               │
+after tp8: │                                                                              │
+after tp8: └──────────────────────────────────────────────────────────────────────────────┘
+after tp8:  View only. This panel changes nothing until you take the control.              
+after tp8:                                                                                 
+after tp8:  Left/Right select   Enter confirm   Esc cancel                                 
+after tp8: PASS  No changes nothing
+after tp8: PASS  Yes takes the control
+before t2: PASS  the panel has the control
+before t2: PASS  STANDBY in state 0: STANDBY refused: the ANA board does not answer or is not set up. / Examine the ANA board and its supply.
+before t2: PASS  STANDBY in state 0: STANDBY refused: an ADC calibration runs. / Wait until it is finished.
+before t2: PASS  STANDBY in state 0: STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+before t2: PASS  ON in state 3: ON refused: there are no ADC readings. / Examine the ANA board and the ADC settings.
+before t2: PASS  ON in state 3: ON refused: the DC link is 3.12 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+before t2: PASS  ON in state 20: ON refused: an interlock is active. / Remove the cause, then select Reset.
+before t2: PASS  the ON dialog shows the setpoint and the DC link
+before t2: │ Up time       0 d 06:22:29           ││ Board temp.        0.0 C trip off    │
+before t2: └──────────┌─ Switch the output ON? ────────────────────────────────┐──────────┘
+before t2: ┌─ INTERLOC│  Setpoint    3.300 V    The output goes to this value. │──────────┐
+before t2: │ none     │  DC link     6.02 V    The minimum is 5.00 V.          │          │
+before t2: │          │  Reference   fixed setpoint                            │          │
+before t2: │          │                                                        │          │
+before t2: │          │        >[ No ]<           [ Yes, ON ]                  │          │
+before t2: └──────────└────────────────────────────────────────────────────────┘──────────┘
+before t2: PASS  Esc changes nothing
+before t2: PASS  the dialog closes when the DC link goes low: ON refused: the DC link is 3.00 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+before t2: PASS  the answer that comes too late does nothing (state, owner, warnings ['3', '103', '0x100']): ON refused: the DC link is 3.00 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+before t2: PASS  the dialog closes when another interface takes the control: The TCP datastream took the control. This panel is view only now.
+before t2: PASS  keys in the same packet as Enter do not answer the dialog
+before t2: PASS  the dialog warns of a setpoint above the trip limit
+before t2: PASS  the dialog shows a waveform
+before t2: PASS  the dialog tells that the DC link limit is off
+before t2: PASS      the ON dialog starts on No
+before t2: PASS  ON done at 15:24:00.
+before t2: PASS  an interlock in ON: Interlock at 15:24:00: DC link low. The output is off. / Remove the cause, then select Reset.
+before t2: PASS  Reset sent. An interlock is active: DC link low. / Remove the cause, then select Reset.
+before t2: PASS  Reset done at 15:24:05. The machine is in OFF.
+before t2: PASS  Reset in OFF: Reset done at 15:24:05. The machine is in OFF.
+before t2: PASS  a Machine task that does not act: STANDBY: the state did not change. The machine is in OFF. / Try again.
+before t2: PASS  Soft interlock NOT SET. The machine is in OFF. / INTERLOCKS_MASK disables this interlock. Select OFF.
+before t2: PASS  1214 times Enter on ON, never Yes, with a DC link that comes and goes: no ON
+before t2: PASS  no unknown output bytes
+before t2: RESULT: PASS
+after t2: PASS  the panel has the control
+after t2: PASS  STANDBY in state 0: STANDBY refused: the ANA board does not answer or is not set up. / Examine the ANA board and its supply.
+after t2: PASS  STANDBY in state 0: STANDBY refused: an ADC calibration runs. / Wait until it is finished.
+after t2: PASS  STANDBY in state 0: STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+after t2: PASS  ON in state 3: ON refused: there are no ADC readings. / Examine the ANA board and the ADC settings.
+after t2: PASS  ON in state 3: ON refused: the DC link is 3.12 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+after t2: PASS  ON in state 20: ON refused: an interlock is active. / Remove the cause, then select Reset.
+after t2: PASS  the ON dialog shows the setpoint and the DC link
+after t2: │ Up time       0 d 06:25:17           ││ Board temp.        0.0 C trip off    │
+after t2: └──────────┌─ Switch the output ON? ────────────────────────────────┐──────────┘
+after t2: ┌─ INTERLOC│  Setpoint    3.300 V    The output goes to this value. │──────────┐
+after t2: │ none     │  DC link     6.02 V    The minimum is 5.00 V.          │          │
+after t2: │          │  Reference   fixed setpoint                            │          │
+after t2: │          │                                                        │          │
+after t2: │          │        >[ No ]<           [ Yes, ON ]                  │          │
+after t2: └──────────└────────────────────────────────────────────────────────┘──────────┘
+after t2: PASS  Esc changes nothing
+after t2: PASS  the dialog closes when the DC link goes low: ON refused: the DC link is 3.00 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+after t2: PASS  the answer that comes too late does nothing (state, owner, warnings ['3', '103', '0x100']): ON refused: the DC link is 3.00 V. The minimum is 5.00 V. / Switch the supply of the DC link on.
+after t2: PASS  the dialog closes when another interface takes the control: The TCP datastream took the control. This panel is view only now.
+after t2: PASS  keys in the same packet as Enter do not answer the dialog
+after t2: PASS  the dialog warns of a setpoint above the trip limit
+after t2: PASS  the dialog shows a waveform
+after t2: PASS  the dialog tells that the DC link limit is off
+after t2: PASS      the ON dialog starts on No
+after t2: PASS  ON done at 15:26:48.
+after t2: PASS  an interlock in ON: Interlock at 15:26:48: DC link low. The output is off. / Remove the cause, then select Reset.
+after t2: PASS  Reset sent. An interlock is active: DC link low. / Remove the cause, then select Reset.
+after t2: PASS  Reset done at 15:26:53. The machine is in OFF.
+after t2: PASS  Reset in OFF: Reset done at 15:26:54. The machine is in OFF.
+after t2: PASS  a Machine task that does not act: STANDBY: the state did not change. The machine is in OFF. / Try again.
+after t2: PASS  Soft interlock NOT SET. The machine is in OFF. / INTERLOCKS_MASK disables this interlock. Select OFF.
+after t2: PASS  1218 times Enter on ON, never Yes, with a DC link that comes and goes: no ON
+after t2: PASS  no unknown output bytes
+after t2: RESULT: PASS
+before t3: PASS  the panel has the control
+before t3: PASS  the limit goes down while the field is open: Not sent: 2.9 V is out of range. / The range is 0.000 to 2.500 V.
+before t3: PASS  limit not a number: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+before t3: PASS  limit negative: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+before t3: PASS  limit -infinite: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+before t3: PASS  the limit becomes bad while the field is open: Not sent: 1 V is out of range. / The range is 0.000 to --- V.
+before t3: PASS  limit 0: the field starts at 0
+before t3: PASS  Not sent: 0.001 V is out of range. / The range is 0.000 to 0.000 V.
+before t3: PASS  limit 5.9996: 6.000 is refused: Not sent: 6 V is out of range. / The range is 0.000 to 5.999 V.
+before t3: PASS  limit 5.9996: 5.999 is written
+before t3: PASS  a very high limit: 999.999 is the largest value
+before t3: PASS  setpoint nan now: the field starts at 0.000, and Enter writes it
+before t3: PASS  setpoint 7.5 now: the field starts at 6.000, and Enter writes it
+before t3: PASS  setpoint -2 now: the field starts at 0.000, and Enter writes it
+before t3: PASS  setpoint 1e+30 now: the field starts at 6.000, and Enter writes it
+before t3: PASS  Enter two times keeps 1.23456 (the field shows 1.235)
+before t3: PASS  Setpoint 3.000 V written at 15:24:43. / It has no effect while the waveform runs.
+before t3: PASS  ON: the setpoint stays before Enter
+before t3: PASS  ON: Setpoint 2.100 V written at 15:24:44.
+before t3: PASS  an interlock shows its message, and the field stays open
+before t3: PASS  the setpoint did not change
+before t3: PASS  a window that is too small: Enter writes nothing
+before t3: PASS  the field is there again
+before t3: PASS  the client leaves with an open field: nothing is written, and the new session has no open field
+before t3: PASS  no unknown output bytes
+before t3: RESULT: PASS
+after t3: PASS  the panel has the control
+after t3: PASS  the limit goes down while the field is open: Not sent: 2.9 V is out of range. / The range is 0.000 to 2.500 V.
+after t3: PASS  limit not a number: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+after t3: PASS  limit negative: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+after t3: PASS  limit -infinite: Setpoint refused: the limit is not valid. / Correct the output voltage interlock limit first.
+after t3: PASS  the limit becomes bad while the field is open: Not sent: 1 V is out of range. / The range is 0.000 to --- V.
+after t3: PASS  limit 0: the field starts at 0
+after t3: PASS  Not sent: 0.001 V is out of range. / The range is 0.000 to 0.000 V.
+after t3: PASS  limit 5.9996: 6.000 is refused: Not sent: 6 V is out of range. / The range is 0.000 to 5.999 V.
+after t3: PASS  limit 5.9996: 5.999 is written
+after t3: PASS  a very high limit: 999.999 is the largest value
+after t3: PASS  setpoint nan now: the field starts at 0.000, and Enter writes it
+after t3: PASS  setpoint 7.5 now: the field starts at 6.000, and Enter writes it
+after t3: PASS  setpoint -2 now: the field starts at 0.000, and Enter writes it
+after t3: PASS  setpoint 1e+30 now: the field starts at 6.000, and Enter writes it
+after t3: PASS  Enter two times keeps 1.23456 (the field shows 1.235)
+after t3: PASS  Setpoint 3.000 V written at 15:27:28. / It has no effect while the waveform runs.
+after t3: PASS  ON: the setpoint stays before Enter
+after t3: PASS  ON: Setpoint 2.100 V written at 15:27:29.
+after t3: PASS  an interlock shows its message, and the field stays open
+after t3: PASS  the setpoint did not change
+after t3: PASS  a window that is too small: Enter writes nothing
+after t3: PASS  the field is there again
+after t3: PASS  the client leaves with an open field: nothing is written, and the new session has no open field
+after t3: PASS  no unknown output bytes
+after t3: RESULT: PASS
+before p3c: PASS  a name of 31 characters fits in the line
+before p3c: PASS  and in the dialog
+before p3c: PASS  flash offline: Load refused: the parameter flash does not answer. / Nothing is changed.; the selected set is as before
+before p3c: PASS  Load of set 2 FAILED: an error of the parameter flash. / Examine the setpoint and the limits before you go to ON.
+before p3c: PASS  Save of set 2 FAILED: an error of the parameter flash. / The older copy of the set is still good.
+before p3c: PASS  Set 2 loaded at 15:25:01. The setpoint is 2.000 V now. / The newest copy of the set was damaged. These values are from the older copy.
+before p3c: PASS  the set becomes empty while the dialog is open: Load refused: set 2 is empty.
+before p3c: PASS  a late answer is dropped
+before p3c: PASS  Load refused: an ADC calibration runs. / Wait until it is finished.
+before p3c: PASS  Load refused: the machine is in ON. / Go to OFF first.
+before p3c: PASS  The TCP datastream took the control. This panel is view only now.
+before p3c: PASS  a second Save at once: Save refused: a Load or a Save is in progress. / Wait until it is finished.
+before p3c: PASS  the register write is refused: Load refused: the firmware did not accept it. / Nothing is changed.
+before p3c: PASS  the page is open
+before p3c: PASS  (0, nan, 1.0, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+before p3c: PASS  (0, 1.0, nan, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+before p3c: PASS  (0, 1.0, 2.0, nan, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+before p3c: PASS  (0, 1.0, 2.0, -1.0, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+before p3c: PASS  (0, 1.0, 2.0, 468.8, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+before p3c: PASS  (0, -3.0, 2.0, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+before p3c: PASS  468.7 Hz is the highest frequency of the loop of 1875 Hz
+before p3c: PASS  the waveform becomes bad while the dialog is open: Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+before p3c: PASS  Not sent: 468.8 Hz is out of range. / The range is 0.0 to 468.7 Hz.
+before p3c: PASS  an open field has both message lines: Amplitude: 3.000 V now. Nothing changes before Enter. / The range is 0.000 to 5.500 V.
+before p3c: PASS  the loop rate is not known: 1000.0 Hz is the highest frequency
+before p3c: PASS  an unknown shape 9 counts as off, as on CM7
+before p3c: PASS  a shape for the next start writes nothing: Shape: trapezoid. / The waveform does not run yet.
+before p3c: PASS  Not sent: the firmware refused the value. / Amplitude did not change.
+before p3c: PASS  Esc leaves the shape as it was
+before p3c: PASS  Amplitude 0.700 V written at 15:25:35.
+before p3c: PASS  another interface takes the control: the waveform goes on
+before p3c: PASS  Waveform refused: this panel is not in control. / On the main screen, select "Take control" first.
+before p3c: PASS  Not sent: the waveform goes to 2.700 V, above this limit. / Change or stop the waveform first.
+before p3c: PASS  2.7 V, the top of the waveform, is permitted
+before p3c: PASS  the setpoint goes up while the dialog is open: Not sent: the setpoint is 3.000 V, above this limit. / Decrease the setpoint first.
+before p3c: PASS  a setpoint that is not a number: Not sent: the setpoint is --- V, above this limit. / Decrease the setpoint first.
+before p3c: PASS  a limit that is off shows it
+before p3c: PASS  a limit that is off has no place in the order
+before p3c: PASS  but the other limits have: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+before p3c: PASS  a limit that is off can be switched on: DC link low, warning: 5.50 V is in force. / To keep it after a restart: push P, then Save.
+before p3c: PASS  INTERLOCKS_MASK: the line shows DISABLED
+before p3c: PASS  Not sent: the firmware refused the value. / Output current, interlock did not change.
+before p3c: PASS  the client leaves in the dialog: nothing is written
+before p3c: PASS  old values are marked
+before p3c: PASS  an interlock shows its message on this page: Interlock at 15:26:03: DC link low. The output is off. / Remove the cause, then select Reset.
+before p3c: PASS  Output current, interlock: 3.00 A is in force. / To keep it after a restart: push P, then Save.
+before p3c: PASS  no unknown output bytes
+before p3c: RESULT: PASS
+after p3c: PASS  a name of 31 characters fits in the line
+after p3c: PASS  and in the dialog
+after p3c: PASS  flash offline: Load refused: the parameter flash does not answer. / Nothing is changed.; the selected set is as before
+after p3c: PASS  Load of set 2 FAILED: an error of the parameter flash. / Examine the setpoint and the limits before you go to ON.
+after p3c: PASS  Save of set 2 FAILED: an error of the parameter flash. / The older copy of the set is still good.
+after p3c: PASS  Set 2 loaded at 15:27:46. The setpoint is 2.000 V now. / The newest copy of the set was damaged. These values are from the older copy.
+after p3c: PASS  the set becomes empty while the dialog is open: Load refused: set 2 is empty.
+after p3c: PASS  a late answer is dropped
+after p3c: PASS  Load refused: an ADC calibration runs. / Wait until it is finished.
+after p3c: PASS  Load refused: the machine is in ON. / Go to OFF first.
+after p3c: FAIL  Another interface released the control. This panel is view only now.
+after p3c: PASS  a second Save at once: Save refused: a Load or a Save is in progress. / Wait until it is finished.
+after p3c: PASS  the register write is refused: Load refused: the firmware did not accept it. / Nothing is changed.
+after p3c: PASS  the page is open
+after p3c: PASS  (0, nan, 1.0, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after p3c: PASS  (0, 1.0, nan, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after p3c: PASS  (0, 1.0, 2.0, nan, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+after p3c: PASS  (0, 1.0, 2.0, -1.0, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+after p3c: PASS  (0, 1.0, 2.0, 468.8, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+after p3c: PASS  (0, -3.0, 2.0, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after p3c: PASS  468.7 Hz is the highest frequency of the loop of 1875 Hz
+after p3c: PASS  the waveform becomes bad while the dialog is open: Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after p3c: PASS  Not sent: 468.8 Hz is out of range. / The range is 0.0 to 468.7 Hz.
+after p3c: PASS  an open field has both message lines: Amplitude: 3.000 V now. Nothing changes before Enter. / The range is 0.000 to 5.500 V.
+after p3c: PASS  the loop rate is not known: 1000.0 Hz is the highest frequency
+after p3c: PASS  an unknown shape 9 counts as off, as on CM7
+after p3c: PASS  a shape for the next start writes nothing: Shape: trapezoid. / The waveform does not run yet.
+after p3c: PASS  Not sent: the firmware refused the value. / Amplitude did not change.
+after p3c: PASS  Esc leaves the shape as it was
+after p3c: PASS  Amplitude 0.700 V written at 15:28:20.
+after p3c: PASS  another interface takes the control: the waveform goes on
+after p3c: PASS  Waveform refused: this panel is not in control. / On the main screen, select "Take control" first.
+after p3c: PASS  Not sent: the waveform goes to 2.700 V, above this limit. / Change or stop the waveform first.
+after p3c: PASS  2.7 V, the top of the waveform, is permitted
+after p3c: PASS  the setpoint goes up while the dialog is open: Not sent: the setpoint is 3.000 V, above this limit. / Decrease the setpoint first.
+after p3c: PASS  a setpoint that is not a number: Not sent: the setpoint is --- V, above this limit. / Decrease the setpoint first.
+after p3c: PASS  a limit that is off shows it
+after p3c: PASS  a limit that is off has no place in the order
+after p3c: PASS  but the other limits have: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+after p3c: PASS  a limit that is off can be switched on: DC link low, warning: 5.50 V is in force. / To keep it after a restart: push P, then Save.
+after p3c: PASS  INTERLOCKS_MASK: the line shows DISABLED
+after p3c: PASS  Not sent: the firmware refused the value. / Output current, interlock did not change.
+after p3c: PASS  the client leaves in the dialog: nothing is written
+after p3c: PASS  old values are marked
+after p3c: PASS  an interlock shows its message on this page: Interlock at 15:28:47: DC link low. The output is off. / Remove the cause, then select Reset.
+after p3c: PASS  Output current, interlock: 3.00 A is in force. / To keep it after a restart: push P, then Save.
+after p3c: PASS  no unknown output bytes
+after p3c: RESULT: FAIL
+after (corrected scripts) tp8: exit 0, 0 FAIL, 25 PASS
+after2 tp8: debug: Control panel: connection lost with the control, the machine stays ON
+after2 tp8: PASS  ON, control, close -> state, owner, warnings ['4', '0', '0x40000']
+after2 tp8: PASS    next operator sees the message: True
+after2 tp8: debug: Control panel: connection lost with the control, the machine stays ON
+after2 tp8: [' View only. The last session was lost at 15:29:07. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+after2 tp8: PASS  ON, control, reset -> state, owner, warnings ['4', '0', '0x40000']
+after2 tp8: PASS    next operator sees the message: True
+after2 tp8: debug: Control panel: connection lost with the control, the machine stays ON
+after2 tp8: [' View only. The last session was lost at 15:29:11. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+after2 tp8: PASS  ON, control, replaced -> state, owner, warnings ['4', '0', '0x40000']
+after2 tp8: PASS    next operator sees the message: True
+after2 tp8: [' View only. The last session was lost at 15:29:14. It had the control.          ', ' The machine stayed in ON at that time. Select "Take control" to operate it.    ']
+after2 tp8: PASS  ON, view only, close -> state, owner, warnings ['4', '0', '0x0']
+after2 tp8: PASS    next operator sees the message: False
+after2 tp8: PASS  STANDBY, control, close -> state, owner, warnings ['3', '0', '0x0']
+after2 tp8: PASS    next operator sees the message: False
+after2 tp8: PASS    dialog before leaving: True
+after2 tp8: PASS    session ended
+after2 tp8: PASS  ON, control, Q -> state, owner, warnings ['4', '0', '0x0']
+after2 tp8: PASS    next operator sees the message: False
+after2 tp8: PASS    dialog before leaving: False
+after2 tp8: PASS    session ended
+after2 tp8: PASS  STANDBY, control, Q -> state, owner, warnings ['3', '0', '0x0']
+after2 tp8: PASS    next operator sees the message: False
+after2 tp8: PASS    the loss of the control is shown
+after2 tp8: PASS  ON, control lost to DSHub, close -> state, owner, warnings ['4', '1', '0x0']
+after2 tp8: PASS    next operator sees the message: False
+after2 tp8: PASS  a release by another interface is shown, no warning
+after2 tp8: PASS  take from another owner asks, default No
+after2 tp8:  SCE2-CC control panel      127.0.0.1        UTC 2026-12-28 15:29:36    LIVE -  
+after2 tp8: ┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+after2 tp8: │ Machine       ON                     ││ Setpoint         0.000 V max  0.000  │
+after2 tp8: │ Output        on, the loop runs      ││ Output voltage   0.000 V trip 0.000  │
+after2 tp8: │ In control    UDP datastream         ││ Output current   0.000 A trip 0.000  │
+after2 tp8: │ Reference     fixed setpoint         ││ DC link           0.00 V off..off    │
+after2 tp8: │ Up time       0 d 06:28:14           ││ Board temp.        0.0 C trip off    │
+after2 tp8: └──────────┌─ Take the control? ────────────────────────────────────┐──────────┘
+after2 tp8: ┌─ INTERLOC│  The UDP datastream has the control now.               │──────────┐
+after2 tp8: │ none     │  It cannot write after you take the control.           │          │
+after2 tp8: │          │  The machine stays in ON.                              │          │
+after2 tp8: │          │                                                        │          │
+after2 tp8: │          │        >[ No ]<           [ Yes, take it ]             │          │
+after2 tp8: └──────────└────────────────────────────────────────────────────────┘──────────┘
+after2 tp8: ┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+after2 tp8: │                                                                              │
+after2 tp8: │  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+after2 tp8: │                                                                              │
+after2 tp8: │  Setpoint (  0.000 )  V   0.000 to 0.000      [ Take control ]               │
+after2 tp8: │                                                                              │
+after2 tp8: └──────────────────────────────────────────────────────────────────────────────┘
+after2 tp8:  View only. This panel changes nothing until you take the control.              
+after2 tp8:                                                                                 
+after2 tp8:  Left/Right select   Enter confirm   Esc cancel                                 
+after2 tp8: PASS  No changes nothing
+after2 tp8: PASS  Yes takes the control
+after (corrected scripts) p3c: exit 0, 0 FAIL, 47 PASS
+after2 p3c: PASS  a name of 31 characters fits in the line
+after2 p3c: PASS  and in the dialog
+after2 p3c: PASS  flash offline: Load refused: the parameter flash does not answer. / Nothing is changed.; the selected set is as before
+after2 p3c: PASS  Load of set 2 FAILED: an error of the parameter flash. / Examine the setpoint and the limits before you go to ON.
+after2 p3c: PASS  Save of set 2 FAILED: an error of the parameter flash. / The older copy of the set is still good.
+after2 p3c: PASS  Set 2 loaded at 15:29:48. The setpoint is 2.000 V now. / The newest copy of the set was damaged. These values are from the older copy.
+after2 p3c: PASS  the set becomes empty while the dialog is open: Load refused: set 2 is empty.
+after2 p3c: PASS  a late answer is dropped
+after2 p3c: PASS  Load refused: an ADC calibration runs. / Wait until it is finished.
+after2 p3c: PASS  Load refused: the machine is in ON. / Go to OFF first.
+after2 p3c: PASS  The TCP datastream took the control. This panel is view only now.
+after2 p3c: PASS  a second Save at once: Save refused: a Load or a Save is in progress. / Wait until it is finished.
+after2 p3c: PASS  the register write is refused: Load refused: the firmware did not accept it. / Nothing is changed.
+after2 p3c: PASS  the page is open
+after2 p3c: PASS  (0, nan, 1.0, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after2 p3c: PASS  (0, 1.0, nan, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after2 p3c: PASS  (0, 1.0, 2.0, nan, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+after2 p3c: PASS  (0, 1.0, 2.0, -1.0, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+after2 p3c: PASS  (0, 1.0, 2.0, 468.8, 0.0): Start of the waveform refused: the frequency is not in 0.0 to 468.7 Hz. / Change the frequency.
+after2 p3c: PASS  (0, -3.0, 2.0, 1.0, 0.0): Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after2 p3c: PASS  468.7 Hz is the highest frequency of the loop of 1875 Hz
+after2 p3c: PASS  the waveform becomes bad while the dialog is open: Start of the waveform refused: it goes out of 0.000 to 5.500 V. / Change the amplitude or the offset.
+after2 p3c: PASS  Not sent: 468.8 Hz is out of range. / The range is 0.0 to 468.7 Hz.
+after2 p3c: PASS  an open field has both message lines: Amplitude: 3.000 V now. Nothing changes before Enter. / The range is 0.000 to 5.500 V.
+after2 p3c: PASS  the loop rate is not known: 1000.0 Hz is the highest frequency
+after2 p3c: PASS  an unknown shape 9 counts as off, as on CM7
+after2 p3c: PASS  a shape for the next start writes nothing: Shape: trapezoid. / The waveform does not run yet.
+after2 p3c: PASS  Not sent: the firmware refused the value. / Amplitude did not change.
+after2 p3c: PASS  Esc leaves the shape as it was
+after2 p3c: PASS  Amplitude 0.700 V written at 15:30:23.
+after2 p3c: PASS  another interface takes the control: the waveform goes on
+after2 p3c: PASS  Waveform refused: this panel is not in control. / On the main screen, select "Take control" first.
+after2 p3c: PASS  Not sent: the waveform goes to 2.700 V, above this limit. / Change or stop the waveform first.
+after2 p3c: PASS  2.7 V, the top of the waveform, is permitted
+after2 p3c: PASS  the setpoint goes up while the dialog is open: Not sent: the setpoint is 3.000 V, above this limit. / Decrease the setpoint first.
+after2 p3c: PASS  a setpoint that is not a number: Not sent: the setpoint is --- V, above this limit. / Decrease the setpoint first.
+after2 p3c: PASS  a limit that is off shows it
+after2 p3c: PASS  a limit that is off has no place in the order
+after2 p3c: PASS  but the other limits have: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+after2 p3c: PASS  a limit that is off can be switched on: DC link low, warning: 5.50 V is in force. / To keep it after a restart: push P, then Save.
+after2 p3c: PASS  INTERLOCKS_MASK: the line shows DISABLED
+after2 p3c: PASS  Not sent: the firmware refused the value. / Output current, interlock did not change.
+after2 p3c: PASS  the client leaves in the dialog: nothing is written
+after2 p3c: PASS  old values are marked
+after2 p3c: PASS  an interlock shows its message on this page: Interlock at 15:30:50: DC link low. The output is off. / Remove the cause, then select Reset.
+after2 p3c: PASS  Output current, interlock: 3.00 A is in force. / To keep it after a restart: push P, then Save.
+after2 p3c: PASS  no unknown output bytes
+after2 p3c: RESULT: PASS

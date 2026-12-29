@@ -127,7 +127,7 @@ const WARNING_BITS: &[(u8, &str)] = &[
     (15, "DC link low"),
     (16, "DC link high"),
     (17, "ANA temp high"),
-    (18, "Panel connection lost"),
+    (18, "Control client lost"),
 ];
 const PS_STATUS_BITS: &[(u8, &str)] = &[
     (0, "On"),

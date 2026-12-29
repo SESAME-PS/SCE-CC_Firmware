@@ -346,12 +346,17 @@ void prvTCPCommandInterpreterTask( void *pvParameters )
             }
             if( xEvent == tcp_server_REPLACED )
             {
-                /* A new session on a new socket: start it as after an accept. */
+                /* A new session on a new socket: start it as after an accept.
+                It must take the control itself. */
+                dsControlClientLost();
                 xConnectedSocket = xServer.xClient;
                 prvResetSession( &cInputIndex );
                 lSent = FreeRTOS_send( xConnectedSocket,  ( void * ) pcWelcomeMessage,  strlen( pcWelcomeMessage ), 0 );
             }
         }
+
+        /* The session ended: the next client must take the control itself. */
+        dsControlClientLost();
 
         /* Close the client. The listen socket stays open. */
         tcp_server_close( &xServer );

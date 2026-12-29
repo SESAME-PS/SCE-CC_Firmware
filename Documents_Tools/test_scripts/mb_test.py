@@ -95,7 +95,7 @@ def set_par_f(name, value):
 
 
 def cmd(n):
-    tx(5, 0)
+    tx(5, 0, 1)
     st = tx(0, n)[0]
     time.sleep(0.3)
     return st
@@ -171,7 +171,7 @@ elif test == 'mb4':
     v = reg('V_PS_MEAS')
     limit = v - 1.0
     print('V_PS_MEAS %.3f V, V_PS_INTERLOCK_VAL %.3f V -> %.3f V (live, not saved)' % (v, old, limit))
-    tx(5, 0)
+    tx(5, 0, 1)
     t0 = time.time()
     r = set_par_f('V_PS_INTERLOCK_VAL', limit)
     while time.time() - t0 < 1.0 and state() != 20:
@@ -184,7 +184,7 @@ elif test == 'mb4':
     time.sleep(0.1)
     check('the CM7 loop stopped (REGULATOR_STATE 0)', reg('REGULATOR_STATE') == 0)
     check('ON refused in INTERLOCK', cmd(3) < 0 and state() == 20)
-    tx(5, 0)
+    tx(5, 0, 1)
     set_par_f('V_PS_INTERLOCK_VAL', old)
     check('old limit written back: %.3f V' % par_f('V_PS_INTERLOCK_VAL'), abs(par_f('V_PS_INTERLOCK_VAL') - old) < 1e-6)
     cmd(5)
@@ -198,14 +198,14 @@ elif test == 'lim':
     for meas, par, bit in (('V_PS_MEAS', 'V_PS_INTERLOCK_VAL', 2), ('I_PS_MEAS', 'I_PS_INTERLOCK_VAL', 1)):
         old = par_f(par)
         v = reg(meas)
-        tx(5, 0)
+        tx(5, 0, 1)
         try:
             r = set_par_f(par, v - 1.0)
             time.sleep(0.3)
             il, first, st, loop = reg('INTERLOCKS'), reg('FIRST_INTERLOCK'), state(), reg('REGULATOR_STATE')
         finally:
             # Always write the limit back, also after an error.
-            tx(5, 0)
+            tx(5, 0, 1)
             set_par_f(par, old)
         check('%s %.3f, %s %.3f -> %.3f (status %d): INTERLOCKS 0x%X, FIRST 0x%X, machine %s, loop %d'
               % (meas, v, par, old, v - 1.0, r, il, first, STATES.get(st, st), loop),
@@ -239,7 +239,7 @@ elif test == 'ana':
         cmd(1)
     finally:
         # Always write the mask back, also after an error.
-        tx(5, 0)
+        tx(5, 0, 1)
         tx(4, PAR['INTERLOCKS_MASK'], mask)
     time.sleep(0.3)
     now = tx(3, PAR['INTERLOCKS_MASK'])[2]

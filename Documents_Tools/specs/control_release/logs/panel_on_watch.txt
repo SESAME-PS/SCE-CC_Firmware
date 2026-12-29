@@ -1,0 +1,1 @@
+WATCH: 14 times ON, 25 s in ON, V_PS_MEAS 1.000 to 1.001 V (after 1 s in ON), 0 trips, longest poll gap 30 ms, 0 UDP retries, state 0

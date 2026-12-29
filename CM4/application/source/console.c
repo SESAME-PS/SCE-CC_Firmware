@@ -71,6 +71,20 @@ uint32_t bootSwapped;
 /* sdram test register for storing time in seconds */
 uint32_t sdram_time_register __attribute__( ( section( ".sdram" ), aligned( 8 ) ) );
 
+/* Time of the last received character (USB CLI task). */
+static TickType_t m_last_input;
+
+/* The firmware cannot see that the USB client is gone. So the console loses the
+ * write control after USB_CLI_CONTROL_TIMEOUT_MS with no received character. It
+ * has an effect only in the task that has the control: the USB CLI task. */
+static void control_timeout_check(void)
+{
+    if ((xTaskGetTickCount() - m_last_input) >= pdMS_TO_TICKS(USB_CLI_CONTROL_TIMEOUT_MS))
+    {
+        (void)dsControlClientLost();
+    }
+}
+
 /**
  * \brief Dump statistics to console
  */
@@ -133,7 +147,12 @@ static void prvAppUSBCLITask(void *pvParameters)
         // cRxedChar = char_read();
 
         // wait for data to be received
-        xTaskMessageWait(&message.xReceived_message);
+        while (xTaskNotifyWait(0xffffffff, 0xffffffff, &message.xReceived_message,
+                               pdMS_TO_TICKS(USB_CLI_CONTROL_TIMEOUT_MS)) != pdTRUE)
+        {
+            control_timeout_check();
+        }
+        m_last_input = xTaskGetTickCount();
         
         cRxedChar = message.RxData->inputChar;
 
@@ -292,6 +311,7 @@ static void str_write(const char *s)
         {
             trialCount = 0;
             vTaskDelay(1000);
+            control_timeout_check();    /* with no cable, the task stays in this loop */
         }
     }
 }
@@ -313,6 +333,7 @@ static void char_write(const char s)
         {
             trialCount = 0;
             vTaskDelay(1000);
+            control_timeout_check();    /* with no cable, the task stays in this loop */
         }
     }
 }

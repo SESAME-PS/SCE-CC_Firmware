@@ -666,18 +666,11 @@ static void take_control(void)
     }
 }
 
-/* Nobody has the control after this. The library has no function for it. The
- * library still lets this task write, so each action checks in_control. Do not
- * change the owner if another interface took the control in the meantime. */
+/* It changes nothing if another interface took the control in the meantime. */
 static void release_control(void)
 {
     m_s.in_control = false;
-    taskENTER_CRITICAL();
-    if (SYS_REGS.byName.CONTROL_INTERFACE == PANEL_CONTROL_TYPE)
-    {
-        SYS_REGS.byName.CONTROL_INTERFACE = ds_control_UNDECIDED;
-    }
-    taskEXIT_CRITICAL();
+    (void)dsReleaseOwnControl();
 }
 
 /* The panel closes a dialog or an entry field. The operator can type the answer at this moment:
@@ -694,14 +687,21 @@ static void close_dialog(void)
     }
 }
 
-/* Another interface can take the control at any time, with no message. */
+/* Another interface can take or release the control at any time, with no message. */
 static void check_control(void)
 {
     if (m_s.in_control && (control_owner() != PANEL_CONTROL_TYPE))
     {
         m_s.in_control = false;
         close_dialog();
-        snprintf(m_text, sizeof(m_text), "The %s took the control. This panel is view only now.", owner_name(control_owner()));
+        if (control_owner() == ds_control_UNDECIDED)
+        {
+            snprintf(m_text, sizeof(m_text), "Another interface released the control. This panel is view only now.");
+        }
+        else
+        {
+            snprintf(m_text, sizeof(m_text), "The %s took the control. This panel is view only now.", owner_name(control_owner()));
+        }
         say(m_text, "", LOOK_YELLOW);
     }
 }
@@ -752,14 +752,12 @@ static void session_lost(void)
     check_control();
     if (m_s.in_control && (get_machine_state() == machine_state_ON))
     {
-        taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= PANEL_LOST_WARNING_BIT;
-        taskEXIT_CRITICAL();
         m_lost.show = true;
         m_lost.time = rtc_time_now_s();
         print_debug("Control panel: connection lost with the control, the machine stays ON\n");
     }
-    release_control();
+    m_s.in_control = false;
+    (void)dsControlClientLost();    /* in ON, dsControlLostCallback() sets the warning */
 }
 
 static void session_start(Socket_t socket)

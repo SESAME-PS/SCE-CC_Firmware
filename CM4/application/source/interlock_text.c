@@ -56,7 +56,7 @@ static const bit_name_t m_warning_names[] = {
     { DC_LINK_LOW_WARNING_BIT,        "DC link low" },
     { DC_LINK_HIGH_WARNING_BIT,       "DC link high" },
     { ANA_TEMP_HIGH_WARNING_BIT,      "ANA temp high" },
-    { PANEL_LOST_WARNING_BIT,         "Panel connection lost" },
+    { CONTROL_LOST_WARNING_BIT,       "Control client lost" },
 };
 
 #define N_INTERLOCK_NAMES   (sizeof(m_interlock_names) / sizeof(m_interlock_names[0]))

@@ -51,7 +51,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
 | [tcp_control_panel](Done/tcp_control_panel/tcp_control_panel.md) | Done | 2026-12-26 | 2026-12-28 | Live screen and control in a text terminal on TCP 2030; N5 with an open panel: 0 errors |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
-| [control_release](control_release/control_release.md) | Draft | 2026-12-27 | — | — |
+| [control_release](control_release/control_release.md) | Done | 2026-12-27 | 2026-12-29 | Each interface can release the write control; it does not stay after its TCP client leaves or is lost |
 | [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](network_ports/network_ports.md) | Draft | 2026-12-28 | — | — |
@@ -63,6 +63,17 @@ These specs are merged. They wait for the remaining tests, or for the decision o
 
 ## Finished specs
 
+### control_release — Done 2026-12-29
+- **Brief:** the write control belongs to one known interface. Each interface can take it and release it (datastream type 5 with a value, `CONTROL 0`, the panel key). Library 0.5.0.0.
+- **Benefits:**
+  - The next client writes without a request after a TCP client leaves: 12 of 12 times → 0 of 12; the control is free.
+  - A TCP client that is lost with no sign: it kept the control for 85 s and more → free after 60 s at most.
+  - A client in control that is lost in ON: a sign only for the panel → warning 18 for each TCP interface and USB; the machine stays ON, and the output changes by 0.0001 V at most.
+  - A task that is not registered cannot take the write permission: 4 of 19 checks failed → 49 of 49 pass.
+  - N5 (30 min): 0 errors, 0 of 358 482 pings lost.
+- **Caution:** a client that sends value 0 to take the control now releases it. An older `fw_update.py` cannot start an update of this firmware.
+- **Tests:** none remains.
+
 ### tcp_control_panel — Done 2026-12-29 (merged 2026-12-28)
 - **Brief:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits.
 - **Benefits:**
@@ -72,7 +83,6 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - No load on the network: N5 (30 min) with an open panel has 0 errors, 0 of 350 138 pings lost and 113 128 bytes minimum free heap.
   - Found and repaired: the Machine stack had 31 of 96 words free after the first ON → 63 of 128 (misc_issues M24).
 - **Tests:** none remains. The last tests passed on 2026-12-29: S2 to S5 in ON, `SDRAM:TEST`, two cable pulls (one in ON), and the ANA board I2C data (8 errors in 10 rounds with the panel, 8 without).
-- **Note:** `release_control()` in the panel is a work-around until the spec `control_release` is finished.
 
 ### interlock_review — Done 2026-12-29 (merged 2026-12-25)
 - **Brief:** a review of all fault conditions. New interlocks for the ANA board, the ADC, the DC link, the temperature, a stopped core and the default parameters; dead bits removed.
@@ -331,7 +341,6 @@ None.
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **ps_task (safety):** the PS task judges the power supply and the regulation, and how safe they are; the Machine task checks only the states of other tasks. It includes the setpoint limit and the detection of a lost V_PS signal, which today gives no interlock and can give almost the full supply voltage. Replaces vps_signal_loss.
-- **control_release:** the write control belongs to one known client. The owner can release it, and it does not stay when its client leaves. It changes the datastream library; can start now.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Start after control_release.
 - **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Start after control_release.
 - **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Start after ps_task and control_release.

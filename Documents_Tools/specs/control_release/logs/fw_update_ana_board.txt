@@ -1,0 +1,18 @@
+  staged  741376 of 822720 bytes ( 90 %)
+STAGED in 7.2 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result IDLE
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+== return to master from 14d4ac2c
+  staged  741376 of 822720 bytes ( 90 %)
+STAGED in 6.5 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state STAGED, error NONE, last result INSTALLED
+  after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0
+master.hex 0x8100000 different bytes 0 of 271892
+new.hex 0x8000000 different bytes 0 of 272556
+MACHINE_STATE 0x0 INTERLOCKS 0x0 WARNINGS 0x0 CRASH_COUNT 0x0 FW_ACTIVE_BANK 0x2 PARAMS_SET 0x0 V_PS_SETPOINT 0x3F800000 owner 0
+parameters not equal to set 1: []

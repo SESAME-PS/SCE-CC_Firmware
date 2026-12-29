@@ -4,9 +4,9 @@ It uses the UDP datastream (port 2011), because the TCP datastream permits only 
 V_PS_MEAS of more than 0.2 V from START for 1 s (or 0.5 V above it for 3 reads) -> take the control, send OFF.
 A setpoint or a waveform that is not the start value -> OFF at once. At its end it sends OFF if the machine is in ON.
 test: do this one time first. It goes to STANDBY and back to OFF, to check that the stop works."""
-import signal, socket
-import sys,struct,time; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'test_scripts')); import panel_test as t
-class A: ip="10.1.22.208"; port=2030; ds_port=2009
+import signal, socket, os
+import sys,struct,time; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parent)); import panel_test as t
+class A: ip=os.environ.get("DS_BOARD_IP","10.1.22.208"); port=2030; ds_port=2009
 fl=lambda v: struct.unpack('<f',struct.pack('<I',v))[0]
 class UBoard(t.Board):
     """The same requests over the UDP datastream (port 2011); 5 tries of 0.1 s."""
@@ -30,20 +30,25 @@ class UBoard(t.Board):
         if st<(0 if kind==0 else 1): raise SystemExit("WATCH: request %d %d status %d"%(kind,address,st))
         return v
 TOP=float(sys.argv[sys.argv.index("top")+1]) if "top" in sys.argv else None   # "SECONDS top V": the setpoint may move and a waveform may run, but not above V
-START=float(__import__("os").environ.get("WATCH_V","2.0"))   # the setpoint of the test [V]; WATCH_V changes it
+START=float(os.environ.get("WATCH_V","2.0"))   # the setpoint of the test [V]; WATCH_V changes it
 stop=False
 def end(*_):
     global stop; stop=True
 signal.signal(signal.SIGTERM,end)
 b=UBoard(A)
 def cmd(c):
-    b.ask(5,0); return b.raw(0,c)[0]
+    # Take the control for each command: another interface can have it.
+    b.ask(5,0,1); return b.raw(0,c)[0]
+def free():
+    # Release the control after the stop, so that no old owner stays.
+    b.raw(5,0,0)
 def off(why):
     t0=time.time(); print(time.strftime("%H:%M:%S"),"WATCH OFF:",why,flush=True)
     while b.u("MACHINE_STATE")==4 and time.time()-t0<3: print("  reply",cmd(1)); time.sleep(0.02)
+    free()
     print("  state",b.u("MACHINE_STATE"),"after %.0f ms"%((time.time()-t0)*1e3),flush=True)
 if "test" in sys.argv:
-    print("STANDBY reply",cmd(2)); time.sleep(.2); print("state",b.u("MACHINE_STATE")); print("OFF reply",cmd(1)); time.sleep(.2); print("state",b.u("MACHINE_STATE"),"owner",b.ask(6,t.OWNER_INDEX)); sys.exit()
+    print("STANDBY reply",cmd(2)); time.sleep(.2); print("state",b.u("MACHINE_STATE")); print("OFF reply",cmd(1)); time.sleep(.2); free(); print("state",b.u("MACHINE_STATE"),"owner",b.ask(6,t.OWNER_INDEX)); sys.exit()
 T0=time.time(); bad=high=0; on_since=None; ons=0; vmin=9;vmax=-9;ontime=0;last=time.time();gap=0;trips=0;ioff=0
 while not stop and time.time()-T0<float(sys.argv[1]):
     now=time.time(); gap=max(gap,now-last); last=now

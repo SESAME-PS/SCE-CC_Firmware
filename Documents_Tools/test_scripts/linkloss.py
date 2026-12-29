@@ -4,7 +4,7 @@
 
     pulls [--times 3,6,10,14] [--reps 5] [--traffic on|off] [--settle S] [--hand]
         Link losses of the given times [s]. Without --hand the script makes them: it switches the
-        Ethernet PHY of the board off and on (power-down bit of BMCR) through the J-Link, with no halt.
+        Ethernet PHY of the board off and on (power-down bit of BMCR) through the J-Link or the ST-LINK, with no halt.
         The link needs 2 to 5 s to return, so the real time (column "out") is not exactly the given time.
         With --hand, the user pulls the cable (--reps pulls; the time is measured).
         --traffic on: one UDP register read every 5 ms and one TCP connection (port 2009) that stays open.
@@ -92,10 +92,75 @@ class Jlink:
         self.send("exit")
         self.p.wait(10)
 
+    def uid(self):
+        return "not read"                       # this session uses the CM4 access port, which cannot read it
+
     def reset(self):
         with self.lock:
             self.send("r")
             self.send("g")
+
+
+class Stlink(Jlink):
+    """The same access through an ST-LINK: OpenOCD on the M4 access port as plain memory, so no core stops."""
+    CONFIG = ("transport select dapdirect_swd; adapter speed 4000; source [find target/swj-dp.tcl]; "
+              "swj_newdap h7 cpu -expected-id 0x6ba02477; dap create h7.dap -chain-position h7.cpu; "
+              "target create h7.m4 mem_ap -dap h7.dap -ap-num 3; "
+              "target create h7.axi mem_ap -dap h7.dap -ap-num 0; reset_config none; "
+              "gdb_port disabled; telnet_port disabled; tcl_port 6672; init")
+
+    def __init__(self):
+        exe = tool("com.st.stm32cube.ide.mcu.externaltools.openocd.linux64_*/tools/bin/openocd")
+        scripts = tool("com.st.stm32cube.ide.mcu.debug.openocd_*/resources/openocd/st_scripts")
+        self.p = subprocess.Popen([exe, "-s", scripts, "-f", "interface/stlink-dap.cfg", "-c", self.CONFIG],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.lock = threading.RLock()
+        atexit.register(self.close)
+        for _ in range(50):
+            try:
+                self.s = socket.create_connection(("127.0.0.1", 6672), 5)
+                return
+            except OSError:
+                if self.p.poll() is not None:
+                    break
+                time.sleep(0.1)
+        sys.exit("OpenOCD does not start: is the ST-LINK connected and free?")
+
+    def send(self, text):
+        """One command, and its reply."""
+        with self.lock:
+            self.s.sendall(text.encode() + b"\x1a")
+            d = b""
+            while not d.endswith(b"\x1a"):
+                part = self.s.recv(4096)
+                if not part:
+                    sys.exit("OpenOCD stopped")
+                d += part
+            return d[:-1].decode()
+
+    def read(self, addr, n=1):
+        return [int(w, 0) for w in self.send(f"h7.m4 read_memory 0x{addr:08X} 32 {n}").split()]
+
+    def write(self, addr, value):
+        self.send(f"h7.m4 write_memory 0x{addr:08X} 32 0x{value:08X}")
+
+    def uid(self):
+        """The MCU UID. Only the CM7 access port can read it."""
+        return " ".join(f"{int(w, 0):08X}" for w in self.send("h7.axi read_memory 0x1FF1E800 32 3").split())
+
+    def close(self):
+        if self.p.poll() is None:
+            self.p.terminate()
+            self.p.wait(10)
+
+    def reset(self):
+        sys.exit("the reset (boots) needs the J-Link")
+
+
+def swd():
+    """The connected probe: the J-Link when there is one (USB vendor 1366), else the ST-LINK."""
+    vendors = [open(f).read().strip() for f in glob.glob("/sys/bus/usb/devices/*/idVendor")]
+    return Jlink() if "1366" in vendors else Stlink()
 
 
 class Board:
@@ -112,7 +177,7 @@ class Board:
         text = open(os.path.join(ROOT, "CM4", "application", "header", "eth_counters.h")).read()
         self.names = re.findall(r"^\s+uint32_t (\w+);", text, re.M)
         self.cnt, self.led, self.tick = sym["xEthCnt"], sym["LED_delay"], sym["uwTick"]
-        self.j = Jlink()
+        self.j = swd()
 
     def counters(self):
         return dict(zip(self.names, self.j.read(self.cnt, len(self.names))))

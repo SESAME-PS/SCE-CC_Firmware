@@ -102,9 +102,9 @@ static const   CLI_Command_Definition_t SetCommand =
 static const   CLI_Command_Definition_t ControlCommand =
 {
     "CONTROL",
-    "\r\nCONTROL :\r\n Sets the current interface as the interface in control.\r\n",
+    "\r\nCONTROL [1|TAKE|0|RELEASE]:\r\n Take the write control for this interface (also with no parameter), or release it.\r\n",
     prvControl_Command, /* The function to run. */
-    0 /* one parameters expected. */
+    -1 /* no parameter, or one. */
 };
 
 /* Structure that defines the "ADC:R" command line command.  This
@@ -235,10 +235,30 @@ static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, c
     return pdFALSE;
 }
 
-// The functions for taking control of the system
+/* True if the parameter (not terminated, length n) is one of the two words. */
+static bool prvIsWord( const char *pcParameter, BaseType_t n, const char *pcDigit, const char *pcWord )
+{
+    return ((n == (BaseType_t)strlen(pcDigit)) && (strncmp(pcParameter, pcDigit, (size_t)n) == 0)) ||
+           ((n == (BaseType_t)strlen(pcWord)) && (strncmp(pcParameter, pcWord, (size_t)n) == 0));
+}
+
+// Take or release the write control. The values are the same as in datastream type 5.
 static BaseType_t prvControl_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
-{    
-    if ( !dsProcessControlInterfaceCommand() )
+{
+    BaseType_t n = 0, xExtra = 0;
+    const char *pcParameter = FreeRTOS_CLIGetParameter(pcCommandString, 1, &n);
+    const bool take = (pcParameter == NULL) || prvIsWord(pcParameter, n, "1", "TAKE");
+
+    ( void ) xWriteBufferLen;
+    // A wrong or a second parameter changes nothing.
+    if ( (!take && !prvIsWord(pcParameter, n, "0", "RELEASE")) ||
+         (FreeRTOS_CLIGetParameter(pcCommandString, 2, &xExtra) != NULL) )
+    {
+        strcat( pcWriteBuffer, PARAMETERS_ERROR.string);
+        return pdFALSE;
+    }
+
+    if ( !(take ? dsProcessControlInterfaceCommand() : dsReleaseControl()) )
     {
         strcat( pcWriteBuffer, CONTROL_INTERFACE_ERROR.string);
         return pdFALSE;
@@ -247,6 +267,28 @@ static BaseType_t prvControl_Command( char *pcWriteBuffer, size_t xWriteBufferLe
     strcat( pcWriteBuffer, CONTROL_INTERFACE_OK.string);
 
     return pdFALSE;
+}
+
+/* The client in control left or is lost (TCP datastream, TCP CLI, control
+ * panel), or the USB console was quiet for too long. The machine keeps its
+ * state. In ON, a warning stays until the operator Reset (spec control_release,
+ * CR5). No print_debug() here: it needs too much stack for the datastream task. */
+void dsControlLostCallback(ds_control_interface_t controlType)
+{
+    ( void ) controlType;
+
+    // A client can send ON and close at once. The Machine task has a lower
+    // priority than the datastream task: give it time to go to ON first.
+    if (get_machine_state() == machine_state_STANDBY)
+    {
+        vTaskDelay(pdMS_TO_TICKS(CONTROL_LOST_WAIT_MS));
+    }
+    if (get_machine_state() == machine_state_ON)
+    {
+        taskENTER_CRITICAL();
+        REGS.byName.WARNINGS |= CONTROL_LOST_WARNING_BIT;
+        taskEXIT_CRITICAL();
+    }
 }
 
 // use later to implement direct ADC access

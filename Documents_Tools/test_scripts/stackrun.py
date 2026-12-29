@@ -255,7 +255,7 @@ def ds_paths(ds, name):
     reg = fu.register_index(REG_F)
     ro = fu.register_index(RO_REG)
     res = []
-    res.append(("control", ds.tx(CTRL, 0)[0]))
+    res.append(("control", ds.tx(CTRL, 0, 1)[0]))
     for a in (0, 1, reg, 200, 9999):                      # good and bad register addresses
         res.append((f"rreg {a}", ds.tx(RREG, a)[0]))
     for a in (0, P_FLOAT, 9999):                          # good and bad parameter addresses
@@ -396,7 +396,7 @@ def wait_reg(ds, name, busy, timeout):
 
 def step_T3d():
     ds = DsTcp()
-    ds.tx(CTRL, 0)
+    ds.tx(CTRL, 0, 1)
     st = ds.tx(SYS, 9)[0]
     time.sleep(0.5)
     v = wait_reg(ds, "PARAMS_STORE_STATUS", 1, 20)
@@ -410,7 +410,7 @@ def step_T3d():
 
 def step_T3e():
     ds = DsTcp()
-    ds.tx(CTRL, 0)
+    ds.tx(CTRL, 0, 1)
     for cmd in (10, 11):
         st = ds.tx(SYS, cmd)[0]
         time.sleep(0.5)
@@ -443,7 +443,7 @@ def probe_requests():
     reg = fu.register_index(REG_F)
     ro = fu.register_index(RO_REG)
     return [
-        ("control", [rec(CTRL, 0)]),
+        ("control", [rec(CTRL, 0, 1)]),
         ("rreg", [rec(RREG, reg)]), ("rreg bad", [rec(RREG, 9999)]),
         ("rpar", [rec(RPAR, P_FLOAT)]), ("rpar bad", [rec(RPAR, 9999)]),
         ("rsys", [rec(RSYS, 0)]),
@@ -465,7 +465,7 @@ def probe(link):
     log(f"probe {link}: {task} start {last}")
     for label, records in probe_requests():
         ds = DsTcp() if link == "tcp" else DsUdp()
-        ds.tx(CTRL, 0)
+        ds.tx(CTRL, 0, 1)
         if label == "wreg float":           # a good write, then the old value back
             r0 = ds.tx(RREG, reg)[2]
             ds.tx(WREG, reg, f2u(0.25 if u2f(r0) != 0.25 else 0.5)); ds.tx(WREG, reg, r0)
@@ -489,7 +489,7 @@ def machine_steps(commands):
     if ds.tx(RREG, state)[2] != 0:
         ds.close()
         raise RuntimeError("the machine is not in OFF: the step is skipped")
-    ds.tx(CTRL, 0)
+    ds.tx(CTRL, 0, 1)
     try:
         log("setpoint %.3f V, WAVEFORM_MODE %d" % (u2f(ds.tx(RREG, fu.register_index("V_PS_SETPOINT"))[2]),
                                                     ds.tx(RREG, fu.register_index("WAVEFORM_MODE"))[2]))
