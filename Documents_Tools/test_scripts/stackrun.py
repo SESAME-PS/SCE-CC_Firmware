@@ -81,7 +81,8 @@ MASTER = {
     "Tmr Svc": 128, "IDLE": 64,
 }
 K2 = dict(MASTER, **{
-    "IP-task": 224, "EMAC-task": 128, "[DS] TCP": 192, "[DS] UDP": 192,
+    "IP-task": 288, "EMAC-task": 128,  # IP-task: misc_issues M35 (224 before)
+    "[DS] TCP": 192, "[DS] UDP": 192,
     "[A] SDCard Logg": 608,          # spec rtc_timestamps F4 (576 before)
     "[A] USB CLI": 320, "[A] Flash store": 192,
     "[A] TCP DEBUG C": 128, "[A] TCP CLI": 352, "[A] FW Update": 128,
@@ -306,7 +307,7 @@ def console_lines():
     return [
         "help", "task-stats", "sys-stats", "ip-config", "net-stats", "NET:STAT",
         "PARS:LIST", 'PARS:NAME 9 "x"', 'PARS:NAME 1 "' + "x" * 32 + '"',
-        "STATE:GENERAL", "STATE:GENERAL:S", "FW:STATUS", "ADC:STORE",
+        "STATE:GENERAL", "STATE:GENERAL:S", "STATE:HISTORY", "STATE:HISTORY 40", "FW:STATUS", "ADC:STORE",
         "ADC:R 1", "ADC:R 8", "ADC:R 0", "ADC:R 99",
         "REG:R 0 i", f"REG:R {reg} f", "REG:R 9999 i", "REG:R 1",
         "PAR:R 0 i", f"PAR:R {P_FLOAT} f", "PAR:R 9999 f",

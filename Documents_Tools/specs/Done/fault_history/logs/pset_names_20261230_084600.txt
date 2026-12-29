@@ -1,0 +1,15 @@
+## list
+Set  Stored  Name
+  1  yes     (no name)  [active]  [selected]
+  2  empty   -
+  3  empty   -
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)
+
+PASS  8 sets in the list
+PASS  one active set
+PASS  USB console and TCP CLI give the same list
+0 checks failed

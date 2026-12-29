@@ -1,0 +1,59 @@
+[rig] C0: state before the first Reset
+[rig] C0: T1 on master 0.2 (output off)
+[rig] [nopoll] C0: T2 on master 0.2, restart with a set interlock (output off)
+[rig] [nopoll] C0: T1 and T2 again on master 0.2 (output off)
+[rig] [nopoll] C0: T8 mb4 x20 on master 0.2 (output ON 1.0 V, then a trip)
+[rig] [nopoll] C0: T8 exact, test build stop_time.patch (output ON 1.0 V, then a trip)
+[rig] [nopoll] C0: master 0.2 back on the board (output off)
+[rig] [nopoll] C0: T3 on master 0.2: waits for the person to switch the power off (output off)
+C0: T3 not valid, another board answers at this address.
+[rig] [nopoll] C1-C4: state of the board before my build (output off)
+[rig] [nopoll] T12: install the history build over Ethernet (output off)
+[rig] [nopoll] T4 and T7: 1000 Resets against tasks that set warnings (output off)
+T4 and T7 done. The orchestrator has the rig.
+[rig] [nopoll] T12: install the history build on 0.31, compare the history (output off)
+[rig] [nopoll] T7: 20 restarts at different times after new events, then T11: two consoles (output off)
+[rig] [nopoll] T10: history page on the panel, then T5: Resets during a download (output off)
+[rig] [nopoll] T9: test build, the history write fails from event 15 on (output off)
+[rig] [nopoll] T12: rollback to the history build, compare the history (output off)
+[rig] [nopoll] T2: restart with a set interlock (output off)
+[rig] [nopoll] T13: Base, console, panel, parameter checks (output off)
+Waits for the user: Save (T5). [rig] held, no test runs.
+[rig] [nopoll] T5: two Saves with Resets (output off)
+[rig] [nopoll] T3: waits for the person to switch the power off (output off)
+[rig] [nopoll] T13 B3: stack run, then N5, 30 minutes of network load (output off)
+[rig] [nopoll] End: install 0.31 of master (output off)
+Finished. 0.31 of master is on the board.
+[rig] [nopoll] T8: install the stop-time test build (output off)
+[rig] [nopoll] T8: stop_time.py, OUTPUT ON at 1.0 V, 20 times
+[rig] [nopoll] T8: stop_time.py finished (output off)
+[rig] [nopoll] T8: the Supervisor stop is 3.1 us slower than master. Stopped, waits for a decision (output off)
+[rig] [nopoll] Install the normal build (output off)
+[rig] [nopoll] T8: mb4, OUTPUT ON at 1.0 V, 20 times
+[rig] [nopoll] T1: original form (output off)
+[rig] [nopoll] T8: mb4, comparison with master 0.31, OUTPUT ON at 1.0 V, 4 x 50 times
+[rig] [nopoll] T13 S1-S5: machine states, OUTPUT ON at 1.0 V
+[rig] [nopoll] T13 C4: state text (output off)
+[rig] [nopoll] T13 C5: panel states (output off)
+[rig] [nopoll] T13 C5: panel entry (output off)
+[rig] [nopoll] T13 C5: panel wave (output off)
+[rig] [nopoll] T13 C5: panel limits (output off)
+[rig] [nopoll] T13 S8: limits, OUTPUT ON at 1.0 V
+[rig] [nopoll] T13 S8: refuse, OUTPUT ON at 1.0 V
+[rig] [nopoll] T13 S8: range, OUTPUT ON, 0.8 to 1.2 V
+[rig] [nopoll] T13 S9: PS states, OUTPUT ON, up to 95 % of the DC link
+[rig] [nopoll] T13 S7: 20 starts (output off)
+[rig] [nopoll] T13 S8: hold, OUTPUT ON at 1.0 V, 10 minutes
+[rig] [nopoll] T13 S8: install the stop-test build (output off)
+[rig] [nopoll] T13 S8: stop of each part, OUTPUT ON at 1.0 V
+[rig] [nopoll] Install the normal build (output off)
+[rig] [nopoll] T13 output tests finished (output off)
+[rig] [nopoll] T13 P1, P3: Save into set 7, restart, Load (output off)
+[rig] [nopoll] T3: waits for the person to switch the power off (output off)
+[rig] [nopoll] T3 passed. Records; waits for the decision about S6 (output off)
+[rig] [nopoll] S6: waits for the supply off and the ANA board disconnected (output off)
+[rig] [nopoll] S6: mb_test.py ana supply-off (output off)
+[rig] [nopoll] S6: waits for the ANA board power, supply stays off (output off)
+[rig] [nopoll] S6: mb_test.py ana_end off (output off)
+[rig] [nopoll] S6: waits for the supply of the power stage (output off)
+Finished. The normal build is on the board (output off).

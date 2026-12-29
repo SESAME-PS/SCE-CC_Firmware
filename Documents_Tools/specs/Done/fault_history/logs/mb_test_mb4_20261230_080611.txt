@@ -1,0 +1,11 @@
+mb4: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS in ON
+PASS the CM7 loop runs (PS_STATUS bit 0)
+V_PS_MEAS 1.000 V, V_PS_INTERLOCK_VAL 6.000 V -> 0.000 V (live, not saved)
+PASS parameter write status 4; INTERLOCKS 0x4 has V_PS (bit 2); FIRST_INTERLOCK 0x4
+PASS machine INTERLOCK after 8 ms (with the read time)
+PASS the CM7 loop stopped (PS_STATUS bit 0)
+PASS ON refused in INTERLOCK
+PASS old limit written back: 6.000 V
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1

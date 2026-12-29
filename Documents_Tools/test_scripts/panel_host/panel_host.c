@@ -11,9 +11,12 @@
  *   set K NAME make set K (0 to 7) a copy of the live parameters, "-" = no name     noset K   make it empty
  *   store 0|1|2|3  the parameter store works, is offline, fails, or finds a damaged newest copy
  *   refuse 0|1 the value check refuses each write of the panel
+ *   alarm T HEX  set interlocks (T = 1) or warnings (T = 2) with the real event_history.c
+ *   clock 0|1  the clock of the board is set     flash 0|1  the flash of the history works
  * It also runs the real machine.c, with a simulated Supervisor (10 ms poll).
  * A small datastream server listens on the port + 1 (one client, 8-byte packets), for panel_test.py.
  * It is not a proof for the board: tasks, stacks and the IP stack are different. */
+#define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -36,6 +39,8 @@
 #include "ps.h"
 #include "control_panel.h"
 #include "flash_store.h"
+#include "event_history.h"
+#include "mx25l.h"
 
 struct host_socket { int fd; TickType_t timeout; int txsize; };
 __typeof__(SYS_REGS) SYS_REGS; __typeof__(REGS) REGS; __typeof__(PARS) PARS;
@@ -53,6 +58,19 @@ ps_state_t get_ps_state(void)   /* as ps.c: the state, and the bits that give th
     return on ? ps_state_ON : (m_adc && !low) ? ps_state_READY : ps_state_NOT_READY;
 }
 static int m_port; static ds_control_interface_t m_type;
+
+/* The history of the interlocks and warnings: the real event_history.c on a simulated flash. */
+static pthread_mutex_t m_critical = PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP;
+void taskENTER_CRITICAL(void) { pthread_mutex_lock(&m_critical); }
+void taskEXIT_CRITICAL(void) { pthread_mutex_unlock(&m_critical); }
+bool m_no_clock; static volatile bool m_flash_bad; TaskHandle_t xCreatedFlashStoreTask;
+static uint8_t m_chip[HISTORY_QSPI_SECTORS * MX25L_SECTOR_SIZE];
+mx25l_result_t mx25l_status(void) { return MX25L_OK; }
+mx25l_result_t mx25l_read(uint32_t a, void *d, uint32_t n) { memcpy(d, &m_chip[a - HISTORY_QSPI_BASE], n); return m_flash_bad ? MX25L_ERR_TIMEOUT : MX25L_OK; }
+mx25l_result_t mx25l_program(uint32_t a, const void *s, uint32_t n) { memcpy(&m_chip[a - HISTORY_QSPI_BASE], s, n); return m_flash_bad ? MX25L_ERR_TIMEOUT : MX25L_OK; }
+mx25l_result_t mx25l_erase_sector(uint32_t a) { memset(&m_chip[a - HISTORY_QSPI_BASE], 0xFF, MX25L_SECTOR_SIZE); return MX25L_OK; }
+fw_store_result_t flash_store_history_read(uint32_t seq, event_t *e) { return event_history_flash_read(seq, e) ? fw_store_OK : fw_store_EMPTY; }
+const char *ps_state_name(uint32_t state) { return (state == ps_state_ON) ? "ON" : "READY"; }
 
 TickType_t xTaskGetTickCount(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (TickType_t)(t.tv_sec * 1000 + t.tv_nsec / 1000000); }
 void vTaskDelay(TickType_t t) { usleep(t * 1000); }
@@ -125,8 +143,7 @@ supervisor_state_t get_supervisor_state(void) { return (supervisor_state_t)REGS.
 static void setInterlock(uint32_t bit)
 {
     if (!(bit & PARS.byName.INTERLOCKS_MASK)) return;
-    if (!REGS.byName.FIRST_INTERLOCK) { REGS.byName.FIRST_INTERLOCK = bit; REGS.byName.FIRST_INTERLOCK_TIME = (uint32_t)time(NULL); }
-    REGS.byName.INTERLOCKS |= bit; REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
+    setAlarm(event_INTERLOCK, bit); REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
     if (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) xTaskNotify(xCreatedMachineTask, machine_message_INTERLOCK, eSetValueWithOverwrite);
 }
 static void *supervisor(void *p)
@@ -140,9 +157,9 @@ static void *supervisor(void *p)
         if (full && (v == supervisor_message_SOFT_INTERLOCK)) setInterlock(SOFT_INTERLOCK_BIT);
         if (full && (v == supervisor_message_RESET))
         {
-            REGS.byName.WARNINGS = 0;
+            clearAlarms(REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK);
             if (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK)
-            { REGS.byName.INTERLOCKS = REGS.byName.FIRST_INTERLOCK = REGS.byName.SECOND_INTERLOCK = 0; usleep(50000); REGS.byName.SUPERVISOR_STATE = supervisor_state_ON; }
+            { usleep(50000); REGS.byName.SUPERVISOR_STATE = supervisor_state_ON; }
         }
         for (uint32_t b = 1; b; b <<= 1) if (m_cause & b) setInterlock(b);
         (void)get_ps_state();   /* PS_STATUS: the loop runs or not */
@@ -156,9 +173,11 @@ void flash_store_set_name(uint32_t set, char name[FLASH_STORE_NAME_BYTES]) { mem
 static void *store(void *p)
 {
     (void)p;
+    event_history_flash_start();
     for (;; usleep(5000))
     {
         const uint32_t k = m_request_set; flash_store_status_t r;
+        event_history_flash_save();
         if (!m_request) continue;
         usleep(200000);
         const bool valid = REGS.byName.PARAMS_SETS_VALID >> k & 1;
@@ -223,7 +242,7 @@ bool dsReleaseOwnControl(void)
 bool dsControlClientLost(void)      /* with the callback of the firmware */
 {
     if (!dsReleaseOwnControl()) return false;
-    if (get_machine_state() == machine_state_ON) REGS.byName.WARNINGS |= CONTROL_LOST_WARNING_BIT;
+    if (get_machine_state() == machine_state_ON) setAlarm(event_WARNING, CONTROL_LOST_WARNING_BIT);
     return true;
 }
 bool dsRegisterControlTask(TaskHandle_t h, ds_control_interface_t t, const char *n) { (void)h; (void)n; m_type = t; return true; }
@@ -232,7 +251,8 @@ uint32_t rtc_time_now_s(void) { return (uint32_t)time(NULL); }
 void rtc_time_split(uint32_t u, rtc_time_parts_t *p)
 { time_t t = u; struct tm g; gmtime_r(&t, &g); *p = (rtc_time_parts_t){ (uint16_t)(g.tm_year + 1900), (uint8_t)(g.tm_mon + 1), (uint8_t)g.tm_mday, (uint8_t)g.tm_hour, (uint8_t)g.tm_min, (uint8_t)g.tm_sec }; }
 
-int rtc_time_format_iso(char *out, size_t max, uint32_t u) { return snprintf(out, max, "%u", u); }
+int rtc_time_format_iso(char *out, size_t max, uint32_t u)
+{ rtc_time_parts_t p; rtc_time_split(u, &p); return snprintf(out, max, "%04u-%02u-%02uT%02u:%02u:%02uZ", p.year, p.month, p.day, p.hour, p.minute, p.second); }
 
 /* Packets of 8 bytes: type or status, address, value. Only the types that panel_test.py uses. */
 static void *datastream(void *p)
@@ -278,6 +298,7 @@ int main(int argc, char **argv)
     if (m_port) pthread_create(&ds, NULL, datastream, NULL);
     PARS.byName.INTERLOCKS_MASK = 0xFFFFFFFFu; REGS.byName.SUPERVISOR_STATE = supervisor_state_ON;
     task_app_machine_create(); xCreatedSupervisorTask = &m_supervisor; pthread_create(&m_supervisor.thread, NULL, supervisor, NULL);
+    event_history_boot();
     pthread_create(&st, NULL, store, NULL);
     task_app_control_panel_create();
     while (fgets(line, sizeof(line), stdin))
@@ -292,6 +313,9 @@ int main(int argc, char **argv)
         if (sscanf(line, "cal %u", &v) == 1)   m_cal = v != 0;
         if (sscanf(line, "dead %u", &v) == 1)  m_dead = v != 0;
         if (sscanf(line, "store %u", &v) == 1) m_store = v;
+        if (sscanf(line, "alarm %u %x", &v, &w) == 2) setAlarm((event_type_t)v, w);
+        if (sscanf(line, "clock %u", &v) == 1) m_no_clock = v == 0;
+        if (sscanf(line, "flash %u", &v) == 1) m_flash_bad = v == 0;
         if (sscanf(line, "refuse %u", &v) == 1) m_refuse = v != 0;
         if (sscanf(line, "noset %u", &v) == 1) REGS.byName.PARAMS_SETS_VALID &= ~(1u << v);
         if (sscanf(line, "set %u %31[^\n]", &v, name) == 2)

@@ -1,0 +1,120 @@
+history_test.py save restart  host 2026-12-29T20:41:12.216650+00:00
+--- save
+  Save: reply 0, PARAMS_STORE_STATUS 2, PARAMS_SAVE_TIME 2026-12-24T08:08:10Z -> 2026-12-29T20:41:12Z
+  PASS  the Save with KD + 1e-6 is good
+  PASS  12 Resets during the Save with KD + 1e-6, all in the history (interlocks 0x70000)
+  PASS  no gap in the numbers, flash OK
+  Save: reply 0, PARAMS_STORE_STATUS 2, PARAMS_SAVE_TIME 2026-12-29T20:41:12Z -> 2026-12-29T20:41:17Z
+  PASS  the Save with the old KD is good
+  PASS  12 Resets during the Save with the old KD, all in the history (interlocks 0x70000)
+  PASS  no gap in the numbers, flash OK
+  PASS  KD is written back (0.0)
+--- restart
+start: machine 20, INTERLOCKS 0x70000, WARNINGS 0x100, RTC - host -0.7 s
+  PASS  the bit is set: INTERLOCKS 0x78000
+  the board is on again (23:41:38)
+-- outputs after the restart
+[registers]
+    INTERLOCKS 0x00070000 WARNINGS 0x00000100 machine 20
+    FIRST_INTERLOCK ADC setup 2026-12-29T20:41:25Z
+    SECOND_INTERLOCK ADC readings stopped 2026-12-29T20:41:26Z
+[STATE:GENERAL:S]
+    Machine:    INTERLOCK 
+    PS:         NOT READY 
+    Logger:     OFF 
+    Supervisor: INTERLOCK 
+    Interlocks: 0x00070000
+      bit 16  ANA board
+      bit 17  ADC readings stopped
+      bit 18  ADC setup
+    First:      ADC setup, 2026-12-29T20:41:25Z
+    Second:     ADC readings stopped, 2026-12-29T20:41:26Z
+    Disabled:   none
+    Warnings:   0x00000100
+      bit  8  ANA board I2C
+[FW:CRASH]
+    crash log: 7 records
+    #1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+    #2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+    #3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+    #4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+    #5 CM4 STACK_OVERFLOW at time not known up=870.131s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+    #6 CM4 ASSERT at time not known up=26.155s pc=0x081020CD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task queue.c:3321 n=1
+    #7 CM4 STACK_OVERFLOW at time not known up=84.400s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+[STATE:HISTORY]
+    Events 4993 to 6978, flash OK, newest first. * = after the last Reset or start
+     6978* 2026-12-29T20:41:28Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+     6977* 2026-12-29T20:41:26Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+     6976* 2026-12-29T20:41:25Z  INTERLOCK  ADC setup                OFF        NOT READY
+     6975* 2026-12-29T20:41:25Z  WARNING    ANA board I2C            OFF        NOT READY
+     6974* 2026-12-29T20:41:25Z  START      version 0.31             OFF        NOT READY
+     6973  2026-12-29T20:41:22Z  INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+     6972  2026-12-29T20:41:21Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+     6971  2026-12-29T20:41:21Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+     6970  2026-12-29T20:41:21Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+     6969  2026-12-29T20:41:21Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+     6968  2026-12-29T20:41:21Z  RESET      operator                 INTERLOCK  NOT READY
+     6967  2026-12-29T20:41:20Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+     6966  2026-12-29T20:41:20Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+     6965  2026-12-29T20:41:20Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+     6964  2026-12-29T20:41:20Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+     6963  2026-12-29T20:41:20Z  RESET      operator                 INTERLOCK  NOT READY
+     6962  2026-12-29T20:41:19Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+     6961  2026-12-29T20:41:19Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+     6960  2026-12-29T20:41:19Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+     6959  2026-12-29T20:41:19Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+    Older: STATE:HISTORY 6958
+[panel]
+    2026-12-29 23:41:42 show
+     SCE2-CC control panel 0.31 10.1.22.208
+         UTC 2026-12-29 20:41:42    LIVE -
+    ┌─ STATE ──────────────────────────────┐
+    ┌─ MEASURED: OLD, THE ADC STOPPED ─────┐
+    │ Machine       INTERLOCK              │
+    │ Setpoint         1.000 V max  6.000  │
+    │ Output        off                    │
+    │ Output voltage   0.000 V trip 6.000  │
+    │ In control    nobody                 │
+    │ Output current   0.000 A trip 8.500  │
+    │ Reference     fixed setpoint         │
+    │ DC link           0.00 V 5.00..7.00  │
+    │ Up time       0 d 00:00:16           │
+    │ Board temp.        --- C trip 70.0   │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ INTERLOCKS ─────────────────────────┐
+    ┌─ WARNINGS ───────────────────────────┐
+    │ 1st ADC setup              20:41:25  │
+    │ ANA board I2C                        │
+    │ 2nd ADC readings stopped   20:41:26  │
+    │                                      │
+    │     ANA board                        │
+    │                                      │
+    │                                      │
+    │                                      │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ CONTROLS ────────────────────────────
+    ───────────────────────────────────────┐
+    │
+                                           │
+    │  ( OFF )   ( STANDBY )   ( ON )
+     ( Reset )   ( Soft interlock )        │
+    │
+                                           │
+    │  Setpoint (  1.000 )  V   0.000 to 6.0
+    00     >[ Take control ]<              │
+    │
+                                           │
+    └───────────────────────────────────────
+    ───────────────────────────────────────┘
+     View only. This panel changes nothing u
+    ntil you take the control.
+     Enter select  I interlocks  H history
+    P sets  W waveform  L limits  Q leave
+    focus: Take control
+    PASS  Q ends the session; no unknown byt
+    es []
+    RESULT: PASS
+  PASS  after the restart: Soft interlock, 20:41:22 UTC: with its time in STATE:HISTORY
+0 checks failed

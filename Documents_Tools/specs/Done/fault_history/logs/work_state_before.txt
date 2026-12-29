@@ -1,0 +1,24 @@
+FIRMWARE_VERSION 0x3e4ccccd 1045220557
+MACHINE_STATE 0x0 0
+SUPERVISOR_STATE 0x1 1
+PS_STATE 0x1 1
+PS_STATUS 0x4 4
+INTERLOCKS 0x0 0
+WARNINGS 0x0 0
+CRASH_COUNT 0x1 1
+RTC_TIME 0x6b348dbf 1798606271
+RTC_STATUS 0x7 7
+PARAMS_SET_ACTIVE 0x0 0
+PARAMS_STORE_STATUS 0x4 4
+PARAMS_SAVE_TIME 0x0 0
+V_PS_SETPOINT 0x3f800000 1065353216
+ADC_INPUT_SETTLING 0x0 0
+host-rtc 0.5327179431915283
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0010, last result 4, last step 2026-12-29T10:58:17Z, running version 0.2
+
+crash log: 1 records
+#1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	166	17	1.2             <1%

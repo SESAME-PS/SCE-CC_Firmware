@@ -1,0 +1,34 @@
+Image: version 0.31, 823372 bytes, CRC 0x1BDD15D0, git 97773ce1
+STAGED in 6.6 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+MACHINE_STATE 0x0 0
+SUPERVISOR_STATE 0x1 1
+PS_STATE 0x1 1
+INTERLOCKS 0x0 0
+WARNINGS 0x0 0
+CRASH_COUNT 0x1 1
+host-rtc 0.7413721084594727
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x001F, last result 4, last step 2026-12-30T05:05:02Z, running version 0.31
+crash log: 1 records
+   41  2026-12-30T04:52:45Z  RESET      operator                 INTERLOCK  FAULT
+   40  2026-12-30T04:52:45Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   39  2026-12-30T04:52:43Z  RESET      operator                 INTERLOCK  FAULT
+   38  2026-12-30T04:52:43Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   37  2026-12-30T04:52:42Z  RESET      operator                 INTERLOCK  FAULT
+   36  2026-12-30T04:52:41Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   35  2026-12-30T04:52:40Z  RESET      operator                 INTERLOCK  FAULT
+   34  2026-12-30T04:52:40Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   33  2026-12-30T04:52:38Z  RESET      operator                 INTERLOCK  FAULT
+   32  2026-12-30T04:52:38Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   31  2026-12-30T04:52:36Z  RESET      operator                 INTERLOCK  FAULT
+   30  2026-12-30T04:52:36Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   29  2026-12-30T04:52:35Z  RESET      operator                 INTERLOCK  FAULT
+   28  2026-12-30T04:52:34Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   27  2026-12-30T04:52:33Z  RESET      operator                 INTERLOCK  FAULT
+   26  2026-12-30T04:52:32Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+   25  2026-12-30T04:52:31Z  RESET      operator                 INTERLOCK  FAULT
+   24  2026-12-30T04:52:31Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+Older: STATE:HISTORY 23

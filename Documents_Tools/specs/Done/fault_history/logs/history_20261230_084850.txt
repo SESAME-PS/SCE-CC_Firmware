@@ -1,0 +1,102 @@
+history_test.py power  host 2026-12-30T05:46:31.633077+00:00
+--- power
+start: machine 0, INTERLOCKS 0x0, WARNINGS 0x0, RTC - host -0.6 s
+  PASS  the bit is set: INTERLOCKS 0x8000
+NOW switch the power off, wait 10 s, and switch it on again (08:46:34)
+  the board is off (08:48:22)
+  the board is on again (08:48:46)
+-- outputs after the power loss
+[registers]
+    INTERLOCKS 0x00000000 WARNINGS 0x00000000 machine 0
+    FIRST_INTERLOCK none 0 (not set / not known)
+    SECOND_INTERLOCK none 0 (not set / not known)
+[STATE:GENERAL:S]
+    Machine:    OFF 
+    PS:         READY 
+    Logger:     OFF 
+    Supervisor: ON 
+    Interlocks: 0x00000000
+    First:      none
+    Second:     none
+    Disabled:   none
+    Warnings:   0x00000000
+[FW:CRASH]
+    crash log: 1 records
+    #1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+[STATE:HISTORY]
+    Events 1 to 430, flash OK, newest first. * = after the last Reset or start
+      430* 2026-12-30T05:48:30Z  START      version 0.31             OFF        NOT READY
+      429  2026-12-30T05:46:32Z  INTERLOCK  Soft interlock           OFF        READY
+      428  2026-12-30T05:46:31Z  RESET      operator                 OFF        READY
+      427  2026-12-30T05:45:36Z  START      version 0.31             OFF        NOT READY
+      426  2026-12-30T05:45:00Z  START      version 0.31             OFF        NOT READY
+      425  2026-12-30T05:44:40Z  RESET      operator                 INTERLOCK  FAULT
+      424  2026-12-30T05:44:38Z  INTERLOCK  Measurement invalid      ON         FAULT
+      423  2026-12-30T05:44:36Z  RESET      operator                 INTERLOCK  READY
+      422  2026-12-30T05:44:35Z  INTERLOCK  CM7 stopped              ON         ON
+      421  2026-12-30T05:44:33Z  RESET      operator                 INTERLOCK  READY
+      420  2026-12-30T05:44:31Z  INTERLOCK  CM4 stopped              ON         ON
+      419  2026-12-30T05:44:30Z  RESET      operator                 INTERLOCK  READY
+      418  2026-12-30T05:44:29Z  INTERLOCK  CM4 stopped              ON         READY
+      417  2026-12-30T05:44:26Z  RESET      operator                 INTERLOCK  READY
+      416  2026-12-30T05:44:25Z  INTERLOCK  CM4 stopped              ON         ON
+      415  2026-12-30T05:44:23Z  RESET      operator                 INTERLOCK  READY
+      414  2026-12-30T05:44:21Z  INTERLOCK  ADC readings stopped     ON         READY
+      413  2026-12-30T05:44:09Z  START      version 0.31             OFF        NOT READY
+      412  2026-12-30T05:33:41Z  RESET      operator                 OFF        READY
+      411  2026-12-30T05:33:40Z  RESET      operator                 OFF        READY
+    Older: STATE:HISTORY 410
+[panel]
+    2026-12-30 08:48:49 show
+     SCE2-CC control panel 0.31 10.1.22.208
+         UTC 2026-12-30 05:48:49    LIVE -
+    ┌─ STATE ──────────────────────────────┐
+    ┌─ MEASURED ───────────────────────────┐
+    │ Machine       OFF                    │
+    │ Setpoint         1.000 V max  6.000  │
+    │ Output        off                    │
+    │ Output voltage   0.000 V trip 6.000  │
+    │ In control    nobody                 │
+    │ Output current   4.763 A trip 7.500  │
+    │ Reference     fixed setpoint         │
+    │ DC link           5.95 V 5.00..7.00  │
+    │ Up time       0 d 00:00:19           │
+    │ Board temp.       26.0 C trip 70.0   │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ INTERLOCKS ─────────────────────────┐
+    ┌─ WARNINGS ───────────────────────────┐
+    │ none                                 │
+    │ none                                 │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ CONTROLS ────────────────────────────
+    ───────────────────────────────────────┐
+    │
+                                           │
+    │  ( OFF )   ( STANDBY )   ( ON )
+     ( Reset )   ( Soft interlock )        │
+    │
+                                           │
+    │  Setpoint (  1.000 )  V   0.000 to 6.0
+    00     >[ Take control ]<              │
+    │
+                                           │
+    └───────────────────────────────────────
+    ───────────────────────────────────────┘
+     View only. This panel changes nothing u
+    ntil you take the control.
+     Enter select  I interlocks  H history
+    P sets  W waveform  L limits  Q leave
+    focus: Take control
+    PASS  Q ends the session; no unknown byt
+    es []
+    RESULT: PASS
+  PASS  after the power loss: Soft interlock, 05:46:32 UTC: with its time in STATE:HISTORY
+0 checks failed

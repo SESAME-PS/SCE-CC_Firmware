@@ -138,7 +138,7 @@ static void write_order(text_t *t, const char *label, uint32_t interlock, uint32
         text_advance(t, snprintf(TEXT_FREE(t), "none\r\n"));
         return;
     }
-    // Normally one bit: setInterlock() gets one interlock at a time.
+    // Normally one bit: setAlarm() gets one interlock at a time.
     for (uint32_t i = 0; i < 32u; i++)
     {
         const uint32_t bit = 1uL << i;
@@ -151,7 +151,7 @@ static void write_order(text_t *t, const char *label, uint32_t interlock, uint32
     text_advance(t, snprintf(TEXT_FREE(t), "\r\n"));
 }
 
-/* The interlocks that INTERLOCKS_MASK disables. setInterlock() does not record
+/* The interlocks that INTERLOCKS_MASK disables. setAlarm() does not record
  * them, so they are never in INTERLOCKS. */
 static void write_disabled(text_t *t, uint32_t mask)
 {

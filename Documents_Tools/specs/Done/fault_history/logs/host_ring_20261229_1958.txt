@@ -1,0 +1,26 @@
+PASS start with old data in the area: event 1 is the start
+PASS one event for each new bit, first and second interlock
+PASS a disabled interlock gives no bit and no event
+PASS a Reset with no INTERLOCK state clears only the warnings
+PASS after the Reset, the same bit gives a new event
+Events 1 to 9, flash OK, newest first. * = after the last Reset or start
+    9* 2026-12-29T13:53:20Z  INTERLOCK  V_PS over-voltage        OFF        FAULT
+    8  2026-12-29T13:53:20Z  RESET      operator                 OFF        FAULT
+    7  2026-12-29T13:53:20Z  RESET      operator                 OFF        FAULT
+    6  2026-12-29T13:53:20Z  WARNING    Setpoint limited         OFF        FAULT
+    5  2026-12-29T13:53:20Z  WARNING    bit 0                    OFF        FAULT
+    4  2026-12-29T13:53:20Z  INTERLOCK  ANA board temperature....  OFF        FAULT
+    3  2026-12-29T13:53:20Z  INTERLOCK  ANA board temperature....  OFF        FAULT
+    2  2026-12-29T13:53:20Z  INTERLOCK  V_PS over-voltage        OFF        FAULT
+    1  up 0.000 s            START      version 0.2              OFF        FAULT
+PASS after a restart all 9 events and the new start are there
+PASS after 6000 events more: 3969 to 6010, all 2042 readable
+PASS the numbers continue after a restart (6011)
+PASS a full reply has 1767 characters and the number of the older events
+PASS 300 events with a busy flash: the newest 128 stay, 172 are lost
+PASS the next start is good
+PASS 1210 power cuts: no event before the cut is lost, largest jump of the number 128 (old gap 172)
+PASS flash fault: the Reset works, 3 events from RAM, the text shows the fault
+PASS no write outside the area
+PASS the longest line has 83 characters (maximum 85)
+0 checks failed

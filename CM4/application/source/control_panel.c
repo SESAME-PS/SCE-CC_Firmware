@@ -36,6 +36,7 @@
 #include "dsParameters.h"
 #include "dsRegisters.h"
 #include "flash_store.h"
+#include "event_history.h"
 #include "fw_version.h"
 #include "interlock_text.h"
 #include "machine.h"
@@ -498,7 +499,9 @@ static bool picture_sent(void)
 
 typedef enum { FOCUS_OFF = 0, FOCUS_STANDBY, FOCUS_ON, FOCUS_RESET, FOCUS_SOFT, FOCUS_SETPOINT, FOCUS_CONTROL, FOCUS_COUNT } focus_t;
 typedef enum { DIALOG_NONE = 0, DIALOG_TAKE, DIALOG_QUIT, DIALOG_ON, DIALOG_LOAD, DIALOG_SAVE, DIALOG_WAVE, DIALOG_LIMIT } dialog_t;
-typedef enum { PAGE_MAIN = 0, PAGE_LIST, PAGE_SETS, PAGE_WAVE, PAGE_LIMITS } page_t;    /* PAGE_LIST: all interlocks and warnings */
+typedef enum { PAGE_MAIN = 0, PAGE_LIST, PAGE_SETS, PAGE_WAVE, PAGE_LIMITS, PAGE_HISTORY } page_t;    /* PAGE_LIST: all interlocks and warnings */
+
+#define HISTORY_ROWS    16      /* events on one page of the history */
 
 /* The entry fields. The waveform fields and the limits are in the sequence of their screens. */
 typedef enum
@@ -1955,10 +1958,19 @@ static void page_enter(void)
     }
 }
 
+/* Pages of the history: page 0 has the newest events. */
+static int history_pages(void)
+{
+    uint32_t oldest, newest;
+
+    event_history_range(&oldest, &newest);
+    return (int)((newest - oldest) / HISTORY_ROWS) + 1;
+}
+
 static void page_key(panel_key_t key)
 {
     const int rows = (m_s.page == PAGE_SETS) ? (int)FLASH_STORE_SET_COUNT : (m_s.page == PAGE_WAVE) ? WAVE_ROWS :
-                     (m_s.page == PAGE_LIMITS) ? LIMIT_ROWS : 1;
+                     (m_s.page == PAGE_LIMITS) ? LIMIT_ROWS : (m_s.page == PAGE_HISTORY) ? history_pages() : 1;
 
     if (key == KEY_ENTER)
     {
@@ -2075,6 +2087,10 @@ static void handle_key(panel_key_t key)
     else if ((key == (panel_key_t)'l') || (key == (panel_key_t)'L'))
     {
         open_page(PAGE_LIMITS);
+    }
+    else if ((key == (panel_key_t)'h') || (key == (panel_key_t)'H'))
+    {
+        open_page(PAGE_HISTORY);
     }
     else if ((m_s.page != PAGE_MAIN) && (key == KEY_ESC))
     {
@@ -2551,6 +2567,36 @@ static void draw_limits(void)
     put(17, 4, "This panel cannot switch a limit off.", LOOK_DIM);
 }
 
+/* The history of the interlocks and warnings. m_s.row = the page. */
+static void draw_history(void)
+{
+    uint32_t oldest, newest;
+    event_t event;
+
+    event_history_range(&oldest, &newest);
+    box(1, 0, 20, 80, "HISTORY");
+    put(2, 3, "  No. Time (UTC)            Event                               Machine", LOOK_DIM);
+    for (uint32_t i = 0u; i < HISTORY_ROWS; i++)
+    {
+        const uint32_t back = ((uint32_t)m_s.row * HISTORY_ROWS) + i;
+
+        if (back > (newest - oldest))
+        {
+            break;
+        }
+        // An event number with no record: a power loss cut its write.
+        if (event_history_read(newest - back, &event))
+        {
+            event_history_line(m_text, EVENT_LINE_SHORT + 1u, &event);
+            put(3 + (int)i, 3, m_text, (event.type == (uint8_t)event_INTERLOCK) ? LOOK_RED :
+                                       (event.type == (uint8_t)event_WARNING) ? LOOK_YELLOW : 0u);
+        }
+    }
+    snprintf(m_text, sizeof(m_text), "* = after the last Reset or start   page %d of %d, %s", m_s.row + 1, history_pages(),
+             event_history_flash_text());
+    put(19, 3, m_text, LOOK_DIM);
+}
+
 /* The dialogs of the pages. */
 static void draw_store_dialog(bool save)
 {
@@ -2693,8 +2739,9 @@ static const char *key_line(void)
     }
     switch (m_s.page)
     {
-        case PAGE_MAIN: return "Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave";
-        case PAGE_LIST: return "Esc back   P sets   W waveform   L limits   Q leave";
+        case PAGE_MAIN: return "Enter select  I interlocks  H history  P sets  W waveform  L limits  Q leave";
+        case PAGE_LIST: return "Esc back   H history   P sets   W waveform   L limits   Q leave";
+        case PAGE_HISTORY: return "Up newer   Down older   Esc back   Q leave";
         case PAGE_SETS: return "Up/Down set   Left/Right Load or Save   Enter select   Esc back   Q leave";
         default:        return "Up/Down move   Enter select   Esc back   Q leave";
     }
@@ -2727,6 +2774,10 @@ static void draw(void)
     else if (m_s.page == PAGE_LIMITS)
     {
         draw_limits();
+    }
+    else if (m_s.page == PAGE_HISTORY)
+    {
+        draw_history();
     }
     else
     {

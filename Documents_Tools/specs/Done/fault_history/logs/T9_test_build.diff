@@ -1,0 +1,13 @@
+diff --git a/CM4/application/source/event_history.c b/CM4/application/source/event_history.c
+index ee0c776..45a0e46 100644
+--- a/CM4/application/source/event_history.c
++++ b/CM4/application/source/event_history.c
+@@ -235,7 +235,7 @@ static bool write_event(event_t *event, uint32_t seq)
+     event->magic = EVENT_MAGIC;
+     event->seq   = seq;
+     event->crc   = event_crc(event);
+-    return (mx25l_program(address_of(seq), event, sizeof(*event)) == MX25L_OK) &&
++    return ((seq - m_base) < 14u) && (mx25l_program(address_of(seq), event, sizeof(*event)) == MX25L_OK) &&
+            (mx25l_read(address_of(seq), &m_check, sizeof(m_check)) == MX25L_OK) &&
+            (memcmp(event, &m_check, sizeof(m_check)) == 0);
+ }

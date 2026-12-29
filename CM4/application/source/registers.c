@@ -32,6 +32,7 @@
 #include "flash_store.h"
 #include "fw_update.h"
 #include "crash_log.h"
+#include "event_history.h"
 #include "value_check.h"
 
 // Union used to read and write parameters as binary
@@ -243,23 +244,18 @@ void dsInitializeRegisters(ds_registers_t * regList)
 {
     regList->byName.FIRMWARE_VERSION                   = FW_VERSION_FLOAT;
     
-    regList->byName.INTERLOCKS                         = NO_INTERLOCKS;
-    regList->byName.FIRST_INTERLOCK                    = NO_INTERLOCKS;
-    regList->byName.SECOND_INTERLOCK                   = NO_INTERLOCKS;
-    regList->byName.FIRST_INTERLOCK_TIME               = 0;
-    regList->byName.SECOND_INTERLOCK_TIME              = 0;
+    // INTERLOCKS and WARNINGS are 0 here (.bss). Only setAlarm() and
+    // clearAlarms() change them. The first event is the start of the board.
+    event_history_boot();
 
     // Starts with whatever the parameter boot load has to report (restored an
     // older record / running on defaults); Reset clears it like any warning.
-    regList->byName.WARNINGS                           = NO_WARNINGS | flash_store_boot_warnings() |
-                                                         ana_board_boot_warnings() |
-                                                         fw_update_boot_warnings() |
-                                                         crash_log_boot_warnings();
+    setAlarm(event_WARNING, flash_store_boot_warnings() | ana_board_boot_warnings() |
+                            fw_update_boot_warnings() | crash_log_boot_warnings());
 
     // The registers that start from a parameter; a Load Parameters sets
     // them again (flash_store.c). Gains, filter divider and interlock limits
-    // have no register: the firmware reads the parameters. After WARNINGS,
-    // because it can set a warning.
+    // have no register: the firmware reads the parameters.
     registers_parameters_loaded(&PARS);
 
     // ADC board: the temperature reads NaN until the TMP117 first answers.
@@ -313,11 +309,9 @@ void registers_parameters_loaded(const ds_parameters_t *pars)
                                  fmaxf(pars->byName.V_PS_SETPOINT, pars->byName.V_PS_SETPOINT_MIN));
 
     REGS.byName.V_PS_SETPOINT = setpoint;
-    // No lock here: the callers are the boot (no tasks yet) and do_load(),
-    // which is in a critical section.
     if (setpoint != pars->byName.V_PS_SETPOINT)
     {
-        REGS.byName.WARNINGS |= SETPOINT_LIMITED_WARNING_BIT;
+        setAlarm(event_WARNING, SETPOINT_LIMITED_WARNING_BIT);
     }
 }
 

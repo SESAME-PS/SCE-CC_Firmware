@@ -1,0 +1,207 @@
+history_test.py t1  host 2026-12-30T05:06:16.274600+00:00
+--- t1
+start: machine 0, INTERLOCKS 0x0, WARNINGS 0x0, RTC - host -0.3 s
+  V_PS_INTERLOCK_VAL 6.000 -> -1.000 (status 4), written back: yes
+  I_PS_INTERLOCK_VAL 7.500 -> 3.762 (status 4), written back: yes
+  ANA_TEMP_WARNING_VAL 60.000 -> 1.000 (status 4), written back: yes
+  PASS  the bits are set: INTERLOCKS 0x8006, WARNINGS 0x20000
+-- outputs before the Reset
+[registers]
+    INTERLOCKS 0x00008006 WARNINGS 0x00020000 machine 20
+    FIRST_INTERLOCK Soft interlock 2026-12-30T05:06:17Z
+    SECOND_INTERLOCK V_PS over-voltage 2026-12-30T05:06:20Z
+[STATE:GENERAL:S]
+    Machine:    INTERLOCK 
+    PS:         FAULT 
+    Logger:     OFF 
+    Supervisor: INTERLOCK 
+    Interlocks: 0x00008006
+      bit  1  I_PS over-current
+      bit  2  V_PS over-voltage
+      bit 15  Soft interlock
+    First:      Soft interlock, 2026-12-30T05:06:17Z
+    Second:     V_PS over-voltage, 2026-12-30T05:06:20Z
+    Disabled:   none
+    Warnings:   0x00020000
+      bit 17  ANA temp high
+[FW:CRASH]
+    crash log: 1 records
+    #1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+[STATE:HISTORY]
+    Events 1 to 88, flash OK, newest first. * = after the last Reset or start
+       88* 2026-12-30T05:06:27Z  WARNING    ANA temp high            INTERLOCK  FAULT
+       87* 2026-12-30T05:06:23Z  INTERLOCK  I_PS over-current        INTERLOCK  FAULT
+       86* 2026-12-30T05:06:20Z  INTERLOCK  V_PS over-voltage        INTERLOCK  FAULT
+       85* 2026-12-30T05:06:17Z  INTERLOCK  Soft interlock           OFF        READY
+       84  2026-12-30T05:06:16Z  RESET      operator                 OFF        READY
+       83  2026-12-30T05:06:15Z  RESET      operator                 INTERLOCK  FAULT
+       82  2026-12-30T05:06:14Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       81  2026-12-30T05:06:12Z  RESET      operator                 INTERLOCK  FAULT
+       80  2026-12-30T05:06:12Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       79  2026-12-30T05:06:10Z  RESET      operator                 INTERLOCK  FAULT
+       78  2026-12-30T05:06:09Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       77  2026-12-30T05:06:07Z  RESET      operator                 INTERLOCK  FAULT
+       76  2026-12-30T05:06:07Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       75  2026-12-30T05:06:04Z  RESET      operator                 INTERLOCK  FAULT
+       74  2026-12-30T05:06:04Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       73  2026-12-30T05:06:02Z  RESET      operator                 INTERLOCK  FAULT
+       72  2026-12-30T05:06:02Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       71  2026-12-30T05:05:59Z  RESET      operator                 INTERLOCK  FAULT
+       70  2026-12-30T05:05:59Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       69  2026-12-30T05:05:57Z  RESET      operator                 INTERLOCK  FAULT
+    Older: STATE:HISTORY 68
+[panel]
+    2026-12-30 08:06:31 show
+     SCE2-CC control panel 0.31 10.1.22.208
+         UTC 2026-12-30 05:06:32    LIVE -
+    ┌─ STATE ──────────────────────────────┐
+    ┌─ MEASURED ───────────────────────────┐
+    │ Machine       INTERLOCK              │
+    │ Setpoint         1.000 V max  6.000  │
+    │ Output        off                    │
+    │ Output voltage   0.000 V trip 6.000  │
+    │ In control    TCP datastream         │
+    │ Output current   4.762 A trip 7.500  │
+    │ Reference     fixed setpoint         │
+    │ DC link           5.95 V 5.00..7.00  │
+    │ Up time       0 d 00:01:30           │
+    │ Board temp.       25.1 C trip 70.0   │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ INTERLOCKS ─────────────────────────┐
+    ┌─ WARNINGS ───────────────────────────┐
+    │ 1st Soft interlock         05:06:17  │
+    │ ANA temp high                        │
+    │ 2nd V_PS over-voltage      05:06:20  │
+    │                                      │
+    │     I_PS over-current                │
+    │                                      │
+    │                                      │
+    │                                      │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ CONTROLS ────────────────────────────
+    ───────────────────────────────────────┐
+    │
+                                           │
+    │  ( OFF )   ( STANDBY )   ( ON )
+     ( Reset )   ( Soft interlock )        │
+    │
+                                           │
+    │  Setpoint (  1.000 )  V   0.000 to 6.0
+    00     >[ Take control ]<              │
+    │
+                                           │
+    └───────────────────────────────────────
+    ───────────────────────────────────────┘
+     View only. This panel changes nothing u
+    ntil you take the control.
+     Enter select  I interlocks  H history
+    P sets  W waveform  L limits  Q leave
+    focus: Take control
+    PASS  Q ends the session; no unknown byt
+    es []
+    RESULT: PASS
+  PASS  before the Reset: Soft interlock, 05:06:17 UTC: with its time in registers, STATE:GENERAL:S, STATE:HISTORY, panel
+  PASS  before the Reset: V_PS over-voltage, 05:06:20 UTC: with its time in registers, STATE:GENERAL:S, STATE:HISTORY, panel
+  PASS  before the Reset: I_PS over-current, 05:06:23 UTC: with its time in STATE:HISTORY
+  PASS  before the Reset: ANA temp high, 05:06:27 UTC: with its time in STATE:HISTORY
+  PASS  after the Reset: INTERLOCKS 0x0, machine 0
+-- outputs after the Reset
+[registers]
+    INTERLOCKS 0x00000000 WARNINGS 0x00000000 machine 0
+    FIRST_INTERLOCK none 0 (not set / not known)
+    SECOND_INTERLOCK none 0 (not set / not known)
+[STATE:GENERAL:S]
+    Machine:    OFF 
+    PS:         READY 
+    Logger:     OFF 
+    Supervisor: ON 
+    Interlocks: 0x00000000
+    First:      none
+    Second:     none
+    Disabled:   none
+    Warnings:   0x00000000
+[FW:CRASH]
+    crash log: 1 records
+    #1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+[STATE:HISTORY]
+    Events 1 to 89, flash OK, newest first. * = after the last Reset or start
+       89  2026-12-30T05:06:32Z  RESET      operator                 INTERLOCK  FAULT
+       88  2026-12-30T05:06:27Z  WARNING    ANA temp high            INTERLOCK  FAULT
+       87  2026-12-30T05:06:23Z  INTERLOCK  I_PS over-current        INTERLOCK  FAULT
+       86  2026-12-30T05:06:20Z  INTERLOCK  V_PS over-voltage        INTERLOCK  FAULT
+       85  2026-12-30T05:06:17Z  INTERLOCK  Soft interlock           OFF        READY
+       84  2026-12-30T05:06:16Z  RESET      operator                 OFF        READY
+       83  2026-12-30T05:06:15Z  RESET      operator                 INTERLOCK  FAULT
+       82  2026-12-30T05:06:14Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       81  2026-12-30T05:06:12Z  RESET      operator                 INTERLOCK  FAULT
+       80  2026-12-30T05:06:12Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       79  2026-12-30T05:06:10Z  RESET      operator                 INTERLOCK  FAULT
+       78  2026-12-30T05:06:09Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       77  2026-12-30T05:06:07Z  RESET      operator                 INTERLOCK  FAULT
+       76  2026-12-30T05:06:07Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       75  2026-12-30T05:06:04Z  RESET      operator                 INTERLOCK  FAULT
+       74  2026-12-30T05:06:04Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       73  2026-12-30T05:06:02Z  RESET      operator                 INTERLOCK  FAULT
+       72  2026-12-30T05:06:02Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+       71  2026-12-30T05:05:59Z  RESET      operator                 INTERLOCK  FAULT
+       70  2026-12-30T05:05:59Z  INTERLOCK  V_PS over-voltage        ON         FAULT
+    Older: STATE:HISTORY 69
+[panel]
+    2026-12-30 08:06:37 show
+     SCE2-CC control panel 0.31 10.1.22.208
+         UTC 2026-12-30 05:06:38    LIVE -
+    ┌─ STATE ──────────────────────────────┐
+    ┌─ MEASURED ───────────────────────────┐
+    │ Machine       OFF                    │
+    │ Setpoint         1.000 V max  6.000  │
+    │ Output        off                    │
+    │ Output voltage   0.000 V trip 6.000  │
+    │ In control    TCP datastream         │
+    │ Output current   4.762 A trip 7.500  │
+    │ Reference     fixed setpoint         │
+    │ DC link           5.95 V 5.00..7.00  │
+    │ Up time       0 d 00:01:35           │
+    │ Board temp.       25.1 C trip 70.0   │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ INTERLOCKS ─────────────────────────┐
+    ┌─ WARNINGS ───────────────────────────┐
+    │ none                                 │
+    │ none                                 │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ CONTROLS ────────────────────────────
+    ───────────────────────────────────────┐
+    │
+                                           │
+    │  ( OFF )   ( STANDBY )   ( ON )
+     ( Reset )   ( Soft interlock )        │
+    │
+                                           │
+    │  Setpoint (  1.000 )  V   0.000 to 6.0
+    00     >[ Take control ]<              │
+    │
+                                           │
+    └───────────────────────────────────────
+    ───────────────────────────────────────┘
+     View only. This panel changes nothing u
+    ntil you take the control.
+     Enter select  I interlocks  H history
+    P sets  W waveform  L limits  Q leave
+    focus: Take control
+    PASS  Q ends the session; no unknown byt
+    es []
+    RESULT: PASS
+  PASS  after the Reset: Soft interlock, 05:06:17 UTC: with its time in STATE:HISTORY
+  PASS  after the Reset: V_PS over-voltage, 05:06:20 UTC: with its time in STATE:HISTORY
+  PASS  after the Reset: I_PS over-current, 05:06:23 UTC: with its time in STATE:HISTORY
+  PASS  after the Reset: ANA temp high, 05:06:27 UTC: with its time in STATE:HISTORY
+0 checks failed

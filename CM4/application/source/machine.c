@@ -320,7 +320,12 @@ machine_state_t get_machine_state(void)
 
 const char * get_machine_state_string(void)
 {
-    switch (REGS.byName.MACHINE_STATE)
+    return machine_state_name(REGS.byName.MACHINE_STATE);
+}
+
+const char * machine_state_name(uint32_t state)
+{
+    switch (state)
     {
         case machine_state_OFF:
             return "OFF";

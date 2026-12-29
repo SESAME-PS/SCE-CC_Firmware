@@ -1,0 +1,27 @@
+stop_time: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# stop_time 20 2026-12-29 15:31:58: DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS run 1: INTERLOCKS 0x4, loop 0, PS task 3386 cycles, Supervisor 1093 cycles
+PASS run 2: INTERLOCKS 0x4, loop 0, PS task 3383 cycles, Supervisor 1093 cycles
+PASS run 3: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1093 cycles
+PASS run 4: INTERLOCKS 0x4, loop 0, PS task 3388 cycles, Supervisor 1093 cycles
+PASS run 5: INTERLOCKS 0x4, loop 0, PS task 3382 cycles, Supervisor 1093 cycles
+PASS run 6: INTERLOCKS 0x4, loop 0, PS task 3383 cycles, Supervisor 1093 cycles
+PASS run 7: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1093 cycles
+PASS run 8: INTERLOCKS 0x4, loop 0, PS task 3383 cycles, Supervisor 1093 cycles
+PASS run 9: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1093 cycles
+PASS run 10: INTERLOCKS 0x4, loop 0, PS task 3381 cycles, Supervisor 1093 cycles
+PASS run 11: INTERLOCKS 0x4, loop 0, PS task 3458 cycles, Supervisor 1093 cycles
+PASS run 12: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1093 cycles
+PASS run 13: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1093 cycles
+PASS run 14: INTERLOCKS 0x4, loop 0, PS task 3463 cycles, Supervisor 1093 cycles
+PASS run 15: INTERLOCKS 0x4, loop 0, PS task 3386 cycles, Supervisor 1093 cycles
+PASS run 16: INTERLOCKS 0x4, loop 0, PS task 3386 cycles, Supervisor 1093 cycles
+PASS run 17: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1173 cycles
+PASS run 18: INTERLOCKS 0x4, loop 0, PS task 3381 cycles, Supervisor 1093 cycles
+PASS run 19: INTERLOCKS 0x4, loop 0, PS task 3379 cycles, Supervisor 1093 cycles
+PASS run 20: INTERLOCKS 0x4, loop 0, PS task 3380 cycles, Supervisor 1093 cycles
+PASS the old limit is written back
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PS task: 20 runs, minimum 14.08 us, median 14.09 us, maximum 14.43 us
+Supervisor: 20 runs, minimum 4.55 us, median 4.55 us, maximum 4.89 us
+0 failure(s)

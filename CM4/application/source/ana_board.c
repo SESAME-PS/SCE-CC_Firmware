@@ -23,6 +23,7 @@
 #include "dsParameters.h"
 #include "adc_cal.h"
 #include "crash_record.h"
+#include "event_history.h"
 #include "shared_data.h"
 #include "machine.h"
 
@@ -597,9 +598,7 @@ static void ana_board_publish(uint32_t applied)
     // Set only, never clear: the status register shows the present state.
     if (m_status != (uint32_t)ana_i2c_status_OK)
     {
-        taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= ana_board_warning();
-        taskEXIT_CRITICAL();
+        setAlarm(event_WARNING, ana_board_warning());
     }
 }
 

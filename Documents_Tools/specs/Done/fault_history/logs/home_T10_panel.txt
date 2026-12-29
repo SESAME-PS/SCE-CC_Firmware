@@ -1,0 +1,37 @@
+Events 4609 to 6562, flash OK, newest first. * = after the last Reset or start
+ SCE2-CC control panel 0.31 10.1.22.208      UTC 2026-12-29 20:33:54    LIVE \  
+┌─ HISTORY ────────────────────────────────────────────────────────────────────┐
+│    No. Time (UTC)            Event                               Machine     │
+│   4610  2026-12-29T20:23:14Z  RESET      operator                 INTERLOCK  │
+│   4609  2026-12-29T20:23:14Z  WARNING    ANA board I2C            INTERLOCK  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│  * = after the last Reset or start   page 123 of 123, flash OK               │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Up newer   Down older   Esc back   Q leave                                     
+PASS  1954 of 1954 events on the panel, 0 lines differ from the command
+PASS  122 page changes: median 24 ms, maximum 29 ms
+PASS  20 Resets during the view: the page shows the newest event 6662 with no key
+PASS  no wrong bytes, and the session stays open
+      Panel: 155 words free, size 384 )
+      TCP CLI: 147 words free, size 352 )
+      USB CLI: 128 words free, size 320 )
+      Flash store: 96 words free, size 192 )
+      Supervisor: 57 words free, size 2 * configMINIMAL_STACK_SIZE
+      PS: 53 words free, size 128 )
+      ANA Board: 104 words free, size 160 )
+RESULT: PASS

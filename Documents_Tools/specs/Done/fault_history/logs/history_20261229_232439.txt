@@ -1,0 +1,26 @@
+history_test.py race:1000 list  host 2026-12-29T20:20:15.654457+00:00
+--- race:1000
+  V_PS_SETPOINT_MAX 6.000 -> 0.990, live (status 4)
+  PASS  V_PS_SETPOINT_MAX is written back
+  1000 Resets, 6000 events, the newest number is 6421
+  PASS  all 1000 Resets are in the history
+  PASS  events that came two times between two Resets: 0
+  PASS  intervals with no setpoint warning: 0 (bit 0x80000 comes again after each Reset)
+  PASS  gaps in the numbers: 0
+--- list
+  Events 4481 to 6426, flash OK, newest first. * = after the last Reset or start
+  PASS  1946 events, 4481 to 6426, gaps []
+  PASS  the mark * is on the events after number 6422
+    6415   | 2026-12-29T20:24:30Z | WARNING | ANA board I2C | INTERLOCK | NOT READY
+    6416   | 2026-12-29T20:24:30Z | RESET | operator | INTERLOCK | NOT READY
+    6417   | 2026-12-29T20:24:30Z | WARNING | Setpoint limited | INTERLOCK | NOT READY
+    6418   | 2026-12-29T20:24:30Z | WARNING | ANA board I2C | INTERLOCK | NOT READY
+    6419   | 2026-12-29T20:24:30Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    6420   | 2026-12-29T20:24:30Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6421   | 2026-12-29T20:24:30Z | INTERLOCK | ADC setup | INTERLOCK | NOT READY
+    6422   | 2026-12-29T20:24:33Z | RESET | operator | INTERLOCK | NOT READY
+    6423 * | 2026-12-29T20:24:34Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    6424 * | 2026-12-29T20:24:34Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6425 * | 2026-12-29T20:24:34Z | INTERLOCK | ADC setup | INTERLOCK | NOT READY
+    6426 * | 2026-12-29T20:24:34Z | WARNING | ANA board I2C | INTERLOCK | NOT READY
+0 checks failed

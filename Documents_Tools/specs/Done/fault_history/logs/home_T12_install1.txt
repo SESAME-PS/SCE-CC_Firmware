@@ -1,0 +1,21 @@
+Tue Dec 29 11:18:34 PM +03 2026
+Image: version 0.3, 823372 bytes, CRC 0x0303F5B2, git 141bd119
+  staged    4096 of 823372 bytes (  0 %)
+  staged   86016 of 823372 bytes ( 10 %)
+  staged  167936 of 823372 bytes ( 20 %)
+  staged  249856 of 823372 bytes ( 30 %)
+  staged  331776 of 823372 bytes ( 40 %)
+  staged  413696 of 823372 bytes ( 50 %)
+  staged  495616 of 823372 bytes ( 60 %)
+  staged  577536 of 823372 bytes ( 70 %)
+  staged  659456 of 823372 bytes ( 80 %)
+  staged  741376 of 823372 bytes ( 90 %)
+STAGED in 7.6 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+
+real	0m21.764s
+user	0m0.136s
+sys	0m0.047s

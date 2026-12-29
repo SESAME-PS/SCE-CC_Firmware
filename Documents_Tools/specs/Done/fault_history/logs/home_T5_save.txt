@@ -1,0 +1,17 @@
+137 parameters read
+  Save: reply 0, PARAMS_STORE_STATUS 2, PARAMS_SAVE_TIME 2026-12-24T08:08:10Z -> 2026-12-29T20:41:12Z
+  PASS  the Save with KD + 1e-6 is good
+  PASS  12 Resets during the Save with KD + 1e-6, all in the history (interlocks 0x70000)
+  PASS  no gap in the numbers, flash OK
+  Save: reply 0, PARAMS_STORE_STATUS 2, PARAMS_SAVE_TIME 2026-12-29T20:41:12Z -> 2026-12-29T20:41:17Z
+  PASS  the Save with the old KD is good
+  PASS  12 Resets during the Save with the old KD, all in the history (interlocks 0x70000)
+  PASS  no gap in the numbers, flash OK
+  PASS  KD is written back (0.0)
+  PASS  the bit is set: INTERLOCKS 0x78000
+    crash log: 7 records
+    PASS  Q ends the session; no unknown byt
+    RESULT: PASS
+  PASS  after the restart: Soft interlock, 20:41:22 UTC: with its time in STATE:HISTORY
+record: logs/history_20261229_234142.txt
+PASS 137 parameters, different: []

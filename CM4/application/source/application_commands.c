@@ -43,6 +43,7 @@
 #include "adc_cal.h"
 #include "fw_update.h"
 #include "interlock_text.h"
+#include "event_history.h"
 
 #include "stdbool.h"
 
@@ -84,6 +85,7 @@ static BaseType_t prvGeneralStateReadCommand( char *pcWriteBuffer, size_t xWrite
  * Implements the general status read command with string output.
  */
 static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
+static BaseType_t prvStateHistoryCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString );
 
 /*************************************
         CLI commands structures
@@ -163,6 +165,15 @@ static const CLI_Command_Definition_t GeneralStateReadString =
     0 /* No parameters are expected. */
 };
 
+/* "STATE:HISTORY": the interlocks, warnings, Resets and starts with their times. */
+static const CLI_Command_Definition_t StateHistory =
+{
+    "STATE:HISTORY",
+    "\r\nSTATE:HISTORY [n] :\r\n History of the interlocks, warnings, Resets and starts, newest first. n: start at event n and go back.\r\n",
+    prvStateHistoryCommand, /* The function to run. */
+    -1 /* The number is optional. */
+};
+
 void vRegisterApplicationCLICommands( void )
 {
     /* Register all the command line commands defined immediately above. */
@@ -174,6 +185,7 @@ void vRegisterApplicationCLICommands( void )
     FreeRTOS_CLIRegisterCommand( &FirmwareRollback );
     FreeRTOS_CLIRegisterCommand( &GeneralStateRead );
     FreeRTOS_CLIRegisterCommand( &GeneralStateReadString );
+    FreeRTOS_CLIRegisterCommand( &StateHistory );
     vRegisterTaskStats_CLICommands();
     vRegisterAdcStore_CLICommands();
 
@@ -284,7 +296,7 @@ void dsControlLostCallback(ds_control_interface_t controlType)
     }
     if (get_machine_state() == machine_state_ON)
     {
-        setWarning(CONTROL_LOST_WARNING_BIT);
+        setAlarm(event_WARNING, CONTROL_LOST_WARNING_BIT);
     }
 }
 
@@ -393,6 +405,17 @@ static BaseType_t prvGeneralStateReadCommand( char *pcWriteBuffer, size_t xWrite
 
     /* There is no more data to return after this single string, so return
     pdFALSE. */
+    return pdFALSE;
+}
+
+// The history of the interlocks and warnings. One reply with no state between
+// two calls, because both consoles share one command interpreter.
+static BaseType_t prvStateHistoryCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
+{
+    BaseType_t n = 0;
+    const char *pcFrom = FreeRTOS_CLIGetParameter(pcCommandString, 1, &n);
+
+    event_history_write(pcWriteBuffer, xWriteBufferLen, (pcFrom != NULL) ? (uint32_t)strtoul(pcFrom, NULL, 10) : 0u);
     return pdFALSE;
 }
 

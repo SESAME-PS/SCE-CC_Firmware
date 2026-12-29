@@ -1,0 +1,624 @@
+== 08:18:51 ../../../test_scripts/state_text.py help seq
+state_text.py help seq  host 2026-12-30T05:18:51.700380+00:00
+--- help
+  USB STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  USB: the help does not say 'a hex number'
+  USB STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+  TCP STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  TCP: the help does not say 'a hex number'
+  TCP STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+--- seq
+  V_PS_INTERLOCK_VAL (parameter word 13) before the test: 0x40C00000 = 6.000 V
+  -- no interlock
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 0, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 121
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  command 4: the first interlock only
+  PASS  FIRST_INTERLOCK_TIME - host = -0.104 s (limit 1 s + 0.5 s)
+  -- one interlock
+  registers: {'INTERLOCKS': 32768, 'WARNINGS': 0, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 1798607952, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 20 1 0 20 0x00008000 0x00000000 0x00008000 0x00000000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00008000 0x00000000 0x00008000 0x00000000
+      | Machine:    INTERLOCK
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T05:19:12Z
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 1 0 20 0x00008000 0x00000000 0x00008000 0x00000000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00008000 0x00000000 0x00008000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T05:19:12Z
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T05:19:12Z
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 134
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  V_PS_MEAS -0.000 V, V_PS_INTERLOCK_VAL 6.000 V -> -1.000 V (live, not saved)
+  PASS  the old limit is written back
+  PASS  the limit gives the second interlock (V_PS)
+  PASS  SECOND_INTERLOCK_TIME - host = -0.798 s (limit 1 s + 0.5 s)
+  -- two interlocks
+  registers: {'INTERLOCKS': 32772, 'WARNINGS': 0, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 4, 'FIRST_INTERLOCK_TIME': 1798607952, 'SECOND_INTERLOCK_TIME': 1798607964, 'MASK': 4294967295}
+      | 20 3 0 20 0x00008004 0x00000000 0x00008000 0x00000004
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00008004 0x00000000 0x00008000 0x00000004
+      | Machine:    INTERLOCK
+      | PS:         FAULT
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T05:19:12Z
+      | Second:     V_PS over-voltage, 2026-12-30T05:19:24Z
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 3 0 20 0x00008004 0x00000000 0x00008000 0x00000004
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00008004 0x00000000 0x00008000 0x00000004
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:         FAULT
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T05:19:12Z
+      | Second:     V_PS over-voltage, 2026-12-30T05:19:24Z
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T05:19:12Z
+      | Second:     V_PS over-voltage, 2026-12-30T05:19:24Z
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 147
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  the order and the times stay until the Reset
+  PASS  V_PS_INTERLOCK_VAL after the test: 0x40C00000 = 6.000 V
+  PASS  command 5 clears the interlocks, their order and times
+  PASS  the machine is in OFF
+  -- after the Reset
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 0, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 1
+      | SDRAM timer register: 163
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+0 checks failed
+record: logs/state_text_20261230_081952.txt
+exit 0
+== 08:19:53 ../../../test_scripts/panel_test.py states --control
+2026-12-30 08:19:53 states --control
+PASS  OFF       OFF            -> OFF       (command: refused, OFF): OFF refused: the machine is in OFF now.
+PASS  OFF       STANDBY        -> STANDBY   (command: OK, STANDBY): STANDBY done at 05:19:59.
+PASS  OFF       ON             -> OFF       (command: refused, OFF): ON refused: the machine is in OFF. / Go to STANDBY first.
+PASS  OFF       Reset          -> OFF       (command: OK, OFF): Reset done at 05:20:06. The machine is in OFF.
+PASS  OFF       Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 05:20:10. The output is off. / Only Reset clears it.
+PASS  STANDBY   OFF            -> OFF       (command: OK, OFF): OFF done at 05:20:14.
+PASS  STANDBY   STANDBY        -> STANDBY   (command: refused, STANDBY): STANDBY refused: the machine is in STANDBY now.
+PASS      the ON dialog starts on No
+PASS  STANDBY, ON, dialog No -> STANDBY: Cancelled. Nothing is changed.
+PASS  STANDBY   Reset          -> STANDBY   (command: OK, STANDBY): Reset done at 05:20:24. The machine is in STANDBY.
+PASS  STANDBY   Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 05:20:29. The output is off. / Only Reset clears it.
+PASS  INTERLOCK OFF            -> INTERLOCK (command: refused, INTERLOCK): OFF refused: the output is off now, with an active interlock. / Remove the cause, then select Reset.
+PASS  INTERLOCK STANDBY        -> INTERLOCK (command: refused, INTERLOCK): STANDBY refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK ON             -> INTERLOCK (command: refused, INTERLOCK): ON refused: an interlock is active. / Remove the cause, then select Reset.
+PASS  INTERLOCK Reset          -> OFF       (command: OK, OFF): Reset done at 05:20:48. The machine is in OFF.
+PASS  INTERLOCK Soft interlock -> INTERLOCK (command: OK, INTERLOCK): Soft interlock set at 05:20:53. The output is off. / Only Reset clears it.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+RESULT: PASS
+exit 0
+== 08:20:54 ../../../test_scripts/panel_test.py entry --control
+2026-12-30 08:20:54 entry --control
+PASS  without the control: Setpoint refused: this panel is not in control. / Select "Take control" first.
+PASS  Up, Up                     field '2.200'   -> setpoint 2.2000: Setpoint 2.200 V written at 05:20:57.
+PASS  Down, digit to the right   field '1.989'   -> setpoint 1.9890: Setpoint 1.989 V written at 05:20:59.
+PASS  digit to the left          field '3.000'   -> setpoint 3.0000: Setpoint 3.000 V written at 05:21:02.
+PASS  typed                      field '1.25'    -> setpoint 1.2500: Setpoint 1.250 V written at 05:21:05.
+PASS  typed, no digit before .   field '.5'      -> setpoint 0.5000: Setpoint 0.500 V written at 05:21:07.
+PASS  typed, then arrows         field '1.350'   -> setpoint 1.3500: Setpoint 1.350 V written at 05:21:10.
+PASS  zero                       field '0'       -> setpoint 0.0000: Setpoint 0.000 V written at 05:21:12.
+PASS  the limit                  field '6.000'   -> setpoint 6.0000: Setpoint 6.000 V written at 05:21:15.
+PASS  Backspace                  field '2.3'     -> setpoint 2.3000: Setpoint 2.300 V written at 05:21:18.
+PASS  Backspace, last digit      field '2.005'   -> setpoint 2.0050: Setpoint 2.005 V written at 05:21:20.
+PASS  no change                  field '2.000'   -> setpoint 2.0000: Setpoint: no new value, so nothing is written.
+PASS  up and down                field '2.000'   -> setpoint 2.0000: Setpoint 2.000 V written at 05:21:26.
+PASS  above the limit            field '6.001'   -> setpoint 2.0000: Not sent: 6.001 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  above the limit, arrow     field '34.5'    -> setpoint 2.0000: Not sent: 34.5 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  a high value               field '9999999' -> setpoint 2.0000: Not sent: 9999999 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  negative                   field '-1'      -> setpoint 2.0000: Not sent: -1 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  small negative             field '-0.001'  -> setpoint 2.0000: Not sent: -0.001 V is out of range. / The range is 0.000 to 6.000 V.
+PASS      Esc closes the field and changes nothing
+PASS  letters                    field 'abc'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  letters Q and I            field 'qI1'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  a comma                    field '0,5'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  a letter in the number     field '1a2'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  exponent                   field '1e0'     -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  two points                 field '1.2.3'   -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  only a point               field '.'       -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  empty                      field ''        -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too many decimals          field '1.2345'  -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too long                   field '1.0000#' -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  too long, zeros            field '000000#' -> setpoint 2.0000: Not sent: the entry is not a good number. / Use digits and one point, with at most 3 decimals. Correct it, or push Esc.
+PASS      Esc closes the field and changes nothing
+PASS  the arrows stop in the range: 0.000 and 6.000, the setpoint stays
+PASS  the control is lost: the field closes and Enter writes nothing: The TCP datastream took the control. This panel is view only now.
+PASS  the setpoint is back: 1.000
+PASS  no unknown output bytes []
+RESULT: PASS
+exit 0
+== 08:22:23 ../../../test_scripts/panel_test.py wave --control
+2026-12-30 08:22:23 wave --control
+PASS  without the control, the 6 lines are refused: Waveform refused: this panel is not in control. / On the main screen, select "Take control" first.
+PASS  OFF       Amplitude 0.250 V written at 05:22:32.
+PASS  OFF       Offset 1.500 V written at 05:22:33.
+PASS  OFF       Frequency 2.5 Hz written at 05:22:35.
+PASS  OFF       Phase 90.0 deg written at 05:22:36. / The next start of the waveform uses it.
+PASS  OFF       the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  OFF       line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  OFF       line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  OFF       line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  OFF       line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  OFF       line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  OFF       line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  OFF       Waveform started at 05:22:56: sine. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  OFF       Waveform started at 05:23:01: square. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  OFF       Waveform started at 05:23:05: triangle. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  OFF       Waveform started at 05:23:09: sawtooth up. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  OFF       Waveform started at 05:23:13: sawtooth down. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  OFF       Waveform started at 05:23:18: trapezoid. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  OFF       it runs: Amplitude 0.500 V written at 05:23:21.
+PASS  OFF       it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       it runs: Shape: sine. / The waveform runs with it now.
+PASS  OFF       Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  OFF       two bad values can be corrected: Amplitude 0.500 V written at 05:23:29. / The waveform is still out of range: change the amplitude or the offset.
+PASS  STANDBY   Amplitude 0.250 V written at 05:23:36.
+PASS  STANDBY   Offset 1.500 V written at 05:23:38.
+PASS  STANDBY   Frequency 2.5 Hz written at 05:23:39.
+PASS  STANDBY   Phase 90.0 deg written at 05:23:41. / The next start of the waveform uses it.
+PASS  STANDBY   the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  STANDBY   line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  STANDBY   line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  STANDBY   line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  STANDBY   line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  STANDBY   line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  STANDBY   line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  STANDBY   Waveform started at 05:24:01: sine. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  STANDBY   Waveform started at 05:24:05: square. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  STANDBY   Waveform started at 05:24:09: triangle. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  STANDBY   Waveform started at 05:24:13: sawtooth up. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  STANDBY   Waveform started at 05:24:18: sawtooth down. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  STANDBY   Waveform started at 05:24:22: trapezoid. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  STANDBY   it runs: Amplitude 0.500 V written at 05:24:25.
+PASS  STANDBY   it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   it runs: Shape: sine. / The waveform runs with it now.
+PASS  STANDBY   Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  STANDBY   two bad values can be corrected: Amplitude 0.500 V written at 05:24:33. / The waveform is still out of range: change the amplitude or the offset.
+PASS  INTERLOCK Amplitude 0.250 V written at 05:24:40.
+PASS  INTERLOCK Offset 1.500 V written at 05:24:42.
+PASS  INTERLOCK Frequency 2.5 Hz written at 05:24:43.
+PASS  INTERLOCK Phase 90.0 deg written at 05:24:45. / The next start of the waveform uses it.
+PASS  INTERLOCK the registers have the values of the screen: (0, 0.25, 1.5, 2.5, 90.0)
+PASS  INTERLOCK line 1, 1.501: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK line 2, 0.249: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK line 2, 5.751: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK line 1, 9: Not sent: 9 V is out of range. / The range is 0.000 to 6.000 V.
+PASS  INTERLOCK line 3, 1000.1: Not sent: 1000.1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  INTERLOCK line 3, -1: Not sent: -1 Hz is out of range. / The range is 0.0 to 1000.0 Hz.
+PASS  INTERLOCK line 4, 360.1: Not sent: 360.1 deg is out of range. / The range is 0.0 to 360.0 deg.
+PASS  INTERLOCK line 3, 1.25: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  INTERLOCK line 4, x: Not sent: the entry is not a good number. / Use digits and one point, with at most 1 decimals. Correct it, or push Esc.
+PASS  INTERLOCK Waveform started at 05:25:04: sine. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  INTERLOCK Waveform started at 05:25:09: square. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  INTERLOCK Waveform started at 05:25:13: triangle. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  INTERLOCK Waveform started at 05:25:17: sawtooth up. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  INTERLOCK Waveform started at 05:25:22: sawtooth down. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  INTERLOCK Waveform started at 05:25:26: trapezoid. / Waveform stopped. The reference is the setpoint, 1.000 V.
+PASS  INTERLOCK it runs: Amplitude 0.500 V written at 05:25:29.
+PASS  INTERLOCK it runs: Not sent: the waveform goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK it runs: Shape: sine. / The waveform runs with it now.
+PASS  INTERLOCK Start of the waveform refused: it goes out of 0.000 to 6.000 V. / Change the amplitude or the offset.
+PASS  INTERLOCK two bad values can be corrected: Amplitude 0.500 V written at 05:25:37. / The waveform is still out of range: change the amplitude or the offset.
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+PASS  the waveform registers are back
+RESULT: PASS
+exit 0
+== 08:25:40 ../../../test_scripts/panel_test.py limits --control
+2026-12-30 08:25:40 limits --control
+limits now: [7.5, 6.0, 5.5, 5.0, 6.5, 7.0, 60.0, 70.0]
+ SCE2-CC control panel 0.31 10.1.22.208      UTC 2026-12-30 05:25:40    LIVE -  
+┌─ LIMITS ─────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   Limit                            Value            Permitted      Now       │
+│                                                                              │
+│   Output current, interlock      >(   7.50 )< A     0.1 to 8.0     4.76 A    │
+│   Output voltage, interlock       (   6.00 )  V     0.1 to 6.0     0.00 V    │
+│   DC link low, warning            (   5.50 )  V     0.1 to 10.0    5.95 V    │
+│   DC link low, interlock          (   5.00 )  V     0.1 to 10.0    5.95 V    │
+│   DC link high, warning           (   6.50 )  V     0.1 to 10.0    5.95 V    │
+│   DC link high, interlock         (   7.00 )  V     0.1 to 10.0    5.95 V    │
+│   Board temperature, warning      (  60.00 )  C     1.0 to 85.0    25.7 C    │
+│   Board temperature, interlock    (  70.00 )  C     1.0 to 85.0    25.7 C    │
+│                                                                              │
+│                                                                              │
+│   A change is in force at once, also while the output is on.                 │
+│   To keep it after a restart: push P, then Save.                             │
+│   This panel cannot switch a limit off.                                      │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Up/Down move   Enter select   Esc back   Q leave                               
+PASS  the screen agrees with the parameters
+PASS  without the control, the 8 lines are refused
+PASS  OFF       Output current, interlock: 7.40 A is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       Output voltage, interlock: 5.90 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link low, warning: 5.45 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link low, interlock: 4.95 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link high, warning: 6.55 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       DC link high, interlock: 7.05 V is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       Board temperature, warning: 59.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       Board temperature, interlock: 69.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  OFF       line 1, 0: Not sent: 0 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  OFF       line 2, 0: Not sent: 0 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  OFF       line 3, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 4, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 5, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 6, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 7, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 8, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 1, 8.01: Not sent: 8.01 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  OFF       line 2, 6.01: Not sent: 6.01 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  OFF       line 4, 10.01: Not sent: 10.01 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  OFF       line 8, 85.01: Not sent: 85.01 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 7, 0.99: Not sent: 0.99 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  OFF       line 2, 0.95: Not sent: the setpoint is 1.000 V, above this limit. / Decrease the setpoint first.
+PASS  OFF       line 3, 4.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 3, 6.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 4, 5.51: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 5, 5.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 5, 7.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 6, 6.49: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 7, 70.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 8, 59.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  OFF       line 1, 7,5: Not sent: the entry is not a good number. / Use digits and one point, with at most 2 decimals. Correct it, or push Esc.
+PASS  OFF       the state did not change
+PASS  STANDBY   Output current, interlock: 7.40 A is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   Output voltage, interlock: 5.90 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link low, warning: 5.45 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link low, interlock: 4.95 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link high, warning: 6.55 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   DC link high, interlock: 7.05 V is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   Board temperature, warning: 59.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   Board temperature, interlock: 69.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  STANDBY   line 1, 0: Not sent: 0 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  STANDBY   line 2, 0: Not sent: 0 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  STANDBY   line 3, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 4, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 5, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 6, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 7, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 8, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 1, 8.01: Not sent: 8.01 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  STANDBY   line 2, 6.01: Not sent: 6.01 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  STANDBY   line 4, 10.01: Not sent: 10.01 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  STANDBY   line 8, 85.01: Not sent: 85.01 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 7, 0.99: Not sent: 0.99 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  STANDBY   line 2, 0.95: Not sent: the setpoint is 1.000 V, above this limit. / Decrease the setpoint first.
+PASS  STANDBY   line 3, 4.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 3, 6.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 4, 5.51: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 5, 5.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 5, 7.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 6, 6.49: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 7, 70.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 8, 59.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  STANDBY   line 1, 7,5: Not sent: the entry is not a good number. / Use digits and one point, with at most 2 decimals. Correct it, or push Esc.
+PASS  STANDBY   the state did not change
+PASS  INTERLOCK Output current, interlock: 7.40 A is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK Output voltage, interlock: 5.90 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link low, warning: 5.45 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link low, interlock: 4.95 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link high, warning: 6.55 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK DC link high, interlock: 7.05 V is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK Board temperature, warning: 59.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK Board temperature, interlock: 69.50 C is in force. / To keep it after a restart: push P, then Save.
+PASS  INTERLOCK line 1, 0: Not sent: 0 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  INTERLOCK line 2, 0: Not sent: 0 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  INTERLOCK line 3, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 4, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 5, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 6, 0: Not sent: 0 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 7, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 8, 0: Not sent: 0 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 1, 8.01: Not sent: 8.01 A is out of range. / The range is 0.10 to 8.00 A.
+PASS  INTERLOCK line 2, 6.01: Not sent: 6.01 V is out of range. / The range is 0.10 to 6.00 V.
+PASS  INTERLOCK line 4, 10.01: Not sent: 10.01 V is out of range. / The range is 0.10 to 10.00 V.
+PASS  INTERLOCK line 8, 85.01: Not sent: 85.01 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 7, 0.99: Not sent: 0.99 C is out of range. / The range is 1.00 to 85.00 C.
+PASS  INTERLOCK line 2, 0.95: Not sent: the setpoint is 1.000 V, above this limit. / Decrease the setpoint first.
+PASS  INTERLOCK line 3, 4.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 3, 6.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 4, 5.51: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 5, 5.50: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 5, 7.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 6, 6.49: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 7, 70.01: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 8, 59.99: Not sent: the limits are not in the correct order. / An interlock limit must be outside the warning limits.
+PASS  INTERLOCK line 1, 7,5: Not sent: the entry is not a good number. / Use digits and one point, with at most 2 decimals. Correct it, or push Esc.
+PASS  INTERLOCK the state did not change
+PASS  the machine is in OFF at the end
+PASS  no unknown output bytes []
+PASS  all 137 parameters are as before
+RESULT: PASS
+exit 0
+== 08:30:21 ../../../test_scripts/stop_test.py limits --on-approved
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# stop_test limits 2026-12-30 08:30:21: DC link 5.953 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS over-voltage, V_PS_INTERLOCK_VAL = 0.80: interlock 2: machine INTERLOCK, loop 0, INTERLOCKS 0x4, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x4, PS_STATE 3, PS_STATUS 0x10004
+PASS the cause is gone, Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS over-current, I_PS_INTERLOCK_VAL = 4.26: interlock 1: machine INTERLOCK, loop 0, INTERLOCKS 0x2, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x2, PS_STATE 3, PS_STATUS 0x20004
+PASS Reset with the cause still there: interlock 1: machine INTERLOCK, loop 0, INTERLOCKS 0x2, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x2, PS_STATE 3, PS_STATUS 0x20004
+PASS the cause is gone, Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS DC link high, DC_LINK_HIGH_INTERLOCK_VAL = 5.65: interlock 21: machine INTERLOCK, loop 0, INTERLOCKS 0x200000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x200000, PS_STATE 3, PS_STATUS 0x100004
+PASS Reset with the cause still there: interlock 21: machine INTERLOCK, loop 0, INTERLOCKS 0x200000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x200000, PS_STATE 3, PS_STATUS 0x100004
+PASS the cause is gone, Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS DC link low, DC_LINK_LOW_INTERLOCK_VAL = 6.25: interlock 20: machine INTERLOCK, loop 0, INTERLOCKS 0x100000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x100000, PS_STATE 3, PS_STATUS 0x80204
+PASS the cause is gone, Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS temperature, ANA_TEMP_INTERLOCK_VAL = 22.92: interlock 22: machine INTERLOCK, loop 0, INTERLOCKS 0x400000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x400000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset with the cause still there: interlock 22: machine INTERLOCK, loop 0, INTERLOCKS 0x400000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x400000, PS_STATE 1, PS_STATUS 0x4
+PASS the cause is gone, Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS soft interlock: the direct stop of the Supervisor: interlock 15: machine INTERLOCK, loop 0, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x8000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)
+exit 0
+== 08:30:36 ../../../test_scripts/stop_test.py refuse --on-approved
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# stop_test refuse 2026-12-30 08:30:36: DC link 5.953 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS STANDBY accepted
+PASS DC link below its limit: ON refused (-1), PS NOT_READY with bit 9: machine STANDBY, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 0, PS_STATUS 0x204
+PASS the same limit, interlock 20 disabled: ON accepted: machine STANDBY, loop 0, INTERLOCKS 0x0, WARNINGS 0x4000, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS limit and mask written back
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS ON at once after ON -> STANDBY: accepted (0), V_PS 1.000 V: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 2, PS_STATUS 0x17
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)
+exit 0
+== 08:30:40 ../../../test_scripts/stop_test.py range --on-approved
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# stop_test range 2026-12-30 08:30:40: DC link 5.953 V, V_PS -0.0001 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS sine of 0 to 2 V, range 0.8 to 1.2 V: V_PS 0.7992 to 1.2015 V in 8727 reads: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 2, PS_STATUS 0x107
+PASS the range is written back
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)
+exit 0
+== 08:30:47 ../../../test_scripts/ps_state.py real --on-approved
+ps: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# ps_state real 2026-12-30 08:30:47
+V_DC_LINK 5.953 V, V_PS_MEAS -0.0002 V, range codes [9, 9], KP 0.10000000149011612, KI 20.0
+PASS OFF: READY, 0x4 (valid); machine OFF, INTERLOCKS 0x0, WARNINGS 0x0
+PASS STANDBY: READY, 0x4 (valid); machine STANDBY, INTERLOCKS 0x0, WARNINGS 0x0
+PASS ON at 1 V: ON, 0x17 (loop, outputs, valid, at setpoint); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS ON with a waveform: ON, 0x107 (loop, outputs, valid, waveform); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS ON at 4.8 V: ON, 0x17 (loop, outputs, valid, at setpoint); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS no warning 20 yet
+PASS setpoint above the DC link, after 0.4 s: ON, 0xA7 (loop, outputs, valid, limited, duty max); machine ON, INTERLOCKS 0x0, WARNINGS 0x0
+PASS no warning 20 yet
+PASS the same after 1.4 s: ON, 0xA7 (loop, outputs, valid, limited, duty max); machine ON, INTERLOCKS 0x0, WARNINGS 0x100000
+PASS warning 20 is set, no interlock
+PASS back at 1 V: ON, 0x17 (loop, outputs, valid, at setpoint); machine ON, INTERLOCKS 0x0, WARNINGS 0x100000
+PASS warning 20 stays until the Reset
+PASS over-voltage limit 0.8 V in ON: FAULT, 0x10004 (valid, F V_PS); machine INTERLOCK, INTERLOCKS 0x4, WARNINGS 0x100000
+PASS INTERLOCK with interlock 2
+PASS the cause is gone, no Reset: FAULT, 0x10004 (valid, F V_PS); machine INTERLOCK, INTERLOCKS 0x4, WARNINGS 0x100000
+PASS after the Reset: READY, 0x4 (valid); machine OFF, INTERLOCKS 0x0, WARNINGS 0x0
+PASS OFF, no automatic start, warning 20 cleared
+PASS OFF, values written back: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+0 failure(s)
+exit 0
+== 08:30:53 ../../../test_scripts/ilk_test.py boots 20 ana
+ilk: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS 20 starts: no interlock, no warning
+PASS 20 Resets: as above
+PASS 3 ADC configurations (last status 0): as above
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+exit 0
+== 08:33:49 ../../../test_scripts/stop_test.py hold 600 --on-approved
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# stop_test hold 2026-12-30 08:33:49: DC link 5.953 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS ON for 600 s at 1.0 V, V_PS 0.9989 to 1.0010 V: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 2, PS_STATUS 0x17
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)
+exit 0
+== 08:43:50 ../../../scripts/fw_update.py 10.1.22.208 stoptest.fwu --apply
+Image: version 0.31, 823660 bytes, CRC 0x509B3E1D, git 12d0e585
+  staged    4096 of 823660 bytes (  0 %)
+  staged   86016 of 823660 bytes ( 10 %)
+  staged  167936 of 823660 bytes ( 20 %)
+  staged  249856 of 823660 bytes ( 30 %)
+  staged  331776 of 823660 bytes ( 40 %)
+  staged  413696 of 823660 bytes ( 50 %)
+  staged  495616 of 823660 bytes ( 60 %)
+  staged  577536 of 823660 bytes ( 70 %)
+  staged  659456 of 823660 bytes ( 80 %)
+  staged  741376 of 823660 bytes ( 90 %)
+STAGED in 6.6 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state STAGED, error NONE, last result INSTALLED
+  after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0
+== 08:44:20 ../../../test_scripts/stop_test.py stop stoptest.elf --on-approved
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+# stop_test stop 2026-12-30 08:44:20: DC link 5.953 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS nothing stopped: the time limit: outputs off after 500.0 ms by the time limit
+PASS nothing stopped: the time limit: interlock 17: machine INTERLOCK, loop 0, INTERLOCKS 0x20000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x20000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the PS task: outputs off after 96.5 ms by the function under test
+PASS the PS task: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the Supervisor: outputs off after 93.2 ms by the function under test
+PASS the Supervisor: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS CM4: outputs off after 93.6 ms by the function under test
+PASS CM4: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the CM7 main loop: outputs off after 99.5 ms by the function under test
+PASS the CM7 main loop: interlock 23: machine INTERLOCK, loop 0, INTERLOCKS 0x800000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x800000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS V_PS not a number on CM4: outputs off after 5.0 ms by the function under test
+PASS V_PS not a number on CM4: interlock 19: machine INTERLOCK, loop 0, INTERLOCKS 0x80000, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x80000, PS_STATE 3, PS_STATUS 0x40004
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)
+exit 0
+== 08:44:42 ../../../scripts/fw_update.py 10.1.22.208 hist031.fwu --apply
+Image: version 0.31, 823372 bytes, CRC 0x1BDD15D0, git 97773ce1
+  staged    4096 of 823372 bytes (  0 %)
+  staged   86016 of 823372 bytes ( 10 %)
+  staged  167936 of 823372 bytes ( 20 %)
+  staged  249856 of 823372 bytes ( 30 %)
+  staged  331776 of 823372 bytes ( 40 %)
+  staged  413696 of 823372 bytes ( 50 %)
+  staged  495616 of 823372 bytes ( 60 %)
+  staged  577536 of 823372 bytes ( 70 %)
+  staged  659456 of 823372 bytes ( 80 %)
+  staged  741376 of 823372 bytes ( 90 %)
+STAGED in 6.6 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0

@@ -1,0 +1,101 @@
+Tue Dec 29 12:28:07 PM UTC 2026
+-- outputs at the start of C0 (no Reset yet)
+[registers]
+    INTERLOCKS 0x00000000 WARNINGS 0x00000400 machine 0
+    FIRST_INTERLOCK none 0 (not set / not known)
+    SECOND_INTERLOCK none 0 (not set / not known)
+[STATE:GENERAL:S]
+    Machine:    OFF 
+    PS:         READY 
+    Logger:     OFF 
+    Supervisor: ON 
+    Interlocks: 0x00000000
+    First:      none
+    Second:     none
+    Disabled:   none
+    Warnings:   0x00000400
+      bit 10  Crash at last run
+[FW:CRASH]
+    crash log: 1 records
+    #1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+[STATE:HISTORY]
+    Command not recognised.  Enter 'help' to view a list of available commands.
+[panel]
+    2026-12-29 15:28:12 show
+     SCE2-CC control panel 0.2  10.1.22.208
+         UTC 2026-12-29 12:28:12    LIVE -
+    ┌─ STATE ──────────────────────────────┐
+    ┌─ MEASURED ───────────────────────────┐
+    │ Machine       OFF                    │
+    │ Setpoint         1.000 V max  6.000  │
+    │ Output        off                    │
+    │ Output voltage   0.000 V trip 6.000  │
+    │ In control    nobody                 │
+    │ Output current   4.763 A trip 7.500  │
+    │ Reference     fixed setpoint         │
+    │ DC link           5.95 V 5.00..7.00  │
+    │ Up time       0 d 00:33:02           │
+    │ Board temp.       26.3 C trip 70.0   │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ INTERLOCKS ─────────────────────────┐
+    ┌─ WARNINGS ───────────────────────────┐
+    │ none                                 │
+    │ Crash at last run                    │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ CONTROLS ────────────────────────────
+    ───────────────────────────────────────┐
+    │
+                                           │
+    │  ( OFF )   ( STANDBY )   ( ON )
+     ( Reset )   ( Soft interlock )        │
+    │
+                                           │
+    │  Setpoint (  1.000 )  V   0.000 to 6.0
+    00     >[ Take control ]<              │
+    │
+                                           │
+    └───────────────────────────────────────
+    ───────────────────────────────────────┘
+     View only. This panel changes nothing u
+    ntil you take the control.
+     Arrows move  Enter select  I interlocks
+      P sets  W waveform  L limits  Q leave
+    focus: Take control
+    PASS  Q ends the session; no unknown byt
+    es []
+    RESULT: PASS
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0010, last result 4, last step 2026-12-29T10:58:17Z, running version 0.2
+
+--- Number of tasks: 			23
+--- Free Heap: 				129304
+--- Minimum Free Heap: 			70752
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	0
+--- Network Buffer Failures: 		748
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 66704, lost 731 (no buffer 731, queue 0, missed 0), RBU 16
+--- Network TX: frames 66002, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		2086.8408
+
+CRASH_COUNT 1
+PARAMS_SET_ACTIVE 0
+PS_STATE 1
+WAVEFORM_MODE 0
+V_PS_INTERLOCK_VAL 6.0
+I_PS_INTERLOCK_VAL 7.5
+ANA_TEMP_WARNING_VAL 60.0
+V_PS_MEAS -0.00010145646228920668
+I_PS_MEAS 4.763058662414551
+V_DC_LINK 5.95381498336792
+ANA_TEMPERATURE 26.3046875
+V_PS_SETPOINT 1.0

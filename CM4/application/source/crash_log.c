@@ -24,6 +24,7 @@
 #include "mx25l.h"
 #include "fw_image.h"
 #include "flash_store.h"
+#include "event_history.h"
 #include "TCPDebugLog.h"
 #include "rtc_time.h"
 
@@ -50,14 +51,14 @@ void crash_log_malloc_failed(void)
 {
     const char *name = (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED) ? "boot" : pcTaskGetName(NULL);
 
-    // Task context or boot: a critical section protects the counter and WARNINGS.
+    // Task context or boot: a critical section protects the counter.
     taskENTER_CRITICAL();
     m_malloc_count++;
     m_malloc_size = g_malloc_failed_size;
     strncpy(m_malloc_task, name, sizeof(m_malloc_task) - 1u);
     m_malloc_task[sizeof(m_malloc_task) - 1u] = '\0';
-    REGS.byName.WARNINGS |= MALLOC_FAILED_WARNING_BIT;
     taskEXIT_CRITICAL();
+    setAlarm(event_WARNING, MALLOC_FAILED_WARNING_BIT);
 }
 
 uint32_t crash_log_malloc_count(void)

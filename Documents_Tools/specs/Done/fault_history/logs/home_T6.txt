@@ -1,0 +1,74 @@
+> FW:STATUS
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0003, last result 4, last step time not known, running version 0.3
+> STATE:HISTORY
+Events 1 to 5, flash OK, newest first. * = after the last Reset or start
+    5* up 3.010 s            INTERLOCK  ANA board                INTERLOCK  NOT READY
+    4* up 1.000 s            INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+    3* up 0.030 s            INTERLOCK  ADC setup                OFF        NOT READY
+    2* up 0.000 s            WARNING    ANA board I2C            OFF        NOT READY
+    1* up 0.000 s            START      version 0.3              OFF        NOT READY
+soft interlock set with no clock; RTC status 3
+> RTC:GET
+2000-01-01T00:08:06.542Z unix=946685286 (NOT SET)
+status=0x3: running LSE not-set
+> RTC:SET 1798575546
+Not in Control
+> RTC:GET
+2000-01-01T00:08:08.546Z unix=946685288 (NOT SET)
+status=0x3: running LSE not-set
+Reset at 2026-12-29T20:19:08Z
+CRASH_COUNT 7
+> STATE:HISTORY
+Events 1 to 12, flash OK, newest first. * = after the last Reset or start
+   12* up 15.020 s           INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+   11* up 14.601 s           WARNING    ANA board I2C            INTERLOCK  NOT READY
+   10* up 14.568 s           INTERLOCK  ADC setup                INTERLOCK  NOT READY
+    9* up 14.568 s           INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+    8* up 14.568 s           INTERLOCK  ANA board                INTERLOCK  NOT READY
+    7  up 14.518 s           RESET      operator                 INTERLOCK  NOT READY
+    6  up 10.209 s           INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+    5  up 3.010 s            INTERLOCK  ANA board                INTERLOCK  NOT READY
+    4  up 1.000 s            INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+    3  up 0.030 s            INTERLOCK  ADC setup                OFF        NOT READY
+    2  up 0.000 s            WARNING    ANA board I2C            OFF        NOT READY
+    1  up 0.000 s            START      version 0.3              OFF        NOT READY
+clock set, command 22: (-1, 22, 0)
+RTC - host -1798575558.2954183 status 3
+Reset at 2026-12-29T20:19:18Z
+Events 1 to 18, flash OK, newest first. * = after the last Reset or start
+   18* up 24.369 s           INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+   17* up 23.918 s           INTERLOCK  ADC setup                INTERLOCK  NOT READY
+   16* up 23.918 s           INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+   15* up 23.918 s           INTERLOCK  ANA board                INTERLOCK  NOT READY
+   14* up 23.901 s           WARNING    ANA board I2C            INTERLOCK  NOT READY
+   13  up 23.868 s           RESET      operator                 INTERLOCK  NOT READY
+   12  up 15.020 s           INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+   11  up 14.601 s           WARNING    ANA board I2C            INTERLOCK  NOT READY
+   10  up 14.568 s           INTERLOCK  ADC setup                INTERLOCK  NOT READY
+    9  up 14.568 s           INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+    8  up 14.568 s           INTERLOCK  ANA board                INTERLOCK  NOT READY
+    7  up 14.518 s           RESET      operator                 INTERLOCK  NOT READY
+    6  up 10.209 s           INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+    5  up 3.010 s            INTERLOCK  ANA board                INTERLOCK  NOT READY
+    4  up 1.000 s            INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+    3  up 0.030 s            INTERLOCK  ADC setup                OFF        NOT READY
+    2  up 0.000 s            WARNING    ANA board I2C            OFF        NOT READY
+    1  up 0.000 s            START      version 0.3              OFF        NOT READY
+
+--- again: the clock comes from the register RTC_SET_TIME (the first command 22 had no value)
+RTC_SET_TIME (2, 102, 1798575596) command 22 (0, 22, 0)
+RTC - host -0.2 status 7
+Reset at 2026-12-29T20:19:57Z
+Events 1 to 174, flash OK, newest first. * = after the last Reset or start
+  174* 2026-12-29T20:19:57Z  INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+  173* 2026-12-29T20:19:57Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+  172* 2026-12-29T20:19:57Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+  171* 2026-12-29T20:19:57Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+  170* 2026-12-29T20:19:57Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+  169  2026-12-29T20:19:57Z  RESET      operator                 INTERLOCK  NOT READY
+  168  up 38.801 s           WARNING    ANA board I2C            INTERLOCK  NOT READY
+  167  up 38.751 s           INTERLOCK  ADC setup                INTERLOCK  NOT READY
+  166  up 38.751 s           INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+  165  up 38.751 s           INTERLOCK  ANA board                INTERLOCK  NOT READY
+  164  up 38.701 s           RESET      operator                 INTERLOCK  NOT READY
+  163  up 32.701 s           WARNING    ANA board I2C            INTERLOCK  NOT READY

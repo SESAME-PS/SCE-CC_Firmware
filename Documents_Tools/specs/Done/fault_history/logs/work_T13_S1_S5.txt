@@ -1,0 +1,59 @@
+== check_notify.py
+exit 0
+== check_machine_states.py
+PASS 0 measured values, limits or masks
+exit 0
+== mt_test.py t1 tcp
+PASS command  7: status -1, board answers, CRASH_COUNT 1
+PASS command 12: status -1, board answers, CRASH_COUNT 1
+PASS command 13: status -1, board answers, CRASH_COUNT 1
+PASS command 14: status -1, board answers, CRASH_COUNT 1
+PASS command 15: status -1, board answers, CRASH_COUNT 1
+PASS command 16: status -1, board answers, CRASH_COUNT 1
+PASS command 17: status -1, board answers, CRASH_COUNT 1
+exit 0
+== mt_test.py t1 udp
+PASS command  7: status -1, board answers, CRASH_COUNT 1
+PASS command 12: status -1, board answers, CRASH_COUNT 1
+PASS command 13: status -1, board answers, CRASH_COUNT 1
+PASS command 14: status -1, board answers, CRASH_COUNT 1
+PASS command 15: status -1, board answers, CRASH_COUNT 1
+PASS command 16: status -1, board answers, CRASH_COUNT 1
+PASS command 17: status -1, board answers, CRASH_COUNT 1
+exit 0
+== mt_test.py t3
+PASS INTERLOCKS has SOFT_INTERLOCK (bit 15)
+PASS command 2 -> status -1, machine INTERLOCK, loop 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 1
+PASS command 3 -> status -1, machine INTERLOCK, loop 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 1
+PASS command 5 -> status 0, machine OFF, loop 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS Reset cleared INTERLOCKS and WARNINGS (not the bits 8, 12, 13, 14)
+PASS command 12 -> status -1, machine OFF, loop 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS command 13 -> status -1, machine OFF, loop 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+exit 0
+== mb_test.py mb6
+PASS the CM7 loop runs (PS_STATUS bit 0)
+PASS ADC configure (18) refused: status -1
+PASS Load Parameters (8) refused: status -1
+PASS ADC_RANGE_APPLIED unchanged [9, 9, 9, 9, 9, 9, 9, 9]
+PASS ADC_CONFIG_COUNT unchanged (1)
+PASS still ON, loop runs
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+exit 0
+== mb_test.py mb3
+PASS STANDBY: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in ON
+PASS ON: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS ON: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in INTERLOCK
+PASS INTERLOCK: command 20 -> status -1, FW_UPDATE_ERROR 16: the state gate passes (not STATE; NOT_STAGED = 16)
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+exit 0
+== mb_test.py lim
+PASS V_PS_MEAS -0.000, V_PS_INTERLOCK_VAL 6.000 -> -1.000 (status 4): INTERLOCKS 0x4, FIRST 0x4, machine INTERLOCK, loop 0
+PASS V_PS_INTERLOCK_VAL written back: 6.000
+PASS Reset -> OFF, INTERLOCKS 0
+PASS I_PS_MEAS 4.762, I_PS_INTERLOCK_VAL 7.500 -> 3.762 (status 4): INTERLOCKS 0x2, FIRST 0x2, machine INTERLOCK, loop 0
+PASS I_PS_INTERLOCK_VAL written back: 7.500
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+exit 0

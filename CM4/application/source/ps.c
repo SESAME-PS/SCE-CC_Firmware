@@ -38,6 +38,7 @@
 #include "crash_record.h"
 #include "dsParameters.h"
 #include "dsRegisters.h"
+#include "event_history.h"
 #include "shared_data.h"
 #include "stm32h7xx_hal.h"
 #include "supervisor.h"
@@ -280,15 +281,15 @@ static void check_warnings(float dc_link)
     // the limit (PT15).
     if (!value_check_setpoint(REGS.byName.V_PS_SETPOINT))
     {
-        setWarning(SETPOINT_LIMITED_WARNING_BIT);
+        setAlarm(event_WARNING, SETPOINT_LIMITED_WARNING_BIT);
     }
     if ((REGS.byName.MACHINE_STATE == machine_state_ON) && below(dc_link, PARS.byName.DC_LINK_LOW_WARNING_VAL))
     {
-        setWarning(DC_LINK_LOW_WARNING_BIT);
+        setAlarm(event_WARNING, DC_LINK_LOW_WARNING_BIT);
     }
     if (ps_input_valid(PS_CHANNEL_DC_LINK) && above(dc_link, PARS.byName.DC_LINK_HIGH_WARNING_VAL))
     {
-        setWarning(DC_LINK_HIGH_WARNING_BIT);
+        setAlarm(event_WARNING, DC_LINK_HIGH_WARNING_BIT);
     }
 }
 
@@ -357,7 +358,7 @@ static uint32_t judge_regulation(void)
     {
         // Too long, also for a start. Set only: the operator Reset clears it.
         m_starting = false;
-        setWarning(PS_LIMITED_WARNING_BIT);
+        setAlarm(event_WARNING, PS_LIMITED_WARNING_BIT);
     }
     if (m_starting)
     {
@@ -485,7 +486,12 @@ ps_state_t get_ps_state(void)
 
 const char * get_ps_state_string(void)
 {
-    switch (REGS.byName.PS_STATE)
+    return ps_state_name(REGS.byName.PS_STATE);
+}
+
+const char * ps_state_name(uint32_t state)
+{
+    switch (state)
     {
         case ps_state_NOT_READY:
             return "NOT READY";

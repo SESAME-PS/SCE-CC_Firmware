@@ -1,0 +1,16 @@
+start: par12 7.5, status 4, active 0, valid 0x81, set 0
+select set 7: (2, 101, 6)
+write par12: (4, 12, 1089994752)
+save (9): (0, 9, 0)
+after save: par12 7.75, status 2, active 0, valid 0xC1, set 6
+restore live par12: (4, 12, 1089470464)
+end (reboot now): par12 7.5, status 2, active 0, valid 0xC1, set 6
+restart sent
+start: par12 7.5, status 4, active 0, valid 0xC1, set 0
+select set 7: (2, 101, 6)
+TCP CLI SYS:COM 8: OK | OK
+after load of set 7: par12 7.75, status 4, active 6, valid 0xC1, set 6
+select boot set: (2, 101, 0)
+load (8): (0, 8, 0)
+after load of the boot set: par12 7.5, status 4, active 0, valid 0xC1, set 0
+PASS 137 parameters, different: []

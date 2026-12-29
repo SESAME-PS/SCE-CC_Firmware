@@ -21,9 +21,6 @@
 // Task handle
 extern TaskHandle_t        xCreatedSupervisorTask;
 
-void                setInterlock( uint32_t interlock );
-void                setWarning(uint32_t warnings);
-
 /* False with an interlock, or after CM7 stopped in ON. */
 bool                supervisor_permits_loop(void);
 

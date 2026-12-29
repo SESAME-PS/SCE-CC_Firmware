@@ -28,6 +28,8 @@ void            task_app_ps_create(void);
 
 ps_state_t      get_ps_state(void);
 const char *    get_ps_state_string(void);
+/* The name of a state value. */
+const char *    ps_state_name(uint32_t state);
 
 /* True if ADC channel `ch` measures its input. In OFF, STANDBY and INTERLOCK,
  * the calibration source or a switch change can replace the input for a short

@@ -20,6 +20,7 @@ The SCE2-CC controller firmware gives precise, safe and connected control of the
 - **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 22012 with no loss, and the regulation is not disturbed.
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
 - **Every event has its time.** Crash records on both cores, interlocks, parameter saves, firmware updates and the debug log carry the UTC time, within 1 s in the test.
+- **A complete history of all events.** Each interlock, warning, Reset and start stays in flash with its time, about 2000 events, also after a Reset and a power loss.
 - **A control panel in each text terminal.** The operator connects with `telnet`, PuTTY or `nc`, and controls the machine with the arrow keys. No other software is necessary.
 - **Strong, tested networking.** Eight TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
@@ -136,6 +137,13 @@ The firmware reports conditions that need the attention of the operator:
 
 **Latched by design.** The firmware only sets a warning or an interlock bit. Only the operator Reset clears it, so no fault can go unseen.
 
+### History of the interlocks and warnings
+- **Nothing is lost at the Reset.** Each new interlock and warning, each operator Reset and each start of the board is one event with its number, its UTC time, and the states of the machine and the power supply. Before, only the first two interlocks had a time, and the Reset erased them.
+- **It stays without power.** The external flash keeps the newest 1921 to 2048 events. Measured: after a power cut, 1986 of 1986 events were there.
+- **Complete under load.** Measured: 1000 Resets while other tasks set warnings gave 6000 events, with none lost and none double.
+- **Easy to read.** The console command `STATE:HISTORY` (USB and TCP), and the history page of the control panel (key H). If the clock is not set, an event shows the time since the start.
+- **Written in the background.** A low-priority task writes the flash. If the flash has a fault, the Reset works, the newest 128 events stay in memory, and the display shows the fault.
+
 ### Analog board supervision
 - The I2C bus to the analog board recovers automatically from a stuck bus, at boot and during operation.
 - Status registers show the bus state, the error count and the recovery count.
@@ -227,7 +235,7 @@ All services are in one range, 22008 to 22030: one firewall rule is enough. Only
 ### Control panel in a text terminal (TCP 22030)
 - **No installation.** The firmware draws the screen (80 × 24). Each PC with `telnet`, PuTTY or `nc` is an operator station.
 - **Live.** The machine state, the measured values with their limits, the interlocks and the warnings by name, 4 pictures each second.
-- **Complete.** The state commands, the setpoint, the parameter sets with their names, the waveform generator, and the interlock and warning limits.
+- **Complete.** The state commands, the setpoint, the parameter sets with their names, the waveform generator, the interlock and warning limits, and the history of all events.
 - **View only at the start.** A session changes nothing until the operator takes the control. If another interface has the control, the panel asks first.
 - **Safe entry.** An entry field changes nothing before Enter. ON, Load, Save, a waveform start and each change of a limit ask first, and the default answer is "No".
 - **Clear reasons.** A refused command shows why, and what to do next.

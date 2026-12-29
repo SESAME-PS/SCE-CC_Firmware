@@ -1,0 +1,14 @@
+Image: version 0.31, 823372 bytes, CRC 0xC7C13204, git 97773ce1
+STAGED in 7.5 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result ROLLED_BACK
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+MACHINE_STATE 0x14 20
+SUPERVISOR_STATE 0x14 20
+PS_STATE 0x0 0
+INTERLOCKS 0x70000 458752
+CRASH_COUNT 0x7 7
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x001F, last result 4, last step time not known, running version 0.31
+crash log: 7 records
+Command not recognised.  Enter 'help' to view a list of available commands.

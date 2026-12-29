@@ -161,6 +161,9 @@ void rtc_time_init(void)
     MX_RTC_Init();
     HAL_RCCEx_EnableLSECSS();
     m_rtc_ready = true;
+
+    /* The events of the boot (event_history.c) get this time. */
+    SHARED.rtc_unix_s = rtc_time_now_s();
 }
 
 /* ------------------------------------------------------------------------ *

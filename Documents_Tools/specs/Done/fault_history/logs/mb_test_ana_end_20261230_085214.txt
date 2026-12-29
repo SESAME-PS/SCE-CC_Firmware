@@ -1,0 +1,6 @@
+ana_end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS ANA_I2C_STATUS 0
+PASS one Reset: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 1
+PASS ADC range codes [9, 9]
+PASS V_PS -0.0002 V in OFF
+PASS DC link 5.953 V, supply on

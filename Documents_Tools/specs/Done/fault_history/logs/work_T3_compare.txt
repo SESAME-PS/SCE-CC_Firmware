@@ -1,0 +1,9 @@
+Events 1 to 430, flash OK, newest first. * = after the last Reset or start | 430 events, gaps []
+    425   | 2026-12-30T05:44:40Z | RESET | operator | INTERLOCK | FAULT
+    426   | 2026-12-30T05:45:00Z | START | version 0.31 | OFF | NOT READY
+    427   | 2026-12-30T05:45:36Z | START | version 0.31 | OFF | NOT READY
+    428   | 2026-12-30T05:46:31Z | RESET | operator | OFF | READY
+    429   | 2026-12-30T05:46:32Z | INTERLOCK | Soft interlock | OFF | READY
+    430 * | 2026-12-30T05:48:30Z | START | version 0.31 | OFF | NOT READY
+PASS old events: 427 changed [] gone [] | out of the ring 0
+PASS 137 parameters, different: []

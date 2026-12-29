@@ -55,7 +55,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [ps_task](Done/ps_task/ps_task.md) | Closed | 2026-12-28 | 2026-12-29 | A lost V_PS or DC link signal stops the output in some ms; one task judges the power supply; setpoint range |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](Done/network_ports/network_ports.md) | Done | 2026-12-28 | 2026-12-29 | All services in one free range, 22008–22030; the build stops at a double number |
-| [fault_history](fault_history/fault_history.md) | Draft | 2026-12-29 | — | — |
+| [fault_history](Done/fault_history/fault_history.md) | Done | 2026-12-29 | 2026-12-30 | All interlocks, warnings, Resets and starts stay in flash with their times, also after a power loss |
 | [task_messages](task_messages/task_messages.md) | Draft | 2026-12-30 | — | — |
 
 ## Pending specs
@@ -63,6 +63,15 @@ One line for each spec, then a short record. Read the spec itself for the detail
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
 
 ## Finished specs
+
+### fault_history — Done 2026-12-30
+- **Brief:** a complete history of all interlocks, warnings, Resets and starts of the board, in a 64 KB ring in the flash. `STATE:HISTORY` and the key H of the control panel show it.
+- **Benefits:**
+  - After a Reset or a power loss: nothing remained → all events remain, about 2000 (427 of 427 after a power cut).
+  - A third interlock and each warning had no time → each event has its time and the states of the machine and the power supply.
+  - 1000 Resets while other tasks set warnings: 6000 events, none lost, none double.
+  - One function, `setAlarm()`, sets all interlocks and warnings, in place of four functions and five direct writes.
+- **Tests:** none remains. The user accepted a stop command that is 3.1 µs later in the Supervisor path (4.55 → 7.65 µs). The over-voltage path has no measurable difference.
 
 ### network_ports — Done 2026-12-29
 - **Brief:** all network services have new port numbers in one range (22008–22030), from version 0.31. Datastream library 0.5.1.0 has the same defaults.
@@ -351,8 +360,6 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Active specs
 
-
-
 ## Draft specs
 - **task_messages (safety):** one method for all commands between tasks, with no wait for a poll and no lost command. Only the PS task controls the regulation; the other tasks send it a message. Starts after fault_history.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
@@ -362,7 +369,6 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
-- **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Can start now.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M36 (for example **M29, safety: a short of the output does not stop the converter**).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).

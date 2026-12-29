@@ -1,0 +1,35 @@
+Tue Dec 29 11:29:54 PM +03 2026
+Events 4481 to 6431, flash OK, newest first. * = after the last Reset or start | 1951 events, gaps []
+    6426   | 2026-12-29T20:24:34Z | WARNING | ANA board I2C | INTERLOCK | NOT READY
+    6427 * | 2026-12-29T20:26:25Z | START | version 0.3 | OFF | NOT READY
+    6428 * | 2026-12-29T20:26:25Z | WARNING | ANA board I2C | OFF | NOT READY
+    6429 * | 2026-12-29T20:26:25Z | INTERLOCK | ADC setup | OFF | NOT READY
+    6430 * | 2026-12-29T20:26:26Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6431 * | 2026-12-29T20:26:28Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 1, state STAGED, error NONE, last result ROLLED_BACK
+  after:  bank 2, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+Events 4481 to 6436, flash OK, newest first. * = after the last Reset or start | 1956 events, gaps []
+    6431   | 2026-12-29T20:26:28Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    6432 * | 2026-12-29T20:30:19Z | START | version 0.31 | OFF | NOT READY
+    6433 * | 2026-12-29T20:30:19Z | WARNING | ANA board I2C | OFF | NOT READY
+    6434 * | 2026-12-29T20:30:19Z | INTERLOCK | ADC setup | OFF | NOT READY
+    6435 * | 2026-12-29T20:30:20Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6436 * | 2026-12-29T20:30:22Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+FAIL old events: 1951 changed [6427] gone [] | out of the ring 0
+Note: event 6427 did not change in the flash. The new build shows the old version code 0x0003 as 0.03 (format X.YZ).
+Tue Dec 29 11:37:16 PM +03 2026
+  before: bank 1, state INSTALLED, error NONE, last result INSTALLED
+  after:  bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+ROLLBACK DONE
+Events 4865 to 6836, flash OK, newest first. * = after the last Reset or start | 1972 events, gaps []
+    6831   | 2026-12-29T20:37:11Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    6832 * | 2026-12-29T20:37:18Z | START | version 0.31 | OFF | NOT READY
+    6833 * | 2026-12-29T20:37:18Z | WARNING | ANA board I2C | OFF | NOT READY
+    6834 * | 2026-12-29T20:37:19Z | INTERLOCK | ADC setup | OFF | NOT READY
+    6835 * | 2026-12-29T20:37:20Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6836 * | 2026-12-29T20:37:22Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+PASS old events: 1953 changed [] gone [] | out of the ring 0
+state 8, progress 0, error 0, active bank 2, staged 0x0000, other 0x001F, last result 8, last step 2026-12-29T20:37:18Z, running version 0.31
+

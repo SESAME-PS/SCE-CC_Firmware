@@ -17,7 +17,7 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `check_control.py [FILE ...]` | N8 | No script sends the old take request (type 5 with value 0, now a release) (no rig) |
 | `check_interfaces.py [IP]` | N10 | Each network interface gives its own type of reply on its port, and the old TCP numbers are refused (about 5 s, no write; records in `logs/`) |
 | `check_ports.py [ROOT]` | — | The port numbers in the firmware headers, `Interfaces.txt`, `FEATURES.md`, the datasheet and the scripts agree (no rig) |
-| `panel_host/` | C5 | PC harness of the control panel (no rig): `panel_host.sh OUT` builds the real `control_panel.c` and `tcp_server.c` into the file OUT (give an absolute path); then `panel_host_tp8.py`, `_t2.py`, `_t3.py` and `_p3c.py` with OUT |
+| `panel_host/` | C5 | PC harness of the control panel (no rig): `panel_host.sh OUT` builds the real `control_panel.c` and `tcp_server.c` into the file OUT (give an absolute path); then `panel_host_tp8.py`, `_t2.py`, `_t3.py`, `_p3c.py` and `_history.py` with OUT |
 | `udpburst.py` | N | UDP request bursts on port 22011 |
 | `name_test.py [COUNT] [NAME] [--no-reply \| --answers]` | N9 | Name questions (LLMNR) to the board, or name answers of other computers: answers, restart, free stack of the IP-task |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
@@ -30,6 +30,9 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `fs2_flood.sh` | ST5 | ANA I2C errors and the stream under a UDP flood (`netstress.py`); log in `logs/` |
 | `check_bit_names.py` | C3 | The interlock and warning names are the same in `apptypes.h`, the firmware table and the DSHub builder (no rig) |
 | `state_text.py STEP ...` | C4 | Interlocks and warnings by name on the USB console, the TCP CLI and the info page, against the registers: `help`, `cmds`, `page[:S]`, `seq` (two interlocks and the Reset; no Save) (records in `logs/`) |
+| `history_host_test.sh` | C6 | Host test of `event_history.c` (history of interlocks and warnings) with a simulated flash, a full ring and power cuts (no rig) |
+| `history_test.py STEP ...` | C6 | History of interlocks and warnings (spec `fault_history`), limits live with no Save: `t1` (three interlocks and one warning, then the Reset), `restart`, `power` (a person cuts the power), `list`, `race[:N]` (Resets against other tasks), `cut[:N]` (restarts), `two[:N]` (two consoles), `download:FILE.fwu`, `save` (writes the parameters: ask first) |
+| `history_panel.py` | C6 | The history page of the control panel against `STATE:HISTORY`, the time of a page change, and the free stacks (only Resets, no write) |
 | `check_notify.py` | S1 | Each task notification uses the message type (no raw integers) |
 | `check_machine_states.py [REF]` | S1 | No rig: the Machine task uses only states of tasks. It looks for measured values, limits and `INTERLOCKS_MASK` in `machine.c` and in the functions that it calls. `REF`: a git version |
 | `t_range.py IP TEST [CODE]` | A2, A6 | ANA input ranges and switches; `ADC_INPUT=N` selects the hardware input with the source (default 7); `a_t7 CODE` runs calibration commands 10 and 11 and restores the trims (log in `logs/`) |

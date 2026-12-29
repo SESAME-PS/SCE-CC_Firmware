@@ -155,6 +155,11 @@
 #define FLASH_STORE_QSPI_BASE           0x00E00000u
 #define FLASH_STORE_QSPI_SIZE           0x00100000u
 #define FLASH_STORE_SET_COUNT           8u          // parameter sets the user can save and load
+// History of the interlocks and warnings (event_history.c, spec fault_history):
+// a ring of 16 sectors of 4 KB with 2048 events of 32 bytes, after the crash log.
+#define HISTORY_QSPI_BASE               0x00320000u
+#define HISTORY_QSPI_SECTORS            16u
+#define HISTORY_RAM_EVENTS              128u        // events in RAM until the flash has them
 #define FLASH_STORE_SYSTEM_LAYOUT       1u          // bump if flash_store.c's system record changes
 
 // T7 robustness test builds only (parameter_sets_qspi spec). Keep both off in

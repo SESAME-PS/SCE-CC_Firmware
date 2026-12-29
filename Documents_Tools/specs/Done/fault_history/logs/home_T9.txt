@@ -1,0 +1,59 @@
+Tue Dec 29 11:36:36 PM +03 2026
+Events 4865 to 6817, flash OK, newest first. * = after the last Reset or start | 1953 events, gaps []
+    6812   | 2026-12-29T20:36:19Z | WARNING | ANA board I2C | INTERLOCK | NOT READY
+    6813   | 2026-12-29T20:36:19Z | RESET | operator | INTERLOCK | NOT READY
+    6814 * | 2026-12-29T20:36:19Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    6815 * | 2026-12-29T20:36:19Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6816 * | 2026-12-29T20:36:19Z | INTERLOCK | ADC setup | INTERLOCK | NOT READY
+    6817 * | 2026-12-29T20:36:20Z | WARNING | ANA board I2C | INTERLOCK | NOT READY
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+before the fault: Events 4865 to 6822, flash OK, newest first. * = after the last Reset or start
+Events 6818 to 6838, FLASH FAULT, only RAM, newest first. * = after the last Reset or start
+ 6838* 2026-12-29T20:37:11Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 6837* 2026-12-29T20:37:11Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 6836* 2026-12-29T20:37:11Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 6835* 2026-12-29T20:37:11Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 6834  2026-12-29T20:37:11Z  RESET      operator                 INTERLOCK  NOT READY
+ 6833  2026-12-29T20:37:11Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 6832  2026-12-29T20:37:11Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 6831  2026-12-29T20:37:11Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 6830  2026-12-29T20:37:11Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 6829  2026-12-29T20:37:11Z  RESET      operator                 INTERLOCK  NOT READY
+ 6828  2026-12-29T20:37:10Z  INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 6827  2026-12-29T20:37:10Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 6826  2026-12-29T20:37:10Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 6825  2026-12-29T20:37:10Z  WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 6824  2026-12-29T20:37:10Z  RESET      operator                 INTERLOCK  NOT READY
+ 6823  2026-12-29T20:37:10Z  INTERLOCK  Soft interlock           INTERLOCK  NOT READY
+ 6822  2026-12-29T20:37:03Z  INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 6821  2026-12-29T20:37:01Z  INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 6820  2026-12-29T20:37:00Z  INTERLOCK  ADC setup                OFF        NOT READY
+ 6819  2026-12-29T20:37:00Z  WARNING    ANA board I2C            OFF        NOT READY
+Older: STATE:HISTORY 6818
+INTERLOCKS 0x78000 (soft interlock set)
+  PASS  with the flash fault the Reset clears the soft interlock: INTERLOCKS 0x70000, WARNINGS 0x100
+  PASS  Events 6818 to 6844, FLASH FAULT, only RAM, newest first. * = after the last Reset or start
+machine 20 CRASH_COUNT 7 PARAMS_STORE_STATUS 4
+┌─ HISTORY ────────────────────────────────────────────────────────────────────┐
+│    No. Time (UTC)            Event                               Machine     │
+│   6844* 2026-12-29T20:37:13Z  INTERLOCK  ADC setup                INTERLOCK  │
+│   6843* 2026-12-29T20:37:13Z  INTERLOCK  ADC readings stopped     INTERLOCK  │
+│   6842* 2026-12-29T20:37:13Z  INTERLOCK  ANA board                INTERLOCK  │
+│   6841* 2026-12-29T20:37:13Z  WARNING    ANA board I2C            INTERLOCK  │
+│   6840  2026-12-29T20:37:13Z  RESET      operator                 INTERLOCK  │
+│   6839  2026-12-29T20:37:13Z  INTERLOCK  Soft interlock           INTERLOCK  │
+│   6838  2026-12-29T20:37:11Z  INTERLOCK  ADC setup                INTERLOCK  │
+│   6837  2026-12-29T20:37:11Z  INTERLOCK  ADC readings stopped     INTERLOCK  │
+│   6836  2026-12-29T20:37:11Z  INTERLOCK  ANA board                INTERLOCK  │
+│   6835  2026-12-29T20:37:11Z  WARNING    ANA board I2C            INTERLOCK  │
+│   6834  2026-12-29T20:37:11Z  RESET      operator                 INTERLOCK  │
+│   6833  2026-12-29T20:37:11Z  INTERLOCK  ADC setup                INTERLOCK  │
+│   6832  2026-12-29T20:37:11Z  INTERLOCK  ADC readings stopped     INTERLOCK  │
+│   6831  2026-12-29T20:37:11Z  INTERLOCK  ANA board                INTERLOCK  │
+│   6830  2026-12-29T20:37:11Z  WARNING    ANA board I2C            INTERLOCK  │
+│   6829  2026-12-29T20:37:11Z  RESET      operator                 INTERLOCK  │
+│  * = after the last Reset or start   page 1 of 2, FLASH FAULT, only RAM      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+0 checks failed

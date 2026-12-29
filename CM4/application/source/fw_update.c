@@ -32,6 +32,7 @@
 #include "FreeRTOS_CLI.h"
 #include "ds_app_config.h"
 #include "crash_record.h"
+#include "event_history.h"
 #include "machine.h"
 
 /* Longest wait for a client before the task loop runs again [ms]. */
@@ -641,9 +642,7 @@ static void finish(fw_error_t error, bool fault)
         m_record.last_result = fw_state_FAILED;
         m_record.last_error  = error;
         (void)record_write((fw_state_t)m_record.state);
-        taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= FW_UPDATE_WARNING_BIT;
-        taskEXIT_CRITICAL();
+        setAlarm(event_WARNING, FW_UPDATE_WARNING_BIT);
     }
     show_record();
     m_install_active = false;

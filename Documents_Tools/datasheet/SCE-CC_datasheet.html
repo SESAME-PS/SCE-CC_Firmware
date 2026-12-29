@@ -117,7 +117,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <text x="470" y="282" text-anchor="middle" font-size="13" fill="#8d929a">registers · parameters · interlocks</text>
       <!-- QSPI -->
       <rect x="338" y="296" width="264" height="34" rx="5" fill="#1b1d20" stroke="#4a4f56"/>
-      <text x="470" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">QSPI: 8 sets · crash log · FW image</text>
+      <text x="470" y="318" text-anchor="middle" font-size="13" fill="#c7cad0">QSPI: 8 sets · crash log · history · FW</text>
       <!-- shared -->
       <line x1="622" y1="150" x2="718" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="670" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">shared</text>
@@ -302,7 +302,7 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td class="n">2</td><td>Standby</td><td>OFF → STANDBY, or ON → STANDBY</td><td>OFF (no interlock, no ANA board fault, no calibration), ON</td><td><code>MACHINE_STATE</code></td></tr>
         <tr><td class="n">3</td><td>On</td><td>STANDBY → ON. The voltage loop starts.</td><td>STANDBY, with <code>PS_STATE</code> READY</td><td><code>MACHINE_STATE</code>, <code>PS_STATE</code></td></tr>
         <tr><td class="n">4</td><td>Soft interlock</td><td>Sets the software interlock → INTERLOCK</td><td>any</td><td><code>INTERLOCKS</code></td></tr>
-        <tr><td class="n">5</td><td>Reset</td><td>Clears INTERLOCKS and WARNINGS. INTERLOCK → OFF if the cause is gone.</td><td>any</td><td><code>MACHINE_STATE</code></td></tr>
+        <tr><td class="n">5</td><td>Reset</td><td>Clears INTERLOCKS and WARNINGS. INTERLOCK → OFF if the cause is gone. The events stay in the history (<code>STATE:HISTORY</code>).</td><td>any</td><td><code>MACHINE_STATE</code></td></tr>
         <tr><td class="n">8</td><td>Load parameters</td><td>Loads the set in <code>PARAMS_SET</code> and makes it the active set and the boot set</td><td>OFF, INTERLOCK</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
         <tr><td class="n">9</td><td>Save parameters</td><td>Saves the live parameters into the set in <code>PARAMS_SET</code></td><td>any</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
         <tr><td class="n">10</td><td>Calibrate ADC (chip)</td><td>Sets the AD7606C gain and offset trims from the reference</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
@@ -336,6 +336,7 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td><code>PARS:NAME n "text"</code></td><td>Give the stored set n (1–8) a name of at most 31 characters. <code>""</code> removes the name.</td></tr>
         <tr><td><code>STATE:GENERAL</code></td><td>The status in one line, for a script: the states of Machine, PS, Logger and Supervisor (decimal), then <code>INTERLOCKS</code>, <code>WARNINGS</code>, <code>FIRST_INTERLOCK</code> and <code>SECOND_INTERLOCK</code> (hex)</td></tr>
         <tr><td><code>STATE:GENERAL:S</code></td><td>The status as text: the task states, the active interlocks and warnings by name, the first and second interlock with their UTC times (see "Safety")</td></tr>
+        <tr><td><code>STATE:HISTORY [n]</code></td><td>The history of all interlocks, warnings, Resets and starts with their times, the newest first (see "Safety"). One reply has 20 events. Its last line gives the command for the older ones.</td></tr>
         <tr><td><code>ADC:R ch</code></td><td>Read one ADC channel</td></tr>
       </tbody></table>
       <dl class="legend" aria-label="Legend of the command arguments">
@@ -393,6 +394,7 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td>Enter</td><td>Use the selected control, or open an entry field</td></tr>
         <tr><td>Esc</td><td>Cancel an entry or a dialog; go back to the main screen</td></tr>
         <tr><td><code>I</code></td><td>All interlocks and warnings by name</td></tr>
+        <tr><td><code>H</code></td><td>History of the interlocks, warnings, Resets and starts. Down shows older events, Up newer events.</td></tr>
         <tr><td><code>P</code></td><td>Parameter sets: Load and Save. Load only in OFF or INTERLOCK.</td></tr>
         <tr><td><code>W</code></td><td>Waveform: shape, amplitude, offset, frequency, phase, start and stop</td></tr>
         <tr><td><code>L</code></td><td>Limits of the output, the DC link and the board temperature, in each state</td></tr>
@@ -678,6 +680,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <table class="stack"><thead><tr><th>Record</th><th>Time</th><th>Read it with</th></tr></thead><tbody>
         <tr><td>Crash record (both cores)</td><td>UTC second of the crash, with the uptime</td><td><code>FW:CRASH</code>: "at 2026-12-24T10:15:30Z"; the boot line on port 22020</td></tr>
         <tr><td>Interlocks</td><td>UTC second of the first and the second interlock</td><td><code>FIRST_INTERLOCK_TIME</code> (80), <code>SECOND_INTERLOCK_TIME</code> (81), <code>STATE:GENERAL:S</code></td></tr>
+        <tr><td>All interlocks, warnings, Resets and starts</td><td>UTC second, or the time since the start if the clock is not set</td><td><code>STATE:HISTORY</code>, key <code>H</code> of the control panel</td></tr>
         <tr><td>Parameter Save</td><td>UTC second of the write of the active set</td><td><code>PARAMS_SAVE_TIME</code> (82)</td></tr>
         <tr><td>Firmware update</td><td>UTC second of the last update step</td><td><code>FW_UPDATE_TIME</code> (83), <code>FW:STATUS</code> "last step"</td></tr>
         <tr><td>Debug log (TCP 22020)</td><td>each message starts with the UTC time in ms</td><td><code>2026-12-24T10:15:30.123Z ...</code></td></tr>
@@ -732,6 +735,14 @@ Disabled:   none
 Warnings:   0x00000100
   bit  8  ANA board I2C</pre>
       <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">"Disabled" gives the interlocks that <code>INTERLOCKS_MASK</code> disables: the firmware does not record them. Warning bit 14 shows that at least one is disabled. A time that was not valid shows as "time not known".</p>
+      <h3>History: what occurred, and when</h3>
+      <p style="margin:0 0 8px">Each new interlock and warning, each Reset and each start of the board is one event. The Reset and a power loss do not erase it: the flash keeps the newest 1921 to 2048 events. Type <code>STATE:HISTORY</code>, or push <code>H</code> in the control panel. Example:</p>
+      <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Events 1 to 4, flash OK, newest first. * = after the last Reset or start
+    4  2026-12-29T20:42:18Z  RESET      operator        INTERLOCK  READY
+    3  2026-12-29T20:41:25Z  INTERLOCK  Soft interlock  ON         ON
+    2  2026-12-29T20:40:02Z  WARNING    DC link low     ON         ON
+    1  up 0.000 s            START      version 0.32    OFF        NOT READY</pre>
+      <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">The last two columns are the states of the machine and of the power supply at that time. A bit that is still set gives no second event before the Reset. An interlock that <code>INTERLOCKS_MASK</code> disables is not in the history. If the flash has a fault, the first line shows "FLASH FAULT", and the newest 128 events stay in RAM until the next start.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">After a software failure</h3>

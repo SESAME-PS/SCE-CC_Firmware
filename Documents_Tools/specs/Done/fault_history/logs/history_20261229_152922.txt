@@ -1,0 +1,67 @@
+history_test.py restart  host 2026-12-29T12:29:04.615108+00:00
+--- restart
+start: machine 0, INTERLOCKS 0x0, WARNINGS 0x0, RTC - host -0.7 s
+  PASS  the bit is set: INTERLOCKS 0x8000
+  the board is on again (15:29:21)
+-- outputs after the restart
+[registers]
+    INTERLOCKS 0x00000000 WARNINGS 0x00000000 machine 0
+    FIRST_INTERLOCK none 0 (not set / not known)
+    SECOND_INTERLOCK none 0 (not set / not known)
+[STATE:GENERAL:S]
+[FW:CRASH]
+[STATE:HISTORY]
+[panel]
+    2026-12-29 15:29:22 show
+     SCE2-CC control panel 0.2  10.1.22.208
+         UTC 2026-12-29 12:29:22    LIVE -
+    ┌─ STATE ──────────────────────────────┐
+    ┌─ MEASURED ───────────────────────────┐
+    │ Machine       OFF                    │
+    │ Setpoint         1.000 V max  6.000  │
+    │ Output        off                    │
+    │ Output voltage   0.000 V trip 6.000  │
+    │ In control    nobody                 │
+    │ Output current   4.763 A trip 7.500  │
+    │ Reference     fixed setpoint         │
+    │ DC link           5.95 V 5.00..7.00  │
+    │ Up time       0 d 00:00:13           │
+    │ Board temp.       26.4 C trip 70.0   │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ INTERLOCKS ─────────────────────────┐
+    ┌─ WARNINGS ───────────────────────────┐
+    │ none                                 │
+    │ none                                 │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    │                                      │
+    └──────────────────────────────────────┘
+    └──────────────────────────────────────┘
+    ┌─ CONTROLS ────────────────────────────
+    ───────────────────────────────────────┐
+    │
+                                           │
+    │  ( OFF )   ( STANDBY )   ( ON )
+     ( Reset )   ( Soft interlock )        │
+    │
+                                           │
+    │  Setpoint (  1.000 )  V   0.000 to 6.0
+    00     >[ Take control ]<              │
+    │
+                                           │
+    └───────────────────────────────────────
+    ───────────────────────────────────────┘
+     View only. This panel changes nothing u
+    ntil you take the control.
+     Arrows move  Enter select  I interlocks
+      P sets  W waveform  L limits  Q leave
+    focus: Take control
+    PASS  Q ends the session; no unknown byt
+    es []
+    RESULT: PASS
+  FAIL  after the restart: Soft interlock, 12:29:05 UTC: in no output with its time
+1 checks failed

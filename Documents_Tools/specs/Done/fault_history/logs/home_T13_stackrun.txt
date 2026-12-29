@@ -1,0 +1,90 @@
+23:43:55 --- step S0
+23:43:59 stored S0: 23 tasks; below 25 %: none
+23:43:59 --- step T1
+23:43:59 DS TCP: control=5, rreg 0=1, rreg 1=1, rreg 93=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=768, short packet=0
+23:44:03 stored T1: 23 tasks; below 25 %: none
+23:44:03 --- step T2a
+23:44:03 DS UDP: control=5, rreg 0=1, rreg 1=1, rreg 93=1, rreg 200=-4, rreg 9999=-4, rpar 0=3, rpar 12=3, rpar 9999=-4, rsys 0=1, rsys 1=1, rsys 9999=-4, wpar float=4, wpar back=4, wpar NaN=-10, wpar bad addr=-4, wreg float=2, wreg back=2, wreg inf=-10, wreg RO=-5, wreg bad addr=-4, wsys=-5, sys refused=-1, type 100=-2, 96 reads=8, short packet=8
+23:44:06 stored T2a: 23 tasks; below 25 %: none
+23:44:06 --- step T3a
+23:44:45 USB console: 8588 characters of reply
+23:44:56 stored T3a: 23 tasks; below 25 %: none
+23:44:56 --- step T3b
+23:45:28 TCP CLI: 8160 bytes of reply
+23:45:32 stored T3b: 23 tasks; below 25 %: none
+23:45:32 --- step T3c
+23:45:37 debug log: 0 bytes
+23:45:39 log dump 1: 294920 bytes
+23:45:41 log dump 2: 110598 bytes
+23:45:43 log dump 3: 131072 bytes
+23:45:45 log dump 4: 49152 bytes
+23:45:49 stored T3c: 23 tasks; below 25 %: none
+23:45:49 --- step T3e
+23:45:49 calibration 10: reply -1, ADC_CAL_STATUS 0
+23:45:50 calibration 11: reply -1, ADC_CAL_STATUS 0
+23:45:53 stored T3e: 23 tasks; below 25 %: none
+23:45:53 --- step T3g
+23:45:53 bad image: header: BAD_MAGIC, value 0 (0x00000000), 0.0 s
+23:46:03 good image: done: NONE, value 467473872 (0x1BDD15D0), 7.5 s
+23:46:06 stored T3g: 23 tasks; below 25 %: none
+23:46:06 --- step T3h
+23:46:11 ADC:STORE: 726 characters
+23:46:31 SDRAM:TEST: SDRAM:TEST Refused: the ADC store did not freeze
+23:46:35 stored T3h: 23 tasks; below 25 %: none
+# fault_history.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3e    T3g    T3h   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    133    133    133    133    133    133     133   251  34.6  T3a
+[A] Panel          384    223    223    223    223    223    223    223    223    223     223   161  58.1  S0
+[A] TCP CLI        352    136    136    136    136    136    136    136    136    136     136   216  38.6  S0
+[A] USB CLI        320    242    116    116    116    116    116    103    103    103     103   217  32.2  T3e
+[DS] Stream        320    257    257    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            288    142    142    142    142    142    133    133    133    133     133   155  46.2  T3c
+[A] Log Dump       224    123    123    123    123    123     73     73     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     57     57     57     57     57     57     57      57   135  29.7  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161    161    161     161    31  83.9  S0
+[DS] TCP           192    105     71     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] Flash store    192     98     98     98     98     98     98     98     75     75      75   117  39.1  T3g
+[A] ANA Board      160    104    104    104    104    104    104    104    104    104     104    56  65.0  S0
+EMAC-task          128     64     64     64     64     64     64     64     64     64      64    64  50.0  S0
+[A] FW Update      128     51     51     51     51     51     51     51     35     35      35    93  27.3  T3g
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Machine        128     97     97     97     97     97     97     97     97     97      97    31  75.8  S0
+[A] PS             128     55     55     55     55     51     51     51     51     51      51    77  39.8  T3b
+[A] Supervisor     128     49     49     49     49     49     49     49     49     49      49    79  38.3  S0
+Tmr Svc             96     47     47     47     47     47     47     47     47     47      47    49  49.0  S0
+IDLE                64     51     51     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED2            64     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED1            64     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+PASS  1997 of 1997 events on the panel, 0 lines differ from the command
+PASS  124 page changes: median 23 ms, maximum 29 ms
+PASS  20 Resets during the view: the page shows the newest event 7089 with no key
+PASS  no wrong bytes, and the session stays open
+RESULT: PASS
+23:47:13 stored panel: 23 tasks; below 25 %: none
+00:17:30 stored N5: 23 tasks; below 25 %: none
+# fault_history.csv
+task              size     S0     T1    T2a    T3a    T3b    T3c    T3e    T3g    T3h  panel     N5   worst  used  free%  by
+[A] SDCard Logg    608    168    168    168    168    168    168    168    168    168    168    168     168   440  27.6  S0
+[A] USB Info       384    361    361    361    133    133    133    133    133    133    133    133     133   251  34.6  T3a
+[A] Panel          384    223    223    223    223    223    223    223    223    223    180    157     157   227  40.9  N5
+[A] TCP CLI        352    136    136    136    136    136    136    136    136    136    136    136     136   216  38.6  S0
+[A] USB CLI        320    242    116    116    116    116    116    103    103    103    103     85      85   235  26.6  N5
+[DS] Stream        320    257    257    257    257    257    257    257    257    257    257    257     257    63  80.3  S0
+IP-task            288    142    142    142    142    142    133    133    133    133    133    123     123   165  42.7  N5
+[A] Log Dump       224    123    123    123    123    123     73     73     73     73     73     73      73   151  32.6  T3c
+[DS] UDP           192    107    107     57     57     57     57     57     57     57     57     57      57   135  29.7  T2a
+[A] ADC Cal        192    161    161    161    161    161    161    161    161    161    161    161     161    31  83.9  S0
+[DS] TCP           192    105     71     71     71     71     71     71     71     71     71     71      71   121  37.0  T1
+[A] Flash store    192     98     98     98     98     98     98     98     75     75     75     75      75   117  39.1  T3g
+[A] ANA Board      160    104    104    104    104    104    104    104    104    104    104     95      95    65  59.4  N5
+EMAC-task          128     64     64     64     64     64     64     64     64     64     63     61      61    67  47.7  N5
+[A] FW Update      128     51     51     51     51     51     51     51     35     35     35     35      35    93  27.3  T3g
+[A] TCP DEBUG C    128     35     35     35     35     35     35     35     35     35     35     35      35    93  27.3  S0
+[A] Machine        128     97     97     97     97     97     97     97     97     97     91     91      91    37  71.1  panel
+[A] PS             128     55     55     55     55     51     51     51     51     51     51     51      51    77  39.8  T3b
+[A] Supervisor     128     49     49     49     49     49     49     49     49     49     49     49      49    79  38.3  S0
+Tmr Svc             96     47     47     47     47     47     47     47     47     47     47     47      47    49  49.0  S0
+IDLE                64     51     51     51     51     51     51     51     51     51     51     51      51    13  79.7  S0
+[A] LED2            64     41     41     41     41     41     41     41     41     41     41     41      41    23  64.1  S0
+[A] LED1            64     41     41     41     41     41     41     41     41     41     41     41      41    23  64.1  S0

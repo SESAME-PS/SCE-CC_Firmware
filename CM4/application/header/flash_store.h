@@ -21,6 +21,7 @@
 #include "dsParameters.h"
 #include "fw_image.h"
 #include "crash_record.h"
+#include "event_history.h"
 
 #define FLASH_STORE_NAME_BYTES  32u     /* name of a set: 31 characters and the end byte */
 
@@ -117,6 +118,10 @@ fw_store_result_t flash_store_fw_record_read(fw_record_t *record);
  * index 0..CRASH_LOG_RECORDS-1: fw_store_OK if it is valid, fw_store_EMPTY if
  * not. Task context only. */
 fw_store_result_t flash_store_crash_read(uint32_t index, crash_record_t *record);
+
+/* Event `seq` of the history (event_history.h) from the flash: fw_store_OK, or
+ * fw_store_EMPTY if there is no such record. Task context only. */
+fw_store_result_t flash_store_history_read(uint32_t seq, event_t *event);
 
 /* Erase the crash log. Task context only. */
 fw_store_result_t flash_store_crash_clear(void);

@@ -1,0 +1,89 @@
+FIRMWARE_VERSION 0x3e9eb852 1050589266
+MACHINE_STATE 0x14 20
+SUPERVISOR_STATE 0x14 20
+PS_STATE 0x0 0
+PS_STATUS 0x200 512
+INTERLOCKS 0x70000 458752
+WARNINGS 0x100 256
+CRASH_COUNT 0x7 7
+RTC_TIME 0x0 0
+RTC_STATUS 0x3 3
+PARAMS_SET_ACTIVE 0x7 7
+PARAMS_STORE_STATUS 0x4 4
+PARAMS_SAVE_TIME 0x6b341aed 1798576877
+V_PS_SETPOINT 0x3f800000 1065353216
+ADC_INPUT_SETTLING 0x0 0
+host-rtc 1798579050.4842823
+state 1, progress 823372, error 0, active bank 2, staged 0x001F, other 0x001F, last result 8, last step time not known, running version 0.31
+
+crash log: 7 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#5 CM4 STACK_OVERFLOW at time not known up=870.131s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+#6 CM4 ASSERT at time not known up=26.155s pc=0x081020CD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task queue.c:3321 n=1
+#7 CM4 STACK_OVERFLOW at time not known up=84.400s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	136	17	354.6           <1%
+IDLE           	R	0	51	14	1419873.5       64%
+[DS] Stream    	B	1	257	20	1291.2          <1%
+Tmr Svc        	B	10	47	15	3233.2          <1%
+[A] FW Update  	B	1	35	12	466.3           <1%
+[A] Panel      	B	2	157	22	8770.4          <1%
+[A] ANA Board  	B	2	95	9	641.6           <1%
+[A] LED2       	B	12	41	3	185.2           <1%
+EMAC-task      	B	12	61	16	223036.7        10%
+[DS] UDP       	B	6	57	19	11314.9         <1%
+[A] LED1       	B	12	41	2	10.5            <1%
+IP-task        	B	11	123	1	424832.3        19%
+[A] USB CLI    	B	1	85	5	73.1            <1%
+[A] ADC Cal    	B	3	161	10	0.0             <1%
+[A] SDCard Logg	S	1	168	13	0.0             <1%
+[A] USB Info   	S	1	133	4	14.7            <1%
+[A] TCP DEBUG C	B	8	35	23	1.8             <1%
+[A] Log Dump   	B	2	73	21	547.9           <1%
+[DS] TCP       	B	6	71	18	82564.7         3%
+[A] Flash store	B	1	75	11	3343.5          <1%
+[A] PS         	B	7	51	7	5114.0          <1%
+[A] Supervisor 	B	7	49	6	2689.8          <1%
+[A] Machine    	B	4	91	8	93.4            <1%
+
+--- Number of tasks: 			23
+--- Free Heap: 				127888
+--- Minimum Free Heap: 			113672
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	38
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 4500675, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 8176150, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		584 of 1536
+--- Time since startup [s]: 		2189.7188
+
+Events 5121 to 7089, flash OK, newest first. * = after the last Reset or start
+ 7089* up 254.501 s          WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 7088* up 254.476 s          INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 7087* up 254.476 s          INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 7086* up 254.476 s          INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 7085  up 254.426 s          RESET      operator                 INTERLOCK  NOT READY
+ 7084  up 254.201 s          WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 7083  up 254.174 s          INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 7082  up 254.174 s          INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 7081  up 254.174 s          INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 7080  up 254.124 s          RESET      operator                 INTERLOCK  NOT READY
+ 7079  up 253.901 s          WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 7078  up 253.873 s          INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 7077  up 253.873 s          INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 7076  up 253.873 s          INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 7075  up 253.823 s          RESET      operator                 INTERLOCK  NOT READY
+ 7074  up 253.601 s          WARNING    ANA board I2C            INTERLOCK  NOT READY
+ 7073  up 253.572 s          INTERLOCK  ADC setup                INTERLOCK  NOT READY
+ 7072  up 253.572 s          INTERLOCK  ADC readings stopped     INTERLOCK  NOT READY
+ 7071  up 253.572 s          INTERLOCK  ANA board                INTERLOCK  NOT READY
+ 7070  up 253.522 s          RESET      operator                 INTERLOCK  NOT READY
+Older: STATE:HISTORY 7069
+

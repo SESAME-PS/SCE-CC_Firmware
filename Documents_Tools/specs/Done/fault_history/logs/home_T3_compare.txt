@@ -1,0 +1,9 @@
+Events 4993 to 6989, flash OK, newest first. * = after the last Reset or start | 1997 events, gaps []
+    6984   | 2026-12-29T20:42:18Z | INTERLOCK | Soft interlock | INTERLOCK | NOT READY
+    6985 * | up 0.000 s | START | version 0.31 | OFF | NOT READY
+    6986 * | up 0.000 s | WARNING | ANA board I2C | OFF | NOT READY
+    6987 * | up 0.030 s | INTERLOCK | ADC setup | OFF | NOT READY
+    6988 * | up 1.000 s | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6989 * | up 3.010 s | INTERLOCK | ANA board | INTERLOCK | NOT READY
+PASS old events: 1986 changed [] gone [] | out of the ring 0
+PASS 137 parameters, different: []

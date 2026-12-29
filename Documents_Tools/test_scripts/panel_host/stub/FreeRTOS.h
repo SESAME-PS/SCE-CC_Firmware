@@ -17,8 +17,8 @@ typedef void *TaskHandle_t; typedef void (*TaskFunction_t)(void *);
 #define configTICK_RATE_HZ 1000
 #define configMINIMAL_STACK_SIZE 128
 #define pdMS_TO_TICKS(x) ((TickType_t)(x))
-#define taskENTER_CRITICAL()
-#define taskEXIT_CRITICAL()
+void taskENTER_CRITICAL(void); void taskEXIT_CRITICAL(void);
+#define portTICK_PERIOD_MS 1u
 TickType_t xTaskGetTickCount(void); void vTaskDelay(TickType_t t);
 BaseType_t xTaskCreate(TaskFunction_t f, const char *n, int stack, void *p, int prio, TaskHandle_t *h);
 /* sockets */

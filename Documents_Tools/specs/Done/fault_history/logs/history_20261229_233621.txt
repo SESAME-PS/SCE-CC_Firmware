@@ -1,0 +1,7 @@
+history_test.py download:hist031.fwu  host 2026-12-29T20:36:12.128772+00:00
+--- download:hist031.fwu
+    staged  741376 of 823372 bytes ( 90 %) / STAGED in 7.6 s. / Send the apply command (fw_update.py IP --apply) to install it.
+  PASS  the download is good
+  PASS  31 Resets during the download, all in the history (interlocks 0x70000)
+  PASS  no gap in the numbers, flash OK
+0 checks failed

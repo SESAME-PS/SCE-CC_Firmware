@@ -1,0 +1,27 @@
+history_test.py cut:20 two:20 list  host 2026-12-29T20:30:40.086536+00:00
+--- cut:20
+  Events 4609 to 6562, flash OK, newest first. * = after the last Reset or start
+  PASS  the 1956 older events: 0 changed, 0 gone (the oldest can go: the ring)
+  PASS  20 starts of the board for 20 restarts
+  PASS  the flash works
+  jumps of the number (a cut write): []
+  PASS  no crash: CRASH_COUNT 7
+--- two:20
+  PASS  20 times on two consoles: 0 bad replies
+--- list
+  Events 4609 to 6562, flash OK, newest first. * = after the last Reset or start
+  PASS  1954 events, 4609 to 6562, gaps []
+  PASS  the mark * is on the events after number 6558
+    6551   | 2026-12-29T20:32:15Z | RESET | operator | INTERLOCK | NOT READY
+    6552   | 2026-12-29T20:32:16Z | START | version 0.31 | OFF | NOT READY
+    6553   | 2026-12-29T20:32:16Z | WARNING | ANA board I2C | OFF | NOT READY
+    6554   | 2026-12-29T20:32:16Z | INTERLOCK | ADC setup | OFF | NOT READY
+    6555   | 2026-12-29T20:32:17Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6556   | 2026-12-29T20:32:19Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    6557   | 2026-12-29T20:32:20Z | RESET | operator | INTERLOCK | NOT READY
+    6558 * | 2026-12-29T20:32:21Z | START | version 0.31 | OFF | NOT READY
+    6559 * | 2026-12-29T20:32:21Z | WARNING | ANA board I2C | OFF | NOT READY
+    6560 * | 2026-12-29T20:32:21Z | INTERLOCK | ADC setup | OFF | NOT READY
+    6561 * | 2026-12-29T20:32:22Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    6562 * | 2026-12-29T20:32:24Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+0 checks failed

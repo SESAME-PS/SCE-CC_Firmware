@@ -1,0 +1,85 @@
+diff --git a/CM4/application/source/ps.c b/CM4/application/source/ps.c
+index 57422b4..ab7e6e1 100644
+--- a/CM4/application/source/ps.c
++++ b/CM4/application/source/ps.c
+@@ -372,6 +372,8 @@ static uint32_t judge_regulation(void)
+ 
+ static void ps_poll(void)
+ {
++    const uint32_t t0 = DWT->CYCCNT;                    // TEST BUILD ONLY
++    const uint32_t was_on = SHARED.regulator_enable;
+     // Pick up a new per-channel scale if CM7 reconfigured the ADC.
+     ADC_RefreshScaling();
+     for (uint32_t i = 0; i < ADC_CHANNELS; i++)
+@@ -394,6 +396,11 @@ static void ps_poll(void)
+     }
+     m_faults |= find_faults(v_ps, dc_link, i_ps);
+     command_loop();
++    if ((was_on != 0u) && (m_faults != 0u))             // TEST BUILD ONLY
++    {
++        STOP_TIME_WORD(1) = DWT->CYCCNT - t0;
++        STOP_TIME_WORD(0)++;
++    }
+     write_cm7_settings();
+     check_warnings(dc_link);
+ 
+diff --git a/CM4/application/source/supervisor.c b/CM4/application/source/supervisor.c
+index 219ed26..af113b6 100644
+--- a/CM4/application/source/supervisor.c
++++ b/CM4/application/source/supervisor.c
+@@ -445,6 +445,16 @@ static void prvSupervisorTask( void *pvParameters )
+     // The direct stop of the power stage needs the HRTIM clock on this core.
+     __HAL_RCC_HRTIM1_CLK_ENABLE();
+ 
++    // TEST BUILD ONLY
++    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
++    DWT->CTRL        |= DWT_CTRL_CYCCNTENA_Msk;
++    for (uint32_t i = 0u; i < 6u; i++)
++    {
++        STOP_TIME_WORD(i) = 0u;
++    }
++    STOP_TIME_WORD(4) = SystemCoreClock;
++    STOP_TIME_WORD(5) = STOP_TIME_MAGIC;
++
+     for( ;; )
+     {
+         // wait for a command message
+@@ -485,6 +495,8 @@ static void prvSupervisorTask( void *pvParameters )
+                     supervisorTestingAction();
+                 #endif
+                 
++                const uint32_t t0 = DWT->CYCCNT;            // TEST BUILD ONLY
++                const bool was_set = (REGS.byName.INTERLOCKS != NO_INTERLOCKS);
+                 readInputs();
+ 
+                 m_cm7_ok = check_cm7_heartbeat();
+@@ -505,6 +517,11 @@ static void prvSupervisorTask( void *pvParameters )
+                 {
+                     ps_stop_loop();
+                 }
++                if (!was_set && (REGS.byName.INTERLOCKS != NO_INTERLOCKS))  // TEST BUILD ONLY
++                {
++                    STOP_TIME_WORD(3) = DWT->CYCCNT - t0;
++                    STOP_TIME_WORD(2)++;
++                }
+                 check_outputs_obey();
+ 
+                 checkWarnings();
+diff --git a/Common/header/shared_data.h b/Common/header/shared_data.h
+index eaa8959..8d65a0c 100644
+--- a/Common/header/shared_data.h
++++ b/Common/header/shared_data.h
+@@ -322,6 +322,13 @@ _Static_assert(AD7606C_CHANNELS == SHARED_ADC_CHANNELS,
+                "the AD7606C settings and the shared ADC arrays must agree on channels");
+ _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
+                "shared_data_t must contain only 4-byte-aligned 32-bit fields");
++/* TEST BUILD ONLY (stop_time.patch): cycles of CM4 from the start of a poll to
++ * the stop command of the loop. 0, 1: count and cycles of the PS task (its own
++ * faults, for example the over-voltage). 2, 3: count and cycles of the Supervisor
++ * (a new interlock). 4: the clock of CM4 in Hz. 5: the magic value. */
++#define STOP_TIME_WORD(n)       (*(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 64u + 4u * (n)))
++#define STOP_TIME_MAGIC         0x54384D53u
++_Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE - 64u, "the test words overlap SHARED");
+ _Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE,
+                "shared_data_t is larger than its AXI_SHARED slot");
+ 

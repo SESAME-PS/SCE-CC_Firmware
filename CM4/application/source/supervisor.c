@@ -31,6 +31,7 @@
 #include "LED.h"
 #include "ni_test.h"
 #include "crash_record.h"
+#include "event_history.h"
 #include "flash_store.h"
 #include "stm32h7xx_hal.h"
 
@@ -82,12 +83,7 @@ static void supervisorResetAction(void)
     if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) || 
          (REGS.byName.SUPERVISOR_STATE == supervisor_state_UNDEFINED) )
     {
-        REGS.byName.INTERLOCKS         = NO_INTERLOCKS;
-        REGS.byName.FIRST_INTERLOCK    = NO_INTERLOCKS;
-        REGS.byName.SECOND_INTERLOCK   = NO_INTERLOCKS;
-        REGS.byName.FIRST_INTERLOCK_TIME  = 0u;
-        REGS.byName.SECOND_INTERLOCK_TIME = 0u;
-        REGS.byName.WARNINGS           = NO_WARNINGS;
+        clearAlarms(true);
 
         // give time for the power supplies to reset
         vTaskDelay(portTICK_PERIOD_MS * 50);
@@ -100,36 +96,7 @@ static void supervisorResetAction(void)
     else
     {
         // reset command only resets warning when not interlocked
-        REGS.byName.WARNINGS = NO_WARNINGS;
-    }
-}
-
-/*
- * Set interlock order
- */
-void storeInterlockOrder(uint32_t interlock )
-{
-    // The time of each stored interlock (spec rtc_timestamps): 0 when the RTC
-    // time is not valid. Only the Reset action clears it, with the interlock.
-    // Read SHARED.rtc_unix_s, not rtc_time_now_s(): this runs before
-    // writeSharedData() stops the CM7 loop, and a wait for the RTC lock
-    // (RTC:SET, command 22) would delay the stop (finding F5). The value
-    // needs no lock and is at most about 10 ms old.
-    if (REGS.byName.FIRST_INTERLOCK == NO_INTERLOCKS)
-    {
-        REGS.byName.FIRST_INTERLOCK = (interlock & PARS.byName.INTERLOCKS_MASK);
-        if (REGS.byName.FIRST_INTERLOCK != NO_INTERLOCKS)
-        {
-            REGS.byName.FIRST_INTERLOCK_TIME = SHARED.rtc_unix_s;
-        }
-    }
-    else if ( (REGS.byName.SECOND_INTERLOCK == NO_INTERLOCKS) && (REGS.byName.FIRST_INTERLOCK != interlock) )
-    {
-        REGS.byName.SECOND_INTERLOCK = (interlock & PARS.byName.INTERLOCKS_MASK);
-        if (REGS.byName.SECOND_INTERLOCK != NO_INTERLOCKS)
-        {
-            REGS.byName.SECOND_INTERLOCK_TIME = SHARED.rtc_unix_s;
-        }
+        clearAlarms(false);
     }
 }
 
@@ -209,7 +176,7 @@ static void check_outputs_obey(void)
     {
         // A write of 1 stops an output, a write of 0 does nothing: no lock.
         HRTIM1->sCommonRegs.ODISR = BUCK_OUTPUTS_STOP;
-        setInterlock(CM7_STOPPED_INTERLOCK_BIT);
+        setAlarm(event_INTERLOCK, CM7_STOPPED_INTERLOCK_BIT);
         polls = 0u;
     }
 }
@@ -236,17 +203,6 @@ static bool adc_setup_bad(void)
     }
 }
 
-void setWarning(uint32_t warnings)
-{
-    if (warnings != NO_WARNINGS)
-    {
-        // Two tasks set warnings.
-        taskENTER_CRITICAL();
-        REGS.byName.WARNINGS |= warnings;
-        taskEXIT_CRITICAL();
-    }
-}
-
 /* Warnings that the Supervisor finds. The PS task finds the electrical ones. */
 static void checkWarnings(void)
 {
@@ -268,7 +224,7 @@ static void checkWarnings(void)
     }
 
     // Set only, never clear: only the operator Reset clears them.
-    setWarning(warnings);
+    setAlarm(event_WARNING, warnings);
 }
 
 static void checkInterlocks(void)
@@ -286,74 +242,74 @@ static void checkInterlocks(void)
         // external interlock
         if (!get_pin(LED_G_GPIO_Port, VAC_INTERLOCK))
         {
-            setInterlock(EXTERNAL_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, EXTERNAL_INTERLOCK_BIT);
         }
 
         // PS Fault Monitor interlock
         if (!get_pin(LED_G_GPIO_Port, PS_FLT_MON))
         {    
-            setInterlock(PS_PS_FAULT_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, PS_PS_FAULT_INTERLOCK_BIT);
         }
 #endif
 
         // ps current interlock
         if ((ps & PS_STATUS_FAULT_I_PS_BIT) != 0u)
         {
-            setInterlock(I_PS_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, I_PS_INTERLOCK_BIT);
         }
         // ps voltage interlock
         if ((ps & PS_STATUS_FAULT_V_PS_BIT) != 0u)
         {
-            setInterlock(V_PS_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, V_PS_INTERLOCK_BIT);
         }
         // ANA board absent, I2C fault with no recovery, or board power loss
         if (ana_board_interlock())
         {
-            setInterlock(ANA_BOARD_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, ANA_BOARD_INTERLOCK_BIT);
         }
         // ADC readings stopped. CM7 stops its outputs by itself (IR4); this is
         // the second check, in all states.
         if (!ADC_CheckReadings() || (SHARED.adc_readings_lost != 0u))
         {
-            setInterlock(ADC_STOPPED_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, ADC_STOPPED_INTERLOCK_BIT);
         }
         // ADC setup failed, or its settings are not valid
         if (adc_setup_bad())
         {
-            setInterlock(ADC_SETUP_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, ADC_SETUP_INTERLOCK_BIT);
         }
         // a measured value is not a number
         if ((ps & PS_STATUS_FAULT_INVALID_BIT) != 0u)
         {
-            setInterlock(MEAS_INVALID_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, MEAS_INVALID_INTERLOCK_BIT);
         }
         if ((ps & PS_STATUS_FAULT_DC_LOW_BIT) != 0u)
         {
-            setInterlock(DC_LINK_LOW_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, DC_LINK_LOW_INTERLOCK_BIT);
         }
         if ((ps & PS_STATUS_FAULT_DC_HIGH_BIT) != 0u)
         {
-            setInterlock(DC_LINK_HIGH_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, DC_LINK_HIGH_INTERLOCK_BIT);
         }
         // The temperature is NaN while the sensor does not answer: no interlock,
         // that fault has its own warning.
         if (above(REGS.byName.ANA_TEMPERATURE, PARS.byName.ANA_TEMP_INTERLOCK_VAL))
         {
-            setInterlock(ANA_TEMP_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, ANA_TEMP_INTERLOCK_BIT);
         }
         // Heartbeat of both cores (IR8)
         if (!m_cm7_ok)
         {
-            setInterlock(CM7_STOPPED_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, CM7_STOPPED_INTERLOCK_BIT);
         }
         if (SHARED.cm4_lost != 0u)
         {
-            setInterlock(CM4_STOPPED_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, CM4_STOPPED_INTERLOCK_BIT);
         }
         // CM7 stopped its outputs: V_PS does not agree with the duty
         if ((ps & PS_STATUS_FAULT_SIGNAL_BIT) != 0u)
         {
-            setInterlock(SIGNAL_INTERLOCK_BIT);
+            setAlarm(event_INTERLOCK, SIGNAL_INTERLOCK_BIT);
         }
         // processing interlocks
         if ( (REGS.byName.INTERLOCKS) && (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) )
@@ -395,12 +351,6 @@ static void checkInterlocks(void)
     }
 #endif
 
-void setInterlock( uint32_t interlock)
-{
-    set_bit(REGS.byName.INTERLOCKS, (interlock & PARS.byName.INTERLOCKS_MASK));
-    storeInterlockOrder(interlock);
-}
-
 void task_app_supervisor_create(void)
 {
     /* Create the task that handles the CLI. */
@@ -433,13 +383,12 @@ static void prvSupervisorTask( void *pvParameters )
     // ON from boot, so the interlocks are checked at once (spec machine_task,
     // MT5). WARNINGS are not cleared: only the operator Reset clears them.
     REGS.byName.SUPERVISOR_STATE    = supervisor_state_ON;
-    REGS.byName.INTERLOCKS          = NO_INTERLOCKS;
 
     // Limits and gains of the defaults can be wrong for the hardware: one Reset
     // of the operator accepts them (IR9).
     if (flash_store_boot_on_defaults())
     {
-        setInterlock(DEFAULT_PARAMS_INTERLOCK_BIT);
+        setAlarm(event_INTERLOCK, DEFAULT_PARAMS_INTERLOCK_BIT);
     }
 
     // The direct stop of the power stage needs the HRTIM clock on this core.
@@ -456,7 +405,7 @@ static void prvSupervisorTask( void *pvParameters )
                 supervisorResetAction();
                 break;
             case supervisor_message_SOFT_INTERLOCK:
-                setInterlock(SOFT_INTERLOCK_BIT);
+                setAlarm(event_INTERLOCK, SOFT_INTERLOCK_BIT);
                 break;
             case supervisor_message_POLL:
 

@@ -1,0 +1,33 @@
+== C2
+23:38:22 after a session that ran task-stats and closed: empty first line gives 0 bytes: b''
+23:38:24 after a session that ended with quit: empty first line gives 0 bytes; session still open: True
+23:38:28 length 60: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+23:38:30 length 61: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+23:38:32 length 500: reply b'Line too long. The maximum is 59 characters.\r\n'; next command ok
+23:38:34 after the tests, ping/TCP CLI answers: True
+== P2
+PASS  write RO ANA_I2C_STATUS            reply -5; 1 -> 1
+PASS  write RO ANA_GPIO_APPLIED          reply -5; 4294967295 -> 4294967295
+PASS  write RO FW_UPDATE_STATE           reply -5; 8 -> 8
+PASS  write RO FW_LAST_RESULT            reply -5; 8 -> 8
+PASS  reg 93 = 0.5 accepted              reply 2; value 0.5
+0 failure(s)
+== P4
+PASS  8 sets in the list
+PASS  one active set
+PASS  USB console and TCP CLI give the same list
+0 checks failed
+== N1
+23:38:37 port 22008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms
+== C5 keys
+rc=0 pass=33
+RESULT: PASS
+== C5 lost 30
+rc=0 pass=1
+RESULT: PASS
+== C5 values
+rc=0 pass=18
+RESULT: PASS
+== C5 fuzz 60
+rc=0 pass=3
+RESULT: PASS

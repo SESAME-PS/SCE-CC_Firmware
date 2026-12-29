@@ -365,23 +365,16 @@ static bool try_claim(void)
     return claimed;
 }
 
-static void raise_warning(uint32_t bit)
-{
-    taskENTER_CRITICAL();
-    REGS.byName.WARNINGS |= bit;
-    taskEXIT_CRITICAL();
-}
-
 /* Publish a request's outcome, raise its warning, release the store. */
 static void finish(flash_store_status_t status)
 {
     if (status == flash_store_status_FAILED)
     {
-        raise_warning(PARAMS_STORE_FAULT_WARNING_BIT);
+        setAlarm(event_WARNING, PARAMS_STORE_FAULT_WARNING_BIT);
     }
     else if (status == flash_store_status_RESTORED)
     {
-        raise_warning(PARAMS_RESTORED_WARNING_BIT);
+        setAlarm(event_WARNING, PARAMS_RESTORED_WARNING_BIT);
     }
     REGS.byName.PARAMS_STORE_STATUS = status;
     m_busy = false;
@@ -589,6 +582,7 @@ typedef enum
     FW_OP_RECORD_READ,
     FW_OP_CRASH_READ,           /* crash log record at ring index `offset` (crash_log.h) */
     FW_OP_CRASH_CLEAR,          /* erase the crash log */
+    FW_OP_HISTORY_READ,         /* event number `offset` of the history (event_history.h) */
     FW_OP_RENAME,               /* name `src` for set `offset`; the store status goes to `dst` */
 #ifdef FW_STAGE_TEST
     FW_OP_READ_RAW,             /* test build: read any chip address (offset = address) */
@@ -742,6 +736,10 @@ static void fw_do_request(void)
         case FW_OP_CRASH_CLEAR:
             m_fw_req.result = crash_log_erase() ? fw_store_OK : fw_store_FLASH_ERROR;
             break;
+        case FW_OP_HISTORY_READ:
+            m_fw_req.result = event_history_flash_read(m_fw_req.offset, (event_t *)m_fw_req.dst) ?
+                              fw_store_OK : fw_store_EMPTY;
+            break;
         case FW_OP_RENAME:
         {
             // The caller has the claim (m_busy), so m_candidate is free here.
@@ -879,6 +877,11 @@ fw_store_result_t flash_store_crash_read(uint32_t index, crash_record_t *record)
 fw_store_result_t flash_store_crash_clear(void)
 {
     return fw_request(FW_OP_CRASH_CLEAR, 0u, NULL, NULL, 0u);
+}
+
+fw_store_result_t flash_store_history_read(uint32_t seq, event_t *event)
+{
+    return fw_request(FW_OP_HISTORY_READ, seq, NULL, event, sizeof(*event));
 }
 
 fw_store_result_t flash_store_fw_record_read(fw_record_t *record)
@@ -1134,6 +1137,8 @@ static void prvFlashStoreTask(void *pvParameters)
     // Crash records of the last run (SRAM4) into the QSPI crash log. Here, in
     // this task, because only this task drives the QSPI (spec failure_hooks).
     crash_log_boot_copy();
+    // The history of the interlocks and warnings: the events of the boot
+    event_history_flash_start();
 
     for (;;)
     {
@@ -1185,6 +1190,9 @@ static void prvFlashStoreTask(void *pvParameters)
             m_fw_req.pending = false;
             (void)xSemaphoreGive(m_fw_done);
         }
+
+        // New events. After the requests, so that they do not wait for it.
+        event_history_flash_save();
     }
 }
 

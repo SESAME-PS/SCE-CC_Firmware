@@ -281,7 +281,8 @@ typedef enum
 {
     flash_store_message_SAVE    ,   // write the snapshot taken by flash_store_request_save() to the selected set
     flash_store_message_LOAD    ,   // load the selected set and make it the active set
-    flash_store_message_FW          // firmware update request (flash_store_fw_*): stage, read or record
+    flash_store_message_FW      ,   // firmware update request (flash_store_fw_*): stage, read or record
+    flash_store_message_HISTORY     // new events of the interlocks and warnings (event_history.c)
 } flash_store_message_t;
 // message size
 #define xflash_store_message_SIZE   ( sizeof(flash_store_message_t) )

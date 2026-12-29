@@ -49,5 +49,7 @@ machine_refusal_t machine_refusal(machine_message_t message);
  * INTERLOCK. The ADC calibration is stricter: OFF only (adc_cal_allowed()). */
 bool            machine_allows_config(void);
 const char *    get_machine_state_string(void);
+/* The name of a state value. */
+const char *    machine_state_name(uint32_t state);
 
 #endif /* MACHINE_H_ */

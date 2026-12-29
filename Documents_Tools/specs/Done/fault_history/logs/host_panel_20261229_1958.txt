@@ -1,0 +1,39 @@
+PASS  the key line shows the key H
+PASS  after a start: one event,     1* 2026-12-29T16:58:54Z  START      version 0.2              OFF
+ SCE2-CC control panel 0.2  127.0.0.1        UTC 2026-12-29 16:58:57    LIVE |  
+┌─ HISTORY ────────────────────────────────────────────────────────────────────┐
+│    No. Time (UTC)            Event                               Machine     │
+│      4* 2026-12-29T16:58:55Z  WARNING    bit 1                    OFF        │
+│      3* 2026-12-29T16:58:55Z  INTERLOCK  bit 12                   OFF        │
+│      2* up 27167.423 s        INTERLOCK  V_PS over-voltage        OFF        │
+│      1* 2026-12-29T16:58:54Z  START      version 0.2              OFF        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│  * = after the last Reset or start   page 1 of 1, flash OK                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Up newer   Down older   Esc back   Q leave                                     
+PASS  new events show with no key: [4, 3, 2, 1]
+PASS  an event with no clock shows the time since the start
+PASS  WARNING is yellow, INTERLOCK is red (0;33, 0;31)
+PASS  the new events have the mark *
+PASS  a full page: 16 events, 36 to 21
+PASS  Down shows the older events: 20 to 5
+PASS  the last page ends at event 1
+PASS  Up goes back to the newest events
+PASS  Esc goes back to the main page
+PASS  H opens the page from another page
+PASS  a flash fault shows on the page, the events stay
+PASS  no unknown bytes, nothing outside the screen: []
+RESULT: PASS
