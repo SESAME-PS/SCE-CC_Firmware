@@ -266,3 +266,11 @@ How to use this spec:
 - **Proposed action, original H7:** connect it without the power stage. Read the UID and the crash log before the first flash, then write master. 19 records mean that the panel build made no crash. For the clock, examine the oscillator Y1 and its path to PC14.
 - **Proposed action, Lite replacement:** do not connect the ANA board or the power stage. Measure each supply of the board, first with no load, and compare the values with a good board. Then repeat M22 and M23 on a good board.
 - **Test:** original H7: `RTC_STATUS` is 0xA before the repair and good after it. Lite replacement: each supply has the same value as on a good board, and the board starts with and without an SD card.
+
+### M28 – The default ADC range does not agree with the wiring, and one Reset accepts it
+
+- **Found:** 2026-12-29 (interlock_review, section 7.13), on a board with the ANA board and no stored parameter set.
+- **Facts:** the default range code is 3 (single ended, ±10 V). The inputs have differential wiring and need code 9. With the default, and the output off, V_PS read −1.05 V (correct: 0 V) and the DC link 4.9 V (correct: 5.95 V). The interlock "Default parameters" (bit 25) trips at the boot, but one Reset accepts the defaults.
+- **Risk:** after this Reset, the state ON is possible with wrong measurements. V_PS reads about 1 V too low, so the output can be too high, and the over-voltage limit trips too late.
+- **Proposed action:** (a) make code 9 the default for the inputs with differential wiring; and (b) let the user decide if a Reset can accept default parameters. The PS task can also refuse ON when V_PS is not near 0 V with the output off (see `ps_task`).
+- **Test:** a board with no stored set and the ANA board, output off: V_PS and the DC link are wrong before the change, and correct after it. Do not test this in ON.
