@@ -30,7 +30,7 @@ class UBoard(t.Board):
         if st<(0 if kind==0 else 1): raise SystemExit("WATCH: request %d %d status %d"%(kind,address,st))
         return v
 TOP=float(sys.argv[sys.argv.index("top")+1]) if "top" in sys.argv else None   # "SECONDS top V": the setpoint may move and a waveform may run, but not above V
-START=2.0                                          # the setpoint of the test [V]
+START=float(__import__("os").environ.get("WATCH_V","2.0"))   # the setpoint of the test [V]; WATCH_V changes it
 stop=False
 def end(*_):
     global stop; stop=True

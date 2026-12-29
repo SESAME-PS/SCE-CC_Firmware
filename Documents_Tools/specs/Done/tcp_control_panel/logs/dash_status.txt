@@ -26,3 +26,10 @@ T8 stopped at 15:21: the board changed; nothing written after that
 [rig] [nopoll] board without the ANA board: C1, C2, C4
 [rig] [nopoll] board without the ANA board: master back
 board without the ANA board: tests finished, master back, rig released
+[rig] [nopoll] UID ..34323437, ANA board: SDRAM:TEST and stack steps, output off
+[rig] [nopoll] ANA I2C data: 2-minute floods without and with an open panel, output off
+[rig] [nopoll] S2 to S5 in ON at 1.0 V, watchdog on UDP
+[rig] [nopoll] cable pull 1: output off, panel in control
+[rig] [nopoll] cable pull 2: ON at 1.0 V, panel in control, USB watch
+[rig] [nopoll] ANA I2C: 5 more pairs of 2-minute floods, output off
+tests finished, OFF, rig released

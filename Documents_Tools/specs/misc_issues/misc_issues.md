@@ -84,6 +84,7 @@ How to use this spec:
 ### M6 – WARNINGS bit 8 (ANA I2C) set during the stack run and N5
 
 - **Facts:** at the end of the machine_task stack run and N5 (2026-12-17), WARNINGS bit 8 (ANA board I2C) was set with no operator action and no wiring change. It stayed latched until the Reset, which is correct. Source: `Done/machine_task/machine_task.md`, F12.
+- **Data, 2026-12-29 (tcp_control_panel 7.15):** `netstress.py`, 2 minutes, build 1b04775d: 8 errors in 10 rounds, from 0 to 4 in one round, with the warnings 8 and 12. `ANA_I2C_STATUS` was 0 after each round, with 0 recoveries. An open panel does not change this (also 8 in 10 rounds).
 - **Risk:** an I2C fault under network load can stop the ANA board task from applying a switch change or reading the temperature for a short time.
 - **Proposed action:** log `ANA_I2C_STATUS`, `ANA_I2C_ERRORS` and `ANA_I2C_RECOVERIES` during N5. Find the status (1 expander, 2 TMP117, 3 bus stuck) and the time of the error. See also M5.
 - **Test:** N5 and the stack run with the I2C registers read once a second. Confirms if `ANA_I2C_ERRORS` increases. After the action: no error in N5, or a known cause and a recorded decision.

@@ -1,6 +1,6 @@
 # Spec: control panel in a text terminal over TCP (arrow keys and entry fields)
 
-**Status:** Pending (user, 2026-12-28), merged as `efd3824`. Started 2026-12-26. The user approved the mocks, the decisions TP1–TP14 and the plan on 2026-12-26. P0 to P3c are complete, and all their tests pass on the board (sections 7.8 to 7.15). The user accepted the look and the operation on 2026-12-27 (T9). **Remaining:** on the board with the ANA board: S2–S5 (steps in ON), `SDRAM:TEST`, ANA I2C data and a cable pull (open items in section 7.15).
+**Status:** Done (user, 2026-12-29). Merged as `efd3824` on 2026-12-28, Pending until the last tests. Started 2026-12-26. The user approved the mocks, the decisions TP1–TP14 and the plan on 2026-12-26. P0 to P3c are complete, and all their tests pass on the board (sections 7.8 to 7.15). The user accepted the look and the operation on 2026-12-27 (T9). The last tests passed on 2026-12-29 (section 7.15, fourth slot). **No test remains.**
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. **The first target is an exploration with no firmware change. The spec session checks the facts below on the latest master. Then it presents to the user, in its own session, the mocks of the screens, its plan and the decisions, and waits for the approval** (user request, 2026-12-26). The options below are proposals. The session can add or change options.
 
@@ -90,7 +90,7 @@ T2, T3, T4, T6, T11 and T12 can switch the outputs on: nothing must be connected
 - [x] (2026-12-27, no commit yet) **P3a – Control and states:** the control, the state commands, the dialogs, the reasons (TP11). *Accept:* T2, T4.
 - [x] (2026-12-27) **P3b – Setpoint field** with the check of TP12. *Accept:* T3.
 - [x] (2026-12-27) **P3c – Parameter sets, waveform and limits.** *Accept:* T10, T11, T12.
-- [ ] **P4 – Regression and records:** tracker, `FEATURES.md`, the datasheet (port, keys, screens, procedure), `REGRESSION.md`, the heap diagram and the memory map, the names of the control types in the DSHub profile builder if they are shown there. *Accept:* T8, T9.
+- [x] **P4 – Regression and records:** tracker, `FEATURES.md`, the datasheet (port, keys, screens, procedure), `REGRESSION.md`, the heap diagram and the memory map, the names of the control types in the DSHub profile builder if they are shown there. *Accept:* T8, T9.
 
 P0 (2026-12-26): the user approved the mocks, the decisions and the plan. T1 on master is recorded in section 7.6.
 
@@ -477,7 +477,7 @@ The clean build after the rebase onto master 90188ed gives the same hex, 1b04775
 | Minimum free heap | 113128 bytes (55 %) |
 | Free heap with no client | 138064 bytes |
 
-**Stacks** (`logs/p4_stack_master.csv`, `logs/p4_stack_panel.csv`): each task has at least 25 % free. Lowest value of the panel: 183 of 384 words (48 %).
+**Stacks** (`logs/p4_stack_master.csv`, `logs/p4_stack_panel.csv`): each task has at least 25 % free. Lowest value of the panel: 183 of 384 words (48 %). The tests of 2026-12-29 gave a lower value: 118 of 384 (section 7.15, fourth slot).
 
 **The first ON after a boot, minimum free words** (the finding of section 7.12, confirmed)
 
@@ -518,16 +518,37 @@ Only `[A] Machine` and `[DS] TCP` grew by exactly 34 words. For `[DS] TCP`, the 
 - In T3h, `SDRAM:TEST` was refused, because the ADC store has no samples to freeze on this board. T3h with `SDRAM:TEST` stays open for a board with the ANA board.
 - At the end: master eb03eca2 is back and compared, and the 132 parameters are equal.
 
-**Open items (changed 2026-12-28).** They run on the board with the ANA board that is in use now: UID 00310017 3033510B 34323437, with the buck stage and the load connected.
-- S2, S3, S4 and S5 (steps in ON).
-- `stackrun.py` T3h with `SDRAM:TEST`.
-- ANA I2C data with an open panel.
-- A cable pull with the final build, also with a panel session in control. Section 7.10 has one pull on an earlier build, view only. After the test, correct the network line in `FEATURES.md`.
+**T8, fourth slot, 2026-12-29, the board with the ANA board** (UID 00310017 3033510B 34323437, buck stage and resistive load, `logs/t8_ana.txt`). Build 1b04775d, compared before the tests. Setpoint 1.0 V, KP 0.1, KI 20, limits 6.0 V and 7.5 A. A panel session was open during S2 to S5, and a watchdog on the PC could switch OFF.
+
+| Test | Result |
+|---|---|
+| S2: commands 1 to 7 and 12 to 17 over TCP, UDP, the TCP CLI and the USB console | pass: the board answers after each, no crash record |
+| S3 `mt_test.py t3`, the state sequence | pass |
+| S4 `mb_test.py mb4`: voltage limit below the measured value in ON | pass: interlock V_PS, the loop stops, ON is refused. The limit 6.0 V is written back and read back |
+| S5 `mb_test.py mb6`, `mb3`: refused commands in ON | pass |
+| Watchdog | 10 times ON, 10 s, `V_PS_MEAS` 1.000 V, 0 stops |
+| `stackrun.py` T3h with `SDRAM:TEST` | pass, 0 mismatches. Lowest values after S2 to S5: Panel 191 of 384 words free, Machine 57 of 128, `[DS] TCP` 71 of 192 (`logs/t8_stack_ana.csv`) |
+| Cable pull, OFF, a panel session in control | pass: the board answers again after 21.6 s, the control is free, no warning |
+| Cable pull, ON at 1.0 V, a panel session in control | pass: the machine stays ON at 1.000 V (35 reads over USB). Warning 18 comes 4.4 s after the loss. The next session shows the message and is view only. OFF works, and the Reset clears the warning |
+| Crash log | 0 records |
+
+- `I_PS_MEAS` shows about 4.76 A, also with the output off: the current measurement is not connected (user, 2026-12-29). Ignore its value on this board.
 - `stackrun.py` T3d, T3e and T3g are left out: T10 covers the Save, and this spec does not change the calibration or the firmware download. They ran on master on 2026-12-27.
+- The board of the tests of 2026-12-27 is out of use because of its RTC fault. Its crash log is item M27 of `misc_issues`.
 
-**Conditions for these tests**
-- The board uses the default parameters, and the interlock "Default parameters" (bit 25) is set. Examine the limits and the gains before the first ON.
-- A load is connected. The permissions of 2026-12-27 for ON were for a board with nothing connected, so they are not valid here. The user permits the first ON again.
-- Do not save parameters: the user has not decided about the old settings of this board.
+**ANA board I2C data with an open panel: the panel has no effect.** 2-minute floods (`netstress.py`), in turn without and with an open panel, output off. Errors in `ANA_I2C_ERRORS`:
 
-**No longer a condition of this spec:** the board of the tests of 2026-12-27 is out of use because of its RTC fault. Its crash log, its UID and the return to master are item M27 of `misc_issues`.
+| Rounds | No panel | Open panel |
+|---|---|---|
+| 2026-12-27, 3 pairs (section 7.15, P4) | 0 | 1 |
+| 2026-12-29, 2 pairs | 0 | 2 |
+| 2026-12-29, 5 more pairs | 8 | 5 |
+| **All 10 pairs** | **8, in 3 rounds** | **8, in 5 rounds** |
+
+The errors come from the network load. The first 5 pairs alone (0 and 3 errors) gave a wrong impression. The I2C status was good after each round, with 0 recoveries. The priority of the panel task stays 2. The errors with no panel are for `misc_issues` M6: up to 4 in 2 minutes, with the warnings 8 and 12.
+
+**Stacks at the end** (`logs/t8_stack_ana_end.csv`): the panel has 118 of 384 words free (30.7 %), the new worst case. It was 191 after S2 to S5, so the cable pulls or the floods cause it. The lowest task is the IP-task with 57 of 224 (25.4 %), the same as in N5. The heap diagram has the new value.
+
+**End state:** OFF, 0 interlocks, 0 warnings after a Reset (0x1100 before it, from the I2C errors), all 132 parameters equal to the start, the flash equal to 1b04775d, 0 crash records. Minimum free heap 113120 bytes, 0 network buffer failures. Nothing was saved.
+
+**No test remains.**

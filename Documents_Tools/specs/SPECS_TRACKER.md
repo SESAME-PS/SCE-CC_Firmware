@@ -49,7 +49,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_identity](network_identity/network_identity.md) | Draft | 2026-12-24 | — | — |
 | [network_recovery](network_recovery/network_recovery.md) | Draft | 2026-12-24 | — | — |
 | [sd_logger](sd_logger/sd_logger.md) | Draft | 2026-12-24 | — | — |
-| [tcp_control_panel](Pending/tcp_control_panel/tcp_control_panel.md) | Pending | 2026-12-26 | 2026-12-28 | Live screen and control in a text terminal on TCP 2030; N5 with an open panel: 0 errors |
+| [tcp_control_panel](Done/tcp_control_panel/tcp_control_panel.md) | Done | 2026-12-26 | 2026-12-28 | Live screen and control in a text terminal on TCP 2030; N5 with an open panel: 0 errors |
 | [vps_signal_loss](vps_signal_loss/vps_signal_loss.md) | Replaced | 2026-12-27 | — | Now a part of ps_task (2026-12-28) |
 | [control_release](control_release/control_release.md) | Draft | 2026-12-27 | — | — |
 | [ps_task](ps_task/ps_task.md) | Draft | 2026-12-28 | — | — |
@@ -60,7 +60,9 @@ One line for each spec, then a short record. Read the spec itself for the detail
 
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
 
-### tcp_control_panel — Pending, merged 2026-12-28
+## Finished specs
+
+### tcp_control_panel — Done 2026-12-29 (merged 2026-12-28)
 - **Brief:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits.
 - **Benefits:**
   - Live state and control on one screen with no installed program: none → `telnet`, PuTTY or `nc`, 4 pictures each second.
@@ -68,10 +70,8 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - A client with the control that is lost in ON: no sign → a warning until the operator Reset; the control is free.
   - No load on the network: N5 (30 min) with an open panel has 0 errors, 0 of 350 138 pings lost and 113 128 bytes minimum free heap.
   - Found and repaired: the Machine stack had 31 of 96 words free after the first ON → 63 of 128 (misc_issues M24).
-- **Remaining tests, with the ANA board:** S2 to S5 (steps in ON), `SDRAM:TEST` in `stackrun.py` T3h, the ANA board I2C data with an open panel, and a cable pull with the final build.
+- **Tests:** none remains. The last tests passed on 2026-12-29: S2 to S5 in ON, `SDRAM:TEST`, two cable pulls (one in ON), and the ANA board I2C data (8 errors in 10 rounds with the panel, 8 without).
 - **Note:** `release_control()` in the panel is a work-around until the spec `control_release` is finished.
-
-## Finished specs
 
 ### interlock_review — Done 2026-12-29 (merged 2026-12-25)
 - **Brief:** a review of all fault conditions. New interlocks for the ANA board, the ADC, the DC link, the temperature, a stopped core and the default parameters; dead bits removed.

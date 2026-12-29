@@ -21,7 +21,7 @@ The SCE-CC controller firmware gives precise, safe and connected control of the 
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
 - **Every event has its time.** Crash records on both cores, interlocks, parameter saves, firmware updates and the debug log carry the UTC time, within 1 s in the test.
 - **A control panel in each text terminal.** The operator connects with `telnet`, PuTTY or `nc`, and controls the machine with the arrow keys. No other software is necessary.
-- **Strong, tested networking.** Eight TCP and UDP services. All were tested with 30-minute stress tests and reconnects, with 0 errors. Seven were also tested with cable pulls. The control panel recovered from one cable pull, on an earlier build and in a view-only session.
+- **Strong, tested networking.** Eight TCP and UDP services. All were tested with 30-minute stress tests, cable pulls and reconnects, with 0 errors.
 
 ---
 

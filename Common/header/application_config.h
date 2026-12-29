@@ -233,7 +233,7 @@
 #define TCP_CLI_PORT                    2008
 
 /**************** Control panel ***********************/
-// Panel in a text terminal. Spec: Documents_Tools/specs/Pending/tcp_control_panel/tcp_control_panel.md
+// Panel in a text terminal. Spec: Documents_Tools/specs/Done/tcp_control_panel/tcp_control_panel.md
 // Session buffers: keys are 1 to 6 bytes; the first picture is about 3.4 KB
 #define CONTROL_PANEL_RX_BUFFER_SIZE    256
 #define CONTROL_PANEL_RX_WINDOW_MSS     1
@@ -241,7 +241,7 @@
 #define CONTROL_PANEL_TX_WINDOW_MSS     2
 // Task Priority: below the datastream and the consoles
 #define CONTROL_PANEL_TASK_PRIORITY     (tskIDLE_PRIORITY + 2)
-// Task stack size, in words: 201 used at the worst measured case (P4, all pages and N5)
+// Task stack size, in words: 266 used at the worst measured case (cable pulls and network floods)
 #define CONTROL_PANEL_TASK_STACK_SIZE   ( 384 )
 // Task name
 #define CONTROL_PANEL_TASK_NAME         "[A] Panel"

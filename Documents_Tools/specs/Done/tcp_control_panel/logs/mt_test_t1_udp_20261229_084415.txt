@@ -1,0 +1,16 @@
+t1, udp
+before: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command  1: status -1, board answers, CRASH_COUNT 0
+PASS command  2: status 0, board answers, CRASH_COUNT 0
+PASS command  3: status 0, board answers, CRASH_COUNT 0
+PASS command  4: status 0, board answers, CRASH_COUNT 0
+PASS command  5: status 0, board answers, CRASH_COUNT 0
+PASS command  6: status -1, board answers, CRASH_COUNT 0
+PASS command  7: status -1, board answers, CRASH_COUNT 0
+PASS command 12: status -1, board answers, CRASH_COUNT 0
+PASS command 13: status -1, board answers, CRASH_COUNT 0
+PASS command 14: status -1, board answers, CRASH_COUNT 0
+PASS command 15: status -1, board answers, CRASH_COUNT 0
+PASS command 16: status -1, board answers, CRASH_COUNT 0
+PASS command 17: status -1, board answers, CRASH_COUNT 0
+after: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0

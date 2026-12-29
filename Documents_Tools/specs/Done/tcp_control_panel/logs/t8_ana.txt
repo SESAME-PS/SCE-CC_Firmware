@@ -1,0 +1,262 @@
+Board with the ANA board, UID 00310017 3033510B 34323437, build 1b04775d (flash compared, 0 bytes different), 2026-12-29
+Setpoint 1.0 V, KP 0.1, KI 20, limits 6.0 V and 7.5 A. The current measurement is not connected: ignore its value.
+
+### t3h
+08:33:50 --- step S0
+08:33:53 stored S0: 22 tasks; below 25 %: none
+08:33:53 --- step T3h
+08:33:57 ADC:STORE: 806 characters
+08:34:18 SDRAM:TEST: SDRAM:TEST SDRAM ring 0xC0080000..0xC07FFFFF: PASS, 0 mismatches, 1866 ms
+08:34:21 stored T3h: 22 tasks; below 25 %: none
+# t8_stack_ana.csv
+task              size     S0    T3h   worst  used  free%  by
+[A] SDCard Logg    608    168    168     168   440  27.6  S0
+[A] Panel          384    232    224     224   160  58.3  T3h
+[A] USB Info       384    361    361     361    23  94.0  S0
+[A] TCP CLI        352    259    259     259    93  73.6  S0
+[A] USB CLI        320    128    128     128   192  40.0  S0
+[DS] Stream        320    257    257     257    63  80.3  S0
+IP-task            224     76     76      76   148  33.9  S0
+[A] Log Dump       224    123    123     123   101  54.9  S0
+[DS] UDP           192     89     89      89   103  46.4  S0
+[A] ADC Cal        192    161    161     161    31  83.9  S0
+[DS] TCP           192    105    105     105    87  54.7  S0
+[A] Flash store    192    116    116     116    76  60.4  S0
+[A] ANA Board      160     82     82      82    78  51.2  S0
+EMAC-task          128     64     64      64    64  50.0  S0
+[A] FW Update      128     51     51      51    77  39.8  S0
+[A] TCP DEBUG C    128     35     35      35    93  27.3  S0
+[A] Machine        128     97     97      97    31  75.8  S0
+[A] Supervisor     128     63     63      63    65  49.2  S0
+Tmr Svc             96     56     56      56    40  58.3  S0
+IDLE                64     51     51      51    13  79.7  S0
+[A] LED1            64     41     41      41    23  64.1  S0
+[A] LED2            64     41     41      41    23  64.1  S0
+
+### t8on
+STANDBY reply 0
+state 3
+OFF reply 0
+state 0 owner 2
+### ../../../test_scripts/mt_test.py t1 tcp
+t1, tcp
+before: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x1100, CRASH_COUNT 0
+PASS command  1: status -1, board answers, CRASH_COUNT 0
+PASS command  2: status 0, board answers, CRASH_COUNT 0
+PASS command  3: status 0, board answers, CRASH_COUNT 0
+PASS command  4: status 0, board answers, CRASH_COUNT 0
+PASS command  5: status 0, board answers, CRASH_COUNT 0
+PASS command  6: status -1, board answers, CRASH_COUNT 0
+PASS command  7: status -1, board answers, CRASH_COUNT 0
+PASS command 12: status -1, board answers, CRASH_COUNT 0
+PASS command 13: status -1, board answers, CRASH_COUNT 0
+PASS command 14: status -1, board answers, CRASH_COUNT 0
+PASS command 15: status -1, board answers, CRASH_COUNT 0
+PASS command 16: status -1, board answers, CRASH_COUNT 0
+PASS command 17: status -1, board answers, CRASH_COUNT 0
+after: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../../test_scripts/mt_test.py t1 udp
+t1, udp
+before: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command  1: status -1, board answers, CRASH_COUNT 0
+PASS command  2: status 0, board answers, CRASH_COUNT 0
+PASS command  3: status 0, board answers, CRASH_COUNT 0
+PASS command  4: status 0, board answers, CRASH_COUNT 0
+PASS command  5: status 0, board answers, CRASH_COUNT 0
+PASS command  6: status -1, board answers, CRASH_COUNT 0
+PASS command  7: status -1, board answers, CRASH_COUNT 0
+PASS command 12: status -1, board answers, CRASH_COUNT 0
+PASS command 13: status -1, board answers, CRASH_COUNT 0
+PASS command 14: status -1, board answers, CRASH_COUNT 0
+PASS command 15: status -1, board answers, CRASH_COUNT 0
+PASS command 16: status -1, board answers, CRASH_COUNT 0
+PASS command 17: status -1, board answers, CRASH_COUNT 0
+after: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### CM4/Release_Combined/p4/s2con.py
+PASS TCP CLI SYS:COM 1 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 2 -> state 3 'OK OK'
+PASS TCP CLI SYS:COM 3 -> state 4 'OK OK'
+PASS TCP CLI SYS:COM 4 -> state 20 'OK OK'
+PASS TCP CLI SYS:COM 5 -> state 0 'OK OK'
+PASS TCP CLI SYS:COM 6 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 7 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 12 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 13 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 14 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 15 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 16 -> state 0 'OK Command error'
+PASS TCP CLI SYS:COM 17 -> state 0 'OK Command error'
+PASS USB SYS:COM 1 -> state 0 'CONTROL OK SYS:COM 1 Command error'
+PASS USB SYS:COM 2 -> state 3 'CONTROL OK SYS:COM 2 OK'
+PASS USB SYS:COM 3 -> state 4 'CONTROL OK SYS:COM 3 OK'
+PASS USB SYS:COM 4 -> state 20 'CONTROL OK SYS:COM 4 OK'
+PASS USB SYS:COM 5 -> state 0 'CONTROL OK SYS:COM 5 OK'
+PASS USB SYS:COM 6 -> state 0 'CONTROL OK SYS:COM 6 Command error'
+PASS USB SYS:COM 7 -> state 0 'CONTROL OK SYS:COM 7 Command error'
+PASS USB SYS:COM 12 -> state 0 'CONTROL OK SYS:COM 12 Command error'
+PASS USB SYS:COM 13 -> state 0 'CONTROL OK SYS:COM 13 Command error'
+PASS USB SYS:COM 14 -> state 0 'CONTROL OK SYS:COM 14 Command error'
+PASS USB SYS:COM 15 -> state 0 'CONTROL OK SYS:COM 15 Command error'
+PASS USB SYS:COM 16 -> state 0 'CONTROL OK SYS:COM 16 Command error'
+PASS USB SYS:COM 17 -> state 0 'CONTROL OK SYS:COM 17 Command error'
+end state 0 RESULT: PASS
+exit 0
+### ../../../test_scripts/mt_test.py t3
+t3, tcp
+start: machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 1 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status 0, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status -1, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status 0, machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status 0, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status 0, machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 1 -> status 0, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 2 -> status 0, machine STANDBY, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status 0, machine ON, regulator 3, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 4 -> status 0, machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 0
+PASS INTERLOCKS has SOFT_INTERLOCK (bit 15)
+PASS command 2 -> status -1, machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 3 -> status -1, machine INTERLOCK, regulator 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 5 -> status 0, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS Reset cleared INTERLOCKS and WARNINGS (not the bits 8, 12, 13, 14)
+PASS command 12 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS command 13 -> status -1, machine OFF, regulator 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../../test_scripts/mb_test.py mb4
+mb4: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in ON
+PASS the CM7 loop runs (REGULATOR_STATE 3)
+V_PS_MEAS 1.000 V, V_PS_INTERLOCK_VAL 6.000 V -> 0.000 V (live, not saved)
+PASS parameter write status 4; INTERLOCKS 0x4 has V_PS (bit 2); FIRST_INTERLOCK 0x4
+PASS machine INTERLOCK after 9 ms (with the read time)
+PASS the CM7 loop stopped (REGULATOR_STATE 0)
+PASS ON refused in INTERLOCK
+PASS old limit written back: 6.000 V
+PASS Reset -> OFF, INTERLOCKS 0
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../../test_scripts/mb_test.py mb6
+mb6: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in ON
+PASS the CM7 loop runs (REGULATOR_STATE 3)
+PASS ADC configure (18) refused: status -1
+PASS Load Parameters (8) refused: status -1
+PASS ADC_RANGE_APPLIED unchanged [9, 9, 9, 9, 9, 9, 9, 9]
+PASS ADC_CONFIG_COUNT unchanged (1)
+PASS still ON, loop runs
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+### ../../../test_scripts/mb_test.py mb3
+mb3: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+PASS in STANDBY
+PASS STANDBY: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS STANDBY: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in ON
+PASS ON: command 20 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS ON: command 21 -> status -1, FW_UPDATE_ERROR 19 (STATE = 19)
+PASS in INTERLOCK
+PASS INTERLOCK: command 20 -> status -1, FW_UPDATE_ERROR 16: the state gate passes (not STATE; NOT_STAGED = 16)
+end: machine OFF, regulator 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 0
+exit 0
+WATCH: 10 times ON, 10 s in ON, V_PS_MEAS 1.000 to 1.000 V (after 1 s in ON), 0 trips, longest poll gap 15 ms, 0 UDP retries, state 0
+
+### cable_off
+08:46:07 USB check: (0, 0, 0) ('REG:R 30 f\n-2.201993e-04\n', 0)
+08:46:09 READY: remove the cable now. WARNINGS 0x0
+08:47:14 the board does not answer: cable out
+08:47:36 the board answers again after 21.6 s
+08:47:36 PASS cable out and in again
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       OFF                    ││ Setpoint         1.000 V max  6.000  │
+│ Output        off                    ││ Output voltage   0.000 V trip 6.000  │
+│ In control    nobody                 ││ Output current   4.763 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           5.95 V 5.00..7.00  │
+│ Up time       0 d 00:15:41           ││ Board temp.       26.5 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ none                                 │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  1.000 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.
+
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+08:47:39 PASS state after the pull (0, 0, 0)
+08:47:39 PASS warning 18 is 0
+08:47:39 PASS a new panel session opens after the pull, view only
+08:47:39 owner 0
+08:47:40 PASS CRASH_COUNT 0
+08:47:40 RESULT: PASS
+
+### cable_on
+08:47:57 USB check: (0, 0, 0) ('REG:R 30 f\n-1.864184e-04\n', 0)
+PASS      the ON dialog starts on No
+08:48:01 PASS ON from the panel, V_PS_MEAS 0.9999092 V
+08:48:02 READY: remove the cable now. WARNINGS 0x0
+08:48:20 the board does not answer: cable out
+08:48:24 new warning 0x40000, 4.4 s after the loss
+08:48:38 the board answers again after 18.2 s
+08:48:38 PASS cable out and in again
+ SCE2-CC control panel      10.1.22.208      UTC time not set           LIVE |
+┌─ STATE ──────────────────────────────┐┌─ MEASURED ───────────────────────────┐
+│ Machine       ON                     ││ Setpoint         1.000 V max  6.000  │
+│ Output        on, the loop runs      ││ Output voltage   1.000 V trip 6.000  │
+│ In control    nobody                 ││ Output current   4.762 A trip 7.500  │
+│ Reference     fixed setpoint         ││ DC link           5.95 V 5.00..7.00  │
+│ Up time       0 d 00:16:43           ││ Board temp.       26.5 C trip 70.0   │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ INTERLOCKS ─────────────────────────┐┌─ WARNINGS ───────────────────────────┐
+│ none                                 ││ Panel connection lost                │
+│                                      ││                                      │
+│                                      ││                                      │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+┌─ CONTROLS ───────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ( OFF )   ( STANDBY )   ( ON )        ( Reset )   ( Soft interlock )        │
+│                                                                              │
+│  Setpoint (  1.000 )  V   0.000 to 6.000     >[ Take control ]<              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ View only. The last session was lost at a time that is not known. It had the co
+ The machine stayed in ON at that time. Select "Take control" to operate it.
+ Arrows move  Enter select  I interlocks  P sets  W waveform  L limits  Q leave
+08:48:41 PASS state after the pull (4, 0, 262144)
+08:48:41 PASS warning 18 is 1
+08:48:41 PASS a new panel session opens after the pull, view only
+08:48:41 PASS V_PS_MEAS 1.000 to 1.000 V in 35 reads during the pull
+08:48:41 owner 0
+08:48:42 PASS OFF from the new session: OFF done.
+08:48:44 PASS the Reset clears the warning: 0x0
+08:48:44 PASS CRASH_COUNT 0
+08:48:44 RESULT: PASS
+
+### ANA I2C, 2-minute floods without and with an open panel
+08:36:48 round 1, none: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 283008, 'udp_tx': 172608, 'udp_rx': 172608, 'bursts': 1798, 'full': 1798, 'udp_min': 96, 'conn': 12, 'err': 0}
+08:39:06 round 1, panel: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 256896, 'udp_tx': 168768, 'udp_rx': 168768, 'bursts': 1758, 'full': 1758, 'udp_min': 96, 'conn': 12, 'err': 0}
+08:41:24 round 2, none: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 244320, 'udp_tx': 165408, 'udp_rx': 165408, 'bursts': 1723, 'full': 1723, 'udp_min': 96, 'conn': 12, 'err': 0}
+08:43:42 round 2, panel: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x0  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x2  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 275232, 'udp_tx': 172416, 'udp_rx': 172416, 'bursts': 1796, 'full': 1796, 'udp_min': 96, 'conn': 12, 'err': 0}
+I2CDONE
+08:51:13 round 1, none: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x2  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x2  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 227040, 'udp_tx': 166080, 'udp_rx': 166080, 'bursts': 1730, 'full': 1730, 'udp_min': 96, 'conn': 12, 'err': 0}
+08:53:31 round 1, panel: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x2  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x2  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 229440, 'udp_tx': 168384, 'udp_rx': 168384, 'bursts': 1754, 'full': 1754, 'udp_min': 96, 'conn': 12, 'err': 0}
+08:55:49 round 2, none: before WARNINGS 0x0  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x2  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x5  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 276672, 'udp_tx': 172992, 'udp_rx': 172992, 'bursts': 1802, 'full': 1802, 'udp_min': 96, 'conn': 12, 'err': 0}
+08:58:07 round 2, panel: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x5  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x6  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 283488, 'udp_tx': 172800, 'udp_rx': 172800, 'bursts': 1800, 'full': 1800, 'udp_min': 96, 'conn': 12, 'err': 0}
+09:00:25 round 3, none: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x6  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x7  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 270048, 'udp_tx': 172512, 'udp_rx': 172512, 'bursts': 1797, 'full': 1797, 'udp_min': 96, 'conn': 12, 'err': 0}
+09:02:43 round 3, panel: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x7  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x7  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 258528, 'udp_tx': 171360, 'udp_rx': 171360, 'bursts': 1785, 'full': 1785, 'udp_min': 96, 'conn': 12, 'err': 0}
+09:05:00 round 4, none: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x7  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x7  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 278784, 'udp_tx': 172896, 'udp_rx': 172896, 'bursts': 1801, 'full': 1801, 'udp_min': 96, 'conn': 12, 'err': 0}
+09:07:18 round 4, panel: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x7  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x9  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 277440, 'udp_tx': 172800, 'udp_rx': 172800, 'bursts': 1800, 'full': 1800, 'udp_min': 96, 'conn': 12, 'err': 0}
+09:09:36 round 5, none: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0x9  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0xd  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 272832, 'udp_tx': 172896, 'udp_rx': 172896, 'bursts': 1801, 'full': 1801, 'udp_min': 96, 'conn': 12, 'err': 0}
+09:11:54 round 5, panel: before WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0xd  ANA_I2C_RECOVERIES 0x0   | after WARNINGS 0x1100  ANA_I2C_STATUS 0x0  ANA_I2C_ERRORS 0xf  ANA_I2C_RECOVERIES 0x0   | DONE {'tcp': 283104, 'udp_tx': 172800, 'udp_rx': 172800, 'bursts': 1800, 'full': 1800, 'udp_min': 96, 'conn': 12, 'err': 0}
+I2CDONE
