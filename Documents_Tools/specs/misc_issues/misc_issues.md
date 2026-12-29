@@ -40,6 +40,13 @@ How to use this spec:
 | M25 | 2026-12-28 | All boards have the same USB serial number | orchestrator check | Moved to [network_identity](../network_identity/network_identity.md) (F6), 2026-12-28 |
 | M26 | 2026-12-28 | Crash records: all 23 have an explanation, but a record does not show its build | tcp_control_panel, user request | Moved to [core_supervision](../core_supervision/core_supervision.md) (F10), 2026-12-28 |
 | M27 | 2026-12-28 | Two Portenta boards failed: find the cause and repair them | user | Open |
+| M28 | 2026-12-29 | The default ADC range does not agree with the wiring, and one Reset accepts it | interlock_review | Open |
+| M29 | 2026-12-29 | **Safety, high:** a short or an overload of the output does not stop the converter | ps_task F22 | Open |
+| M30 | 2026-12-29 | ADC readings that stop in ON: no safe board test | ps_task | Open |
+| M31 | 2026-12-29 | ADC interrupt time with `REGULATION_FREQ_DIVIDER` = 1 is not measured | ps_task T16 | Open |
+| M32 | 2026-12-29 | V_PS signal shorted to 0 V or stuck: tested only on the computer | ps_task T6 | Open |
+| M33 | 2026-12-29 | Over-voltage below the negative limit: tested only on the computer | ps_task PT18 | Open |
+| M34 | 2026-12-29 | V_PS open at 1.0 V and DC link wire open: not repeated with the final build | ps_task T4, T7 | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -275,3 +282,47 @@ How to use this spec:
 - **Risk:** after this Reset, the state ON is possible with wrong measurements. V_PS reads about 1 V too low, so the output can be too high, and the over-voltage limit trips too late.
 - **Proposed action:** (a) make code 9 the default for the inputs with differential wiring; and (b) let the user decide if a Reset can accept default parameters. The PS task can also refuse ON when V_PS is not near 0 V with the output off (see `ps_task`).
 - **Test:** a board with no stored set and the ANA board, output off: V_PS and the DC link are wrong before the change, and correct after it. Do not test this in ON.
+
+**M29 to M34 are the open tests of `ps_task`.** The user closed that spec on 2026-12-29 and moved its open tests to this list. When one of these tests runs, the orchestrator opens `ps_task` again and records the result there (user, 2026-12-29). Use a board with the ANA board, and get the user's yes for each ON.
+
+### M29 – A short or an overload of the output does not stop the converter (safety, high)
+
+**CAUTION: do not short or overload the output before this protection works. The power stage can be damaged.**
+
+- **Found:** 2026-12-29 (ps_task F22, `logs/output_short_20261229.txt`).
+- **Facts:** the user shorted the output in ON at 0.5 V, for 2.3 s and 25 s. The short had some resistance, so V_PS stayed between 0.483 and 0.513 V. No interlock and no warning came. The output voltage was correct, so the voltage checks and the lost-signal check cannot see this fault.
+- **Cause:** no current sensor is connected. `I_PS_ADC_CH` points to the DC link channel, so `I_PS_MEAS` shows no current.
+- **Risk:** the current limit of the DC link supply does not protect the output. At a duty of 9 %, 1 A at the input can be about 10 A at the output. The DC link capacitors can give more for a short time.
+- **Proposed action:** connect a current sensor, set `I_PS_ADC_CH` to its channel and set the limit `I_PS_INTERLOCK_VAL`. For a quick stop, use the hardware fault input (PP3 of [power_stage_protection](../power_stage_protection/power_stage_protection.md)).
+- **Test:** before: confirmed, see the facts. After: first a live limit below the normal load current must stop the output. Then a load above the limit, with a current that the power stage permits. Record the time.
+
+### M30 – ADC readings that stop in ON have no safe board test
+
+- **Facts:** the test build of ps_task has a time limit that switches the output off, but this limit runs in the ADC interrupt. If the readings stop, it stops too. The last board result is the loss of the ANA power in ON, of 2026-12-27.
+- **Risk (medium):** the interlock "ADC readings stopped" is not tested with the PS task.
+- **Proposed action:** a time limit in the test build that uses a different timer. Test this limit alone first.
+- **Test:** stop the readings in ON at 1.0 V: the interlock stops the output before the time limit.
+
+### M31 – ADC interrupt time with `REGULATION_FREQ_DIVIDER` = 1
+
+- **Facts:** with the divider 2, the worst case is 1446 cycles (limit 1500, final build `43a8627e`). With 1, the regulation runs in each interrupt, so no interrupt is free for the moved work.
+- **Risk (medium):** the interrupt can be too long, and a sample can be lost. Do not use 1 before this test.
+- **Test:** `a4_short.py` with the divider 1. It needs a Save and a restart: ask the user first. Pass: at most 1500 cycles and no lost sample. If it fails, refuse the value 1.
+
+### M32 – V_PS signal shorted to 0 V, or stuck at one value
+
+- **Facts:** calculated with the real code: after a short to 0 V, the output stops in 1.3 to 2.4 ms. A value that is stuck near the setpoint is not found (ps_task R12).
+- **Risk (low):** for the check, a short is the same case as an open wire, which passed on a board.
+- **Test:** put 1 to 10 kΩ in series in the V_PS plus wire. Short only the measurement input, never the power output (M29). Pass: interlock 26 in some ms.
+
+### M33 – Over-voltage below the negative limit
+
+- **Facts:** calculated only: the limit check trips below −6 V. This buck stage cannot make this voltage in normal operation.
+- **Risk (low).**
+- **Test:** needs a bipolar supply at the measurement input, with the output off.
+
+### M34 – Two wire tests with the final build of ps_task
+
+- **Facts:** V_PS wire open at 1.0 V (T4) and DC link wire open at 1.0 V (T7) passed with an earlier build: off after 7.4 ms and 2.9 ms. With the final build, V_PS open at 1.7 V (T5) and the Reset with the wire open (T14) passed.
+- **Risk (low).**
+- **Test:** repeat T4 and T7 with the build on master. Pass: interlock 26 before the time limit.
