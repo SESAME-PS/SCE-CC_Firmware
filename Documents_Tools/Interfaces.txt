@@ -6,18 +6,23 @@ Usage:
 
 Telnet (putty or whatever (ncat.exe))
 IP	get the IP from the serial link (Speed 115200 baud)
-Ports:
-    UDP CLI             UDP	2007 (not used)
-    TCP CLI             TCP	2008
-    TCP Datastream      TCP	2009
-    UDP Datastream      UDP	2010
-    Log Dump            TCP	2011
-    TCP Debug           TCP 2020
-    Firmware Download   TCP	2025
-    UDP Logging         UDP	2403
-    Telent              TCP	23 (not used)
-    TCP Echo Client     TCP	32002 (not enabled)
-	
+Ports (source: application_config.h and ds_app_config.h):
+    TCP CLI                     TCP 22008
+    TCP Datastream              TCP 22009
+    Log Dump                    TCP 22010
+    UDP Datastream, discovery   UDP 22011
+    UDP Data stream             UDP 22012
+    TCP Debug                   TCP 22020
+    Firmware Update             TCP 22025
+    Control panel               TCP 22030
+    Board name (LLMNR)          UDP 5355
+    Firmware 0.3 and older: the number minus 20000, and Log Dump TCP 2011 (not used now)
+
+Ports that are not in the build:
+    UDP CLI                     UDP 2007 (not used)
+    UDP Logging                 UDP 2403 (not enabled: ipconfigHAS_PRINTF is 0)
+    Telnet                      TCP 23 (not used)
+    TCP Echo Client             TCP 32002 (not enabled)
 
 Devices:
 	Default testing IP address 10.1.22.208

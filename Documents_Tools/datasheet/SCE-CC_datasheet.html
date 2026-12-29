@@ -90,15 +90,15 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <text x="40" y="104" font-size="14" fill="#c7cad0">DSHub panel</text>
       <text x="40" y="130" font-size="14" fill="#c7cad0">fw_update.py</text>
       <text x="40" y="156" font-size="14" fill="#c7cad0">Python scripts</text>
-      <text x="40" y="182" font-size="14" fill="#c7cad0">Terminal (2008, 2030)</text>
+      <text x="40" y="182" font-size="14" fill="#c7cad0">Terminal (22008, 22030)</text>
       <text x="40" y="208" font-size="14" fill="#c7cad0">USB serial console</text>
       <text x="40" y="300" font-size="13" fill="#8d929a">One interface</text>
       <text x="40" y="318" font-size="13" fill="#8d929a">in control at a time</text>
       <!-- links -->
       <line x1="212" y1="150" x2="318" y2="150" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="265" y="140" text-anchor="middle" font-size="13" fill="#c7cad0">Ethernet</text>
-      <text x="265" y="172" text-anchor="middle" font-size="12" fill="#8d929a">2008 2009 2011 2012</text>
-      <text x="265" y="188" text-anchor="middle" font-size="12" fill="#8d929a">2020 2025 2030</text>
+      <text x="265" y="172" text-anchor="middle" font-size="12" fill="#8d929a">22008 22009 22010 22011</text>
+      <text x="265" y="188" text-anchor="middle" font-size="12" fill="#8d929a">22012 22020 22025 22030</text>
       <line x1="212" y1="250" x2="318" y2="250" stroke="#9aa0a8" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
       <text x="265" y="240" text-anchor="middle" font-size="13" fill="#c7cad0">USB</text>
       <!-- M4 -->
@@ -320,7 +320,7 @@ python3 dsreg.py ctl sys:1</pre>
 </section>
 
 <section id="console">
-  <h2>Text console<small>The same commands on TCP port 2008 and on the USB serial port. Type <code>help</code> for the full list. Addresses are register or parameter numbers; the type is <code>i</code> (integer) or <code>f</code> (float).</small></h2>
+  <h2>Text console<small>The same commands on TCP port 22008 and on the USB serial port. Type <code>help</code> for the full list. Addresses are register or parameter numbers; the type is <code>i</code> (integer) or <code>f</code> (float).</small></h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Control and data</h3>
@@ -366,15 +366,15 @@ python3 dsreg.py ctl sys:1</pre>
 </section>
 
 <section id="panel">
-  <h2>Control panel in a text terminal<small>Connect a terminal program to TCP port 2030. The firmware draws the screen, so the PC needs no other software. The window must have 80 columns and 24 lines or more, with UTF-8 characters.</small></h2>
+  <h2>Control panel in a text terminal<small>Connect a terminal program to TCP port 22030. The firmware draws the screen, so the PC needs no other software. The window must have 80 columns and 24 lines or more, with UTF-8 characters.</small></h2>
   <div class="warn"><b>WARNING:</b> if the connection is lost in ON, the machine stays ON. The control is then free, and warning 18 "Control client lost" stays until Reset. Connect again, or use another interface, to stop the output.</div>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Connect</h3>
       <table class="stack"><thead><tr><th>Program</th><th>Use</th></tr></thead><tbody>
-        <tr><td><code>telnet</code></td><td><code>telnet 10.1.22.208 2030</code></td></tr>
-        <tr><td>PuTTY</td><td>Connection type Telnet, port 2030. Keep the remote character set UTF-8.</td></tr>
-        <tr><td><code>nc</code></td><td><code>stty raw -echo; nc 10.1.22.208 2030; stty sane</code></td></tr>
+        <tr><td><code>telnet</code></td><td><code>telnet 10.1.22.208 22030</code></td></tr>
+        <tr><td>PuTTY</td><td>Connection type Telnet, port 22030. Keep the remote character set UTF-8.</td></tr>
+        <tr><td><code>nc</code></td><td><code>stty raw -echo; nc 10.1.22.208 22030; stty sane</code></td></tr>
       </tbody></table>
       <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">With <code>nc</code>, the <code>stty</code> commands are necessary: without them, the picture is correct but the keys do not work. One session at a time. If a lost session leaves the terminal with no cursor, type <code>reset</code>.</p>
       <h3>Start the output</h3>
@@ -412,7 +412,7 @@ python3 dsreg.py ctl sys:1</pre>
 </section>
 
 <section id="datastream">
-  <h2>Datastream: 8-byte binary packets<small>TCP port 2009 (high throughput) or UDP port 2011 (low latency). Little-endian. Each request gets one 8-byte reply. Up to 96 requests can go in one TCP write.</small></h2>
+  <h2>Datastream: 8-byte binary packets<small>TCP port 22009 (high throughput) or UDP port 22011 (low latency). Little-endian. Each request gets one 8-byte reply. Up to 96 requests can go in one TCP write.</small></h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Request</h3>
@@ -423,7 +423,7 @@ python3 dsreg.py ctl sys:1</pre>
       <p style="font-size:14px;color:var(--dim);margin:6px 0 0">A positive status repeats the request type (OK). A negative status is an error.</p>
       <div class="copyrow" style="margin-top:12px"><button class="copy" data-for="ex3">Copy</button></div>
 <pre id="ex3">import socket, struct
-s = socket.create_connection(("10.1.22.208", 2009), 3)
+s = socket.create_connection(("10.1.22.208", 22009), 3)
 def tx(t, a, v=0):
     s.sendall(struct.pack("&lt;HHI", t, a, v))
     return struct.unpack("&lt;hHI", s.recv(8))
@@ -441,7 +441,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
         <tr><td class="n">4</td><td>Write parameter</td><td>parameter word</td><td>new value</td></tr>
         <tr><td class="n">5</td><td>Take or release control</td><td>—</td><td>0 = release, each other value = take</td></tr>
       </tbody></table>
-      <p style="margin:8px 0 0">The control belongs to one interface. The firmware releases it when its TCP client leaves or is lost: take it again after each new connection. If the link is lost and the client cannot close the connection, the datastream server (port 2009) needs up to about 60 s to release the control. Until then, another interface can take or release it. On UDP, all clients share one control, and only a request releases it.</p>
+      <p style="margin:8px 0 0">The control belongs to one interface. The firmware releases it when its TCP client leaves or is lost: take it again after each new connection. If the link is lost and the client cannot close the connection, the datastream server (port 22009) needs up to about 60 s to release the control. Until then, another interface can take or release it. On UDP, all clients share one control, and only a request releases it.</p>
       <h3>Error codes</h3>
       <table class="stack"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
         <tr><td class="n">−1</td><td>Command refused (state, interlock, task not present)</td></tr>
@@ -605,7 +605,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
 </section>
 
 <section id="stream">
-  <h2>Data stream: every row, live, on UDP 2012<small>The host receives each row of the ADC store as it comes: 48 000 rows each second, 16 channels. One host at a time. The stream only reads: it needs no control, and it does not disturb the voltage loop.</small></h2>
+  <h2>Data stream: every row, live, on UDP 22012<small>The host receives each row of the ADC store as it comes: 48 000 rows each second, 16 channels. One host at a time. The stream only reads: it needs no control, and it does not disturb the voltage loop.</small></h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Source 1 "ADC": 16 channels (one row)</h3>
@@ -676,11 +676,11 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
     <div class="card">
       <h3 style="margin-top:0">Where the time goes</h3>
       <table class="stack"><thead><tr><th>Record</th><th>Time</th><th>Read it with</th></tr></thead><tbody>
-        <tr><td>Crash record (both cores)</td><td>UTC second of the crash, with the uptime</td><td><code>FW:CRASH</code>: "at 2026-12-24T10:15:30Z"; the boot line on port 2020</td></tr>
+        <tr><td>Crash record (both cores)</td><td>UTC second of the crash, with the uptime</td><td><code>FW:CRASH</code>: "at 2026-12-24T10:15:30Z"; the boot line on port 22020</td></tr>
         <tr><td>Interlocks</td><td>UTC second of the first and the second interlock</td><td><code>FIRST_INTERLOCK_TIME</code> (80), <code>SECOND_INTERLOCK_TIME</code> (81), <code>STATE:GENERAL:S</code></td></tr>
         <tr><td>Parameter Save</td><td>UTC second of the write of the active set</td><td><code>PARAMS_SAVE_TIME</code> (82)</td></tr>
         <tr><td>Firmware update</td><td>UTC second of the last update step</td><td><code>FW_UPDATE_TIME</code> (83), <code>FW:STATUS</code> "last step"</td></tr>
-        <tr><td>Debug log (TCP 2020)</td><td>each message starts with the UTC time in ms</td><td><code>2026-12-24T10:15:30.123Z ...</code></td></tr>
+        <tr><td>Debug log (TCP 22020)</td><td>each message starts with the UTC time in ms</td><td><code>2026-12-24T10:15:30.123Z ...</code></td></tr>
         <tr><td>SD card</td><td>FAT file date (2 s steps), logger file name and lines (not yet tested on a board)</td><td><code>20261224_101530.csv</code></td></tr>
         <tr><td>USB info page</td><td>a line "UTC time", and the times of the first and second interlock</td><td>the USB console</td></tr>
       </tbody></table>
@@ -722,7 +722,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <h3>Who checks what</h3>
       <p style="margin:0 0 8px">The PS task on the M4 checks the output voltage, the current, the DC link and the regulation 100 times each second, and stops the loop itself. The supervisor sets the interlock. Commands 2 and 3 look only at the states of the tasks. If the PS task, the supervisor or the M4 stops, the M7 turns the outputs off in about 0.1 s (measured: 93 to 108 ms).</p>
       <h3>Read them by name</h3>
-      <p style="margin:0 0 8px">Type <code>STATE:GENERAL:S</code> on the USB console or on TCP port 2008. The USB info page shows the same lines. Example:</p>
+      <p style="margin:0 0 8px">Type <code>STATE:GENERAL:S</code> on the USB console or on TCP port 22008. The USB info page shows the same lines. Example:</p>
       <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Interlocks: 0x00008004
   bit  2  V_PS over-voltage
   bit 15  Soft interlock
@@ -776,7 +776,7 @@ python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pr
   <div class="card">
     <h3 style="margin-top:0">Send and install the image (<code>fw_update.py</code>)</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px">
-      <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>1 · Download</b><br><span style="font-size:14px;color:#aeb2b8">TCP 2025 → QSPI, CRC-32 checked</span></div>
+      <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>1 · Download</b><br><span style="font-size:14px;color:#aeb2b8">TCP 22025 → QSPI, CRC-32 checked</span></div>
       <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>2 · Staged</b><br><span style="font-size:14px;color:#aeb2b8">nothing installed yet</span></div>
       <div style="background:var(--band);color:var(--bandink);padding:12px;border-radius:6px"><b>3 · Apply (20)</b><br><span style="font-size:14px;color:#aeb2b8">copy, check, bank swap</span></div>
       <div style="background:var(--acc);color:#fff;padding:12px;border-radius:6px"><b>4 · Installed</b><br><span style="font-size:14px">restart on the new image</span></div>
@@ -786,7 +786,7 @@ python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pr
 python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu            # send and stage
 python3 fw_update.py 10.1.22.208 ../../CM4/Release_Combined/SCE-CC_Firmware.fwu --apply    # send and install
 python3 fw_update.py 10.1.22.208 --rollback                                                # back to the other bank</pre>
-    <p style="margin:8px 0 0;font-size:14px;color:var(--dim)"><b>CAUTION:</b> use the <code>fw_update.py</code> of the same release or a later one. An older <code>fw_update.py</code> sends value 0 to take the control. This firmware reads it as a release, so the update does not start. Install and rollback need the machine in OFF or INTERLOCK and the interface in control. Read <code>FW:STATUS</code> or <code>FW_UPDATE_STATE</code> (69).</p>
+    <p style="margin:8px 0 0;font-size:14px;color:var(--dim)"><b>CAUTION:</b> use the <code>fw_update.py</code> of the same release or a later one. An older <code>fw_update.py</code> sends value 0 to take the control. This firmware reads it as a release, so the update does not start. An <code>fw_update.py</code> of firmware 0.3 or older also uses the old port numbers. The present one tries the new and the old numbers. Install and rollback need the machine in OFF or INTERLOCK and the interface in control. Read <code>FW:STATUS</code> or <code>FW_UPDATE_STATE</code> (69).</p>
   </div>
 </section>
 
@@ -794,15 +794,16 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
   <h2>Network services<small>Set the address with the network parameters (DHCP or fixed). Default test address: <code>10.1.22.208</code>. Computers in the same network also find the board by its name, <code>SCE2-CC</code> (LLMNR, UDP 5355, IPv4).</small></h2>
   <div class="card">
     <div style="display:grid;gap:8px">
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2009</b><div style="background:var(--acc);color:#fff;padding:8px 12px;border-radius:5px">Datastream TCP: register and parameter access, up to 134 000 reads/s</div></div>
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2011</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Datastream UDP: the same packets, low latency</div></div>
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2012</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Data stream (UDP): every ADC row and the loop values, 48 000 rows/s (<code>ds_stream.py</code>)</div></div>
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2008</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Text console (TCP)</div></div>
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2020</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Debug log (TCP, read only)</div></div>
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2030</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Control panel in a text terminal (TCP)</div></div>
-      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2025</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Firmware download (<code>fw_update.py</code>)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22009</b><div style="background:var(--acc);color:#fff;padding:8px 12px;border-radius:5px">Datastream TCP: register and parameter access, up to 134 000 reads/s</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22011</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Datastream UDP: the same packets, low latency. DSHub searches for boards on this port</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22012</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Data stream (UDP): every ADC row and the loop values, 48 000 rows/s (<code>ds_stream.py</code>)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22008</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Text console (TCP)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22020</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Debug log (TCP, read only)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22030</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Control panel in a text terminal (TCP)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22025</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Firmware download (<code>fw_update.py</code>)</div></div>
+      <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">22010</b><div style="background:var(--band);color:var(--bandink);padding:8px 12px;border-radius:5px">Log dump (TCP)</div></div>
     </div>
-    <p style="margin:12px 0 0;font-size:14px;color:var(--dim)">One client for each TCP service. A second client is refused within 50 ms. The stack recovers from a cable pull by itself: it sees each link loss longer than 1.1 s, and it replies again 2 s (mean) after the link returns. LED1 shows the state of the link. Tested: 30-minute stress test with 0 errors and 0 % ping loss.</p>
+    <p style="margin:12px 0 0;font-size:14px;color:var(--dim)">All services are in the range 22008 to 22030, so one firewall rule is enough. Only the search for the board by its name uses the standard LLMNR port, UDP 5355. Firmware 0.3 and older uses the number minus 20000 (log dump: 2011). A client for the old numbers gets a refusal on TCP, and no reply on UDP. One client for each TCP service. A second client is refused within 50 ms. The stack recovers from a cable pull by itself: it sees each link loss longer than 1.1 s, and it replies again 2 s (mean) after the link returns. LED1 shows the state of the link. Tested: 30-minute stress test with 0 errors and 0 % ping loss.</p>
   </div>
 </section>
 

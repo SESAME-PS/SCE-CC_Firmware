@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """state_text.py STEP [STEP ...] : interlocks and warnings by name on the consoles (spec interlock_print).
 
-Each STEP compares the text of the board with the registers (datastream TCP 2009). The expected names
+Each STEP compares the text of the board with the registers (datastream TCP 22009). The expected names
 come from the DSHub profile builder, not from the firmware. The USB steps use con.py.
 Records: logs/state_text_<date>.txt in the current folder (run it from the spec folder).
 

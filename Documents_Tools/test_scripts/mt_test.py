@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mt_test.py TEST [tcp|udp] : machine_task rig tests over the datastream
-(TCP 2009 or UDP 2011, board DS_BOARD_IP, default 10.1.22.208). The register numbers come from
+(TCP 22009 or UDP 22011, board DS_BOARD_IP, default 10.1.22.208). The register numbers come from
 CM4/application/header/ds_sce2_cc_registers.h, so they follow the header.
 
 TEST:
@@ -16,6 +16,8 @@ TEST:
 Status >= 0 = OK (a system command answers 0), < 0 = error (SYS_COMMAND_ERROR -1). The script exits with 1 when
 a check fails. Records: logs/mt_test_<TEST>_<date>.txt in the current folder."""
 import os, re, socket, struct, sys, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 HOST = os.environ.get('DS_BOARD_IP', '10.1.22.208')
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
@@ -58,12 +60,12 @@ class Link:
             self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.s.settimeout(1.0)
         else:
-            self.s = socket.create_connection((HOST, 2009), 3)
+            self.s = socket.create_connection((HOST, board_ports.DS_TCP), 3)
 
     def tx(self, t, a, v=0):
         pkt = struct.pack('<HHI', t, a, v)
         if proto == 'udp':
-            self.s.sendto(pkt, (HOST, 2011))
+            self.s.sendto(pkt, (HOST, board_ports.DS_UDP))
             return struct.unpack('<hHI', self.s.recv(2048)[:8])
         self.s.sendall(pkt)
         return struct.unpack('<hHI', self.s.recv(8))

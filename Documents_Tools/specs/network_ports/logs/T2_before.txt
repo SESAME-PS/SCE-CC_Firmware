@@ -1,0 +1,43 @@
+1. Headers
+  TCP 2008   Text console              TCP_CLI_PORT
+  TCP 2009   Datastream                DS_TCP_PORT
+  UDP 2011   Datastream and discovery  DS_UDP_PORT
+  UDP 2012   Data stream               DS_STREAM_PORT
+  TCP 2011   Log dump                  LOG_DUMP_PORT
+  TCP 2020   Debug log                 TCP_DEBUG_LOG_PORT
+  TCP 2025   Firmware update           FW_UPDATE_PORT
+  TCP 2030   Control panel             CONTROL_PANEL_PORT
+  note: TCP 2011 is Log dump, and UDP 2011 is Datastream and discovery
+2. Documents
+  DIFFERENCE: Documents_Tools/Interfaces.txt: TCP 2030 (Control panel) is missing
+  DIFFERENCE: Documents_Tools/Interfaces.txt: UDP 2011 (Datastream and discovery) is missing
+  DIFFERENCE: Documents_Tools/Interfaces.txt: UDP 2012 (Data stream) is missing
+  DIFFERENCE: Documents_Tools/Interfaces.txt: UDP 2010 is not a port of the firmware
+  DIFFERENCE: Documents_Tools/features/FEATURES.md: TCP 2011 (Log dump) is missing
+3. Port numbers in the code of the scripts
+  scripts/dsreg.py: lines 76, 80
+  scripts/fw_update.py: lines 34, 41, 42
+  scripts/stats.py: lines 6
+  scripts/testdash.py: lines 103
+  test_scripts/control_test.py: lines 73, 119, 134, 205
+  test_scripts/ilk_test.py: lines 239, 296
+  test_scripts/linkloss.py: lines 245, 253
+  test_scripts/mb_test.py: lines 80, 83, 256
+  test_scripts/mt_test.py: lines 61, 66
+  test_scripts/netstress.py: lines 31, 51, 81
+  test_scripts/p2.py: lines 38
+  test_scripts/panel_test.py: lines 1255, 1256
+  test_scripts/pset.py: lines 22, 31
+  test_scripts/pset_names.py: lines 46, 107
+  test_scripts/rtc_resets.py: lines 42
+  test_scripts/rtc_stamps.py: lines 52, 88, 163, 335
+  test_scripts/s2_read.py: lines 20
+  test_scripts/stackrun.py: lines 189, 235, 239, 243, 330, 363, 370
+  test_scripts/t4_match.py: lines 88, 89
+  test_scripts/t_range.py: lines 87
+  test_scripts/tcpsrv_test.py: lines 42, 160, 198, 204, 218, 238, 244, 256, 271, 285, 288, 294, 307, 315, 327, 336, 348, 353, 369, 387, 396, 410, 448, 460
+  test_scripts/tcptest.py: lines 9
+  test_scripts/udpburst.py: lines 10
+  test_scripts/watch.py: lines 9, 15
+  DIFFERENCE: 24 scripts have a port number in their code (74 lines)
+-> FAIL: 6 differences

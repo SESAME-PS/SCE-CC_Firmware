@@ -1,0 +1,18 @@
+== present ports
+make exit 0
+== log dump = datastream TCP 22009
+../application/source/TCPIP.c:57:1: error: static assertion failed: "DS_TCP_PORT: another service has this port number"
+make: *** [application/source/subdir.mk:121: application/source/TCPIP.o] Error 1
+make exit 2
+== log dump TCP = datastream UDP 22011
+../application/source/TCPIP.c:59:1: error: static assertion failed: "LOG_DUMP_PORT: another service has this port number"
+make: *** [application/source/subdir.mk:121: application/source/TCPIP.o] Error 1
+make exit 2
+== panel = update 22025
+../application/source/TCPIP.c:67:1: error: static assertion failed: "FW_UPDATE_PORT: CONTROL_PANEL_PORT has the same number"
+make: *** [application/source/subdir.mk:121: application/source/TCPIP.o] Error 1
+make exit 2
+== stream = console 22008
+../application/source/TCPIP.c:55:1: error: static assertion failed: "TCP_CLI_PORT: another service has this port number"
+make: *** [application/source/subdir.mk:121: application/source/TCPIP.o] Error 1
+make exit 2

@@ -4,12 +4,14 @@
 Sends COUNT questions (default 100) for NAME (default SCE2-CC) to the board address, and one more to
 the multicast address 224.0.0.252, as a computer does for `ping SCE2-CC`. With --answers it sends
 answers of other computers (a different NAME and address each time), which the board puts into its DNS cache: this is
-the deepest path in the code. Then it reads the crash log and the free stack of the IP-task on the console (port 2008).
+the deepest path in the code. Then it reads the crash log and the free stack of the IP-task on the console (TCP port in board_ports.py).
 PASS: each question has a correct answer (or none, for another NAME: --no-reply, and for --answers), no restart, no new crash record,
 and at least 25 % of the stack free.
 CAUTION: with a firmware before 0.3 the first answer can restart CM4. Keep the output OFF.
 Environment: DS_BOARD_IP (10.1.22.208)."""
 import os, re, socket, struct, sys, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 COUNT, NAME = int(args[0]) if args else 100, (args[1] if len(args) > 1 else "SCE2-CC").encode()
@@ -22,7 +24,7 @@ STACK = int(re.search(r"define ipconfigIP_TASK_STACK_SIZE_WORDS\s*\(\s*(\d+)", o
 def console(cmd, wait=1.5):
     for _ in range(20):                                 # the board needs some seconds after a restart
         try:
-            with socket.create_connection((IP, 2008), 2) as s:
+            with socket.create_connection((IP, board_ports.CONSOLE), 2) as s:
                 s.settimeout(wait); time.sleep(0.2); s.sendall(cmd + b"\r\n"); d = b""
                 try:
                     while True:
@@ -32,7 +34,7 @@ def console(cmd, wait=1.5):
                 except socket.timeout: pass
                 if d: return d.decode(errors="replace")
         except OSError: time.sleep(1)
-    raise SystemExit("FAIL  no console on port 2008")
+    raise SystemExit(f"FAIL  no console on port {board_ports.CONSOLE}")
 
 
 def state():
@@ -62,7 +64,7 @@ def main():
     good = none = bad = 0
     for k in range(1, COUNT + 2):
         s.settimeout(0.5 if WANT else 0.02)
-        s.sendto(answer(k) if ANSWERS else question(k), (IP if k <= COUNT else "224.0.0.252", 5355))
+        s.sendto(answer(k) if ANSWERS else question(k), (IP if k <= COUNT else "224.0.0.252", board_ports.LLMNR))
         try:
             d, who = s.recvfrom(512)
             ok = d[:2] == struct.pack(">H", k) and d[2] & 0x80 and socket.inet_ntoa(d[-4:]) == IP and who[0] == IP

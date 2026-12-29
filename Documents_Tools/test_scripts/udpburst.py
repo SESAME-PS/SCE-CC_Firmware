@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""udpburst.py : UDP burst test on the datastream port 2011 (RX loss study).
+"""udpburst.py : UDP burst test on the datastream port 22011 (RX loss study).
 For each burst size, send BURSTS bursts of read requests (one 8-byte record in
 each packet, no gap), read the replies, and read the sys-stats loss counters
 before and after. Then:
   - the same 96 requests with a gap between packets (option 2);
   - one packet with 96 records (option 1: does the protocol accept it?)."""
 import os, re, socket, struct, subprocess, sys, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
-IP, PORT, BURSTS = os.environ.get("DS_BOARD_IP", "10.1.22.208"), 2011, 20
+IP, PORT, BURSTS = os.environ.get("DS_BOARD_IP", "10.1.22.208"), board_ports.DS_UDP, 20
 CON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "con.py")
 RX_RE = re.compile(r"Network RX: frames (\d+), lost (\d+) \(no buffer (\d+), queue (\d+), missed (\d+)\), RBU (\d+)")
 FAIL_RE = re.compile(r"Network Buffer Failures:\s+(\d+)")

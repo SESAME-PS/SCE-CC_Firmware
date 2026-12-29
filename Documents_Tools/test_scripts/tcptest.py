@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""tcptest.py MODE [N] : datastream TCP tests (port 2009).
+"""tcptest.py MODE [N] : datastream TCP tests (port 22009).
   reconnect N   : close, then connect again at once, N times; result of each first attempt
   second        : while one idle client is connected, try a second one
   secondbusy N  : while one client sends requests all the time, try N second clients
   pipe K [R]    : send K read requests in one write, time each reply; R repeats
   single N      : N single request/reply exchanges; print the rate"""
 import os, socket, struct, sys, time, collections, threading
-IP, PORT = os.environ.get("DS_BOARD_IP", "10.1.22.208"), 2009
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
+IP, PORT = os.environ.get("DS_BOARD_IP", "10.1.22.208"), board_ports.DS_TCP
 REQ = lambda a: struct.pack("<HHI", 1, a % 96, 0)
 
 def conn(timeout=2.0):

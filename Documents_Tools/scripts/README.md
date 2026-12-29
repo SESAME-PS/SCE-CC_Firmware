@@ -7,6 +7,7 @@ These scripts are the shared tools of the project. Operators use them, and each 
 | Variable | Default | Use |
 |---|---|---|
 | `DS_BOARD_IP` | `10.1.22.208` | Board IP for all network scripts |
+| `DS_OLD_PORTS` | not set | `1`: use the port numbers of firmware 0.3 and older. `fw_update.py` does not need it: it tries both |
 | `DS_CONSOLE` | the SCE2-CC USB serial port (`/dev/serial/by-id/...`) | USB console port for `con.py` |
 | `STM32_PROG` | `/opt/stm32cubeprog/...`, then the CubeIDE plugin | `STM32_Programmer_CLI` for the SWD scripts |
 
@@ -16,9 +17,10 @@ These scripts are the shared tools of the project. Operators use them, and each 
 |---|---|
 | `dsreg.py [udp] ARG ...` | Datastream. I is a number or a name from the headers (`r:V_PS_MEAS`, `r:ADC[3]`): `ctl` take the write control and `rel` release it (the firmware also releases it when the TCP connection closes, so put `ctl` and the writes in one command), `sys:N` system command, `r:I` / `rf:I` read a register (raw / float), `w:I=V` write (V: integer, `0x` hex, or float such as `1.0`); `p:I` read and `wp:I=V` write a parameter (live, no Save) |
 | `con.py [-t S] [LINE ...]` | USB console: send lines, print the reply; log in `$TMPDIR/sce_console.log` |
+| `board_ports.py` | The port table for all scripts, read from `application_config.h` and `ds_app_config.h`. Do not write a port number in a script: use this module. Run it to print the table |
 | `quiet.sh` | Stop the 1 s info page of the USB console |
-| `stats.py [CMD ...]` | TCP console (port 2008); default `sys-stats` and `task-stats` |
-| `ds_stream.py BOARD CMD ...` | Data stream (UDP 2012): `describe [SRC]`, `status`, `probe SRC`, `lease SRC [MS]`, `stream SRC [--mask M] [--decimation N] [--mode pick\|mean] [--seconds S] [--csv F [--eng]] [--require-clean]`. Runs the client of the datastream library (`tools/test_stream.py`) |
+| `stats.py [CMD ...]` | TCP console (port 22008); default `sys-stats` and `task-stats` |
+| `ds_stream.py BOARD CMD ...` | Data stream (UDP 22012): `describe [SRC]`, `status`, `probe SRC`, `lease SRC [MS]`, `stream SRC [--mask M] [--decimation N] [--mode pick\|mean] [--seconds S] [--csv F [--eng]] [--require-clean]`. Runs the client of the datastream library (`tools/test_stream.py`) |
 
 ## Test dashboard
 
@@ -42,7 +44,7 @@ TMPDIR=$TMPDIR setsid nohup python3 ../../scripts/testdash.py logs 8765 >/dev/nu
 | `build_flash_jlink.sh` | Build, flash with the J-Link, reset |
 | `flash_stlink.sh [HEX]` | Flash the combined CM4 hex (it holds CM7) with the ST-LINK, verify, reset |
 | `make_image.py BIN` / `--check FWU` | Make or check the update image `.fwu` |
-| `fw_update.py IP FWU [--apply]` / `--rollback` | Firmware update over Ethernet (port 2025). It reads the update state from `FW:STATUS` (port 2008), so it works between firmwares with different register numbers |
+| `fw_update.py IP FWU [--apply]` / `--rollback` | Firmware update over Ethernet (port 22025). It reads the update state from `FW:STATUS` (port 22008), so it works between firmwares with different register numbers |
 
 ## Diagnostics
 

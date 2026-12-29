@@ -7,7 +7,7 @@
         Ethernet PHY of the board off and on (power-down bit of BMCR) through the J-Link or the ST-LINK, with no halt.
         The link needs 2 to 5 s to return, so the real time (column "out") is not exactly the given time.
         With --hand, the user pulls the cable (--reps pulls; the time is measured).
-        --traffic on: one UDP register read every 5 ms and one TCP connection (port 2009) that stays open.
+        --traffic on: one UDP register read every 5 ms and one TCP connection (port 22009) that stays open.
         Pass: each loss gives exactly one "link down" event, while the link is out.
     quiet SECONDS       No traffic from this script. Pass: no "link down" event.
     boots N [SECONDS]   N resets (J-Link), then SECONDS (default 25) with no traffic. Pass: no event.
@@ -20,6 +20,8 @@ in the current folder.
 CAUTION: the debugger adds some milliseconds to the RTC. Do not run it during an RTC rate test.
 """
 import argparse, atexit, glob, os, re, socket, struct, subprocess, sys, threading, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
@@ -235,14 +237,14 @@ class Watch(threading.Thread):
 
 
 class Traffic(threading.Thread):
-    """UDP register reads every 5 ms, and one TCP connection on port 2009 with one read every 0.5 s."""
+    """UDP register reads every 5 ms, and one TCP connection on port 22009 with one read every 0.5 s."""
 
     def __init__(self):
         super().__init__(daemon=True)
         self.stop, self.udp, self.tcp, self.tcp_error = False, [], [], None
         self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.s.settimeout(0.2)
-        self.c = socket.create_connection((IP, 2009), 3)
+        self.c = socket.create_connection((IP, board_ports.DS_TCP), 3)
         self.c.settimeout(40)
         for f in (self.udp_rx, self.tcp_run):
             threading.Thread(target=f, daemon=True).start()
@@ -250,7 +252,7 @@ class Traffic(threading.Thread):
     def run(self):
         while not self.stop:
             try:
-                self.s.sendto(READ, (IP, 2011))
+                self.s.sendto(READ, (IP, board_ports.DS_UDP))
             except OSError:
                 pass                                            # the link is down: go on
             time.sleep(0.005)

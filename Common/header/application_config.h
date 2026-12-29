@@ -228,7 +228,7 @@
 // Task name
 #define TCP_CLI_TASK_NAME               "[A] TCP CLI"
 // Port for TCP telnet interface
-#define TCP_CLI_PORT                    2008
+#define TCP_CLI_PORT                    22008
 
 /**************** Control panel ***********************/
 // Panel in a text terminal. Spec: Documents_Tools/specs/Done/tcp_control_panel/tcp_control_panel.md
@@ -244,7 +244,7 @@
 // Task name
 #define CONTROL_PANEL_TASK_NAME         "[A] Panel"
 // Port
-#define CONTROL_PANEL_PORT              2030
+#define CONTROL_PANEL_PORT              22030
 // Time between two pictures, and the shortest time from a key to a picture [ms]
 #define CONTROL_PANEL_PICTURE_MS        250
 #define CONTROL_PANEL_KEY_MS            50
@@ -265,6 +265,14 @@
 // The datastream library takes its task settings (priority, stack, port) from
 // CM4/application/header/ds_app_config.h, not from this file.
 
+/****** Port numbers ********************************/
+// Each server has its port in its section of this file. ds_app_config.h sets
+// TCP 22009, UDP 22011 (datastream and discovery) and UDP 22012 (data stream).
+// Rule for a new port: a free number in 22008-22030, not used by any other
+// service, also not with the other protocol. IANA has no service in 22006-22124
+// (list of 2026-12-24). The check in TCPIP.c stops the build at a double number:
+// add the new port there. Spec: Documents_Tools/specs/network_ports/network_ports.md
+
 /**************** TCP Debug CLI ***********************/
 #define TCP_DEBUG_LOG_TASK_CREATE           1
 #if( TCP_DEBUG_LOG_TASK_CREATE == 1 )
@@ -275,7 +283,7 @@
     // Task name
     #define TCP_DEBUG_LOG_TASK_NAME         "[A] TCP DEBUG CLI"
     // Port for TCP telnet interface
-    #define TCP_DEBUG_LOG_PORT              2020
+    #define TCP_DEBUG_LOG_PORT              22020
     // Session buffers (spec tcp_servers, D3): output only
     #define TCP_DEBUG_LOG_RX_BUFFER_SIZE    256
     #define TCP_DEBUG_LOG_RX_WINDOW_MSS     1
@@ -338,7 +346,7 @@
 // Task name
 #define FW_UPDATE_TASK_NAME             "[A] FW Update"
 // Port for the TCP download
-#define FW_UPDATE_PORT                  2025
+#define FW_UPDATE_PORT                  22025
 // A download stops when no data comes for this time [ms]
 #define FW_UPDATE_TIMEOUT_MS            10000
 // Session buffers: the host sends a byte stream; two 4 KB blocks fit in the receive buffer
@@ -372,7 +380,7 @@
     // number of bits to shift for general status register
     #define LOG_DUMP_STATUS_BIT_SHIFT   16
     // Port for TCP socket
-    #define LOG_DUMP_PORT               2011
+    #define LOG_DUMP_PORT               22010
     // Session buffers (spec tcp_servers, D3): requests are 2 bytes, dumps are long
     #define LOG_DUMP_RX_BUFFER_SIZE     256
     #define LOG_DUMP_RX_WINDOW_MSS      1

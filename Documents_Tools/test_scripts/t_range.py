@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of the spec adc_input_range, on the datastream (TCP 2009). Shared test for REGRESSION A2 and A6
+"""Tests of the spec adc_input_range, on the datastream (TCP 22009). Shared test for REGRESSION A2 and A6
 (moved from specs/Done/adc_input_range on 2026-12-23).
 
     t_range.py IP boot   T2: read after a power cycle, then clear ADC_CAL, then clear ADC7_SE
@@ -27,6 +27,9 @@ import struct
 import sys
 import time
 from pathlib import Path
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / "CM4").is_dir())
@@ -84,7 +87,7 @@ def u2f(v):
 
 class Ds:
     def __init__(self, ip):
-        self.s = socket.create_connection((ip, 2009), 5)
+        self.s = socket.create_connection((ip, board_ports.DS_TCP), 5)
         self.tx(5, 0, 1)                    # take control
 
     def tx(self, kind, addr, value=0):

@@ -35,7 +35,7 @@ RX_BUFFERS = 16          # ETH_RX_DESC_CNT: the driver keeps one buffer in each 
 RX_BUFFER = 1536 + HDR   # ETH_RX_BUF_SIZE (BufferAllocation_2 adds ipBUFFER_PADDING inside it)
 IP_EVENTS = 69           # ipconfigEVENT_QUEUE_LENGTH
 IP_EVENT = 8             # sizeof(IPStackEvent_t)
-LISTEN_SOCKETS = 8       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update, [DS] Stream (UDP 2012), Panel (TCP 2030)
+LISTEN_SOCKETS = 8       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW Update, [DS] Stream (UDP 22012), Panel (TCP 22030)
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)

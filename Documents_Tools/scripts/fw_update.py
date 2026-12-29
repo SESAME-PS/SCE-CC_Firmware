@@ -10,7 +10,7 @@ header and the payload over TCP. The board stages the image in its QSPI flash
 and replies after each 4 KB block. At the end the board says STAGED (with the
 CRC) or gives an error. Nothing is installed yet.
 
---apply takes control over the datastream (port 2009) and sends system
+--apply takes control over the datastream (port 22009) and sends system
 command 20: the board copies the image into its inactive flash bank, checks
 it, swaps the banks and resets (only in OFF or INTERLOCK). The tool then waits
 for the board and shows the result. --rollback sends command 21.
@@ -30,16 +30,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_image  # noqa: E402
+import board_ports  # noqa: E402
 
-PORT = 2025
+# If the board refuses these ports, board_ports.connect() tries the ports of firmware 0.3 and older:
+# an update and a rollback work between the two port sets.
+PORT = board_ports.FW_UPDATE
 REPLY_HEADER, REPLY_PROGRESS, REPLY_DONE = 1, 2, 3
 ERRORS = ["NONE", "BAD_MAGIC", "BAD_HEADER_CRC", "BAD_HEADER_VERSION", "BAD_BOARD", "BAD_ADDRESS",
           "BAD_LENGTH", "BAD_VECTORS", "BAD_CRC", "TOO_MUCH_DATA", "TIMEOUT", "CONNECTION_LOST",
           "REPLACED", "QSPI", "RECORD", "BUSY", "NOT_STAGED", "FLASH", "VERIFY", "STATE", "NO_ROLLBACK"]
 STATES = ["IDLE", "STAGED", "SWAPPING", "INSTALL_READY", "INSTALLED", "FAILED", "DOWNLOADING", "INSTALLING",
           "ROLLED_BACK"]
-DS_PORT = 2009
-CONSOLE_PORT = 2008
+DS_PORT = board_ports.DS_TCP
+CONSOLE_PORT = board_ports.CONSOLE
 
 
 def error_name(code):
@@ -76,7 +79,7 @@ def send_image(ip, data, port=PORT, chunk=1460, progress=None, stop_after=None, 
     pause_after: wait `pause` seconds after this many bytes (test of a timeout)
     """
     res, t0 = Result(), time.time()
-    s = sock or socket.create_connection((ip, port), 5)
+    s = sock or board_ports.connect(ip, port, 5)
     s.setblocking(False)
     buf, sent = b"", 0
 
@@ -151,7 +154,7 @@ class Datastream:
     """Datastream TCP session (8-byte records: type, address, value)."""
 
     def __init__(self, ip, timeout=5):
-        self.s = socket.create_connection((ip, DS_PORT), timeout)
+        self.s = board_ports.connect(ip, DS_PORT, timeout)
 
     def tx(self, kind, addr, value=0):
         self.s.sendall(struct.pack("<HHI", kind, addr, value))
@@ -182,8 +185,8 @@ def register_index(name):
 
 
 def fw_status(ip):
-    """The update state from the command FW:STATUS (TCP console, port 2008), or None if the text is not complete."""
-    s = socket.create_connection((ip, CONSOLE_PORT), 5)
+    """The update state from the command FW:STATUS (TCP console, port 22008), or None if the text is not complete."""
+    s = board_ports.connect(ip, CONSOLE_PORT, 5)
     try:
         s.settimeout(0.5)
         s.sendall(b"FW:STATUS\r\n")

@@ -16,17 +16,17 @@ Start each record from a fresh boot.
 
 Automatic steps:
   S0   the values as found (read the boot values first)
-  T1   [DS] TCP 2009: reads, a float parameter write, a register write, a NaN
+  T1   [DS] TCP 22009: reads, a float parameter write, a register write, a NaN
        write, a read-only write, bad addresses, an unknown type, a system
        command that is refused, a long request (96 records)
-  T2a  [DS] UDP 2011: the same requests over UDP
+  T2a  [DS] UDP 22011: the same requests over UDP
   T3a  USB console: each command with good and bad arguments, and the info page
-  T3b  TCP CLI 2008: the same commands
-  T3c  debug log 2020 (connect) and log dump 2011 (dumps 1-4)
+  T3b  TCP CLI 22008: the same commands
+  T3c  debug log 22020 (connect) and log dump 22010 (dumps 1-4)
   T3d  parameter Save and Load (system commands 9 and 8) over datastream.
        CAUTION: it saves into the set of PARAMS_SET. Select a free set first.
   T3e  ADC calibration: system commands 10 and 11 (refused if the conditions are not met)
-  T3g  firmware download on 2025: a bad image (wrong magic), then a good image. No apply.
+  T3g  firmware download on 22025: a bad image (wrong magic), then a good image. No apply.
   T3h  ADC:STORE FREEZE / REARM and SDRAM:TEST on the USB console
   T3i  machine states OFF, STANDBY, OFF (system commands 2 and 1). The output stays off.
        It is skipped if the machine is not in OFF.
@@ -59,6 +59,7 @@ REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS / "scripts"))
 import fw_update as fu  # noqa: E402
 import make_image  # noqa: E402
+import board_ports  # noqa: E402
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 CON = TOOLS / "scripts" / "con.py"
@@ -186,7 +187,7 @@ def rec(kind, addr, value=0):
 
 class DsTcp:
     def __init__(self):
-        self.s = socket.create_connection((IP, 2009), 5)
+        self.s = socket.create_connection((IP, board_ports.DS_TCP), 5)
 
     def tx(self, kind, addr, value=0):
         self.s.sendall(rec(kind, addr, value))
@@ -232,15 +233,15 @@ class DsUdp:
         self.s.settimeout(1.0)
 
     def tx(self, kind, addr, value=0):
-        self.s.sendto(rec(kind, addr, value), (IP, 2011))
+        self.s.sendto(rec(kind, addr, value), (IP, board_ports.DS_UDP))
         return struct.unpack("<hHI", self.s.recv(2048)[:8])
 
     def many(self, records):
-        self.s.sendto(b"".join(records), (IP, 2011))
+        self.s.sendto(b"".join(records), (IP, board_ports.DS_UDP))
         return self.s.recv(4096)
 
     def raw(self, data):
-        self.s.sendto(data, (IP, 2011))
+        self.s.sendto(data, (IP, board_ports.DS_UDP))
         try:
             return self.s.recv(4096)
         except socket.timeout:
@@ -327,7 +328,7 @@ def step_T3a():
 
 
 class TcpCli:
-    def __init__(self, port=2008):
+    def __init__(self, port=board_ports.CONSOLE):
         self.s = socket.create_connection((IP, port), 5)
         self.read(1.0)
 
@@ -360,14 +361,14 @@ def step_T3b():
 
 
 def step_T3c():
-    d = TcpCli(2020)                     # the debug log; it sends what the firmware logs
+    d = TcpCli(board_ports.DEBUG_LOG)                     # the debug log; it sends what the firmware logs
     c = TcpCli()
     c.cmd("debug-test 3")
     log(f"debug log: {len(d.read(2.0))} bytes")
     c.s.close()
     d.s.close()
     for k in (1, 2, 3, 4):
-        s = socket.create_connection((IP, 2011), 5)
+        s = socket.create_connection((IP, board_ports.LOG_DUMP), 5)
         s.sendall(f"{k}\n".encode())
         s.settimeout(2.0)
         n = 0

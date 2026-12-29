@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""panel_test.py : tests of the control panel on TCP port 2030 (spec tcp_control_panel).
+"""panel_test.py : tests of the control panel on TCP port 22030 (spec tcp_control_panel).
 
     panel_test.py show                 print the first screen (read-only: it takes no control)
     panel_test.py keys                 T1: the focus moves with each key form of telnet, PuTTY and nc
@@ -13,8 +13,8 @@
     panel_test.py limits [--only STATE]  T12: the limits page in each state (needs --control; it puts the parameters back)
     panel_test.py values [N]           T5: N pictures (default 20) against the registers and parameters
 
-Options: --ip IP (default DS_BOARD_IP or 10.1.22.208), --port N (default 2030), --control,
-         --ds-port N (datastream TCP, default 2009)
+Options: --ip IP (default DS_BOARD_IP or 10.1.22.208), --port N (default 22030), --control,
+         --ds-port N (datastream TCP, default 22009)
 --control: lost and fuzz also take the control. CAUTION: in a build with the state controls, random
 keys can then switch the output on. Use it only when nothing is connected to the outputs.
 --control with values: also takes the control on the datastream, changes the setpoint register and the
@@ -40,6 +40,8 @@ import struct
 import sys
 import time
 from pathlib import Path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 LINE = dict(zip("lkmjqx", "┌┐└┘─│"))
 OWNER_INDEX = 2          # system register CONTROL_INTERFACE (after the two packet counters)
@@ -1252,8 +1254,8 @@ if __name__ == "__main__":
     ap.add_argument("count", nargs="?", type=int)
     ap.add_argument("seed", nargs="?", type=int, default=1)
     ap.add_argument("--ip", default=os.environ.get("DS_BOARD_IP", "10.1.22.208"))
-    ap.add_argument("--port", type=int, default=2030)
-    ap.add_argument("--ds-port", type=int, default=2009)
+    ap.add_argument("--port", type=int, default=board_ports.PANEL)
+    ap.add_argument("--ds-port", type=int, default=board_ports.DS_TCP)
     ap.add_argument("--only", choices=["OFF", "STANDBY", "ON", "INTERLOCK"])
     ap.add_argument("--entry", action="store_true", help="fuzz --control: also open the setpoint field (the setpoint changes)")
     ap.add_argument("--pages", action="store_true", help="fuzz --control: also open the pages (PC harness only)")

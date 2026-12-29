@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """dsreg.py [udp] ARG [ARG ...] : read or write registers over datastream TCP
-(port 2009). A first argument "udp" sends over UDP (port 2011).
+(port 22009). A first argument "udp" sends over UDP (port 22011).
 
 Arguments, done in sequence:
   ctl            take the write control (a write needs it)
@@ -28,6 +28,7 @@ The board IP is DS_BOARD_IP (default 10.1.22.208).
 Take the indices from ds_sce2_cc_registers.h and ds_sce2_cc_parameters.h: they move when a field is added.
 Prints (status, address, value) for each request; status > 0 = OK, < 0 = error."""
 import os, re, socket, struct, sys
+import board_ports  # noqa: E402
 
 IP = os.environ.get('DS_BOARD_IP', '10.1.22.208')
 
@@ -73,11 +74,11 @@ def main(args):
         args = args[1:]
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(1.0)
         def tx(t, a, v):
-            s.sendto(struct.pack('<HHI', t, a, v), (IP, 2011))
+            s.sendto(struct.pack('<HHI', t, a, v), (IP, board_ports.DS_UDP))
             try: return struct.unpack('<hHI', s.recv(2048)[:8])
             except socket.timeout: return 'no reply'
     else:
-        s = socket.create_connection((IP, 2009), 3)
+        s = socket.create_connection((IP, board_ports.DS_TCP), 3)
         def tx(t, a, v):
             s.sendall(struct.pack('<HHI', t, a, v))
             return struct.unpack('<hHI', s.recv(8))

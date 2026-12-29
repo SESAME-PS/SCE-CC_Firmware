@@ -46,6 +46,26 @@ mainHOST_NAME to be used when the IP address is not known.  For example
 #define mainHOST_NAME           "SCE2-CC"
 #define mainDEVICE_NICK_NAME    "AGPS Power Supply"
 
+/* Each network service needs its own port number. FreeRTOS_bind() fails with no
+message if two servers have the same TCP number, so stop the build. TCP and UDP
+services do not share a number either (spec network_ports, R2 and R3). Add each new
+port here; each line compares one port with all the ports in the lines below it. */
+#define PORT_NOT_IN_6(p, a, b, c, d, e, f) \
+    (((p) != (a)) && ((p) != (b)) && ((p) != (c)) && ((p) != (d)) && ((p) != (e)) && ((p) != (f)))
+_Static_assert((TCP_CLI_PORT != DS_TCP_PORT) && PORT_NOT_IN_6(TCP_CLI_PORT, LOG_DUMP_PORT, DS_UDP_PORT,
+    DS_STREAM_PORT, TCP_DEBUG_LOG_PORT, FW_UPDATE_PORT, CONTROL_PANEL_PORT), "TCP_CLI_PORT: another service has this port number");
+_Static_assert(PORT_NOT_IN_6(DS_TCP_PORT, LOG_DUMP_PORT, DS_UDP_PORT, DS_STREAM_PORT, TCP_DEBUG_LOG_PORT,
+    FW_UPDATE_PORT, CONTROL_PANEL_PORT), "DS_TCP_PORT: another service has this port number");
+_Static_assert(PORT_NOT_IN_6(LOG_DUMP_PORT, DS_UDP_PORT, DS_STREAM_PORT, TCP_DEBUG_LOG_PORT, FW_UPDATE_PORT,
+    CONTROL_PANEL_PORT, 0), "LOG_DUMP_PORT: another service has this port number");
+_Static_assert(PORT_NOT_IN_6(DS_UDP_PORT, DS_STREAM_PORT, TCP_DEBUG_LOG_PORT, FW_UPDATE_PORT, CONTROL_PANEL_PORT,
+    0, 0), "DS_UDP_PORT: another service has this port number");
+_Static_assert(PORT_NOT_IN_6(DS_STREAM_PORT, TCP_DEBUG_LOG_PORT, FW_UPDATE_PORT, CONTROL_PANEL_PORT, 0, 0, 0),
+    "DS_STREAM_PORT: another service has this port number");
+_Static_assert(PORT_NOT_IN_6(TCP_DEBUG_LOG_PORT, FW_UPDATE_PORT, CONTROL_PANEL_PORT, 0, 0, 0, 0),
+    "TCP_DEBUG_LOG_PORT: another service has this port number");
+_Static_assert(FW_UPDATE_PORT != CONTROL_PANEL_PORT, "FW_UPDATE_PORT: CONTROL_PANEL_PORT has the same number");
+
 /* The default IP and MAC address used by the device. The address configuration
 defined here will be used if ipconfigUSE_DHCP is 0, or if ipconfigUSE_DHCP is
 1 but a DHCP server could not be contacted.  See the online documentation for

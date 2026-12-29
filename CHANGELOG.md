@@ -5,6 +5,27 @@ All firmware versions of the SCE2-CC controller, the newest first.
 - **Version format:** `major.minor`. The major number increases when an old client, script or stored parameter set does not work without a change. The minor number increases at each other merge that changes the firmware. A change of documents, scripts or specs only gives no new number.
 - **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.2`.
 
+## Not in a version yet
+
+- **All network ports have new numbers.** The old numbers are registered for other services. The new numbers are in one range, and none of them is registered.
+
+| Service | Old | New |
+|---|---|---|
+| Text console | TCP 2008 | TCP 22008 |
+| Datastream | TCP 2009 | TCP 22009 |
+| Log dump | TCP 2011 | TCP 22010 |
+| Datastream and search for boards | UDP 2011 | UDP 22011 |
+| Data stream | UDP 2012 | UDP 22012 |
+| Debug log | TCP 2020 | TCP 22020 |
+| Firmware update | TCP 2025 | TCP 22025 |
+| Control panel | TCP 2030 | TCP 22030 |
+
+What a user must change:
+
+- **Clients, scripts and firewall rules** must use the new numbers. The board refuses the old TCP numbers and does not answer on the old UDP numbers.
+- **DSHub** must search on UDP 22011 and connect to the new numbers.
+- **Firmware update:** use the new `fw_update.py`. It works with the old and the new numbers. An older one cannot update a board with this firmware.
+
 ## 0.3 (2026-12-29)
 
 - **Corrected:** a computer that asked for the board by its name (for example `ping SCE2-CC`) could restart the Cortex-M4 and thus switch the output off. The board now answers these questions reliably.

@@ -17,7 +17,7 @@ The SCE2-CC controller firmware gives precise, safe and connected control of the
 - **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
 - **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON, and an interlock stops it within one 10 ms supervisor cycle.
 - **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
-- **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 2012 with no loss, and the regulation is not disturbed.
+- **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 22012 with no loss, and the regulation is not disturbed.
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
 - **Every event has its time.** Crash records on both cores, interlocks, parameter saves, firmware updates and the debug log carry the UTC time, within 1 s in the test.
 - **A control panel in each text terminal.** The operator connects with `telnet`, PuTTY or `nc`, and controls the machine with the arrow keys. No other software is necessary.
@@ -132,7 +132,7 @@ The firmware reports conditions that need the attention of the operator:
 - firmware update fault;
 - a crash at the last run, and a memory allocation failure.
 
-**In plain words.** `STATE:GENERAL:S` (USB console and TCP port 2008) and the USB information page show each active interlock and warning by name, the first and the second interlock with their UTC times, and the interlocks that the mask disables. The names are the same as in DSHub. `STATE:GENERAL` gives the same data as numbers, in one line for a script.
+**In plain words.** `STATE:GENERAL:S` (USB console and TCP port 22008) and the USB information page show each active interlock and warning by name, the first and the second interlock with their UTC times, and the interlocks that the mask disables. The names are the same as in DSHub. `STATE:GENERAL` gives the same data as numbers, in one line for a script.
 
 **Latched by design.** The firmware only sets a warning or an interlock bit. Only the operator Reset clears it, so no fault can go unseen.
 
@@ -181,7 +181,7 @@ The firmware reports conditions that need the attention of the operator:
 - **Time stamps everywhere (UTC):**
   - the first and the second interlock (`FIRST_INTERLOCK_TIME`, `SECOND_INTERLOCK_TIME`), cleared only by the operator Reset;
   - the last Save of the active parameter set (`PARAMS_SAVE_TIME`) and the last firmware update step (`FW_UPDATE_TIME`, `FW:STATUS`), stored with the record, so they stay after a power loss;
-  - each debug log message (TCP 2020), in ms;
+  - each debug log message (TCP 22020), in ms;
   - a UTC line on the USB info page.
 - **ADC time anchor** (`ADC_ANCHOR_TIME`, `ADC_ANCHOR_SAMPLE`): the RTC time (UTC) of each stored or streamed ADC sample, within 3 ms of the RTC in the test.
 - **Never a false date.** When the time is not set, each record shows "not set" (0, or the uptime in the log).
@@ -194,13 +194,16 @@ The firmware reports conditions that need the attention of the operator:
 ### Network services
 | Service | Port | Use |
 |---|---|---|
-| Datastream over TCP | 2009 | Register read and write, high throughput |
-| Datastream over UDP | 2011 | Register read and write, low latency |
-| Data stream over UDP | 2012 | Continuous ADC and voltage-loop data, 48 000 rows/s |
-| Command console over TCP | 2008 | Text commands and diagnostics |
-| Debug log over TCP | 2020 | Debug messages |
-| Control panel over TCP | 2030 | Live screen and control in a text terminal |
-| Firmware update | 2025 | Firmware download |
+| Datastream over TCP | 22009 | Register read and write, high throughput |
+| Datastream over UDP | 22011 | Register read and write, low latency; search for boards |
+| Data stream over UDP | 22012 | Continuous ADC and voltage-loop data, 48 000 rows/s |
+| Command console over TCP | 22008 | Text commands and diagnostics |
+| Debug log over TCP | 22020 | Debug messages |
+| Control panel over TCP | 22030 | Live screen and control in a text terminal |
+| Firmware update over TCP | 22025 | Firmware download |
+| Log dump over TCP | 22010 | Logger data as text |
+
+All services are in one range, 22008 to 22030: one firewall rule is enough. Only the search for the board by its name uses the standard LLMNR port, UDP 5355. No number has a registered name of a different service. The build stops if two services have the same number.
 
 ### Datastream register interface
 - A flat register table: 86 read-only status registers and 17 read/write control registers, read and written by index. No register copies a parameter.
@@ -209,7 +212,7 @@ The firmware reports conditions that need the attention of the operator:
 - Control is given to one interface at a time (TCP console, TCP datastream, UDP datastream, USB or the control panel). Write commands from the other interfaces are refused. Each interface can release the control. The control does not stay when its TCP client leaves or is lost, and the USB console releases it after 15 minutes with no input.
 - A second client is refused clearly within 50 ms, and a reconnect works on the first attempt.
 
-### Data stream (UDP 2012)
+### Data stream (UDP 22012)
 - **Every reading, live.** One source with 16 channels: the 8 ADC channels (raw counts, with the scale and offset to volts) and the voltage-loop values of the same reading (input and output voltage, setpoint, proportional, integral and feedforward terms, duty, and the row flags).
 - **No loss at the full rate.** Tested: 16 channels at 48 kHz for 10 minutes, 1 309 101 packets and 28.8 million rows, 0 lost; the streamed rows are equal, bit for bit, to the ADC store.
 - **Choose what you need.** A channel mask, and a decimation of 1 to 32 767 that takes every Nth row or the mean of N rows.
@@ -221,7 +224,7 @@ The firmware reports conditions that need the attention of the operator:
 ### USB console
 - A USB virtual serial port gives the same text commands as the TCP console, and a live information page with the interlocks and warnings by name.
 
-### Control panel in a text terminal (TCP 2030)
+### Control panel in a text terminal (TCP 22030)
 - **No installation.** The firmware draws the screen (80 × 24). Each PC with `telnet`, PuTTY or `nc` is an operator station.
 - **Live.** The machine state, the measured values with their limits, the interlocks and the warnings by name, 4 pictures each second.
 - **Complete.** The state commands, the setpoint, the parameter sets with their names, the waveform generator, and the interlock and warning limits.

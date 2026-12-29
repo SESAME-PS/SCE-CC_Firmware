@@ -2,13 +2,13 @@
 """control_test.py TEST [ARG] ... : the write control on each interface (spec control_release).
 
     leave [N]      T4: TCP client A takes the control and leaves (close, reset; N times each, default 3);
-                   client B on the same port writes without a take. Ports 2009 and 2008.
+                   client B on the same port writes without a take. Ports 22009 and 22008.
     cable [S]      T4: as leave, but the link of A is lost for S seconds (default 90:
-                   the stack finds a silent client on 2009 after 45 to 60 s, on 2008 after about 20 s). The board switches its
-                   Ethernet PHY off through the J-Link or the ST-LINK (linkloss.py). Port 2009, then 2008.
+                   the stack finds a silent client on 22009 after 45 to 60 s, on 22008 after about 20 s). The board switches its
+                   Ethernet PHY off through the J-Link or the ST-LINK (linkloss.py). Port 22009, then 22008.
     release        T1, T2: take, write, release, write on each interface; a release from another interface;
                    a release with no owner; the values and the words of CONTROL
-    race SECONDS   T3: TCP 2009 and TCP CLI take and release in a loop; a UDP client reads the owner and
+    race SECONDS   T3: TCP 22009 and TCP CLI take and release in a loop; a UDP client reads the owner and
                    tries to write. Default 600.
     owner [N]      T13: N random steps (default 200): clients of all interfaces come, take, release and go;
                    CONTROL_INTERFACE is compared with the expected owner after each step
@@ -33,6 +33,7 @@ from types import SimpleNamespace
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(TOOLS / "scripts"), str(TOOLS / "test_scripts")]
 from fw_update import register_index  # noqa: E402
+import board_ports  # noqa: E402
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 REG, PAR = register_index("RTC_SET_TIME"), 12
@@ -63,14 +64,14 @@ def end(s, reset=False):
 
 
 class Tcp:
-    """Datastream on TCP 2009."""
+    """Datastream on TCP 22009."""
     name, number = "TCP", 1
 
     def __init__(self):
         # One client at a time: the server needs a moment after the last one.
         for k in range(20):
             try:
-                self.s = socket.create_connection((IP, 2009), 3)
+                self.s = socket.create_connection((IP, board_ports.DS_TCP), 3)
                 self.tx(6, 2)
                 return
             except (OSError, struct.error):
@@ -107,7 +108,7 @@ class Tcp:
 
 
 class Udp(Tcp):
-    """Datastream on UDP 2011."""
+    """Datastream on UDP 22011."""
     name, number = "UDP", 2
 
     def __init__(self):
@@ -116,7 +117,7 @@ class Udp(Tcp):
 
     def tx(self, t, a, v=0):
         for _ in range(4):
-            self.s.sendto(struct.pack("<HHI", t, a, v), (IP, 2011))
+            self.s.sendto(struct.pack("<HHI", t, a, v), (IP, board_ports.DS_UDP))
             try:
                 return struct.unpack("<hHI", self.s.recv(64)[:8])
             except socket.timeout:
@@ -125,13 +126,13 @@ class Udp(Tcp):
 
 
 class Cli:
-    """TCP CLI on port 2008. The commands are the same on the USB console."""
+    """TCP CLI on port 22008. The commands are the same on the USB console."""
     name, number = "CLI", 101
 
     def __init__(self):
         for k in range(20):
             try:
-                self.s = socket.create_connection((IP, 2008), 3)
+                self.s = socket.create_connection((IP, board_ports.CONSOLE), 3)
                 if b"command server" in self.recv():
                     return
                 self.s.close()
@@ -196,13 +197,13 @@ class Usb(Cli):
 
 
 class Pan:
-    """Control panel on port 2030."""
+    """Control panel on port 22030."""
     name, number = "panel", 103
 
     def __init__(self):
         import panel_test
         self.pt = panel_test
-        self.p = panel_test.connect(SimpleNamespace(ip=IP, port=2030))
+        self.p = panel_test.connect(SimpleNamespace(ip=IP, port=board_ports.PANEL))
 
     def take(self):
         # With the control, the focus is on "Release control": Enter would release it.

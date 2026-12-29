@@ -7,7 +7,7 @@ It shows:
   - the current step: the last line of LOGDIR/dash_status.txt (the session writes one line for each step);
   - the board uptime (from sys-stats; after a flash or a ping loss of 3 s or more it counts from that time);
   - the System and Tasks tables: sys-stats and task-stats from the USB console log of con.py
-    ($TMPDIR/sce_console.log) and from a poll of the TCP console (port 2008) every 10 s;
+    ($TMPDIR/sce_console.log) and from a poll of the TCP console (port 22008) every 10 s;
   - charts: ping, heap, network buffers, and the stream rows and gaps of a running ds_stream.py;
   - the newest logs of LOGDIR and the live output of $TMPDIR/*.out (changed in the last 60 s).
 CAUTION: the rig is shared. The TCP poll runs only while the step line contains "[rig]": write it
@@ -29,6 +29,7 @@ def _stacks():
 BOARD = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 STACKS = _stacks()
 import re, collections
+import board_ports  # noqa: E402
 state = {"ping": "?", "rtt": "", "rtts": collections.deque(maxlen=120)}
 RS = re.compile(r"t=\s*(\d+) s\s+pkts/s\s+(\d+)\s+frames/s\s+(\d+)\s+lost pkts (\d+)\s+gap frames (\d+)")
 RN = re.compile(r"(\d+)s heap (\d+) min (\d+) netbuf (\d+) min (\d+) fail (\d+)")
@@ -92,7 +93,7 @@ def tcp_cmd(sock, cmd):
             if out: break
     return out.decode(errors="replace")
 def poller():
-    """sys-stats and task-stats every 10 s over the TCP console (2008), one short connection each time."""
+    """sys-stats and task-stats every 10 s over the TCP console (22008), one short connection each time."""
     while True:
         time.sleep(10)
         step = open(STATUS).read() if os.path.exists(STATUS) else ""
@@ -100,7 +101,7 @@ def poller():
         b = "no [rig] flag" if "[rig]" not in step else "[nopoll]" if "[nopoll]" in step else busy()
         if b or state["ping"] != "up": state["poll"] = "paused (%s)" % (b or "no ping"); continue
         try:
-            k = socket.create_connection((BOARD, 2008), timeout=3); time.sleep(0.3)
+            k = socket.create_connection((BOARD, board_ports.CONSOLE), timeout=3); time.sleep(0.3)
             k.settimeout(0.5)
             try: k.recv(4096)
             except socket.timeout: pass

@@ -1,0 +1,24 @@
+--- Number of tasks: 			23
+--- Free Heap: 				133408
+--- Minimum Free Heap: 			70752
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	0
+--- Network Buffer Failures: 		748
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 66362, lost 731 (no buffer 731, queue 0, missed 0), RBU 16
+--- Network TX: frames 65603, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		58.8319
+
+Machine:    OFF 
+PS:         READY 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00000400
+  bit 10  Crash at last run
+

@@ -9,7 +9,7 @@ STEP:
   regs        the time registers (RTC_TIME, the interlock, Save, update and anchor times), ISO UTC
   crash       FW:CRASH: the list and the newest record in detail
   fwstatus    FW:STATUS ("last step")
-  dbglog[:S]  the debug log (TCP 2020) for S seconds (default 8): the time prefix of each line
+  dbglog[:S]  the debug log (TCP 22020) for S seconds (default 8): the time prefix of each line
               against the host time of the receive
   interlock   command 4 (soft interlock): FIRST_INTERLOCK_TIME against the host; then command 5:
               the interlock times read 0
@@ -31,6 +31,7 @@ IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS / "scripts"))
 from fw_update import register_index  # noqa: E402
+import board_ports  # noqa: E402
 
 log = []
 
@@ -47,9 +48,9 @@ def iso(unix_s):
 
 
 class Ds:
-    """Datastream TCP 2009."""
+    """Datastream TCP 22009."""
     def __init__(self):
-        self.s = socket.create_connection((IP, 2009), 3)
+        self.s = socket.create_connection((IP, board_ports.DS_TCP), 3)
 
     def tx(self, t, a, v=0):
         self.s.sendall(struct.pack("<HHI", t, a, v))
@@ -74,7 +75,7 @@ class Ds:
 
 
 def console(cmds, wait=0.8, tries=5):
-    # One client at a time on 2008: the test dashboard polls it too, so try again.
+    # One client at a time on 22008: the test dashboard polls it too, so try again.
     for k in range(tries):
         try:
             return _console(cmds, wait)
@@ -85,7 +86,7 @@ def console(cmds, wait=0.8, tries=5):
 
 
 def _console(cmds, wait):
-    s = socket.create_connection((IP, 2008), timeout=3)
+    s = socket.create_connection((IP, board_ports.CONSOLE), timeout=3)
     time.sleep(0.3)
     s.recv(4096)
     res = []
@@ -160,7 +161,7 @@ def step_fwstatus():
 
 
 def step_dbglog(seconds=8.0):
-    s = socket.create_connection((IP, 2020), timeout=3)
+    s = socket.create_connection((IP, board_ports.DEBUG_LOG), timeout=3)
     s.settimeout(0.5)
     end, buf, lines = time.time() + seconds, b"", []
     while time.time() < end:
@@ -176,7 +177,7 @@ def step_dbglog(seconds=8.0):
             line, buf = buf.split(b"\n", 1)
             lines.append((t, line.decode(errors="replace").rstrip("\r")))
     s.close()
-    out(f"debug log 2020, {seconds:.0f} s, {len(lines)} lines:")
+    out(f"debug log {board_ports.DEBUG_LOG}, {seconds:.0f} s, {len(lines)} lines:")
     worst = 0.0
     for t, line in lines:
         m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3})Z ", line)
@@ -330,9 +331,9 @@ def step_anchorabs(seconds=40.0):
 
     ds = Ds()
     rate = struct.unpack("<f", struct.pack("<I", ds.reg("ADC_FREQUENCY")))[0]
-    for k in range(5):                  # one client at a time: the dashboard polls port 2008 too
+    for k in range(5):                  # one client at a time: the dashboard polls port 22008 too
         try:
-            s = socket.create_connection((IP, 2008), timeout=3)
+            s = socket.create_connection((IP, board_ports.CONSOLE), timeout=3)
             time.sleep(0.3)
             s.recv(4096)
             break

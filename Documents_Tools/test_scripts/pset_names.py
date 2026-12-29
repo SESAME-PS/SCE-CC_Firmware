@@ -21,6 +21,7 @@ from pathlib import Path
 TOOLS = next(p for p in Path(__file__).resolve().parents if p.name == "Documents_Tools")
 sys.path.insert(0, str(TOOLS / "scripts"))
 import fw_update as fu  # noqa: E402
+import board_ports  # noqa: E402
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 BASE, SECTOR, SETS, KD = 0x00E00000, 0x1000, 8, 11
@@ -41,9 +42,9 @@ def check(ok, what):
 
 
 class Cli:
-    """One session of the TCP CLI (port 2008)."""
+    """One session of the TCP CLI (port 22008)."""
     def __init__(self):
-        self.s = socket.create_connection((IP, 2008), 3)
+        self.s = socket.create_connection((IP, board_ports.CONSOLE), 3)
         self.s.settimeout(0.35); self._read()
 
     def _read(self, done=None):
@@ -104,7 +105,7 @@ def step_names(n):
         others = all(now[k] == start[k] for k in start if k != n)
         check(re.search(want, r) is not None and now[n][1] == name and others, f"{what}: '{r}'")
     # Another interface takes the control, so the TCP CLI must be refused.
-    s = socket.create_connection((IP, 2009), 3); s.sendall(struct.pack("<HHI", 5, 0, 1)); s.recv(8)
+    s = socket.create_connection((IP, board_ports.DS_TCP), 3); s.sendall(struct.pack("<HHI", 5, 0, 1)); s.recv(8)
     tryname(f'PARS:NAME {n} "No control"', "(?i)control", old, "not in control")
     s.close(); c("CONTROL")
     tryname(f'PARS:NAME {n} "{"x" * 32}"', "at most 31", old, "32 characters")

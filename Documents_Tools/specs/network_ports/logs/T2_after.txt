@@ -1,0 +1,12 @@
+1. Headers
+  TCP 22008  Text console              TCP_CLI_PORT
+  TCP 22009  Datastream                DS_TCP_PORT
+  TCP 22010  Log dump                  LOG_DUMP_PORT
+  UDP 22011  Datastream and discovery  DS_UDP_PORT
+  UDP 22012  Data stream               DS_STREAM_PORT
+  TCP 22020  Debug log                 TCP_DEBUG_LOG_PORT
+  TCP 22025  Firmware update           FW_UPDATE_PORT
+  TCP 22030  Control panel             CONTROL_PANEL_PORT
+2. Documents
+3. Port numbers in the code of the scripts
+-> PASS

@@ -3,6 +3,8 @@
 Register numbers come from ds_sce2_cc_registers.h by name. Shared test for REGRESSION A5
 (moved from specs/Done/adc_sdram_storage on 2026-12-23)."""
 import re, socket, struct, sys, time, os, subprocess
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 TOP = subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
 HDR = os.path.join(TOP, 'CM4/application/header/ds_sce2_cc_registers.h')
 t = open(HDR).read(); body = t[t.index('{'):t.index('}ds_register_names_t')]
@@ -17,7 +19,7 @@ NAMES = ['MACHINE_STATE', 'PS_STATE', 'PS_STATUS', 'INTERLOCKS', 'V_PS_MEAS', 'I
          'PWM_DUTY', 'ACTIVE_SETPOINT', 'MODULATOR_UNDERRUNS'] + [f'ADC{k}' for k in range(8)]
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 0; rate = float(sys.argv[2]) if len(sys.argv) > 2 else 5
 if len(sys.argv) > 3: NAMES = sys.argv[3].split(',')
-s = socket.create_connection((os.environ.get('DS_BOARD_IP', '10.1.22.208'), 2009), 3)
+s = socket.create_connection((os.environ.get('DS_BOARD_IP', '10.1.22.208'), board_ports.DS_TCP), 3)
 def recv_n(s, n):
     """Read exactly n bytes: one recv() can return less (TCP)."""
     b = b''

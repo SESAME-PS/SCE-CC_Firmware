@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""REGRESSION P2: bad values over datastream TCP (port 2009).
+"""REGRESSION P2: bad values over datastream TCP (port 22009).
 
     p2.py IP
 
@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = next(p for p in HERE.parents if p.name == "Documents_Tools")
 sys.path.insert(0, str(TOOLS / "scripts"))
 import fw_update as fu  # noqa: E402
+import board_ports  # noqa: E402
 
 R = fu.register_index
 WRITE_REGISTER_OK = 2              # datastream reply values; errors are negative
@@ -35,7 +36,7 @@ RO_NAMES = ["FIRMWARE_VERSION", "INTERLOCKS", "ANA_I2C_STATUS", "ANA_GPIO_APPLIE
 
 class Ds:
     def __init__(self, ip):
-        self.s = socket.create_connection((ip, 2009), 5)
+        self.s = socket.create_connection((ip, board_ports.DS_TCP), 5)
         self.tx(5, 0, 1)
 
     def tx(self, kind, addr, value=0, f=False):

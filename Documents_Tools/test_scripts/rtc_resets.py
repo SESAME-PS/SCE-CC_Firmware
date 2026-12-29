@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rtc_resets.py RESET [RESET ...] : REGRESSION RT3 (spec rtc_enable, test T3): the RTC time through a reset.
 
-For each RESET: measure the RTC offset against the host clock (TCP console 2008, RTC:GET
+For each RESET: measure the RTC offset against the host clock (TCP console 22008, RTC:GET
 with ms, the host time at the reply) and the uptime, do the reset, wait for the board,
 and measure again. Pass: the offset changes by 1 s or less, RTC_STATUS stays valid (0x7),
 and the uptime is new (the reset took place).
@@ -17,6 +17,8 @@ The pin reset uses the J-Link; the other resets need only the network.
 """
 import datetime, glob, os, re, socket, subprocess, sys, time
 from pathlib import Path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 TOOLS = Path(__file__).resolve().parents[1]
@@ -29,7 +31,7 @@ def out(text):
     log.append(text)
 
 def console(cmds, wait=0.8, tries=5):
-    # One client at a time on 2008: the test dashboard polls it too, so try again.
+    # One client at a time on 22008: the test dashboard polls it too, so try again.
     for k in range(tries):
         try:
             return _console(cmds, wait)
@@ -39,7 +41,7 @@ def console(cmds, wait=0.8, tries=5):
             time.sleep(1.5)
 
 def _console(cmds, wait):
-    s = socket.create_connection((IP, 2008), timeout=3)
+    s = socket.create_connection((IP, board_ports.CONSOLE), timeout=3)
     time.sleep(0.3)
     s.recv(4096)
     res = []

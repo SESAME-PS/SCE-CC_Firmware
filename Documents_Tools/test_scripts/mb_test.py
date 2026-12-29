@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mb_test.py TEST : machine_task tests of section 6 that need no operator action
-(datastream TCP 2009, board DS_BOARD_IP, default 10.1.22.208). Register and parameter numbers come
+(datastream TCP 22009, board DS_BOARD_IP, default 10.1.22.208). Register and parameter numbers come
 from the headers.
 
 TEST:
@@ -35,9 +35,11 @@ TEST:
         is still off, the DC link reads near 0 V. `on`: the supply is on, the DC
         link is between its two limits. No ON before `ana_end on` passed.
 Records: logs/mb_test_<TEST>_<date>.txt in the current folder.
-Set DS_UDP=1 to use datastream UDP 2011, for example while DSHub uses TCP 2009.
+Set DS_UDP=1 to use datastream UDP 22011, for example while DSHub uses TCP 22009.
 Exit 1 when a check fails."""
 import os, re, socket, struct, sys, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 HOST = os.environ.get('DS_BOARD_IP', '10.1.22.208')
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
@@ -75,12 +77,12 @@ class Tee:
         self.f.flush()
 
 
-if os.environ.get('DS_UDP') == '1':       # UDP 2011: another client can keep the TCP connection
+if os.environ.get('DS_UDP') == '1':       # UDP 22011: another client can keep the TCP connection
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.connect((HOST, 2011))
+    s.connect((HOST, board_ports.DS_UDP))
     s.settimeout(3)
 else:
-    s = socket.create_connection((HOST, 2009), 3)
+    s = socket.create_connection((HOST, board_ports.DS_TCP), 3)
 
 
 def tx(t, a, v=0):
@@ -253,7 +255,7 @@ elif test == 'ana':
         time.sleep(3)
         for _ in range(40):
             try:
-                s = socket.create_connection((HOST, 2009), 1)
+                s = socket.create_connection((HOST, board_ports.DS_TCP), 1)
                 state()
                 break
             except (OSError, struct.error):

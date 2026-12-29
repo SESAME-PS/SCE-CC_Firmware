@@ -1,0 +1,8 @@
+C0: board released from the dashboard; wait for the user (T5, F9)
+[rig] [nopoll] T4: check the board
+[rig] [nopoll] T4: flash the new ports, detect each interface
+T4: waits for the user, J-Link terms of use
+[rig] [nopoll] T4: flash the new ports
+[rig] [nopoll] T4: flash the new ports
+[rig] [nopoll] T4 passed, put 0.3 back
+T4 finished, 0.3 is on the board, rig released

@@ -1,0 +1,5 @@
+# bound_sockets.py 2026-12-29 14:57:45, 209916 bytes from 0x30000000
+xBoundTCPSocketsList: 6 sockets; port (usLocalPort, list value, protocol): [(2008, 2008, 6), (2009, 2009, 6), (2011, 2011, 6), (2020, 2020, 6), (2025, 2025, 6), (2030, 2030, 6)]
+  OK
+xBoundUDPSocketsList: 2 sockets; port (usLocalPort, list value, protocol): [(2011, 2011, 17), (2012, 2012, 17)]
+  OK

@@ -27,6 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../.."))
 sys.path.insert(0, os.path.join(ROOT, "CM4/Middlewares/Third_Party/datastream/tools"))
 import test_stream as ts  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 BOARD = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 RING_BASE, SLOTS, SLOT, READINGS = 0xC0080000, 480, 16384, 250   # adc_store.h (one store, 64 B rows)
@@ -85,8 +87,8 @@ class Recorder(threading.Thread):
 def main():
     run = float(sys.argv[1]) if len(sys.argv) > 1 else 5.0
     say("# t4_match.py", datetime.datetime.now().isoformat(timespec="seconds"), "board", BOARD)
-    c = ts.StreamClient(BOARD, 2012)            # the subscriber
-    q = ts.StreamClient(BOARD, 2012)            # a second socket for STATUS (any address may ask)
+    c = ts.StreamClient(BOARD, board_ports.STREAM)            # the subscriber
+    q = ts.StreamClient(BOARD, board_ports.STREAM)            # a second socket for STATUS (any address may ask)
     say("DESCRIBE:", c.describe(1))
     sub = c.subscribe(1, 0xFFFF, 1, 0, 2000)
     say("SUBSCRIBE:", sub)

@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """watch.py SECONDS [test] : the independent stop for tests that switch the output ON.
-It uses the UDP datastream (port 2011), because the TCP datastream permits only one client. In ON, a difference of
+It uses the UDP datastream (port 22011), because the TCP datastream permits only one client. In ON, a difference of
 V_PS_MEAS of more than 0.2 V from START for 1 s (or 0.5 V above it for 3 reads) -> take the control, send OFF.
 A setpoint or a waveform that is not the start value -> OFF at once. At its end it sends OFF if the machine is in ON.
 test: do this one time first. It goes to STANDBY and back to OFF, to check that the stop works."""
 import signal, socket, os
 import sys,struct,time; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parent)); import panel_test as t
-class A: ip=os.environ.get("DS_BOARD_IP","10.1.22.208"); port=2030; ds_port=2009
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
+class A: ip=os.environ.get("DS_BOARD_IP","10.1.22.208"); port=board_ports.PANEL; ds_port=board_ports.DS_TCP
 fl=lambda v: struct.unpack('<f',struct.pack('<I',v))[0]
 class UBoard(t.Board):
-    """The same requests over the UDP datastream (port 2011); 5 tries of 0.1 s."""
+    """The same requests over the UDP datastream (port 22011); 5 tries of 0.1 s."""
     lost=0
     def __init__(self,a):
-        self.s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); self.s.connect((a.ip,2011)); self.s.settimeout(0.1)
+        self.s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); self.s.connect((a.ip,board_ports.DS_UDP)); self.s.settimeout(0.1)
         self.reg,self.par=t.words("registers"),t.words("parameters"); self.check_map()
     def raw(self,kind,address,value=0):
         for _ in range(5):

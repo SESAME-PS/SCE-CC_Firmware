@@ -1,0 +1,25 @@
+# T4 and T6, 2026-12-29 23:15:34 +0300: build under test: branch network/network-ports, base e118122, version 0.2, hex md5 553410501be9fde73a9f80094005b1f6
+state 4, progress 0, error 1, active bank 2, staged 0x0000, other 0x0003, last result 4, last step time not known, running version 0.2
+20 0 0 20 0x00070000 0x00000100 0x00040000 0x00020000
+crash log: 7 records
+--- Free Heap: 				133408
+--- Minimum Free Heap: 			114080
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+# check_interfaces.py 10.1.22.208, 2026-12-29 23:15:22
+PASS  TCP 22008 Text console             b'AGPS command server.\r\nType "help" to vie'
+PASS  TCP 22009 Datastream TCP           register 0 read
+PASS  TCP 22010 Log dump                 b'COMMAND ERROR\n'
+PASS  UDP 22011 Datastream UDP           register 0 read
+PASS  UDP 22011 Discovery                it gives TCP 22009, UDP 22011, name SCE2-CC
+PASS  UDP 22012 Data stream              STATUS OK
+PASS  TCP 22020 Debug log                b'SCE2-CC firmware 0.2, debug output.\r\n'
+PASS  TCP 22025 Firmware update          a bad header is refused
+PASS  TCP 22030 Control panel            b'\xff\xfb\x01\xff\xfb\x03\xff\xfd\x1f\r\x1b[K\x1b[?1049h\x1b[?25l'
+PASS  TCP 2008 old number                refused
+PASS  TCP 2009 old number                refused
+PASS  TCP 2011 old number                refused
+PASS  TCP 2020 old number                refused
+PASS  TCP 2025 old number                refused
+PASS  TCP 2030 old number                refused
+0 checks failed

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """tcpsrv_test.py MODE [PORT] [N] : tests for the application TCP servers (spec tcp_servers.md).
 
-Board DS_BOARD_IP (default 10.1.22.208). Ports: 2008 TCP CLI (welcome text), 2011 log dump (no welcome),
-2020 debug log (welcome text). Default PORT 2008.
+Board DS_BOARD_IP (default 10.1.22.208). Ports: 22008 TCP CLI (welcome text), 22010 log dump (no welcome),
+22020 debug log (welcome text). Default PORT 22008.
 
 Modes:
   probe            [PORT]     one connect; print the result and the welcome text.
@@ -16,7 +16,7 @@ Modes:
   synabort         [PORT] [N] N times: non-blocking connect, then close at once (the host then answers
                               the SYN-ACK with a reset). Then a normal connect must work.
   bootstorm        [PORT] [N] N times: reset the board with the J-Link; during the boot, use synabort
-                              connects every 20 ms until port 2009 accepts. Then check PORT.
+                              connects every 20 ms until port 22009 accepts. Then check PORT.
   quit             [N]        TCP CLI: N sessions that end with "quit". Check the first command of the next one.
   drop             [N]        TCP CLI: N sessions that close in the middle of a line. Check the next one.
   emptyline                   TCP CLI: an empty line as the first input of a session (runs the last command?).
@@ -24,22 +24,24 @@ Modes:
   heap                        free heap from the USB console without and with a TCP CLI session.
   cliout           [N]        TCP CLI: run help, task-stats and sys-stats N times; the output length must
                               not change (complete output with the smaller TX buffer).
-  dbgqueue         [N]        debug log: with no client on 2020, send "debug-test N" over the TCP CLI (needs
-                              a build with TCP_DEBUG_LOG_TEST 1), then connect to 2020 and list the messages.
-  keepalive        --src IP   silent loss: open idle sessions from IP (a second host address) to 2008, 2011
-                              and 2020. Pull the cable, wait 3-5 s, plug it in again. The script watches the
+  dbgqueue         [N]        debug log: with no client on 22020, send "debug-test N" over the TCP CLI (needs
+                              a build with TCP_DEBUG_LOG_TEST 1), then connect to 22020 and list the messages.
+  keepalive        --src IP   silent loss: open idle sessions from IP (a second host address) to 22008, 22010
+                              and 22020. Pull the cable, wait 3-5 s, plug it in again. The script watches the
                               link (carrier) and then connects from the main address every 0.5 s: a port
                               is free when the board has closed the lost session (keep-alive).
-  keepalivedump    --src IP   as keepalive, but on 2011 only, with dumps (`1`) sent one after the other
+  keepalivedump    --src IP   as keepalive, but on 22010 only, with dumps (`1`) sent one after the other
                               from IP, so the cable pull comes during a dump (data in flight).
-  dump             [CMD] [N]  log dump (port 2011): send command CMD (1-4) N times; print the bytes, the
+  dump             [CMD] [N]  log dump (port 22010): send command CMD (1-4) N times; print the bytes, the
                               time, the rate and the MD5 of the data.
 """
 import os, socket, subprocess, sys, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 IP = os.environ.get("DS_BOARD_IP", "10.1.22.208")
 HERE = os.path.dirname(os.path.abspath(__file__))
-WELCOME = {2008: b"AGPS command server", 2020: b"SCE2-CC firmware"}
+WELCOME = {board_ports.CONSOLE: b"AGPS command server", board_ports.DEBUG_LOG: b"SCE2-CC firmware"}
 BAD = b"Command not recognised"
 
 args = sys.argv[1:]
@@ -157,7 +159,7 @@ def port_open(port, timeout=0.2):
         return False
 
 
-port = nums[0] if (nums and mode in ("probe", "reconnect", "second", "takeover", "synabort", "bootstorm")) else 2008
+port = nums[0] if (nums and mode in ("probe", "reconnect", "second", "takeover", "synabort", "bootstorm")) else board_ports.CONSOLE
 n = nums[1] if len(nums) > 1 else (nums[0] if (nums and mode in ("quit", "drop")) else 20)
 
 if mode == "probe":
@@ -195,13 +197,13 @@ elif mode == "second":
         log(f"client B{' from ' + SRC if SRC else ''}: {rb} after {dt*1000:.0f} ms")
         if b:
             b.close()
-        if port == 2008:
+        if port == board_ports.CONSOLE:
             log(f"client A after B: {first_reply(a)}")
         a.close()
 
 elif mode == "takeover":
     a, r, _ = connect(port, 3)
-    log(f"client A: {r}" + (f", help {first_reply(a)}" if (a and port == 2008) else ""))
+    log(f"client A: {r}" + (f", help {first_reply(a)}" if (a and port == board_ports.CONSOLE) else ""))
     if a:
         b, rb, dt = connect(port, 5)
         log(f"client B (same IP): {rb} after {dt*1000:.0f} ms")
@@ -215,7 +217,7 @@ elif mode == "takeover":
             ra = "reset"
         log(f"client A after B: {ra}")
         if b:
-            if port == 2008:
+            if port == board_ports.CONSOLE:
                 log(f"client B first command: {first_reply(b)}")
             b.close()
         a.close()
@@ -235,13 +237,13 @@ elif mode == "bootstorm":
     for i in range(n):
         jlink_reset()
         t0 = time.time(); tries = 0
-        while time.time() - t0 < 30 and not port_open(2009, 0.05):
+        while time.time() - t0 < 30 and not port_open(board_ports.DS_TCP, 0.05):
             synabort_once(port); tries += 1
             time.sleep(0.02)
         time.sleep(1.0)
         s, r, dt = connect(port, 5)
         res = r
-        if s and port == 2008:
+        if s and port == board_ports.CONSOLE:
             res = f"{r}, help {first_reply(s)}"
         if s:
             s.close()
@@ -253,7 +255,7 @@ elif mode == "bootstorm":
 elif mode == "quit":
     bad = 0
     for i in range(n):
-        s, r, _ = connect(2008, 3)
+        s, r, _ = connect(board_ports.CONSOLE, 3)
         if not s:
             log(f"session {i}: {r}"); bad += 1; time.sleep(1); continue
         res = first_reply(s)
@@ -268,7 +270,7 @@ elif mode == "quit":
 elif mode == "drop":
     bad = 0
     for i in range(n):
-        s, r, _ = connect(2008, 3)
+        s, r, _ = connect(board_ports.CONSOLE, 3)
         if not s:
             log(f"session {i}: {r}"); bad += 1; time.sleep(1); continue
         res = first_reply(s)
@@ -282,16 +284,16 @@ elif mode == "drop":
 
 elif mode == "emptyline":
     # Variant 1: the last session ran task-stats and then closed with no quit.
-    s, r, _ = connect(2008, 3)
+    s, r, _ = connect(board_ports.CONSOLE, 3)
     cmd(s, "help", 1.0)           # clears any old text in the input buffer
     cmd(s, "task-stats", 1.0); s.close(); time.sleep(0.5)
-    s, r, _ = connect(2008, 3)
+    s, r, _ = connect(board_ports.CONSOLE, 3)
     out = cmd(s, "", 1.0)
     log(f"after a session that ran task-stats and closed: empty first line gives {len(out)} bytes: "
         f"{out[:60]!r}")
     # Variant 2: the last session ended with quit.
     s.sendall(b"quit\r\n"); drain(s, 0.3); s.close(); time.sleep(0.5)
-    s, r, _ = connect(2008, 3)
+    s, r, _ = connect(board_ports.CONSOLE, 3)
     out = cmd(s, "", 1.0)
     try:
         s.sendall(b"help\r\n"); after = drain(s, 0.6)
@@ -304,7 +306,7 @@ elif mode == "emptyline":
 
 elif mode == "longline":
     for length in (59, 60, 61, 500):
-        s, r, _ = connect(2008, 3)
+        s, r, _ = connect(board_ports.CONSOLE, 3)
         if not s:
             log(f"length {length}: connect {r}"); time.sleep(2); continue
         out = cmd(s, "x" * length, 1.0)
@@ -312,7 +314,7 @@ elif mode == "longline":
         log(f"length {length}: reply {out[:70]!r}; next command {nxt}")
         s.sendall(b"quit\r\n"); drain(s, 0.3); s.close(); time.sleep(0.5)
     time.sleep(1)
-    log(f"after the tests, ping/TCP CLI answers: {port_open(2008, 2)}")
+    log(f"after the tests, ping/TCP CLI answers: {port_open(board_ports.CONSOLE, 2)}")
 
 elif mode == "heap":
     import re
@@ -324,7 +326,7 @@ elif mode == "heap":
         v = dict((k.strip(), x.strip()) for k, x in re.findall(r"--- ([^:]+):\s+(\S+)", out))
         return v.get("Free Heap", "?")
     log(f"free heap, no session: {usb_heap()}")
-    s, r, _ = connect(2008, 3)
+    s, r, _ = connect(board_ports.CONSOLE, 3)
     log(f"free heap, session open (no command yet): {usb_heap()}")
     cmd(s, "task-stats", 1.0)
     log(f"free heap, session open after task-stats: {usb_heap()}")
@@ -333,7 +335,7 @@ elif mode == "heap":
 
 elif mode == "cliout":
     k = nums[0] if nums else 10
-    s, r, _ = connect(2008, 3)
+    s, r, _ = connect(board_ports.CONSOLE, 3)
     for c in ("help", "task-stats", "sys-stats"):
         lens = []
         for i in range(k):
@@ -345,12 +347,12 @@ elif mode == "cliout":
 elif mode == "dbgqueue":
     import re
     k = nums[0] if nums else 20
-    c, r, _ = connect(2008, 3)
+    c, r, _ = connect(board_ports.CONSOLE, 3)
     log(f"CLI: {cmd(c, f'debug-test {k}', 1.0).strip()!r}")
     c.close(); time.sleep(0.5)
     # Read the raw socket: the queued messages can arrive in the same packet
     # as the welcome text, and connect() drops the bytes after the welcome.
-    d = socket.create_connection((IP, 2020), timeout=3)
+    d = socket.create_connection((IP, board_ports.DEBUG_LOG), timeout=3)
     out = drain(d, 1.0).decode(errors="replace")
     got = [int(x) for x in re.findall(r"debug-test (\d+)", out)]
     log(f"debug log after {k} messages with no client: got {len(got)} messages: {got}")
@@ -366,7 +368,7 @@ elif mode == "keepalive":
     if not SRC:
         sys.exit("use --src with a second host address")
     lost = {}
-    for p in (2008, 2011, 2020):
+    for p in (board_ports.CONSOLE, board_ports.LOG_DUMP, board_ports.DEBUG_LOG):
         so, r, _ = connect(p, 3, SRC)
         log(f"session from {SRC} to {p}: {r}")
         lost[p] = so
@@ -384,7 +386,7 @@ elif mode == "keepalive":
     log(f"{SRC} still on the host after the link change: {SRC in addrs}")
     free = {}
     while len(free) < 3 and time.time() - t_pull < 90:
-        for p in (2008, 2011, 2020):
+        for p in (board_ports.CONSOLE, board_ports.LOG_DUMP, board_ports.DEBUG_LOG):
             if p in free:
                 continue
             so, r, _ = connect(p, 0.5)
@@ -393,7 +395,7 @@ elif mode == "keepalive":
                 log(f"port {p}: free {free[p]:.1f} s after the cable pull")
                 so.close()
         time.sleep(0.5)
-    for p in (2008, 2011, 2020):
+    for p in (board_ports.CONSOLE, board_ports.LOG_DUMP, board_ports.DEBUG_LOG):
         if p not in free:
             log(f"port {p}: not free 90 s after the cable pull")
 
@@ -407,8 +409,8 @@ elif mode == "keepalivedump":
             return False
     if not SRC:
         sys.exit("use --src with a second host address")
-    so, r, _ = connect(2011, 3, SRC)
-    log(f"session from {SRC} to 2011: {r}")
+    so, r, _ = connect(board_ports.LOG_DUMP, 3, SRC)
+    log(f"session from {SRC} to {board_ports.LOG_DUMP}: {r}")
     if not so:
         sys.exit(1)
     state = {"dumps": 0, "bytes": 0, "stop": False, "t_last": time.time()}
@@ -445,19 +447,19 @@ elif mode == "keepalivedump":
     log(f"{SRC} still on the host after the link change: {SRC in addrs}")
     free = None
     while time.time() - t_pull < 180:
-        s2, r2, _ = connect(2011, 0.5)
+        s2, r2, _ = connect(board_ports.LOG_DUMP, 0.5)
         if s2:
             free = time.time() - t_pull; s2.close(); break
         time.sleep(0.5)
     state["stop"] = True
-    log(f"port 2011: free {free:.1f} s after the cable pull" if free else "port 2011: not free 180 s after the cable pull")
+    log(f"port {board_ports.LOG_DUMP}: " + (f"free {free:.1f} s after the cable pull" if free else "not free 180 s after the cable pull"))
 
 elif mode == "dump":
     import hashlib
     c = str(nums[0]) if nums else "3"
     k = nums[1] if len(nums) > 1 else 3
     for i in range(k):
-        s, r, _ = connect(2011, 3)
+        s, r, _ = connect(board_ports.LOG_DUMP, 3)
         if not s:
             log(f"dump {c}: connect {r}"); time.sleep(1); continue
         t0 = time.time()

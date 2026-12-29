@@ -43,13 +43,15 @@
 #else
 #define DS_UDP_TASK_STACK_SIZE  192
 #endif
-#define DS_TCP_PORT             2009
-#define DS_UDP_PORT             2011
+// Ports: the same values as the defaults of the library (include/ds_default_config.h).
+// The table and the rule for all ports are in application_config.h.
+#define DS_TCP_PORT             22009
+#define DS_UDP_PORT             22011
 
 // Data stream over UDP (dsStream.h). Source 1 = the ADC store (adc_stream.c).
 // Spec: Documents_Tools/specs/Done/udp_streaming/udp_streaming.md
 #define DS_STREAM_ENABLE        1
-#define DS_STREAM_PORT          2012
+#define DS_STREAM_PORT          22012
 #define DS_STREAM_TASK_PRIORITY 1               // below the ANA board task (2): finding F-S2, user decision 2026-12-22 (D6 was 5)
 #define DS_STREAM_OPTIMIZE_O2   1               // dsStream.c with -O2 (the project builds with -O0), decision D13
 #define DS_STREAM_TASK_STACK_SIZE 320            // words; 256 had 55 free (21 %) at 16 ch, full rate (S4, 2026-12-22)

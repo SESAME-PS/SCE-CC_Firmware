@@ -4,7 +4,7 @@
   v4 ELF      DC link and temperature limits, a stop of each core (ELF = the CM4 ELF of the build)
   time        time from the stop of a core to the outputs off (three cases, 5 times each)
   hold SEC    the loop stays in ON for SEC seconds with no interlock and no new warning
-  panel [N]   control panel (port 2030): N lost sessions (default 45) in ON with the control, a client
+  panel [N]   control panel (port 22030): N lost sessions (default 45) in ON with the control, a client
               that does not read, and the key Q (spec tcp_control_panel, TP8)
   before      on a master before interlock_review: PASS = the problem is confirmed.
               After it the board stays in INTERLOCK: flash or reset it.
@@ -29,6 +29,8 @@ if PART not in ("before", "v3", "v4", "time", "hold", "panel", "boots", "default
     sys.exit(__doc__)
 sys.argv = ["mb_test.py", "ilk"]      # the name of the record
 import mb_test as mb                  # noqa: E402  (its Tee writes logs/mb_test_ilk_<date>.txt)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import board_ports  # noqa: E402
 
 JL = sorted(glob.glob("/opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.externaltools.jlink.linux64_*/tools/bin/JLinkExe"))[-1]
 RUN, COUNTS, NAN, VIN, BLOCK = 0x2405FFF8, 0x2405FFF4, 0x2405FFF0, 0x2405FFEC, 0x2405FFE8
@@ -236,7 +238,7 @@ def test_panel(n):
     """The panel loses its client in ON: the machine stays ON, nobody has the control, warning 18 until Reset."""
     import panel_test as pt
     from types import SimpleNamespace
-    a, bit = SimpleNamespace(ip=mb.HOST, port=2030), 1 << 18
+    a, bit = SimpleNamespace(ip=mb.HOST, port=board_ports.PANEL), 1 << 18
     # The system register CONTROL_INTERFACE comes after the two counters of DS_STATS_ENABLE.
     owner = lambda: mb.tx(6, OWNER_INDEX)[2]
     if not to_on():
@@ -293,7 +295,7 @@ def test_panel(n):
 def reconnect():
     for _ in range(60):
         try:
-            mb.s = socket.create_connection((mb.HOST, 2009), 1)
+            mb.s = socket.create_connection((mb.HOST, board_ports.DS_TCP), 1)
             mb.state()
             return
         except OSError:

@@ -12,6 +12,7 @@ from pathlib import Path
 TOOLS = next(p for p in Path(__file__).resolve().parents if p.name == "Documents_Tools")
 sys.path.insert(0, str(TOOLS / "scripts"))
 import fw_update as fu  # noqa: E402
+import board_ports  # noqa: E402
 
 IP, PAR = os.environ.get("DS_BOARD_IP", "10.1.22.208"), 12
 # Check the arguments before the script connects to the board.
@@ -19,7 +20,7 @@ if len(sys.argv) < 2 or sys.argv[1] not in ("save", "load"):
     sys.exit(__doc__)
 SET = int(sys.argv[2]) if len(sys.argv) > 2 else 7   # use a set that holds no saved data
 R = {n: fu.register_index(n) for n in ("PARAMS_STORE_STATUS", "PARAMS_SET_ACTIVE", "PARAMS_SETS_VALID", "PARAMS_SET")}
-s = socket.create_connection((IP, 2009), 3)
+s = socket.create_connection((IP, board_ports.DS_TCP), 3)
 def tx(t, a, v=0):
     s.sendall(struct.pack('<HHI', t, a, v)); return struct.unpack('<hHI', s.recv(8))
 f2u = lambda f: struct.unpack('<I', struct.pack('<f', f))[0]
@@ -28,7 +29,7 @@ def reg(n): return tx(1, R[n])[2]
 def show(tag): print(f"{tag}: par12 {u2f(tx(3, PAR)[2])}, status {reg('PARAMS_STORE_STATUS')}, active {reg('PARAMS_SET_ACTIVE')}, valid 0x{reg('PARAMS_SETS_VALID'):X}, set {reg('PARAMS_SET')}")
 def cli(*cmds):
     """Run the commands in one TCP CLI session; return the replies."""
-    c = socket.create_connection((IP, 2008), 3); time.sleep(0.5); c.settimeout(1.5)
+    c = socket.create_connection((IP, board_ports.CONSOLE), 3); time.sleep(0.5); c.settimeout(1.5)
     try: c.recv(500)
     except Exception: pass
     out = []

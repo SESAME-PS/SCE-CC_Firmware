@@ -54,7 +54,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [control_release](Done/control_release/control_release.md) | Done | 2026-12-27 | 2026-12-29 | Each interface can release the write control; it does not stay after its TCP client leaves or is lost |
 | [ps_task](Done/ps_task/ps_task.md) | Closed | 2026-12-28 | 2026-12-29 | A lost V_PS or DC link signal stops the output in some ms; one task judges the power supply; setpoint range |
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
-| [network_ports](network_ports/network_ports.md) | Draft | 2026-12-28 | — | — |
+| [network_ports](network_ports/network_ports.md) | Active | 2026-12-28 | — | — |
 | [fault_history](fault_history/fault_history.md) | Draft | 2026-12-29 | — | — |
 
 ## Pending specs
@@ -341,6 +341,8 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Active specs
 
+- **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change.
+
 
 ## Draft specs
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
@@ -350,7 +352,6 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
-- **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Can start now.
 - **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Can start now.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M35 (for example **M29, safety: a short of the output does not stop the converter**).
