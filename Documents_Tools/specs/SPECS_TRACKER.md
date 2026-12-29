@@ -353,7 +353,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **network_ports:** investigate the best port numbers for all services: one table, a check in the build, and new numbers only if the advantages are worth the change. Can start now.
 - **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Can start now.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M34 (for example **M29, safety: a short of the output does not stop the converter**).
+- **misc_issues:** an open list of small issues, M1–M35 (for example **M29, safety: a short of the output does not stop the converter**).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

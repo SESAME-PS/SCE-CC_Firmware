@@ -1,0 +1,16 @@
+before: 4 crash records, IP-task 79 words free, up 898.9597 s
+after:  4 crash records, IP-task 48 words free, up 907.6221 s
+PASS  6 questions for NOBODY: 0 answers, 0 bad, 6 with no answer
+PASS  no restart
+PASS  no new crash record
+FAIL  IP-task: 48 of 224 words free (21 %)
+1 failure(s)
+before: 4 crash records, IP-task 48 words free, up 913.1084 s
+no answer to 3 questions, the last one is 20: stop
+after:  5 crash records, IP-task 70 words free, up 7.3326 s
+new record: #5 CM4 STACK_OVERFLOW at time not known up=870.131s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+FAIL  20 questions for SCE2-tCC: 17 answers, 0 bad, 3 with no answer
+FAIL  no restart
+FAIL  no new crash record
+PASS  IP-task: 70 of 224 words free (31 %)
+3 failure(s)

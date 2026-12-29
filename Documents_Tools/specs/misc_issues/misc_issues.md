@@ -47,6 +47,7 @@ How to use this spec:
 | M32 | 2026-12-29 | V_PS signal shorted to 0 V or stuck: tested only on the computer | ps_task T6 | Open |
 | M33 | 2026-12-29 | Over-voltage below the negative limit: tested only on the computer | ps_task PT18 | Open |
 | M34 | 2026-12-29 | V_PS open at 1.0 V and DC link wire open: not repeated with the final build | ps_task T4, T7 | Open |
+| M35 | 2026-12-29 | A name question from the network (LLMNR) restarted CM4: stack overflow in the IP-task | network_ports F9 | Done in version 0.3 |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -326,3 +327,20 @@ How to use this spec:
 - **Facts:** V_PS wire open at 1.0 V (T4) and DC link wire open at 1.0 V (T7) passed with an earlier build: off after 7.4 ms and 2.9 ms. With the final build, V_PS open at 1.7 V (T5) and the Reset with the wire open (T14) passed.
 - **Risk (low).**
 - **Test:** repeat T4 and T7 with the build on master. Pass: interlock 26 before the time limit.
+
+### M35 – A name question from the network restarts CM4
+
+- **Facts (tested on a board without the ANA board, output off, `test_scripts/name_test.py`):** a computer that asks for the board by its name (LLMNR, UDP 5355, for example `ping SCE2-CC`) restarted CM4. The IP-task had a stack of 224 words. `DNS_ParseDNSReply()` needed 416 bytes for its variables, because it copies the settings of the network end-point, and more than half of them are for IPv6.
+- **Risk before (high):** one computer on the network could switch the output off, also by accident. The overflow also damaged other memory: one restart was an assert in `queue.c`.
+- **Correction (user, 2026-12-29: the board name must work, and the library code must not change):** `ipconfigUSE_IPv6` is 0, and the stack has 288 words. Both are in `FreeRTOSIPConfig.h`. The board never had an IPv6 address.
+- **Result:**
+
+| Test | Before | Version 0.3 |
+|---|---|---|
+| Questions for `SCE2-CC` | restart after 2 answers (0.2), after 17 (older firmware) | 1001 of 1001 answers, no restart; 34 % of the stack free |
+| Questions for a different name | no restart; 21 % free | 47 % free |
+| 1001 name answers of other computers | restart | no restart; 30 % free |
+
+- **Other tests of 0.3 (same board):** N1 to N5 and P2 pass. N5 (30 minutes): 0 errors, 1 of 359 585 pings lost, minimum free heap 122 152 bytes, no network buffer failure.
+- **Open:** the board with the ANA board still has 0.2. Install 0.3 there before somebody uses the board name.
+- **Records:** `logs/M35_*.txt`. New regression step N9.

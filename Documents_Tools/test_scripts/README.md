@@ -17,6 +17,7 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `check_control.py [FILE ...]` | N8 | No script sends the old take request (type 5 with value 0, now a release) (no rig) |
 | `panel_host/` | C5 | PC harness of the control panel (no rig): `panel_host.sh OUT` builds the real `control_panel.c` and `tcp_server.c` into the file OUT (give an absolute path); then `panel_host_tp8.py`, `_t2.py`, `_t3.py` and `_p3c.py` with OUT |
 | `udpburst.py` | N | UDP request bursts on port 2011 |
+| `name_test.py [COUNT] [NAME] [--no-reply \| --answers]` | N9 | Name questions (LLMNR) to the board, or name answers of other computers: answers, restart, free stack of the IP-task |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |
 | `setpoint_limit.py off\|load\|wave ELF [SET]` | P6 | Range of the setpoint: writes outside it, a change of the range, and the reference that CM7 uses (J-Link or ST-LINK; `wave` needs the J-Link). `load SET` **writes the flash** (an empty set; it holds the values of the boot set at the end). `wave` needs the machine in ON with the test build of `ilk_test.patch` and nothing connected (records in `logs/`) |
 | `pset.py save\|load [SET]` | P1, P3 | Parameter Save and Load with an empty set (default 7) |

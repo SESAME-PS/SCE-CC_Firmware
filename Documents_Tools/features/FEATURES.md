@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware version:** 0.2 · **Release:** master `v0.2` · **Date:** 2026-12-29
+**Firmware version:** 0.3 · **Release:** master `v0.3` · **Date:** 2026-12-29
 
 The SCE2-CC controller firmware gives precise, safe and connected control of the SCE2-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -167,6 +167,7 @@ The firmware reports conditions that need the attention of the operator:
 - **Power-loss safe.** Each set has two copies (A/B). A power loss during a save never destroys a set.
 - If a stored set is damaged, the firmware uses the good copy and sets a warning.
 - No writes to the internal code flash, so a save never stops the code.
+- **Name in the network.** Computers in the same network find the board by its name, `SCE2-CC` (LLMNR). Tested with 1000 questions, all answered.
 - The network settings are parameters: DHCP or a fixed IP address, the gateway, the DNS server, the net mask and the MAC address.
 - Every parameter value is checked before the firmware accepts it.
 - **One parameter source.** The gains, the feedback filter divider, the interlock limits and the interlock mask exist only as parameters. A parameter write or the load of a set is in force in less than 0.5 s. A tune is kept with one Save.

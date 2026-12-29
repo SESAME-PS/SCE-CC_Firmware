@@ -108,6 +108,11 @@ used as defaults. */
 IP address is not know. */
 #define ipconfigUSE_LLMNR     ( 1 )
 
+/* The board has only an IPv4 address. With IPv6 on (the default of the stack),
+ * each end-point is 180 bytes larger, and the IP-task makes a copy of it on its
+ * stack for each name question (misc_issues M35). */
+#define ipconfigUSE_IPv6      ( 0 )
+
 /* Include support for NBNS: NetBIOS Name Service (Microsoft) */
 #define ipconfigUSE_NBNS     ( 0 )
 
@@ -139,8 +144,9 @@ task.  This setting is less important when the FreeRTOS Win32 simulator is used
 as the Win32 simulator only stores a fixed amount of information on the task
 stack.  FreeRTOS includes optional stack overflow detection, see:
 http://www.freertos.org/Stacks-and-stack-overflow-checking.html */
-// 167 words used at the worst case (REGRESSION N5); rule TS1 (spec task_stack_sizing)
-#define ipconfigIP_TASK_STACK_SIZE_WORDS ( 224 )
+// The worst case is a name answer (LLMNR) from another computer: 200 words measured
+// with IPv6 off (misc_issues M35; test: name_test.py). N5 used 167 words.
+#define ipconfigIP_TASK_STACK_SIZE_WORDS ( 288 )
 
 /* Stack of the EMAC-task (STM32Hxx NetworkInterface.c), in words. The driver
 default is 256. 71 words used at the worst case (N5); rule TS1 (spec task_stack_sizing). */

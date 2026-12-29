@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "e050923 + ps_task (43a8627e; PS and FW Update measured on this build; the other tasks keep the lowest value of the earlier builds)"
+BUILD = "version 0.3 (c8b7a2e2; IP-task measured on this build; the other tasks keep the lowest value of the earlier builds)"
 DATE = "2026-12-29"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
@@ -39,15 +39,15 @@ LISTEN_SOCKETS = 8       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (145752, "c")       # ps_task: the PS task takes 632 B; measured after the first client left: 137432, master 138064. tcp_control_panel 7.9: before the first TCP client. Measured 138064 after the first client left, plus the TCP segment pool (8264 + 56 B); P2 measured 146512 minus the larger Machine stack (128 B)
-MIN_FREE_UNDER_LOAD = (112488, "c")  # ps_task: minus 632 B for the PS task (N5 with no panel measured 117728, 2026-12-29). tcp_control_panel: N5 with an open panel, USB console, 2026-12-27 (no stream subscriber)
+FREE_AT_BOOT = (145496, "c")       # misc_issues M35: minus 256 B for the IP-task stack (224 -> 288 words). ps_task: the PS task takes 632 B; measured after the first client left: 137432, master 138064. tcp_control_panel 7.9: before the first TCP client. Measured 138064 after the first client left, plus the TCP segment pool (8264 + 56 B); P2 measured 146512 minus the larger Machine stack (128 B)
+MIN_FREE_UNDER_LOAD = (112232, "c")  # misc_issues M35: minus 256 B (N5 with no panel measured 122152, 2026-12-29). ps_task: minus 632 B for the PS task (N5 with no panel measured 117728, 2026-12-29). tcp_control_panel: N5 with an open panel, USB console, 2026-12-27 (no stream subscriber)
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
 #  under the highest load, source of the two min free values)
 # group: "net" = FreeRTOS+TCP, driver, datastream; "app" = application; "rtos" = kernel
 TASKS = [
-    ("IP-task",           "net",   224,  99,  57, "m"),
+    ("IP-task",           "net",   288, 165,  88, "m"),   # misc_issues M35: 1001 name answers of other computers, then N5, 2026-12-29
     ("EMAC-task",         "net",   128,  59,  57, "m"),
     ("[DS] TCP",          "net",   192, 117,  71, "m"),
     ("[DS] UDP",          "net",   192, 107,  55, "m"),

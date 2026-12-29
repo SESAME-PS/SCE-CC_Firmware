@@ -5,6 +5,13 @@ All firmware versions of the SCE2-CC controller, the newest first.
 - **Version format:** `major.minor`. The major number increases when an old client, script or stored parameter set does not work without a change. The minor number increases at each other merge that changes the firmware. A change of documents, scripts or specs only gives no new number.
 - **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.2`.
 
+## 0.3 (2026-12-29)
+
+- **Corrected:** a computer that asked for the board by its name (for example `ping SCE2-CC`) could restart the Cortex-M4 and thus switch the output off. The board now answers these questions reliably.
+- **IPv6 is off.** The board never had an IPv6 address.
+
+A user must change nothing.
+
 ## 0.2 (2026-12-29)
 
 The first version with a maintained number. It has all changes up to this date. The most recent changes are:

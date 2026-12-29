@@ -267,7 +267,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <text class="t-s" x="342" y="492">.data · ETH descriptors · .bss · main stack (1.5 KB)</text>
       <text class="t-s" x="342" y="507">.bss holds the 200 KB FreeRTOS heap (tasks,</text>
       <text class="t-s" x="342" y="521">sockets, packet buffers): <tspan class="t-fr">≈145 KB free</tspan></text>
-      <text class="t-fr" x="342" y="541">34 KB free between .bss and the main stack</text>
+      <text class="t-fr" x="342" y="541">27 KB free between .bss and the main stack</text>
       <rect class="box b-dma" x="330" y="564" width="300" height="56"/>
       <text class="t" x="342" y="584"><tspan font-weight="600">SPI2</tspan> → AD7606C (8 ch, 18-bit)</text>
       <text class="t-s" x="342" y="600">one 8-word read per conversion, 48 kHz</text>
@@ -392,7 +392,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td>DTCM</td><td class="addr">0x2000_0000</td><td class="size">128 KB</td><td class="free">121 KB</td><td><span class="tag cm7">CM7</span></td><td>.data, .bss, main stack (1.5 KB, 0x2000_1658–0x2000_1C57): filter state, regulator, ADC gain/offset copy, ADC store bookkeeping</td><td>CM7 only (MDMA could, unused)</td></tr>
       <tr class="group"><td colspan="7">Internal flash</td></tr>
       <tr><td>Flash bank 1</td><td class="addr">0x0800_0000</td><td class="size">1 MB</td><td class="free">—</td><td><span class="tag cm4">CM4</span></td><td>second image slot of the firmware update (spec firmware_update): the inactive bank, sectors 0–6. An update copies the staged image here, then <code>SWAP_BANK</code> swaps the banks, so the same image runs at 0x0810_0000 from either bank; the old image stays as the rollback image. The first update erases the Portenta bootloader that was at 0x0800_0000 (it does not run with this boot address). Sector 7 (0x080E_0000) is not written.</td><td>CM4 <code>fw_update</code> task, only in OFF or INTERLOCK</td></tr>
-      <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td class="free">535 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
+      <tr><td>Flash bank 2</td><td class="addr">0x0810_0000</td><td class="size">768 KB</td><td class="free">546 KB</td><td><span class="tag cm4">CM4</span></td><td>CM4 code and constants (runs in place)</td><td>CM4</td></tr>
       <tr><td></td><td class="addr">0x081C_0000</td><td class="size">128 KB</td><td class="free">92 KB</td><td><span class="tag cm7">CM7</span></td><td>CM7 image embedded in the CM4 build; copied to ITCM/DTCM at start</td><td>CM7 at boot</td></tr>
       <tr class="group"><td colspan="7">AXI SRAM (D1, 512 KB)</td></tr>
       <tr><td>CM7 RAM</td><td class="addr">0x2400_0000</td><td class="size">4 KB</td><td class="free">3.9 KB</td><td><span class="tag cm7">CM7</span></td><td><code>.ram_data</code> (64 B): ADC_reading[8] (DMA1 target), SPI dummy words</td><td>CM7, DMA1</td></tr>
@@ -400,7 +400,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <tr><td>SHARED</td><td class="addr">0x2405_F000</td><td class="size">4 KB</td><td class="free">3.5 KB</td><td><span class="tag shared">shared</span></td><td><code>SHARED</code> register block (500 B): setpoints and their range, gains, ADC config, measured values, a heartbeat of each core; same address on both cores, ASSERTed</td><td>both cores (CM7 direct, CM4 via the bridge)</td></tr>
       <tr><td>ADC store</td><td class="addr">0x2406_0000</td><td class="size">128 KB</td><td class="free">2.5 KB</td><td><span class="tag shared">shared</span></td><td>live ring of 8 blocks, 41.7 ms (64 B header + 250 rows of 64 B: 8 ADC counts, 8 words of loop values) + control area (40 B). The data stream reads it; the CM4 live readers use the newest 500 rows (spec udp_streaming, D16)</td><td>CM7 writes, MDMA reads, CM4 reads/commands</td></tr>
       <tr class="group"><td colspan="7">D2 / D3 SRAM</td></tr>
-      <tr><td>CM4 RAM (SRAM1–3)</td><td class="addr">0x3000_0000</td><td class="size">288 KB</td><td class="free">33.4 KB</td><td><span class="tag cm4">CM4</span></td><td>.data (1 200 B), Ethernet DMA descriptors (576 B), .bss (250.8 KB, incl. the 200 KB FreeRTOS heap and 11.6 KB of the data stream: its 8 KB read buffer, the packet and reply buffers that holds the network packet buffers; ≈145 KB of the heap free at run time), main stack 1.5 KB at the top (0x3004_7A00–0x3004_7FFF)</td><td>CM4, SDMMC2, Ethernet DMA</td></tr>
+      <tr><td>CM4 RAM (SRAM1–3)</td><td class="addr">0x3000_0000</td><td class="size">288 KB</td><td class="free">26.6 KB</td><td><span class="tag cm4">CM4</span></td><td>.data (1 200 B), Ethernet DMA descriptors (576 B), .bss (258.1 KB, incl. the 200 KB FreeRTOS heap and 11.6 KB of the data stream: its 8 KB read buffer, the packet and reply buffers that holds the network packet buffers; ≈145 KB of the heap free at run time), main stack 1.5 KB at the top (0x3004_7A00–0x3004_7FFF)</td><td>CM4, SDMMC2, Ethernet DMA</td></tr>
       <tr><td>SRAM4 (D3)</td><td class="addr">0x3800_0000</td><td class="size">64 KB</td><td class="free">62.75 KB</td><td><span class="tag shared">shared</span></td><td><code>.crash_record</code> (NOLOAD, 1.25 KB, <code>crash_record.h</code>): the crash record slot of CM4 (0x3800_0000) and of CM7 (0x3800_0080), 128 B each, and the fault stack of CM4 (0x3800_0100–0x3800_02FF) and of CM7 (0x3800_0300–0x3800_04FF), 512 B each. A reset does not clear it. Same address on both cores, ASSERTed; the CM7 MPU leaves it in the default map. Rest not used</td><td>each core writes its own slot and stack in its fault path; CM4 reads both at boot</td></tr>
       <tr class="group"><td colspan="7">External SDRAM (FMC, 16-bit at 120 MHz, 8 MB)</td></tr>
       <tr><td>CM4 SDRAM</td><td class="addr">0xC000_0000</td><td class="size">512 KB</td><td class="free">512 KB</td><td><span class="tag cm4">CM4</span></td><td><code>.sdram</code>: sdram_time_register (4 B)</td><td>CM4</td></tr>
@@ -437,41 +437,41 @@ code { font-family: var(--font-mono); font-size: .9em; }
   <p>CM4 uses <code>heap_4</code> with one array, <code>ucHeap</code> (200 KB, <code>configTOTAL_HEAP_SIZE</code>), in the CM4 <code>.bss</code> at 0x3000_0E04 (D2 SRAM). All task stacks, task control blocks, queues, semaphores, timers and sockets come from this heap. FreeRTOS+TCP uses <code>BufferAllocation_2</code>, so each network buffer also comes from this heap, at the time when the stack needs it. CM7 has no RTOS and no heap. Keep this section current: <code>Documents_Tools/heap_diagram/heap_section.py</code> generates it (rule "CM4 heap diagram" in <code>CLAUDE.md</code>).</p>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 15.9 KB, network 33.6 KB at boot, RTOS services 8.2 KB, up to 32.5 KB more for network traffic, and at least 109.9 KB always free.">
+<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 15.9 KB, network 33.8 KB at boot, RTOS services 8.2 KB, up to 32.5 KB more for network traffic, and at least 109.6 KB always free.">
 <text class="band-label" x="980" y="22" text-anchor="end">ucHeap · heap_4 · 0x3000_0E04 · 204 800 B</text>
 <rect class="box b-cm4" x="20.0" y="76" width="76.2" height="56" />
-<rect class="box b-dma" x="96.2" y="76" width="22.6" height="56" />
-<rect class="box b-dma" x="118.8" y="76" width="115.8" height="56" />
-<rect class="box b-dma" x="234.6" y="76" width="22.8" height="56" />
-<rect class="box b-shared" x="257.4" y="76" width="4.1" height="56" />
-<rect class="box b-shared" x="261.6" y="76" width="35.2" height="56" />
-<rect class="box b-peak" x="296.8" y="76" width="155.9" height="56" />
-<rect class="box b-free" x="452.7" y="76" width="527.3" height="56" />
+<rect class="box b-dma" x="96.2" y="76" width="23.8" height="56" />
+<rect class="box b-dma" x="120.0" y="76" width="115.8" height="56" />
+<rect class="box b-dma" x="235.8" y="76" width="22.8" height="56" />
+<rect class="box b-shared" x="258.6" y="76" width="4.1" height="56" />
+<rect class="box b-shared" x="262.8" y="76" width="35.2" height="56" />
+<rect class="box b-peak" x="298.0" y="76" width="155.9" height="56" />
+<rect class="box b-free" x="453.9" y="76" width="526.1" height="56" />
 <text class="t-b" x="58.1" y="101" text-anchor="middle">App tasks</text>
 <text class="t-m" x="58.1" y="119" text-anchor="middle">15.9 KB</text>
-<text class="t-b" x="176.7" y="101" text-anchor="middle">RX buffers</text>
-<text class="t-m" x="176.7" y="119" text-anchor="middle">24.1 KB</text>
-<text class="t-b" x="374.8" y="101" text-anchor="middle">Traffic peak</text>
-<text class="t-m" x="374.8" y="119" text-anchor="middle">32.5 KB</text>
-<text class="t-b" x="716.4" y="101" text-anchor="middle">Free at worst</text>
-<text class="t-m" x="716.4" y="119" text-anchor="middle">109.9 KB</text>
-<path class="a" d="M107.5 76 V24 H372" />
-<text class="t-s" x="376" y="28">Network tasks 4.7 KB</text>
-<path class="a" d="M246.0 76 V36 H372" />
+<text class="t-b" x="177.9" y="101" text-anchor="middle">RX buffers</text>
+<text class="t-m" x="177.9" y="119" text-anchor="middle">24.1 KB</text>
+<text class="t-b" x="376.0" y="101" text-anchor="middle">Traffic peak</text>
+<text class="t-m" x="376.0" y="119" text-anchor="middle">32.5 KB</text>
+<text class="t-b" x="717.0" y="101" text-anchor="middle">Free at worst</text>
+<text class="t-m" x="717.0" y="119" text-anchor="middle">109.6 KB</text>
+<path class="a" d="M108.1 76 V24 H372" />
+<text class="t-s" x="376" y="28">Network tasks 5.0 KB</text>
+<path class="a" d="M247.2 76 V36 H372" />
 <text class="t-s" x="376" y="40">IP event queue + sockets 4.8 KB</text>
-<path class="a" d="M259.5 76 V48 H372" />
+<path class="a" d="M260.7 76 V48 H372" />
 <text class="t-s" x="376" y="52">Kernel tasks 0.9 KB</text>
-<path class="a" d="M279.2 76 V60 H372" />
+<path class="a" d="M280.4 76 V60 H372" />
 <text class="t-s" x="376" y="64">Other kernel objects 7.3 KB (RTOS total 8.2 KB)</text>
-<path class="a" d="M96.2 140 V146 H257.4 V140" />
-<text class="t" x="176.8" y="162" text-anchor="middle">Network at boot: 33.6 KB</text>
-<path class="a" d="M20.0 178 V184 H296.8 V178" />
-<text class="t" x="158.4" y="200" text-anchor="middle">Used at boot: 59 048 B (29 %) · calculated</text>
-<path class="a" d="M20.0 216 V222 H452.7 V216" />
-<text class="t" x="236.4" y="238" text-anchor="middle">Used under the highest load: 92 312 B (45 %) · calculated</text>
+<path class="a" d="M96.2 140 V146 H258.6 V140" />
+<text class="t" x="177.4" y="162" text-anchor="middle">Network at boot: 33.8 KB</text>
+<path class="a" d="M20.0 178 V184 H298.0 V178" />
+<text class="t" x="159.0" y="200" text-anchor="middle">Used at boot: 59 304 B (29 %) · calculated</text>
+<path class="a" d="M20.0 216 V222 H453.9 V216" />
+<text class="t" x="237.0" y="238" text-anchor="middle">Used under the highest load: 92 568 B (45 %) · calculated</text>
 </svg>
     </div>
-    <figcaption>Heap use with build e050923 + ps_task (43a8627e; PS and FW Update measured on this build; the other tasks keep the lowest value of the earlier builds) (2026-12-29). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 8 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 112 488 B (109.9 KB) free.</figcaption>
+    <figcaption>Heap use with build version 0.3 (c8b7a2e2; IP-task measured on this build; the other tasks keep the lowest value of the earlier builds) (2026-12-29). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 8 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 112 232 B (109.6 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -489,12 +489,12 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-m" x="740" y="34">boot → highest load</text>
 <text class="t-m" x="900" y="34">free</text>
 <text class="t" x="20" y="59">IP-task</text>
-<rect class="box b-free" x="190" y="47" width="176.8" height="16" />
-<rect class="box b-dma" x="190" y="47" width="131.8" height="16" />
-<line class="lim" x1="322.6" y1="45" x2="322.6" y2="65" />
-<text class="t-m" x="372.8" y="59">224</text>
-<text class="t-m" x="740" y="59">99 → 57</text>
-<text class="t-fr" x="900" y="59">25 %</text>
+<rect class="box b-free" x="190" y="47" width="227.4" height="16" />
+<rect class="box b-dma" x="190" y="47" width="157.9" height="16" />
+<line class="lim" x1="360.5" y1="45" x2="360.5" y2="65" />
+<text class="t-m" x="423.4" y="59">288</text>
+<text class="t-m" x="740" y="59">165 → 88</text>
+<text class="t-fr" x="900" y="59">31 %</text>
 <text class="t" x="20" y="83">EMAC-task</text>
 <rect class="box b-free" x="190" y="71" width="101.1" height="16" />
 <rect class="box b-dma" x="190" y="71" width="56.1" height="16" />
@@ -651,7 +651,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="587">80 %</text>
 </svg>
     </div>
-    <figcaption>Stack of each task (23 tasks, 4 800 words = 18.8 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: none.</figcaption>
+    <figcaption>Stack of each task (23 tasks, 4 864 words = 19.0 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: none.</figcaption>
   </figure>
 </section>
 </div>

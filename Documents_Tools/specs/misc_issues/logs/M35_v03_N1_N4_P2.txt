@@ -1,0 +1,11 @@
+100 packets transmitted, 100 received, 0% packet loss, time 2127ms
+20:02:16 port 2008: 100 cycles, first-attempt failures 0 {}, slowest good connect 2 ms
+20:02:36 port 2011: 100 cycles, first-attempt failures 0 {}, slowest good connect 202 ms
+20:02:41 port 2020: 100 cycles, first-attempt failures 0 {}, slowest good connect 50 ms
+20:02:46 port 2008: after 200 synabort connects, a normal connect gives: ok (1 ms)
+20:03:46 sys-stats: 20 runs, output lengths [559], last line b'--- Time since startup [s]: \t\t183.2849'
+20:04:04 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)
+{'ok': 200}
+96 requests: 1.0 ms, 93142 reads/s; gaps > 5 ms (reply index, ms): []
+2000 single requests: 1667 reads/s
+0 failure(s)

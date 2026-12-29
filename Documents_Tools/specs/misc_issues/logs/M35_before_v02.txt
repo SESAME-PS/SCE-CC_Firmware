@@ -1,0 +1,24 @@
+before: 5 crash records, IP-task 99 words free, up 11.7168 s
+after:  5 crash records, IP-task 48 words free, up 20.3223 s
+PASS  6 questions for NOBODY: 0 answers, 0 bad, 6 with no answer
+PASS  no restart
+PASS  no new crash record
+FAIL  IP-task: 48 of 224 words free (21 %)
+1 failure(s)
+before: 5 crash records, IP-task 48 words free, up 25.7368 s
+no answer to 3 questions, the last one is 5: stop
+after:  6 crash records, IP-task 78 words free, up 7.4132 s
+new record: #6 CM4 ASSERT at time not known up=26.155s pc=0x081020CD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task queue.c:3321 n=1
+FAIL  5 questions for SCE2-CC: 2 answers, 0 bad, 3 with no answer
+FAIL  no restart
+FAIL  no new crash record
+PASS  IP-task: 78 of 224 words free (34 %)
+3 failure(s)
+before: 6 crash records, IP-task 78 words free, up 86.9751 s
+after:  7 crash records, IP-task 78 words free, up 8.0925 s
+new record: #7 CM4 STACK_OVERFLOW at time not known up=84.400s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+PASS  101 answers of other computers: 0 answers, 0 bad, 101 with no answer
+FAIL  no restart
+FAIL  no new crash record
+PASS  IP-task: 78 of 256 words free (30 %)
+2 failure(s)

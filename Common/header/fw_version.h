@@ -15,7 +15,7 @@
 #define FW_VERSION_H_
 
 #define FW_VERSION_MAJOR    0
-#define FW_VERSION_MINOR    2
+#define FW_VERSION_MINOR    3
 
 /* high byte = major, low byte = minor: the update image and the discovery */
 #define FW_VERSION_CODE     ((FW_VERSION_MAJOR << 8) | FW_VERSION_MINOR)

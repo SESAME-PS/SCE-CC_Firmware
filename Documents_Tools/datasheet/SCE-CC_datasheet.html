@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE2-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · version 0.2 · master <span class="mono">v0.2</span> · 2026-12-29</div>
+    <div class="meta">Datasheet and operator reference · version 0.3 · master <span class="mono">v0.3</span> · 2026-12-29</div>
   </div>
   <p class="lead">Dual-core control of the SCE2-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -753,7 +753,7 @@ Warnings:   0x00000100
     <h3 style="margin-top:0">Prepare the update image (<code>make_image.py</code>)</h3>
     <p style="margin:0 0 12px;font-size:14px;color:var(--dim)">The update tool sends a <code>.fwu</code> file: a 64-byte header, then the combined CM4 + CM7 binary. The build does not make this file. Run <code>make_image.py</code> after each build that you want to send.</p>
     <ol class="steps">
-      <li><div><b>Set the version.</b> Change <code>FW_VERSION_MAJOR</code> or <code>FW_VERSION_MINOR</code> in <code>Common/header/fw_version.h</code> (now 0.2). <code>CHANGELOG.md</code> gives the rule and the changes of each version. The firmware does not refuse an older version, so the version is for the operator only.</div></li>
+      <li><div><b>Set the version.</b> Change <code>FW_VERSION_MAJOR</code> or <code>FW_VERSION_MINOR</code> in <code>Common/header/fw_version.h</code> (now 0.3). <code>CHANGELOG.md</code> gives the rule and the changes of each version. The firmware does not refuse an older version, so the version is for the operator only.</div></li>
       <li><div><b>Build.</b> Build CM7, then CM4, in the configuration <code>Release_Combined</code>. The CM4 binary holds the code of both cores.</div></li>
       <li><div><b>Make the image.</b> Run the first command below. The script writes <code>SCE-CC_Firmware.fwu</code> next to the binary.</div></li>
       <li><div><b>Check the image.</b> Run the second command. It makes the same checks as the firmware.</div></li>
@@ -766,7 +766,7 @@ python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pr
     <table class="stack"><thead><tr><th>Header field</th><th>Value</th></tr></thead><tbody>
       <tr><td>Magic · header version</td><td><code>SCFW</code> · 1</td></tr>
       <tr><td>Board ID</td><td><code>0x5CE2CC01</code>: an image for another board is refused</td></tr>
-      <tr><td>Firmware version</td><td>Major in the high byte, minor in the low byte: version 0.2 is <code>0x0002</code></td></tr>
+      <tr><td>Firmware version</td><td>Major in the high byte, minor in the low byte: version 0.3 is <code>0x0003</code></td></tr>
       <tr><td>Load address · length</td><td><code>0x08100000</code> · at most 896 KB</td></tr>
       <tr><td>Payload CRC-32 · header CRC-32</td><td>Checked by the script and by the firmware</td></tr>
       <tr><td>Build time · git hash</td><td>For the operator: <code>make_image.py --check</code> shows the git hash. The firmware does not use them.</td></tr>
@@ -791,7 +791,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </section>
 
 <section id="network">
-  <h2>Network services<small>Set the address with the network parameters (DHCP or fixed). Default test address: <code>10.1.22.208</code>.</small></h2>
+  <h2>Network services<small>Set the address with the network parameters (DHCP or fixed). Default test address: <code>10.1.22.208</code>. Computers in the same network also find the board by its name, <code>SCE2-CC</code> (LLMNR, UDP 5355, IPv4).</small></h2>
   <div class="card">
     <div style="display:grid;gap:8px">
       <div style="display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center"><b class="mono">2009</b><div style="background:var(--acc);color:#fff;padding:8px 12px;border-radius:5px">Datastream TCP: register and parameter access, up to 134 000 reads/s</div></div>
@@ -809,7 +809,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE2-CC controller firmware · version 0.2 · master <span class="mono">v0.2</span> · 2026-12-29. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE2-CC controller firmware · version 0.3 · master <span class="mono">v0.3</span> · 2026-12-29. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

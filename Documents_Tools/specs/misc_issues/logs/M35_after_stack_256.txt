@@ -1,0 +1,21 @@
+before: 7 crash records, IP-task 133 words free, up 10.1935 s
+after:  7 crash records, IP-task 104 words free, up 19.1988 s
+PASS  21 questions for NOBODY: 0 answers, 0 bad, 21 with no answer
+PASS  no restart
+PASS  no new crash record
+PASS  IP-task: 104 of 256 words free (40 %)
+0 failure(s)
+before: 7 crash records, IP-task 104 words free, up 24.829 s
+after:  7 crash records, IP-task 72 words free, up 34.0833 s
+FAIL  301 questions for SCE2-CC: 300 answers, 0 bad, 1 with no answer
+PASS  no restart
+PASS  no new crash record
+PASS  IP-task: 72 of 256 words free (28 %)
+1 failure(s)
+before: 7 crash records, IP-task 72 words free, up 39.6848 s
+after:  7 crash records, IP-task 56 words free, up 54.6985 s
+PASS  301 answers of other computers: 0 answers, 0 bad, 301 with no answer
+PASS  no restart
+PASS  no new crash record
+FAIL  IP-task: 56 of 256 words free (21 %)
+1 failure(s)
