@@ -48,6 +48,7 @@ How to use this spec:
 | M33 | 2026-12-29 | Over-voltage below the negative limit: tested only on the computer | ps_task PT18 | Open |
 | M34 | 2026-12-29 | V_PS open at 1.0 V and DC link wire open: not repeated with the final build | ps_task T4, T7 | Open |
 | M35 | 2026-12-29 | A name question from the network (LLMNR) restarted CM4: stack overflow in the IP-task | network_ports F9 | Done in version 0.3 |
+| M36 | 2026-12-30 | Two tasks can claim the `[A] ADC Cal` task at the same time | code review (task map) | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -344,3 +345,11 @@ How to use this spec:
 - **Other tests of 0.3 (same board):** N1 to N5 and P2 pass. N5 (30 minutes): 0 errors, 1 of 359 585 pings lost, minimum free heap 122 152 bytes, no network buffer failure.
 - **Open:** the board with the ANA board still has 0.2. Install 0.3 there before somebody uses the board name.
 - **Records:** `logs/M35_*.txt`. New regression step N9.
+
+### M36 – Two tasks can claim the `[A] ADC Cal` task at the same time
+
+- **Facts (from the code of version 0.31, not tested):** `adc_cal_start()` (`adc_cal.c:720`) tests `m_running` and then sets it, with no lock. `adc_cal_request_setup()` (`adc_cal.c:735`) does the same in a critical section.
+- **How it can occur:** the USB console (priority 1) sends command 10 or 11. Between the test and the set, the ANA board task (priority 2) sends an ADC setup after a power loss of the board. The setup ends and sets `m_running` to false. The calibration that follows then runs with `m_running` = false.
+- **Risk (very improbable, but the effect touches safety):** the Machine, the PS task and the Load use `adc_cal_is_running()`. With a false value they permit ON while the ADC inputs are on the calibration source, so the feedback is not the output voltage.
+- **Proposed action:** one claim function with a critical section, used by both functions.
+- **Test:** a test build with a delay between the test and the set in `adc_cal_start()`, power stage off. Send command 10 from the USB console, and switch the ANA board power off and on in the delay. Before: the calibration runs while `adc_cal_is_running()` is false. After: one of the two requests is refused, and the flag stays true until the calibration ends.

@@ -56,6 +56,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](Done/network_ports/network_ports.md) | Done | 2026-12-28 | 2026-12-29 | All services in one free range, 22008–22030; the build stops at a double number |
 | [fault_history](fault_history/fault_history.md) | Draft | 2026-12-29 | — | — |
+| [task_messages](task_messages/task_messages.md) | Draft | 2026-12-30 | — | — |
 
 ## Pending specs
 
@@ -353,6 +354,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 
 ## Draft specs
+- **task_messages (safety):** one method for all commands between tasks, with no wait for a poll and no lost command. Only the PS task controls the regulation; the other tasks send it a message. Starts after fault_history.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
 - **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
 - **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.
@@ -362,7 +364,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
 - **fault_history:** a complete history of all interlocks, warnings and faults with their times: a list in RAM until the Reset, then in the flash. A command and the control panel show it, not datastream. Can start now.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M35 (for example **M29, safety: a short of the output does not stop the converter**).
+- **misc_issues:** an open list of small issues, M1–M36 (for example **M29, safety: a short of the output does not stop the converter**).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.
