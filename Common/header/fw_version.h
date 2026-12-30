@@ -16,7 +16,7 @@
 
 #define FW_VERSION_MAJOR    0   /* X */
 #define FW_VERSION_MINOR    3   /* Y, one digit */
-#define FW_VERSION_PATCH    1   /* Z, one digit */
+#define FW_VERSION_PATCH    2   /* Z, one digit */
 
 /* The two digits after the point as one number, 0 to 99 */
 #define FW_VERSION_YZ       ((FW_VERSION_MINOR * 10) + FW_VERSION_PATCH)

@@ -5,6 +5,13 @@ All firmware versions of the SCE2-CC controller, the newest first.
 - **Version format:** `X.YZ`, from version 0.31. The last digit increases at each merge that changes the firmware (0.31, 0.32, and 0.40 after 0.39). A larger step is a decision of the user. A change of documents, scripts or specs only gives no new number.
 - **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.31`.
 
+## 0.32 (2026-12-30)
+
+- **History of all interlocks and warnings.** Each interlock, warning, Reset and start of the board stays in the flash with its time, also after a Reset and a power loss (about 2000 events). Read it with the console command `STATE:HISTORY`, or the key H of the control panel.
+- The key line of the main page of the control panel no longer shows "Arrows move". The arrow keys work as before.
+
+No change to registers, parameters or clients. A user must change nothing.
+
 ## 0.31 (2026-12-29)
 
 - **All network ports have new numbers.** The old numbers are registered for other services. The new numbers are in one range, and none of them is registered.

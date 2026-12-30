@@ -4,7 +4,7 @@
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 
-**Start this spec after `fault_history` is in master.** That spec changes `supervisor.c`, `ps.c`, `machine.c` and `flash_store.c`, and the function that sets each interlock.
+**`fault_history` is in master since version 0.32.** It changed `supervisor.c`, `ps.c`, `machine.c` and `flash_store.c`, and the function that sets each interlock. The line numbers below are from version 0.31.
 
 ## 1. Problem
 
@@ -140,7 +140,7 @@ Each target must leave firmware that works. The session does not change the cont
 - `ps_task` (closed): this spec changes its decision PT10, in which the Supervisor keeps the second, direct stop. PT11 (one heartbeat for both tasks) stays.
 - `interlock_review` (done): IR8 (heartbeat, direct stop) is part of TM2.
 - `machine_task` (done): MT6, the stop that does not wait for the Machine, and the backup poll (TM10).
-- `fault_history` (active): merge it first. Its function `setAlarm()` is the only setter of the interlocks. The time of its Supervisor path is part of T4.
+- `fault_history` (done): its function `setAlarm()` is the only setter of the interlocks. The time of its Supervisor path is part of T4.
 - `ps_commands` (draft): its commands are easier after this spec. Start it after this one.
 - `core_supervision` (draft): the watchdog uses the signs of life of the tasks. Do not run both specs at the same time.
 

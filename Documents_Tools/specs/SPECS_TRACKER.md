@@ -361,7 +361,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 ## Active specs
 
 ## Draft specs
-- **task_messages (safety):** one method for all commands between tasks, with no wait for a poll and no lost command. Only the PS task controls the regulation; the other tasks send it a message. Starts after fault_history.
+- **task_messages (safety):** one method for all commands between tasks, with no wait for a poll and no lost command. Only the PS task controls the regulation; the other tasks send it a message. Can start now.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
 - **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
 - **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.
