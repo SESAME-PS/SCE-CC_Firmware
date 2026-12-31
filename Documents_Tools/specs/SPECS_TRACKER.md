@@ -57,6 +57,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [network_ports](Done/network_ports/network_ports.md) | Done | 2026-12-28 | 2026-12-29 | All services in one free range, 22008–22030; the build stops at a double number |
 | [fault_history](Done/fault_history/fault_history.md) | Done | 2026-12-29 | 2026-12-30 | All interlocks, warnings, Resets and starts stay in flash with their times, also after a power loss |
 | [task_messages](task_messages/task_messages.md) | Draft | 2026-12-30 | — | — |
+| [task_files](task_files/task_files.md) | Draft | 2026-12-31 | — | — |
 
 ## Pending specs
 
@@ -362,6 +363,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Draft specs
 - **task_messages (safety):** one method for all commands between tasks, with no wait for a poll and no lost command. Only the PS task controls the regulation; the other tasks send it a message. Can start now.
+- **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Starts after task_messages.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
 - **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
 - **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.
