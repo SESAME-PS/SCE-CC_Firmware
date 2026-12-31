@@ -12,7 +12,10 @@ extern TaskHandle_t xCreatedFlashStoreTask;
 #define portTICK_PERIOD_MS      1u
 #define taskENTER_CRITICAL()    (m_critical++)
 #define taskEXIT_CRITICAL()     (m_critical--)
-#define app_notify(t, m, a)     (m_wakes++)
+#include "task_message.h"
+#undef task_send_once
+#define task_send_once(task, message)   (m_wakes++, true)
+enum { flash_store_message_SAVE_HISTORY };
 #define NO_INTERLOCKS           0u
 #define NO_WARNINGS             0u
 const char *machine_state_name(uint32_t state);

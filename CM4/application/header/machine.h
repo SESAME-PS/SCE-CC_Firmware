@@ -1,7 +1,7 @@
 /*
  * machine.h
  * 
- * State machine task, this is responsible for all state trsnsitions in the system.
+ * The Machine task: the states, and the commands of all interfaces.
  * 
  * Created: 2/17/2021 9:45:24 AM
  *  Author: Sofian.jafar
@@ -23,30 +23,20 @@ void            task_app_machine_create(void);
 
 machine_state_t get_machine_state(void);
 
-/* The state rules (spec machine_task): the one source of truth.
- * machine_next_state(): true if the message is permitted now, with the state
- * after it in *next. No side effects. */
-bool            machine_next_state(machine_message_t message, machine_state_t *next);
-/* A system command: check the rules, then send the message to the Machine
- * task. True = accepted (reply OK). */
-bool            machine_request(machine_message_t message);
-/* Why a system command is refused now (spec tcp_control_panel, TP11). It reads
- * the same rule table and conditions as machine_next_state(), and it changes
- * nothing. If more than one condition fails, it gives the first one. */
-typedef enum
-{
-    machine_refusal_NONE = 0,       // the command is permitted now
-    machine_refusal_STATE,          // no rule for this command in this state
-    machine_refusal_SUPERVISOR,     // an interlock is active (the Supervisor is not ON)
-    machine_refusal_ANA_BOARD,      // the ANA board does not answer, or is not set up
-    machine_refusal_ADC_CAL,        // an ADC calibration runs
-    machine_refusal_PS,             // the PS task does not permit a start: PS_STATUS gives the reason
-    machine_refusal_CONDITION       // another condition of the rule
-} machine_refusal_t;
-machine_refusal_t machine_refusal(machine_message_t message);
-/* Configuration changes (firmware install and rollback, Load Parameters,
- * ADC configure, the ANA board ADC setup) are permitted only in OFF or
- * INTERLOCK. The ADC calibration is stricter: OFF only (adc_cal_allowed()). */
+/* A command of an interface: send it to the Machine task and wait for its answer, normally
+ * less than 1 ms. This is the only way for a command. refusal_NONE = accepted: the Machine
+ * did its part, and the status register shows the work. Else the reason, and nothing occurs.
+ * refusal_NO_ANSWER after MACHINE_ANSWER_MS: the Machine is late or hangs, and it can still do
+ * the command. Do not call it from the Machine task or before the scheduler starts. */
+refusal_t       machine_command(machine_message_t message);
+/* Only the check, for a display: is this command permitted now? It changes nothing. */
+refusal_t       machine_check(machine_message_t message);
+/* The reason as text, for the consoles. */
+const char *    machine_refusal_text(refusal_t why);
+/* Polls of the Machine task: its sign of life for the Supervisor (TM16). */
+uint32_t        machine_poll_count(void);
+/* Changes of the configuration are
+ * permitted only in OFF or INTERLOCK. For a display. */
 bool            machine_allows_config(void);
 const char *    get_machine_state_string(void);
 /* The name of a state value. */

@@ -57,6 +57,10 @@
 #define SHARED_DATA_BASE         0x2405F000u   /* D16 (spec udp_streaming): was 0x24077000 */
 #define SHARED_DATA_MAX_SIZE     0x00001000u /* 4 KB, up to ADC_STORE_AXI_BASE */
 
+/* Hardware semaphore that CM4 releases after a stop command: it makes the stop
+ * interrupt on CM7. 0 is the boot semaphore, 2 is HSEM_ID_ADC_BLOCK. */
+#define HSEM_ID_STOP             1u
+
 /* Number of ADC channels the calibration arrays below cover. Kept as a literal
  * rather than including application_config.h, which drags in main.h and (on CM4)
  * FreeRTOSConfig.h - far too much for a header both cores include everywhere.
@@ -83,7 +87,8 @@ typedef struct
      * CM7's control loop). Field names/types mirror the regulator and
      * controller APIs on CM7.
      * ================================================================ */
-    volatile uint32_t regulator_enable;   // 0 = loop off, non-zero = closed-loop on
+    volatile uint32_t regulator_enable;   // 0 = loop off, non-zero = closed-loop on.
+                                          // For a stop, CM4 also releases HSEM_ID_STOP.
     volatile float    vout_setpoint;      // output voltage setpoint, Volts
     volatile float    kp;                 // PI proportional gain, duty per Volt
     volatile float    ki;                 // PI integral gain, duty per (Volt*second)

@@ -90,6 +90,7 @@ K2 = dict(MASTER, **{
     "[DS] Stream": 320,              # spec udp_streaming (DS_STREAM_TASK_STACK_SIZE)
     "[A] Machine": 128,              # spec tcp_control_panel 7.12 (96 before)
     "[A] Panel": 384,                # spec tcp_control_panel
+    "[A] Machine": 192, "[A] ANA18b": 288, "[A] Flash store": 224,       # spec task_messages: one task for "ADC Cal" and "ANA Board"
 })
 _name = CURRENT.read_text().strip() if CURRENT.exists() else "run"
 SIZES = dict(MASTER) if _name.startswith("k0_") else K2

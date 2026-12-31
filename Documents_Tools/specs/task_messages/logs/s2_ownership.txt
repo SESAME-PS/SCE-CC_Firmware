@@ -1,0 +1,90 @@
+# check_ownership working tree
+
+T1: writes to the regulation
+  ok   adc_offset               CM4/Core/Src/main.c:531 main()  <- seed at the boot, before CM7 starts
+  ok   adc_gain                 CM4/Core/Src/main.c:532 main()  <- seed at the boot, before CM7 starts
+  ok   regulator_enable         CM4/application/source/ps.c:281 start_loop()  <- PSTask
+  ok   regulator_enable         CM4/application/source/ps.c:252 stop_loop()  <- PSTask
+  ok   vout_setpoint            CM4/application/source/ps.c:198 write_cm7_settings()  <- PSTask
+  ok   kp                       CM4/application/source/ps.c:199 write_cm7_settings()  <- PSTask
+  ok   ki                       CM4/application/source/ps.c:200 write_cm7_settings()  <- PSTask
+  ok   feedforward_gain         CM4/application/source/ps.c:206 write_cm7_settings()  <- PSTask
+  ok   waveform_mode            CM4/application/source/ps.c:208 write_cm7_settings()  <- PSTask
+  ok   waveform_amplitude       CM4/application/source/ps.c:209 write_cm7_settings()  <- PSTask
+  ok   waveform_offset          CM4/application/source/ps.c:210 write_cm7_settings()  <- PSTask
+  ok   waveform_frequency       CM4/application/source/ps.c:211 write_cm7_settings()  <- PSTask
+  ok   waveform_phase           CM4/application/source/ps.c:212 write_cm7_settings()  <- PSTask
+  ok   vout_setpoint_max        CM4/application/source/ps.c:216 write_cm7_settings()  <- PSTask
+  ok   vout_setpoint_min        CM4/application/source/ps.c:217 write_cm7_settings()  <- PSTask
+  ok   signal_tolerance         CM4/application/source/ps.c:221 write_cm7_settings()  <- PSTask
+  ok   feedback_filter_divisor  CM4/application/source/ps.c:229 write_cm7_settings()  <- PSTask
+  ok   adc_offset               CM4/application/source/ps.c:240 write_cm7_settings()  <- PSTask
+  ok   adc_gain                 CM4/application/source/ps.c:241 write_cm7_settings()  <- PSTask
+  ok   ODISR                    CM4/application/source/supervisor.c:201 check_outputs_obey()  <- direct stop of the Supervisor (TM2)
+  ok   ODISR                    Common/Src/crash_record.c:198 outputs_off()  <- crash path
+  ok   regulator_enable         Common/Src/crash_record.c:201 outputs_off()  <- crash path
+
+T2: commands that a task finds by a poll
+  ok   F7   m_faults             a new fault of the PS task: goes as the message FAULT; the poll of the Supervisor is the second check
+  FAIL F9   outputs_applied      the switches are set: written by AnaBoardTask; polled in ana_board_wait_applied() by AdcCalTask, Command tasks
+  FAIL F9   adc_config_handled   the ADC is configured: written by CM7; polled in ad7606c_wait_configured() by AdcCalTask
+  FAIL F8   message              firmware apply and rollback: the task looks for the message with no wait, after its TCP wait
+
+File variables with a writer and a reader in different tasks (information)
+  ADC.c                m_volts_per_lsb        PSTask  ->  AppUSBInfoTask, Command tasks, LogDumpTask, main
+  ADC.c                m_readings_ok          SupervisorTask  ->  PSTask, control_panel_task
+  ab_record.c          m_tag                  FlashStoreTask, FwUpdateTask, main  ->  Command tasks
+  adc_cal.c            m_running              AdcCalTask, AnaBoardTask, Command tasks  ->  MachineTask, PSTask, control_panel_task
+  adc_cal.c            m_setup_failed         AdcCalTask  ->  SupervisorTask
+  adc_cal.c            m_setup_failed_count   AdcCalTask  ->  SupervisorTask
+  ana_board.c          m_recoveries           AnaBoardTask, main  ->  Command tasks
+  ana_board.c          m_status               AnaBoardTask, main  ->  Command tasks
+  ana_board.c          m_ready                AnaBoardTask  ->  Command tasks, MachineTask, control_panel_task
+  ana_board.c          m_setup_pending        AnaBoardTask  ->  SupervisorTask
+  ana_board.c          m_fault                AnaBoardTask  ->  SupervisorTask
+  ana_board.c          m_fault_tick           AnaBoardTask  ->  SupervisorTask
+  ana_board.c          m_power_losses         Command tasks  ->  SupervisorTask
+  ana_board.c          m_requested_range      AdcCalTask, Command tasks, main  ->  AnaBoardTask
+  ana_board.c          m_cal_on               AdcCalTask  ->  AnaBoardTask, Command tasks
+  ana_board.c          m_cal_gnd              AdcCalTask  ->  AnaBoardTask, Command tasks
+  ana_board.c          m_request_tick         AdcCalTask, Command tasks, main  ->  AnaBoardTask
+  console.c            m_last_input           AppUSBCLITask  ->  AppUSBInfoTask
+  control_panel.c      m_socket               control_panel_task  ->  AdcCalTask, AppUSBInfoTask, Command tasks, FwUpdateTask, LogDumpTask, TCPCommandInterpreterTask, TCPDebugConsoleTask, main, task_sdcard_logger
+  control_panel.c      m_budget               control_panel_task  ->  AdcCalTask, AppUSBInfoTask, Command tasks, FwUpdateTask, LogDumpTask, TCPCommandInterpreterTask, TCPDebugConsoleTask, main, task_sdcard_logger
+  crash_log.c          m_malloc_count         Command tasks  ->  main
+  crash_log.c          m_malloc_size          Command tasks  ->  main
+  crash_log.c          m_malloc_task          Command tasks  ->  main
+  event_history.c      m_count                AnaBoardTask, Command tasks, FlashStoreTask, FwUpdateTask, PSTask, SupervisorTask  ->  control_panel_task, main
+  event_history.c      m_current              SupervisorTask  ->  control_panel_task, main
+  event_history.c      m_base                 FlashStoreTask  ->  control_panel_task, main
+  event_history.c      m_flash                FlashStoreTask  ->  control_panel_task, main
+  event_history.c      m_interlock_count      AnaBoardTask, Command tasks, FlashStoreTask, FwUpdateTask, PSTask, SupervisorTask  ->  MachineTask
+  flash_store.c        m_boot_warnings        Command tasks  ->  SupervisorTask
+  flash_store.c        m_name                 Command tasks  ->  FlashStoreTask
+  flash_store.c        m_fw_record_time       FlashStoreTask, FwUpdateTask, main  ->  Command tasks
+  flash_store.c        m_req_set              Command tasks  ->  FlashStoreTask
+  flash_store.c        m_load_target          Command tasks  ->  FlashStoreTask
+  flash_store.c        m_save_name            Command tasks  ->  FlashStoreTask
+  flash_store.c        m_fw_lock              main  ->  Command tasks, FwUpdateTask, control_panel_task
+  flash_store.c        m_fw_done              main  ->  Command tasks, FlashStoreTask, FwUpdateTask, control_panel_task
+  flash_store.c        m_cut_last_ms          FlashStoreTask  ->  main
+  fw_update.c          m_download_active      FwUpdateTask  ->  Command tasks, main
+  fw_update.c          m_record               FwUpdateTask, main  ->  Command tasks
+  fw_update.c          m_record_ok            main  ->  FwUpdateTask
+  fw_update.c          m_boot_warnings        main  ->  Command tasks
+  machine.c            m_poll_count           MachineTask  ->  SupervisorTask
+  machine.c            m_backup_interlocks    MachineTask  ->  main
+  ps.c                 m_faults               PSTask  ->  SupervisorTask
+  ps.c                 m_backup_stops         PSTask  ->  main
+  ps.c                 m_poll_count           PSTask  ->  SupervisorTask
+  rtc_time.c           m_mutex                main  ->  100HzTimerCallback, AppUSBInfoTask, Command tasks, FlashStoreTask, FwUpdateTask, LogDumpTask, TCPCommandInterpreterTask, TCPDebugConsoleTask, control_panel_task, task_sdcard_logger
+  rtc_time.c           m_lse_start_failed     main  ->  100HzTimerCallback, AppUSBInfoTask, Command tasks, FlashStoreTask, FwUpdateTask, LogDumpTask, TCPCommandInterpreterTask, TCPDebugConsoleTask, control_panel_task, task_sdcard_logger
+  rtc_time.c           m_rtc_ready            main  ->  100HzTimerCallback, AppUSBInfoTask, Command tasks, FlashStoreTask, FwUpdateTask, LogDumpTask, TCPCommandInterpreterTask, TCPDebugConsoleTask, control_panel_task, task_sdcard_logger
+  supervisor.c         m_cm7_lost_in_on       SupervisorTask  ->  PSTask
+  supervisor.c         m_machine_lost         SupervisorTask  ->  PSTask
+  task_message.c       m_refused              100HzTimerCallback, 10HzTimerCallback, Command tasks, MachineTask, PSTask, SupervisorTask  ->  main
+  mx25l.c              m_qspi                 main  ->  Command tasks, FlashStoreTask, FwUpdateTask
+  mx25l.c              m_id                   main  ->  AppUSBInfoTask
+  mx25l.c              m_status               main  ->  AppUSBInfoTask, Command tasks, FlashStoreTask, FwUpdateTask, control_panel_task
+
+T1: 0 write(s) outside the PS task. T2: 3 polled command(s).

@@ -151,6 +151,11 @@
 // square/trapezoid edge, stay near or below a tenth of the loop rate.
 #define REGULATOR_WAVEFORM_MAX_FREQ_RATIO (float)0.25
 
+// The stop interrupt from CM4 (spec task_messages, TM4). Priority 0 and 1 are the
+// PWM modulator and the ADC.
+#define HSEM_STOP_MASK                 (1u << HSEM_ID_STOP)
+#define STOP_IRQ_PRIORITY              2u
+
 static buck_controller_t m_controller;
 static volatile uint8_t  m_enabled = 0;
 
@@ -204,6 +209,18 @@ static loop_values_t     m_loop;
 // else the waveform shape. Set together with the reference.
 static uint32_t          m_ref_source;
 
+/* Turns on the stop interrupt. The 100 Hz check in Regulator_FollowEnable() stays
+ * as the backup. */
+static void Regulator_InitStopInterrupt(void)
+{
+    __HAL_RCC_HSEM_CLK_ENABLE();
+    HSEM->C1ICR = HSEM_STOP_MASK;
+    HSEM->C1IER |= HSEM_STOP_MASK;
+    // Below the ADC interrupts: it must not delay a control loop iteration.
+    HAL_NVIC_SetPriority(HSEM1_IRQn, STOP_IRQ_PRIORITY, 0u);
+    HAL_NVIC_EnableIRQ(HSEM1_IRQn);
+}
+
 void Regulator_Init(void)
 {
     controller_init(&m_controller,
@@ -226,6 +243,7 @@ void Regulator_Init(void)
     m_active_divider = REGULATION_DIVIDER_DEFAULT;
     m_sample_count   = 0;
     m_enabled        = 0;
+    Regulator_InitStopInterrupt();
 }
 
 /* The reference in its permitted range. A value that is not a number gives the
@@ -438,9 +456,12 @@ void Regulator_Enable(void)
     // iteration acts on a fresh measurement rather than on a stale one.
     PWM_EnableOutputs();
 
-    // The tick interrupt can stop the loop between the two steps above.
-    if (!m_enabled)
+    // An interrupt can stop the loop between the two steps above. The stop
+    // interrupt does nothing before the first step, so read the command again: a
+    // stop that came during this start wins.
+    if (!m_enabled || (SHARED.regulator_enable == 0u))
     {
+        m_enabled = 0;
         PWM_DisableOutputsFromIsr();
     }
 }
@@ -459,6 +480,24 @@ void Regulator_Disable(void)
 int Regulator_IsEnabled(void)
 {
     return m_enabled != 0u;
+}
+
+/* CM4 released HSEM_ID_STOP. A start is not done here: it resets the controller
+ * and the filters, and that is work for the main loop. */
+void HSEM1_IRQHandler(void)
+{
+    // Clear first: the next stop makes a new interrupt.
+    HSEM->C1ICR = HSEM_STOP_MASK;
+    __DSB();
+
+    // Do not read the command here. CM4 can already have a new start after this
+    // stop: the loop stops now, and the main loop starts it again.
+    if (m_enabled)
+    {
+        m_enabled = 0u;
+        PWM_DisableOutputsFromIsr();
+        SHARED.regulator_status = 0u;
+    }
 }
 
 void Regulator_FollowEnable(void)
@@ -487,6 +526,11 @@ void Regulator_FollowEnable(void)
     }
 
     SHARED.regulator_status = Regulator_IsEnabled() ? 1u : 0u;
+    // An interrupt can stop the loop between the read and the write above.
+    if (!Regulator_IsEnabled())
+    {
+        SHARED.regulator_status = 0u;
+    }
 }
 
 void Regulator_Update(void)

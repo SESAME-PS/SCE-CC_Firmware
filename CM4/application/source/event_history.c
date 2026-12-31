@@ -29,6 +29,7 @@
 #include "fw_version.h"
 #include "interlock_text.h"
 #include "machine.h"
+#include "task_message.h"
 #include "mx25l.h"
 #include "printf.h"
 #include "ps.h"
@@ -81,7 +82,7 @@ static void add_event(event_type_t type, uint32_t detail)
 static void wake_flash_task(void)
 {
     // At boot the task does not exist yet. It saves these events when it starts.
-    (void)app_notify(xCreatedFlashStoreTask, flash_store_message_HISTORY, eSetValueWithOverwrite);
+    (void)task_send_once(task_id_FLASH_STORE, flash_store_message_SAVE_HISTORY);
 }
 
 /* The first and the second interlock since the Reset, with their times. */
@@ -97,6 +98,14 @@ static void store_order(uint32_t interlock)
         REGS.byName.SECOND_INTERLOCK      = interlock;
         REGS.byName.SECOND_INTERLOCK_TIME = SHARED.rtc_unix_s;
     }
+}
+
+/* How many times new interlock bits came since the boot */
+static volatile uint32_t m_interlock_count = 0u;
+
+uint32_t event_interlock_count(void)
+{
+    return m_interlock_count;
 }
 
 void setAlarm(event_type_t type, uint32_t bits)
@@ -124,6 +133,7 @@ void setAlarm(event_type_t type, uint32_t bits)
     }
     if ((type == event_INTERLOCK) && (bits != 0u))
     {
+        m_interlock_count++;
         store_order(bits);
     }
     taskEXIT_CRITICAL();

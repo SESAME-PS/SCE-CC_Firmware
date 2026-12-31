@@ -1,0 +1,2 @@
+mix: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS 15 settings, uptime ? s, different in the shared memory: []

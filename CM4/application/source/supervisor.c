@@ -28,6 +28,7 @@
 #include "ADC.h"
 #include "machine.h"
 #include "ps.h"
+#include "task_message.h"
 #include "LED.h"
 #include "ni_test.h"
 #include "crash_record.h"
@@ -45,8 +46,8 @@ volatile uint32_t ulNiSupLate = 0u;
 #include "dsRegisters.h"
 #include "dsParameters.h"
 #include "shared_data.h"
-#include "adc_cal.h"
-#include "ana_board.h"
+#include "ana18b_cal.h"
+#include "ana18b.h"
 
 /* shared_data.h keeps its own channel count so it does not have to pull in
  * application_config.h. This is where the two are actually tied together. */
@@ -58,8 +59,11 @@ TaskHandle_t        xCreatedSupervisorTask;
 
 // Longest time from the boot of CM4 to the first heartbeat of CM7
 #define CM7_FIRST_BEAT_MS       2000u
-// Polls that CM7 has to turn its outputs off after the stop command (50 ms)
-#define CM7_OBEY_POLLS          5u
+// The direct stop comes at this poll with the outputs on against a stop. The first
+// one is the poll that sends the STOP_LOOP, so this is 20 ms later (TM3).
+#define OBEY_POLLS              3u
+// Longest time with no poll of the Machine in ON: 3 of its polls (TM16)
+#define MACHINE_TIMEOUT_MS      300u
 // The two outputs of the power stage, for the direct stop (IR8)
 #define BUCK_OUTPUTS_ON         (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)
 #define BUCK_OUTPUTS_STOP       (HRTIM_ODISR_TA1ODIS | HRTIM_ODISR_TA2ODIS)
@@ -68,37 +72,16 @@ TaskHandle_t        xCreatedSupervisorTask;
  * the loop then stays off until the machine leaves ON. */
 static bool m_cm7_ok           = true;
 static bool m_cm7_lost_in_on   = false;
+/* The Machine stopped in ON: no operator command can stop the loop then. */
+static bool m_machine_lost     = false;
+/* Messages that had no place: the next poll sends them again. */
+static bool m_send_stop        = false;
+static bool m_send_interlock   = false;
 
 /*
  * The task handling the ADC supervisor
  */
 static void prvSupervisorTask( void *pvParameters );
-
-static void supervisorResetAction(void)
-{
-    // The PS task forgets its faults. Its next poll finds each one that is
-    // still there.
-    ps_reset_faults();
-
-    if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) || 
-         (REGS.byName.SUPERVISOR_STATE == supervisor_state_UNDEFINED) )
-    {
-        clearAlarms(true);
-
-        // give time for the power supplies to reset
-        vTaskDelay(portTICK_PERIOD_MS * 50);
-        
-        REGS.byName.SUPERVISOR_STATE   = supervisor_state_ON;
-
-        // Remove Interlock on LED2
-        task_app_led_set_delay(LED2_INDEX, LED_STARTUP_PERIOD_0_MS, LED_STARTUP_PERIOD_1_MS);
-    }
-    else
-    {
-        // reset command only resets warning when not interlocked
-        clearAlarms(false);
-    }
-}
 
 static void readInputs(void)
 {    
@@ -154,29 +137,68 @@ static bool check_cm7_heartbeat(void)
 
 bool supervisor_permits_loop(void)
 {
-    // Also not after CM7 stopped in ON: with that interlock disabled, the loop
-    // must not start again by itself.
-    return (REGS.byName.INTERLOCKS == NO_INTERLOCKS) && !m_cm7_lost_in_on;
+    // Also not after CM7 or the Machine stopped in ON: with that interlock
+    // disabled, the loop must not start again by itself.
+    return (REGS.byName.INTERLOCKS == NO_INTERLOCKS) && !m_cm7_lost_in_on && !m_machine_lost;
 }
 
-/* Turns the power stage off directly if CM7 cannot do it or does not do it
- * (IR8). Runs after the stop command, so CM7 has it. INTERLOCKS_MASK
- * does not disable this stop, only the interlock bit. */
+/* Signs of life of the Machine, only in ON (TM16). OFF and the soft interlock go
+ * through the Machine: if it stops, this task must stop the loop. */
+static void check_machine(void)
+{
+    static uint32_t   seen  = 0u;       /* its polls at the last change */
+    static TickType_t since = 0u;       /* tick of the last change */
+    const uint32_t    polls = machine_poll_count();
+    const TickType_t  now   = xTaskGetTickCount();
+
+    if ((polls != seen) || (REGS.byName.MACHINE_STATE != machine_state_ON))
+    {
+        seen           = polls;
+        since          = now;
+        m_machine_lost = false;
+    }
+    else if ((now - since) >= pdMS_TO_TICKS(MACHINE_TIMEOUT_MS))
+    {
+        m_machine_lost = true;
+    }
+}
+
+/* The STOP_LOOP to the PS task and SUPERVISOR_INTERLOCK_SET to the Machine. A message that has no
+ * place stays marked, and the next poll sends it again. */
+static void send_marked(void)
+{
+    if (m_send_stop)
+    {
+        m_send_stop = !task_send_urgent(task_id_PS, ps_message_STOP_LOOP, REGS.byName.INTERLOCKS);
+    }
+    if (m_send_interlock)
+    {
+        m_send_interlock = !task_send_urgent(task_id_MACHINE, machine_message_SUPERVISOR_INTERLOCK_SET, REGS.byName.INTERLOCKS);
+    }
+}
+
+/* The last protection: turns the power stage off directly if the PS task or CM7
+ * does not do it (IR8, TM2). INTERLOCKS_MASK does not disable this stop, only the
+ * interlock bit. */
 static void check_outputs_obey(void)
 {
     static uint32_t polls = 0u;         /* polls with the outputs on against the command */
 
-    if ((SHARED.regulator_enable != 0u) || ((HRTIM1->sCommonRegs.OENR & BUCK_OUTPUTS_ON) == 0u))
+    if (((SHARED.regulator_enable != 0u) && supervisor_permits_loop()) ||
+        ((HRTIM1->sCommonRegs.OENR & BUCK_OUTPUTS_ON) == 0u))
     {
         polls = 0u;
         return;
     }
 
-    if (!m_cm7_ok || (++polls >= CM7_OBEY_POLLS))
+    if (!m_cm7_ok || (++polls >= OBEY_POLLS))
     {
+        // If the command is still "on", the PS task did not do the STOP_LOOP.
+        const bool ps_hangs = m_cm7_ok && (SHARED.regulator_enable != 0u);
+
         // A write of 1 stops an output, a write of 0 does nothing: no lock.
         HRTIM1->sCommonRegs.ODISR = BUCK_OUTPUTS_STOP;
-        setAlarm(event_INTERLOCK, CM7_STOPPED_INTERLOCK_BIT);
+        setAlarm(event_INTERLOCK, ps_hangs ? CM4_STOPPED_INTERLOCK_BIT : CM7_STOPPED_INTERLOCK_BIT);
         polls = 0u;
     }
 }
@@ -197,7 +219,7 @@ static bool adc_setup_bad(void)
         case ad7606c_status_NOT_CONFIGURED:
         case ad7606c_status_OK:
         case ad7606c_status_BUSY:
-            return adc_cal_setup_failed();
+            return ana18b_setup_failed();
         default:
             return true;
     }
@@ -227,132 +249,103 @@ static void checkWarnings(void)
     setAlarm(event_WARNING, warnings);
 }
 
-static void checkInterlocks(void)
+/* An interlock is set: go to INTERLOCK, and tell the other tasks at once. The stop
+ * of the loop does not wait for the Machine (MT6). */
+static void enter_interlock(void)
 {
-    // The PS task judges the electrical values; only this task sets the
-    // interlocks (spec ps_task, PT9). The PS task ran before this one in this
-    // period, so there is no delay. The sequence of the checks gives the order
-    // of the first and the second interlock.
-    const uint32_t ps = ps_faults();
-
-    if ( (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) || 
-         (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK) )
+    if ((REGS.byName.INTERLOCKS != NO_INTERLOCKS) && (REGS.byName.SUPERVISOR_STATE == supervisor_state_OK))
     {
-#if (PS_PINS_ASSIGNED == 1)
-        // external interlock
-        if (!get_pin(LED_G_GPIO_Port, VAC_INTERLOCK))
-        {
-            setAlarm(event_INTERLOCK, EXTERNAL_INTERLOCK_BIT);
-        }
+        REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
+        m_send_stop      = true;
+        m_send_interlock = true;
+        send_marked();
 
-        // PS Fault Monitor interlock
-        if (!get_pin(LED_G_GPIO_Port, PS_FLT_MON))
-        {    
-            setAlarm(event_INTERLOCK, PS_PS_FAULT_INTERLOCK_BIT);
-        }
-#endif
-
-        // ps current interlock
-        if ((ps & PS_STATUS_FAULT_I_PS_BIT) != 0u)
-        {
-            setAlarm(event_INTERLOCK, I_PS_INTERLOCK_BIT);
-        }
-        // ps voltage interlock
-        if ((ps & PS_STATUS_FAULT_V_PS_BIT) != 0u)
-        {
-            setAlarm(event_INTERLOCK, V_PS_INTERLOCK_BIT);
-        }
-        // ANA board absent, I2C fault with no recovery, or board power loss
-        if (ana_board_interlock())
-        {
-            setAlarm(event_INTERLOCK, ANA_BOARD_INTERLOCK_BIT);
-        }
-        // ADC readings stopped. CM7 stops its outputs by itself (IR4); this is
-        // the second check, in all states.
-        if (!ADC_CheckReadings() || (SHARED.adc_readings_lost != 0u))
-        {
-            setAlarm(event_INTERLOCK, ADC_STOPPED_INTERLOCK_BIT);
-        }
-        // ADC setup failed, or its settings are not valid
-        if (adc_setup_bad())
-        {
-            setAlarm(event_INTERLOCK, ADC_SETUP_INTERLOCK_BIT);
-        }
-        // a measured value is not a number
-        if ((ps & PS_STATUS_FAULT_INVALID_BIT) != 0u)
-        {
-            setAlarm(event_INTERLOCK, MEAS_INVALID_INTERLOCK_BIT);
-        }
-        if ((ps & PS_STATUS_FAULT_DC_LOW_BIT) != 0u)
-        {
-            setAlarm(event_INTERLOCK, DC_LINK_LOW_INTERLOCK_BIT);
-        }
-        if ((ps & PS_STATUS_FAULT_DC_HIGH_BIT) != 0u)
-        {
-            setAlarm(event_INTERLOCK, DC_LINK_HIGH_INTERLOCK_BIT);
-        }
-        // The temperature is NaN while the sensor does not answer: no interlock,
-        // that fault has its own warning.
-        if (above(REGS.byName.ANA_TEMPERATURE, PARS.byName.ANA_TEMP_INTERLOCK_VAL))
-        {
-            setAlarm(event_INTERLOCK, ANA_TEMP_INTERLOCK_BIT);
-        }
-        // Heartbeat of both cores (IR8)
-        if (!m_cm7_ok)
-        {
-            setAlarm(event_INTERLOCK, CM7_STOPPED_INTERLOCK_BIT);
-        }
-        if (SHARED.cm4_lost != 0u)
-        {
-            setAlarm(event_INTERLOCK, CM4_STOPPED_INTERLOCK_BIT);
-        }
-        // CM7 stopped its outputs: V_PS does not agree with the duty
-        if ((ps & PS_STATUS_FAULT_SIGNAL_BIT) != 0u)
-        {
-            setAlarm(event_INTERLOCK, SIGNAL_INTERLOCK_BIT);
-        }
-        // processing interlocks
-        if ( (REGS.byName.INTERLOCKS) && (REGS.byName.SUPERVISOR_STATE == supervisor_state_ON) )
-        {
-            REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
-            // The Machine goes to INTERLOCK. The stop of the CM7 loop does not
-            // wait for it (MT6).
-            (void)app_notify(xCreatedMachineTask, machine_message_INTERLOCK, eSetValueWithOverwrite);
-
-            // show Interlock on LED2
-            task_app_led_set_delay(LED2_INDEX, LED_INTERLOCK_PERIOD_0_MS, LED_INTERLOCK_PERIOD_1_MS);
-        }
+        // show Interlock on LED2
+        task_app_led_set_delay(LED2_INDEX, LED_INTERLOCK_PERIOD_0_MS, LED_INTERLOCK_PERIOD_1_MS);
     }
 }
 
-#if (TESTING == 1)
-    static supervisorTestingAction(void)
+/* Set the interlock if its condition is true. */
+static void interlock_if(bool condition, uint32_t interlock)
+{
+    if (condition)
     {
-        // setting DAC values directly for testing purposes only
-        for (uint32_t i = 0; i < (sizeof(REGS.byName.DAC_SETPOINT) / 4); i++)
-        {
-            if (REGS.byName.DAC_SETPOINT[i] != DAC_setpoint_previous[i])
-            {
-                write_DAC(i, REGS.byName.DAC_SETPOINT[i] * DAC_BIT_RESOLUTION);
-                DAC_setpoint_previous[i] = REGS.byName.DAC_SETPOINT[i];
-            }    
-        }
-
-        set_pin(LED_G_GPIO_Port, PS_OFF_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 8));
-        set_pin(LED_G_GPIO_Port, PS_ON_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 9));
-        set_pin(LED_G_GPIO_Port, PS_INHBT_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 10));
-        set_pin(LED_G_GPIO_Port, PS_REMOTE_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 11));
-        set_pin(LED_G_GPIO_Port, PS_INTERLOCK_CTRL, REGS.byName.DIG_OUTPUTS & (1 << 12));
-
-        #if (ENABLE_CAL == 0)
-            set_pin(LED_G_GPIO_Port, ADC_CAL, REGS.byName.DIG_OUTPUTS & (1 << 16));
-            set_pin(LED_G_GPIO_Port, ADC_3V_GND, REGS.byName.DIG_OUTPUTS & (1 << 17));
-        #endif
+        setAlarm(event_INTERLOCK, interlock);
     }
+}
+
+/* The PS task judges the electrical values; only this task sets the interlocks (spec
+ * ps_task, PT9). It ran before this one in this period, so a new fault gives its interlock at
+ * once. The PS task stopped the loop already. The sequence of the lines gives the order of the
+ * first and the second interlock. */
+static void checkInterlocks(void)
+{
+    const uint32_t ps = ps_faults();
+
+#if (PS_PINS_ASSIGNED == 1)
+    interlock_if(!get_pin(LED_G_GPIO_Port, VAC_INTERLOCK), EXTERNAL_INTERLOCK_BIT);
+    interlock_if(!get_pin(LED_G_GPIO_Port, PS_FLT_MON),    PS_PS_FAULT_INTERLOCK_BIT);
 #endif
+    interlock_if((ps & PS_STATUS_FAULT_I_PS_BIT) != 0u,    I_PS_INTERLOCK_BIT);
+    interlock_if((ps & PS_STATUS_FAULT_V_PS_BIT) != 0u,    V_PS_INTERLOCK_BIT);
+    // ANA board absent, I2C fault with no recovery, or board power loss
+    interlock_if(ana18b_interlock(),                       ANA_BOARD_INTERLOCK_BIT);
+    // CM7 stops its outputs by itself if the readings stop (IR4). This is the second check, in all states.
+    interlock_if(!ADC_CheckReadings() || (SHARED.adc_readings_lost != 0u), ADC_STOPPED_INTERLOCK_BIT);
+    interlock_if(adc_setup_bad(),                          ADC_SETUP_INTERLOCK_BIT);
+    interlock_if((ps & PS_STATUS_FAULT_INVALID_BIT) != 0u, MEAS_INVALID_INTERLOCK_BIT);
+    interlock_if((ps & PS_STATUS_FAULT_DC_LOW_BIT) != 0u,  DC_LINK_LOW_INTERLOCK_BIT);
+    interlock_if((ps & PS_STATUS_FAULT_DC_HIGH_BIT) != 0u, DC_LINK_HIGH_INTERLOCK_BIT);
+    // The temperature is NaN while the sensor does not answer: no interlock, that fault has its own warning.
+    interlock_if(above(REGS.byName.ANA_TEMPERATURE, PARS.byName.ANA_TEMP_INTERLOCK_VAL), ANA_TEMP_INTERLOCK_BIT);
+    // Heartbeat of both cores (IR8)
+    interlock_if(!m_cm7_ok,                                CM7_STOPPED_INTERLOCK_BIT);
+    interlock_if((SHARED.cm4_lost != 0u) || m_machine_lost, CM4_STOPPED_INTERLOCK_BIT);
+    // CM7 stopped its outputs: V_PS does not agree with the duty
+    interlock_if((ps & PS_STATUS_FAULT_SIGNAL_BIT) != 0u,  SIGNAL_INTERLOCK_BIT);
+    enter_interlock();
+}
+
+/* The operator Reset, from the Machine. The PS task did its Reset before: if not, its old
+ * faults set their interlocks again. The Machine gets
+ * SUPERVISOR_RESET_DONE only if no interlock is there after it: else it stays in INTERLOCK. */
+static void supervisor_reset(uint32_t interlocks_at_reset)
+{
+    // A SUPERVISOR_INTERLOCK_SET that had no place must reach the Machine before SUPERVISOR_RESET_DONE.
+    send_marked();
+
+    // A newer interlock than the Reset ends it, also if its cause is gone again (TM15).
+    if (interlocks_at_reset != event_interlock_count())
+    {
+        return;
+    }
+
+    if (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK)
+    {
+        clearAlarms(true);
+        REGS.byName.SUPERVISOR_STATE = supervisor_state_OK;
+
+        // Remove Interlock on LED2
+        task_app_led_set_delay(LED2_INDEX, LED_STARTUP_PERIOD_0_MS, LED_STARTUP_PERIOD_1_MS);
+    }
+    else
+    {
+        // reset command only resets warning when not interlocked
+        clearAlarms(false);
+    }
+
+    // A cause that is still there, or that came during the Reset, sets its
+    // interlock again now.
+    checkInterlocks();
+    if (REGS.byName.SUPERVISOR_STATE == supervisor_state_OK)
+    {
+        (void)task_send(task_id_MACHINE, machine_message_SUPERVISOR_RESET_DONE, 0u);
+    }
+}
 
 void task_app_supervisor_create(void)
 {
+    task_queue_create(task_id_SUPERVISOR);
     /* Create the task that handles the CLI. */
     if (xTaskCreate(prvSupervisorTask, SUPERVISOR_TASK_NAME, SUPERVISOR_TASK_STACK_SIZE, NULL, SUPERVISOR_TASK_PRIORITY, &xCreatedSupervisorTask)
         != pdPASS) {
@@ -365,24 +358,17 @@ void task_app_supervisor_create(void)
  */
 static void prvSupervisorTask( void *pvParameters )
 {
-    /* this is to get around compiler complaining about improper type of variable 
-     * complain from xTaskNotifyWait */
-    union {
-    uint32_t                xReceived_message;
-    supervisor_message_t    Received_message;
-    } message;
+    task_message_t message;
     
-    #if (TESTING == 1)
-    // storing praviously set DAC values;
-    float   DAC_setpoint_previous[4];
-    #endif
 
     // Polls of the PS task at the last heartbeat
     uint32_t ps_polls_seen = 0u;
+    // CM7 or the Machine was lost in ON at the last poll
+    bool     was_lost      = false;
 
     // ON from boot, so the interlocks are checked at once (spec machine_task,
     // MT5). WARNINGS are not cleared: only the operator Reset clears them.
-    REGS.byName.SUPERVISOR_STATE    = supervisor_state_ON;
+    REGS.byName.SUPERVISOR_STATE    = supervisor_state_OK;
 
     // Limits and gains of the defaults can be wrong for the hardware: one Reset
     // of the operator accepts them (IR9).
@@ -396,16 +382,19 @@ static void prvSupervisorTask( void *pvParameters )
 
     for( ;; )
     {
-        // wait for a command message
-        xTaskMessageWait(&(message.xReceived_message));
+        if (!task_receive(task_id_SUPERVISOR, &message, portMAX_DELAY))
+        {
+            continue;
+        }
 
-        switch (message.Received_message)
+        switch (message.type)
         {
             case supervisor_message_RESET:
-                supervisorResetAction();
+                supervisor_reset(message.value);
                 break;
-            case supervisor_message_SOFT_INTERLOCK:
+            case supervisor_message_SET_SOFT_INTERLOCK:
                 setAlarm(event_INTERLOCK, SOFT_INTERLOCK_BIT);
+                enter_interlock();
                 break;
             case supervisor_message_POLL:
 
@@ -430,10 +419,6 @@ static void prvSupervisorTask( void *pvParameters )
                 xLastPoll = xNow;
             }
 #endif
-                #if (TESTING == 1)
-                    supervisorTestingAction();
-                #endif
-                
                 readInputs();
 
                 m_cm7_ok = check_cm7_heartbeat();
@@ -446,14 +431,17 @@ static void prvSupervisorTask( void *pvParameters )
                     m_cm7_lost_in_on = true;
                 }
 
+                check_machine();
+
                 checkInterlocks();
 
-                // The PS task commands the loop, but it ran before the interlock
-                // check: a new interlock stops the loop now, not 10 ms later.
-                if (!supervisor_permits_loop())
+                // A lost core or task with its interlock disabled: stop the loop too.
+                if ((m_cm7_lost_in_on || m_machine_lost) && !was_lost)
                 {
-                    ps_stop_loop();
+                    m_send_stop = true;
                 }
+                was_lost = m_cm7_lost_in_on || m_machine_lost;
+                send_marked();
                 check_outputs_obey();
 
                 checkWarnings();
@@ -483,14 +471,11 @@ const char * get_supervisor_state_string(void)
 {
     switch (REGS.byName.SUPERVISOR_STATE)
     {
-        case supervisor_state_ON:
-            return "ON";
+        case supervisor_state_OK:
+            return "OK";
             break;
         case supervisor_state_INTERLOCK:
-			return "INTERLOCK";
-			break;
-		case supervisor_state_UNDEFINED:
-            return "UNDEFINED";
+            return "INTERLOCK";
             break;
         default:
             // should not be reached

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "Documents_Tools/specs/task_messages/../../test_scripts/tcptest.py", line 101, in <module>
+    for i in range(n): xchg(s, i)
+                       ~~~~^^^^^^
+  File "Documents_Tools/specs/task_messages/../../test_scripts/tcptest.py", line 28, in xchg
+    s.sendall(REQ(a)); return recvn(s, 8)
+                              ~~~~~^^^^^^
+  File "Documents_Tools/specs/task_messages/../../test_scripts/tcptest.py", line 23, in recvn
+    if not d: raise IOError("closed")
+              ^^^^^^^^^^^^^^^^^^^^^^^
+OSError: closed

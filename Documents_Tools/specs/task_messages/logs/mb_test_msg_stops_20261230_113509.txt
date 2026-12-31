@@ -1,0 +1,23 @@
+msg_stops: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time stops 100 2026-12-30 11:35:09: UID 00310017 3033510B 34323437, DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+ON             command -> start value for CM7      100 runs: min   0.566  median   6.109  95 %  12.454  max  17.154 ms
+ON             command -> outputs on               100 runs: min   5.542  median  11.021  95 %  17.434  max  22.156 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+OFF            command -> machine state            100 runs: min   0.052  median   0.158  95 %   4.736  max  12.194 ms
+OFF            command -> stop value for CM7       100 runs: min   0.654  median   6.822  95 %  12.940  max  17.258 ms
+OFF            stop value -> outputs off           100 runs: min   0.000  median   0.002  95 %   0.002  max   0.004 ms
+OFF            command -> outputs off              100 runs: min   0.656  median   6.822  95 %  12.940  max  17.260 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+soft interlock command -> machine state            100 runs: min   0.140  median   5.796  95 %  10.004  max  11.980 ms
+soft interlock command -> stop value for CM7       100 runs: min   0.052  median   5.025  95 %   9.848  max   9.948 ms
+soft interlock stop value -> outputs off           100 runs: min   0.000  median   0.002  95 %   0.002  max   0.004 ms
+soft interlock command -> outputs off              100 runs: min   0.054  median   5.026  95 %   9.850  max   9.950 ms
+               first stop command by: PS task 94, Supervisor 6, none 0
+Reset          command -> Supervisor ON            100 runs: min  49.194  median  49.718  95 %  52.542  max  60.142 ms
+Reset          command -> machine OFF              100 runs: min  49.204  median  51.668  95 %  57.852  max  61.158 ms
+               first stop command by: PS task 0, Supervisor 0, none 100
+PASS OFF, soft interlock: the outputs went off in each run
+PASS Reset: OFF in each run
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS OFF, the loop is off, no interlock
+0 failure(s)

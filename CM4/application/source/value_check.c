@@ -25,7 +25,7 @@
 
 #include "application_config.h"
 #include "adc_store.h"
-#include "ana_board.h"
+#include "ana18b.h"
 #include "dsParameters.h"
 #include "dsRegisters.h"
 

@@ -1,0 +1,4 @@
+mix exit 0 13:50:20: 0 failure(s)
+s9 exit 0 13:50:26: 0 failure(s)
+st4b exit 0 13:50:27: 2000 single requests: 1641 reads/s
+st4c exit 0 13:50:27: 96 requests: 0.8 ms, 124854 reads/s; gaps > 5 ms (reply index, ms): []

@@ -1,0 +1,4 @@
+tasks_port: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# tasks_test port 2026-12-30 12:28:18: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS 30 clients one after the other: each got the refusal of its header, median 9.5, max 9.8 ms
+PASS a second client of the same host takes the session: it got a reply, the first one is closed: True

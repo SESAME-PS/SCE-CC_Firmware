@@ -31,13 +31,14 @@
 #include "dsRegisters.h"
 #include "registers.h"
 #include "datastream.h"
-#include "adc_cal.h"
+#include "ana18b.h"
 #include "mx25l.h"
 #include "ab_record.h"
 #include "fw_image.h"
 #include "crash_log.h"
 #include "crash_record.h"
 #include "machine.h"
+#include "task_message.h"
 
 #ifdef FLASH_STORE_CUT_TEST
 #include <stdio.h>
@@ -350,9 +351,8 @@ const char *flash_store_board_name(void)
  * ------------------------------------------------------------------------ */
 
 static volatile bool    m_busy;                     /* a request owns m_candidate */
-static volatile int32_t m_param_req = -1;           /* pending flash_store_message_SAVE/LOAD, -1 = none */
 static uint32_t         m_req_set;                  /* PARAMS_SET when the request was accepted */
-static ds_parameters_t *m_load_target;              /* where a load writes (PARS) */
+static volatile bool    m_loading;                  /* the request is a Load: no STANDBY and no ADC work now */
 static char             m_save_name[FS_NAME_BYTES]; /* board name snapshot for a save */
 
 static bool try_claim(void)
@@ -376,18 +376,25 @@ static void finish(flash_store_status_t status)
     {
         setAlarm(event_WARNING, PARAMS_RESTORED_WARNING_BIT);
     }
+    // Together: a client that reads the result can send its next command at once.
+    taskENTER_CRITICAL();
     REGS.byName.PARAMS_STORE_STATUS = status;
-    m_busy = false;
+    m_loading = false;
+    m_busy    = false;
+    taskEXIT_CRITICAL();
 }
 
-/* Refuse a request. While another one runs, its status is left showing. */
-static bool refuse(flash_store_status_t status)
+/* Show a refused request. While another one runs, its status is left showing. */
+static refusal_t refuse(refusal_t why)
 {
+    // Together: a request that starts now shows BUSY after this.
+    taskENTER_CRITICAL();
     if (!m_busy)
     {
-        REGS.byName.PARAMS_STORE_STATUS = status;
+        REGS.byName.PARAMS_STORE_STATUS = (why == refusal_STORE_OFFLINE) ? flash_store_status_OFFLINE : flash_store_status_REFUSED;
     }
-    return false;
+    taskEXIT_CRITICAL();
+    return why;
 }
 
 static bool write_system(uint32_t active_set, const char *name)
@@ -413,15 +420,15 @@ bool flash_store_select(uint32_t set)
     return set < FLASH_STORE_SET_COUNT;
 }
 
-bool flash_store_request_save(const ds_parameters_t *pars)
+refusal_t flash_store_request_save(const ds_parameters_t *pars)
 {
     if (mx25l_status() != MX25L_OK)
     {
-        return refuse(flash_store_status_OFFLINE);
+        return refuse(refusal_STORE_OFFLINE);
     }
     if (!try_claim())
     {
-        return refuse(flash_store_status_REFUSED);
+        return refuse(refusal_STORE_BUSY);
     }
 
     // Snapshot now; the parameters may change while the task writes. The copy
@@ -434,33 +441,43 @@ bool flash_store_request_save(const ds_parameters_t *pars)
     m_save_name[FS_NAME_BYTES - 1u] = '\0';
 
     REGS.byName.PARAMS_STORE_STATUS = flash_store_status_BUSY;
-    m_param_req = (int32_t)flash_store_message_SAVE;
-    (void)xTaskNotify(xCreatedFlashStoreTask, flash_store_message_SAVE, eSetValueWithOverwrite);
-    return true;
+    if (!task_send(task_id_FLASH_STORE, flash_store_message_SAVE_PARAMETERS, 0u))
+    {
+        finish(flash_store_status_REFUSED);
+        return refusal_NO_PLACE;
+    }
+    return refusal_NONE;
 }
 
-bool flash_store_request_load(ds_parameters_t *pars)
+bool flash_store_is_loading(void)
+{
+    return m_loading;
+}
+
+refusal_t flash_store_start_load(void)
 {
     if (mx25l_status() != MX25L_OK)
     {
-        return refuse(flash_store_status_OFFLINE);
+        return refusal_STORE_OFFLINE;
     }
-
-    // Only with the supply off or interlocked, and not during a calibration
-    // (it owns the ADC parameters).
-    if (!machine_allows_config() ||
-        adc_cal_is_running() || !try_claim())
+    if (!try_claim())
     {
-        return refuse(flash_store_status_REFUSED);
+        return refusal_STORE_BUSY;
     }
-
-    m_req_set     = REGS.byName.PARAMS_SET;
-    m_load_target = pars;
-
+    m_loading = true;
+    m_req_set = REGS.byName.PARAMS_SET;
     REGS.byName.PARAMS_STORE_STATUS = flash_store_status_BUSY;
-    m_param_req = (int32_t)flash_store_message_LOAD;
-    (void)xTaskNotify(xCreatedFlashStoreTask, flash_store_message_LOAD, eSetValueWithOverwrite);
-    return true;
+    if (!task_send(task_id_FLASH_STORE, flash_store_message_LOAD_PARAMETERS, 0u))
+    {
+        finish(flash_store_status_REFUSED);
+        return refusal_NO_PLACE;
+    }
+    return refusal_NONE;
+}
+
+void flash_store_load_refused(refusal_t why)
+{
+    (void)refuse(why);
 }
 
 /* Read the name of set k again from the flash. */
@@ -544,8 +561,8 @@ static flash_store_status_t do_load(uint32_t k)
     // Atomic (~1-2 us) so no task reads half of the old and half of the new
     // set, or new parameters with old registers.
     taskENTER_CRITICAL();
-    memcpy(m_load_target, &m_candidate, sizeof(m_candidate));
-    registers_parameters_loaded(m_load_target);
+    memcpy(&PARS, &m_candidate, sizeof(m_candidate));
+    registers_parameters_loaded(&PARS);
     taskEXIT_CRITICAL();
     const uint32_t loaded_time = m_candidate_time;
 
@@ -570,8 +587,8 @@ static flash_store_status_t do_load(uint32_t k)
 
 /* ------------------------------------------------------------------------ *
  * Firmware update requests. One at a time (m_fw_lock); the caller waits on
- * m_fw_done. The request has its own pending flag, because a parameter
- * request can overwrite the notification value before the task wakes.
+ * m_fw_done. The message flash_store_message_DO_FIRMWARE_REQUEST tells the task that m_fw_req
+ * holds a request.
  * ------------------------------------------------------------------------ */
 
 typedef enum
@@ -597,7 +614,6 @@ static struct
     const void         *src;        /* stage, record write */
     void               *dst;        /* read, record read */
     fw_store_result_t   result;
-    volatile bool       pending;
 } m_fw_req;
 
 static SemaphoreHandle_t m_fw_lock;             /* one caller at a time */
@@ -784,10 +800,16 @@ static fw_store_result_t fw_request(fw_op_t op, uint32_t offset, const void *src
     m_fw_req.len     = len;
     m_fw_req.src     = src;
     m_fw_req.dst     = dst;
-    m_fw_req.pending = true;
-    (void)xTaskNotify(xCreatedFlashStoreTask, flash_store_message_FW, eSetValueWithOverwrite);
-    (void)xSemaphoreTake(m_fw_done, portMAX_DELAY);
-    result = m_fw_req.result;
+    // m_fw_lock permits one request at a time, so the queue has a place for it.
+    if (task_send(task_id_FLASH_STORE, flash_store_message_DO_FIRMWARE_REQUEST, 0u))
+    {
+        (void)xSemaphoreTake(m_fw_done, portMAX_DELAY);
+        result = m_fw_req.result;
+    }
+    else
+    {
+        result = fw_store_FLASH_ERROR;
+    }
 
     (void)xSemaphoreGive(m_fw_lock);
     return result;
@@ -1123,16 +1145,38 @@ static void fw_stage_test_register(void)
 }
 #endif /* FW_STAGE_TEST */
 
+/* SAVE or LOAD, at most one at a time (m_busy). */
+static void do_param_request(uint32_t message)
+{
+    // Set latched at request time; refuse it if somehow out of range.
+    const uint32_t k = m_req_set;
+    if (!flash_store_select(k))
+    {
+        finish(flash_store_status_REFUSED);
+        return;
+    }
+#ifdef FLASH_STORE_CUT_TEST
+    cut_start();
+    const TickType_t cut_t0 = xTaskGetTickCount();
+#endif
+    if (message == (uint32_t)flash_store_message_SAVE_PARAMETERS)
+    {
+        finish(do_save(k));
+    }
+    else
+    {
+        finish(do_load(k));
+    }
+#ifdef FLASH_STORE_CUT_TEST
+    m_cut_last_ms = (uint32_t)(xTaskGetTickCount() - cut_t0);
+#endif
+}
+
 static void prvFlashStoreTask(void *pvParameters)
 {
     (void)pvParameters;
 
-    /* this is to get around compiler complaining about improper type of variable
-     * complain from xTaskNotifyWait */
-    union {
-        uint32_t                xReceived_message;
-        flash_store_message_t   Received_message;
-    } message;
+    task_message_t message;
 
     // Crash records of the last run (SRAM4) into the QSPI crash log. Here, in
     // this task, because only this task drives the QSPI (spec failure_hooks).
@@ -1142,57 +1186,24 @@ static void prvFlashStoreTask(void *pvParameters)
 
     for (;;)
     {
-        // wait for a command message
-        xTaskMessageWait(&(message.xReceived_message));
-
-        // The message value tells only that a request came. A parameter
-        // request and a firmware request can come together, and the second
-        // notification overwrites the first value. Thus each request has its
-        // own pending flag, and the task does all pending requests here.
-        (void)message.Received_message;
-
-        // Parameter request (SAVE or LOAD), at most one (m_busy).
-        const int32_t param_req = m_param_req;
-        if (param_req >= 0)
+        (void)task_receive(task_id_FLASH_STORE, &message, portMAX_DELAY);
+        switch (message.type)
         {
-            m_param_req = -1;
-
-            // Set latched at request time; refuse it if somehow out of range.
-            const uint32_t k = m_req_set;
-            if (!flash_store_select(k))
-            {
-                finish(flash_store_status_REFUSED);
-            }
-            else
-            {
-#ifdef FLASH_STORE_CUT_TEST
-                cut_start();
-                const TickType_t cut_t0 = xTaskGetTickCount();
-#endif
-                if (param_req == (int32_t)flash_store_message_SAVE)
-                {
-                    finish(do_save(k));
-                }
-                else
-                {
-                    finish(do_load(k));
-                }
-#ifdef FLASH_STORE_CUT_TEST
-                m_cut_last_ms = (uint32_t)(xTaskGetTickCount() - cut_t0);
-#endif
-            }
+            case flash_store_message_SAVE_PARAMETERS:
+            case flash_store_message_LOAD_PARAMETERS:
+                do_param_request(message.type);
+                break;
+            case flash_store_message_DO_FIRMWARE_REQUEST:
+                // Firmware update request, at most one (m_fw_lock).
+                fw_do_request();
+                (void)xSemaphoreGive(m_fw_done);
+                break;
+            case flash_store_message_SAVE_HISTORY:
+                event_history_flash_save();
+                break;
+            default:
+                break;
         }
-
-        // Firmware update request, at most one (m_fw_lock).
-        if (m_fw_req.pending)
-        {
-            fw_do_request();
-            m_fw_req.pending = false;
-            (void)xSemaphoreGive(m_fw_done);
-        }
-
-        // New events. After the requests, so that they do not wait for it.
-        event_history_flash_save();
     }
 }
 
@@ -1210,6 +1221,7 @@ void task_app_flash_store_create(void)
 #ifdef FW_STAGE_TEST
     fw_stage_test_register();
 #endif
+    task_queue_create(task_id_FLASH_STORE);
     if (xTaskCreate(prvFlashStoreTask, FLASH_STORE_TASK_NAME, FLASH_STORE_TASK_STACK_SIZE, NULL,
                     FLASH_STORE_TASK_PRIORITY, &xCreatedFlashStoreTask) != pdPASS)
     {

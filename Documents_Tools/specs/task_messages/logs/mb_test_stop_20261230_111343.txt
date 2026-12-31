@@ -1,0 +1,10 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# stop_test refuse 2026-12-30 11:13:43: DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS STANDBY accepted
+PASS DC link below its limit: ON refused (-1), PS NOT_READY with bit 9: machine STANDBY, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 0, PS_STATUS 0x204
+PASS the same limit, interlock 20 disabled: ON accepted: machine STANDBY, loop 0, INTERLOCKS 0x0, WARNINGS 0x4000, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS limit and mask written back
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS ON at once after ON -> STANDBY: accepted (0), V_PS 1.000 V: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 2, PS_STATUS 0x17
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

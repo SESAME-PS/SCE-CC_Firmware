@@ -1,0 +1,5 @@
+history_test.py t1  host 2026-12-31T23:11:11.868044+00:00
+--- t1
+start: machine 0, INTERLOCKS 0x0, WARNINGS 0x100, RTC - host -1.9 s
+  FAIL  the machine must be in OFF with no interlock, and the RTC must be set
+1 checks failed

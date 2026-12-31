@@ -1,0 +1,9 @@
+tasks_adc: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# tasks_test adc 2026-12-30 13:03:29: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS ADC configure, 50 times: reply after median 0.7, max 0.9 ms, status 1
+PASS firmware calibration (command 11): accepted True, a second one refused True, status 2 after 1.4 s
+PASS chip calibration (command 10): accepted True, a second one refused True, status 2 after 4.9 s
+PASS Load of set 0 and ADC configure: all parameters have the old value, status 1
+PASS refused messages: [0] -> [0]
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+0 failure(s)

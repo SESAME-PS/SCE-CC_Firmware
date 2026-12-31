@@ -5,7 +5,7 @@
  */
 
 #include "ad7606c_params.h"
-#include "ana_board.h"
+#include "ana18b.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -57,6 +57,14 @@ void ad7606c_params_to_settings(const ds_parameters_t *pars, ad7606c_settings_t 
     s->ov_uv_diag_enable   = pars->byName.AD7606_OV_UV_ENABLE;
 }
 
+bool ad7606c_params_valid(void)
+{
+    ad7606c_settings_t settings;
+
+    ad7606c_params_to_settings(&PARS, &settings);
+    return ad7606c_validate(&settings) == 0u;
+}
+
 bool ad7606c_request_configure(uint32_t *request)
 {
     ad7606c_settings_t settings;
@@ -75,10 +83,10 @@ bool ad7606c_request_configure(uint32_t *request)
     // Input switches first (spec adc_input_range, IR3): a channel that goes to
     // a single-ended code gets ADCx- on AGND before the chip changes. A
     // channel that goes to a differential code stays on AGND until CM7 has
-    // applied the code; the ANA board task then switches it. If the expander
+    // applied the code; ana18b_service() then switches it. If the expander
     // does not apply it (I2C fault), the request is refused.
-    ana_board_request_ranges(settings.range);
-    if (!ana_board_wait_applied(ANA_SWITCH_TIMEOUT_MS))
+    ana18b_request_ranges(settings.range);
+    if (!ana18b_apply_switches(ANA_SWITCH_TIMEOUT_MS))
     {
         return false;
     }
@@ -106,7 +114,7 @@ uint32_t ad7606c_wait_configured(uint32_t request, uint32_t timeout_ms)
         {
             return (uint32_t)ad7606c_status_BUSY;
         }
-        vTaskDelay(pdMS_TO_TICKS(5));
+        ana18b_delay(5u);
     }
 
     // adc_config_handled is written after the pass's status; pair with that.

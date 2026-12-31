@@ -1,0 +1,1 @@
+msg_check: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7

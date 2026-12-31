@@ -1,0 +1,1 @@
+12:58:38 port 22008: 100 cycles, first-attempt failures 0 {}, slowest good connect 1 ms

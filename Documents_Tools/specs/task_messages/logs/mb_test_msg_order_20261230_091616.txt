@@ -1,0 +1,16 @@
+msg_order: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time order 3 2026-12-30 09:16:16: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+in STANDBY: OFF + ON
+      3 x replies OK/OK, then ON, loop on, INTERLOCKS 0x0
+FAIL the end is OFF in each run
+in STANDBY: ON + OFF
+      3 x replies OK/OK, then OFF, loop off, INTERLOCKS 0x0
+PASS the end is OFF in each run
+in ON: SOFT INTERLOCK + RESET
+      3 x replies OK/OK, then INTERLOCK, loop off, INTERLOCKS 0x8000
+in INTERLOCK: RESET + SOFT INTERLOCK
+      3 x replies OK/OK, then OFF, loop off, INTERLOCKS 0x0
+FAIL the end is INTERLOCK in each run
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS OFF, the loop is off, no interlock
+2 failure(s)

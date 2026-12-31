@@ -151,12 +151,12 @@ Socket_t tcp_server_accept(tcp_server_t *pxServer)
     return xSocket;
 }
 
-Socket_t tcp_server_accept_wait(tcp_server_t *pxServer, TickType_t xWait)
+Socket_t tcp_server_accept_now(tcp_server_t *pxServer)
 {
     Socket_t xSocket;
     uint32_t ulIP = 0U;
 
-    /* Serve the client that the last session left in xNext, or wait for one. */
+    /* Serve the client that the last session left in xNext, or look for one. */
     if (pxServer->xNext != FREERTOS_INVALID_SOCKET)
     {
         xSocket = pxServer->xNext;
@@ -165,7 +165,7 @@ Socket_t tcp_server_accept_wait(tcp_server_t *pxServer, TickType_t xWait)
     }
     else
     {
-        xSocket = prvAcceptFor(pxServer, xWait, &ulIP);
+        xSocket = prvAccept(pxServer, pdFALSE, &ulIP);
         if (xSocket == FREERTOS_INVALID_SOCKET)
         {
             return FREERTOS_INVALID_SOCKET;
@@ -173,6 +173,11 @@ Socket_t tcp_server_accept_wait(tcp_server_t *pxServer, TickType_t xWait)
     }
     prvServe(pxServer, xSocket, ulIP);
     return xSocket;
+}
+
+void tcp_server_on_client(tcp_server_t *pxServer, void (*pxFunction)(Socket_t xSocket))
+{
+    FreeRTOS_setsockopt(pxServer->xListen, 0, FREERTOS_SO_WAKEUP_CALLBACK, (const void *)pxFunction, sizeof(pxFunction));
 }
 
 tcp_server_event_t tcp_server_poll(tcp_server_t *pxServer)

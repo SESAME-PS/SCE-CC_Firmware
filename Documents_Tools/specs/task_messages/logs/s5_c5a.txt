@@ -1,0 +1,35 @@
+2026-12-30 13:04:13 keys
+PASS  the first bytes ask telnet for the key mode
+PASS  the session starts on 'Take control'
+PASS  Up                       -> Reset
+PASS  Left                     -> ON
+PASS  Left                     -> STANDBY
+PASS  Left                     -> OFF
+PASS  Left at the end          -> OFF
+PASS  Right                    -> STANDBY
+PASS  Down                     -> Setpoint
+PASS  Right                    -> Take control
+PASS  Tab                      -> OFF
+PASS  Shift-Tab                -> Take control
+PASS  Up as ESC O A            -> Reset
+PASS  Down as ESC O B          -> Take control
+PASS  two keys in one packet   -> ON
+PASS  Ctrl-Right (not used)    -> ON
+PASS  F5 (not used)            -> ON
+PASS  Alt-x (not used)         -> ON
+PASS  damaged sequence         -> ON
+PASS  bytes above 127          -> ON
+PASS  telnet answers           -> ON
+PASS  window size 80 x 24      -> ON
+PASS  Right after it           -> Reset
+PASS  Right in three packets   -> Soft interlock
+PASS  unknown telnet options are refused one time
+PASS  Enter as CR LF acts
+PASS  Enter as CR NUL acts
+PASS  Enter as LF acts
+PASS  Enter as CR acts
+PASS  a window of 70 x 20 shows a message in place of the controls
+PASS  a window of 120 x 40 shows the panel again
+PASS  Q gives the terminal back and ends the session
+PASS  no unknown output bytes []
+RESULT: PASS

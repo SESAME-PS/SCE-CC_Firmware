@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware version:** 0.32 · **Release:** master `v0.32` · **Date:** 2026-12-30
+**Firmware version:** 0.32 · **Release:** master `v0.32` · **Date:** 2026-12-31
 
 The SCE2-CC controller firmware gives precise, safe and connected control of the SCE2-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 
@@ -15,7 +15,7 @@ The SCE2-CC controller firmware gives precise, safe and connected control of the
 - **8-channel, 48 kHz measurement.** Every ADC reading of the last 2.5 seconds is kept in memory, together with the values of the voltage loop.
 - **Configuration that stays.** 8 parameter sets in external flash, each with two copies. A power loss during a save loses no set.
 - **Firmware update over Ethernet in about 25 seconds.** A power cut at any step leaves a bootable image, and a rollback takes one command.
-- **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON, and an interlock stops it within one 10 ms supervisor cycle.
+- **Clear machine states.** OFF, STANDBY, ON and INTERLOCK. The voltage loop runs only in ON. OFF and the software interlock turn the outputs off in 0.2 ms, and a limit turns them off within 10 ms.
 - **Safe stop on any software failure.** A failure on either core turns the PWM outputs off, writes a crash record and restarts the controller in OFF. The last 32 to 64 crash records stay in flash, also after a power loss.
 - **Live data stream.** Every ADC reading and the voltage-loop values at that reading, 48 000 rows each second, stream to a host on UDP port 22012 with no loss, and the regulation is not disturbed.
 - **UTC clock that survives a reset.** The real-time clock runs from an external 32.768 kHz oscillator, within 5 ppm in the test, and keeps its time through a reset and a firmware update.
@@ -56,9 +56,11 @@ The machine state controls the voltage loop. The operator changes it with system
 | ON | command On (3) from STANDBY, only when the power supply is ready (`PS_STATE`) | on |
 | INTERLOCK | any interlock, or the soft interlock (4) | off |
 
-- A command that the state does not permit is refused with an error. The device never stops on a command (before: a state command stopped the controller).
-- Firmware install, parameter load, ADC configure and ADC calibration are accepted only in OFF or INTERLOCK. Measured: they are refused while the loop runs, and the ADC ranges do not change.
-- `MACHINE_STATE` shows the state of the machine. `PS_STATE` shows what the power supply does: NOT READY, READY, ON or FAULT. `PS_STATUS` gives the details: at the setpoint, limited, the duty at a limit, and the cause of a fault.
+- **No lost command.** Each command goes through a message queue, and a stop always wins over an older start. Tested: 1739 commands in 10 minutes from four interfaces, none lost.
+- **The reason for each refused command.** The reply has an error and the number of the reason, for example "an ADC calibration runs". The text consoles and the control panel show it as text. The device never stops on a command (before: a state command stopped the controller).
+- Firmware install, parameter load and ADC configure are accepted only in OFF or INTERLOCK, and the ADC calibration only in OFF. Measured: they are refused while the loop runs, and the ADC ranges do not change.
+- STANDBY and ON are refused while the ADC is configured or calibrated, while a parameter set loads, and during a firmware installation. Only one of these works runs at a time. Measured: 100 pairs of ADC configure and STANDBY in one network packet, in both sequences; only the first command was done each time.
+- `MACHINE_STATE` shows the state of the machine. `PS_STATE` shows what the power supply does: NOT READY, READY, RUNNING or FAULT. `PS_STATUS` gives the details: at the setpoint, limited, the duty at a limit, and the cause of a fault.
 
 ### Analog outputs
 - Four DAC outputs, with read-back of each DAC through the ADC.
@@ -107,14 +109,14 @@ The machine state controls the voltage loop. The operator changes it with system
 ## 3. Protection and Diagnostics
 
 ### Interlocks
-The firmware stops the voltage loop when an interlock trips, and the machine goes to INTERLOCK. Measured: the INTERLOCK state about 5 ms after a limit change, and the loop off within the next 10 ms supervisor cycle. The interlocks are checked from the start. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
+The firmware stops the voltage loop when an interlock trips, and the machine goes to INTERLOCK. Measured: the outputs are off 0.2 ms after the software interlock, and at most 10 ms after a voltage or temperature passes its limit (the limits are checked 100 times each second). Before: up to 15 ms. The interlocks are checked from the start. Each interlock can be enabled or disabled with a mask (`INTERLOCKS_MASK`). The limits and the mask are parameters: a change, or the load of a set, is in force at once, without a reboot.
 - external interlock input (checked when the CC board pins are assigned);
 - **lost measurement signal:** the regulation core compares the output voltage with the duty and the DC link. Measured with an open output voltage wire: the outputs are off after 2.9 ms at a setpoint of 1.7 V, and after 7.4 ms at 1.0 V (before: no stop and no warning);
 - power supply voltage limit and current limit, each in both directions; the current limit works on a selectable ADC channel (`I_PS_ADC_CH`);
 - analog board absent, I2C fault with no recovery for a set time (`ANA_FAULT_TIME`, default 3 s), or a power loss of the analog board;
 - ADC readings stopped (the regulation core stops its outputs by itself), ADC setup failed, or a measurement that is not a number;
 - DC link too low (in ON) or too high, and analog board temperature too high, each with its own warning limit;
-- each core checks that the other one runs: if a core, the supervisor or the power supply task stops, the outputs go off in about 0.1 s;
+- each core checks that the other one runs: if a core, the supervisor or the power supply task stops, the outputs go off in about 0.1 s; if the machine task stops, in about 0.3 s;
 - the default parameters are in use after a start: one Reset accepts them;
 - power stage fault input (checked when the CC board pins are assigned);
 - software interlock (on command).

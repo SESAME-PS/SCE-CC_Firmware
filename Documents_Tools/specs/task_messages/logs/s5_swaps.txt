@@ -1,0 +1,54 @@
+== swap to s5nomark_msg
+ 8616* 2026-12-30T09:50:15Z  START      version 0.32             OFF        NOT READY
+ 8615  2026-12-30T09:34:27Z  START      version 0.32             OFF        NOT READY
+ 8614  2026-12-30T09:34:01Z  START      version 0.32             OFF        NOT READY
+ 8613  2026-12-30T09:33:33Z  START      version 0.32             OFF        NOT READY
+ 8612  2026-12-30T09:33:31Z  INTERLOCK  CM7 stopped              INTERLOCK  NOT READY
+== swap to s5_msg
+ 8619* 2026-12-30T09:50:46Z  START      version 0.32             OFF        NOT READY
+ 8618  2026-12-30T09:50:35Z  INTERLOCK  CM7 stopped              INTERLOCK  NOT READY
+ 8617  2026-12-30T09:50:35Z  INTERLOCK  ADC readings stopped     OFF        READY
+ 8616  2026-12-30T09:50:15Z  START      version 0.32             OFF        NOT READY
+ 8615  2026-12-30T09:34:27Z  START      version 0.32             OFF        NOT READY
+== swap to s4
+ 9500* 2026-12-30T09:55:54Z  START      version 0.32             OFF        NOT READY
+ 9499  2026-12-30T09:55:03Z  RESET      operator                 INTERLOCK  READY
+ 9498  2026-12-30T09:55:03Z  INTERLOCK  Soft interlock           ON         ON
+ 9497  2026-12-30T09:55:03Z  RESET      operator                 INTERLOCK  READY
+ 9496  2026-12-30T09:55:03Z  INTERLOCK  Soft interlock           ON         ON
+== swap to s5_stop (silent client)
+ 9501* 2026-12-30T09:56:32Z  START      version 0.32             OFF        NOT READY
+ 9500  2026-12-30T09:55:54Z  START      version 0.32             OFF        NOT READY
+ 9499  2026-12-30T09:55:03Z  RESET      operator                 INTERLOCK  READY
+ 9498  2026-12-30T09:55:03Z  INTERLOCK  Soft interlock           ON         ON
+ 9497  2026-12-30T09:55:03Z  RESET      operator                 INTERLOCK  READY
+== swap to s5 (silent client)
+ 9530* 2026-12-30T09:57:59Z  START      version 0.32             OFF        NOT READY
+ 9529  2026-12-30T09:57:37Z  RESET      operator                 INTERLOCK  READY
+ 9528  2026-12-30T09:57:35Z  INTERLOCK  DC link high             INTERLOCK  READY
+ 9527  2026-12-30T09:57:35Z  INTERLOCK  Soft interlock           ON         ON
+ 9526  2026-12-30T09:57:33Z  RESET      operator                 INTERLOCK  READY
+== swap to s6
+10823* 2026-12-30T10:51:46Z  START      version 0.32             OFF        NOT READY
+10822  2026-12-30T10:51:17Z  RESET      operator                 INTERLOCK  NOT READY
+10821  2026-12-30T10:51:16Z  INTERLOCK  ANA board                OFF        NOT READY
+10820  2026-12-30T10:51:13Z  WARNING    ANA board I2C            OFF        NOT READY
+10819  2026-12-30T10:51:03Z  RESET      operator                 INTERLOCK  NOT READY
+== swap to s6_msg
+10856* 2026-12-30T10:54:03Z  START      version 0.32             OFF        NOT READY
+10855  2026-12-30T10:53:13Z  RESET      operator                 INTERLOCK  NOT READY
+10854  2026-12-30T10:53:12Z  INTERLOCK  ANA board                OFF        NOT READY
+10853  2026-12-30T10:53:12Z  WARNING    ANA board I2C            OFF        NOT READY
+10852  2026-12-30T10:53:12Z  RESET      operator                 INTERLOCK  READY
+== swap to s6_stop
+11739* 2026-12-30T10:58:22Z  START      version 0.32             OFF        NOT READY
+11738  2026-12-30T10:58:11Z  INTERLOCK  CM7 stopped              INTERLOCK  NOT READY
+11737  2026-12-30T10:58:11Z  INTERLOCK  ADC readings stopped     OFF        READY
+11736  2026-12-30T10:58:03Z  RESET      operator                 INTERLOCK  READY
+11735  2026-12-30T10:58:02Z  INTERLOCK  Soft interlock           ON         ON
+== swap to s6
+11768* 2026-12-30T10:59:38Z  START      version 0.32             OFF        NOT READY
+11767  2026-12-30T10:59:17Z  RESET      operator                 INTERLOCK  READY
+11766  2026-12-30T10:59:16Z  INTERLOCK  DC link high             INTERLOCK  READY
+11765  2026-12-30T10:59:16Z  INTERLOCK  Soft interlock           ON         ON
+11764  2026-12-30T10:59:14Z  RESET      operator                 INTERLOCK  READY

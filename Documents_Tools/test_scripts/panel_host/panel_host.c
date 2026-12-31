@@ -36,6 +36,9 @@
 #include "application_config.h"
 #include "rtc_time.h"
 #include "machine.h"
+#include "ana18b.h"
+#include "fw_update.h"
+#include "task_message.h"
 #include "ps.h"
 #include "control_panel.h"
 #include "flash_store.h"
@@ -47,15 +50,15 @@ __typeof__(SYS_REGS) SYS_REGS; __typeof__(REGS) REGS; __typeof__(PARS) PARS;
 static bool m_adc = true;
 bool ADC_readings_ok(void) { return m_adc; }
 static bool m_ana = true, m_cal; static uint32_t m_cause;
-bool ana_board_ready(void) { return m_ana || !(PARS.byName.INTERLOCKS_MASK & ANA_BOARD_INTERLOCK_BIT); }
-bool adc_cal_is_running(void) { return m_cal; }
+bool ana18b_ready(void) { return m_ana || !(PARS.byName.INTERLOCKS_MASK & ANA_BOARD_INTERLOCK_BIT); }
+bool ana18b_is_working(void) { return m_cal; }
 ps_state_t get_ps_state(void)   /* as ps.c: the state, and the bits that give the reason */
 {
     const float l = PARS.byName.DC_LINK_LOW_INTERLOCK_VAL;
     const bool low = (PARS.byName.INTERLOCKS_MASK & DC_LINK_LOW_INTERLOCK_BIT) && (l > 0.0f) && (REGS.byName.V_DC_LINK < l);
     const bool on = (REGS.byName.MACHINE_STATE == machine_state_ON) && !REGS.byName.INTERLOCKS;
     REGS.byName.PS_STATUS = (on ? PS_STATUS_LOOP_ON_BIT : 0u) | (m_adc ? PS_STATUS_MEAS_VALID_BIT : 0u) | (low ? PS_STATUS_DC_LINK_LOW_BIT : 0u);
-    return on ? ps_state_ON : (m_adc && !low) ? ps_state_READY : ps_state_NOT_READY;
+    return on ? ps_state_RUNNING : (m_adc && !low) ? ps_state_READY : ps_state_NOT_READY;
 }
 static int m_port; static ds_control_interface_t m_type;
 
@@ -70,31 +73,67 @@ mx25l_result_t mx25l_read(uint32_t a, void *d, uint32_t n) { memcpy(d, &m_chip[a
 mx25l_result_t mx25l_program(uint32_t a, const void *s, uint32_t n) { memcpy(&m_chip[a - HISTORY_QSPI_BASE], s, n); return m_flash_bad ? MX25L_ERR_TIMEOUT : MX25L_OK; }
 mx25l_result_t mx25l_erase_sector(uint32_t a) { memset(&m_chip[a - HISTORY_QSPI_BASE], 0xFF, MX25L_SECTOR_SIZE); return MX25L_OK; }
 fw_store_result_t flash_store_history_read(uint32_t seq, event_t *e) { return event_history_flash_read(seq, e) ? fw_store_OK : fw_store_EMPTY; }
-const char *ps_state_name(uint32_t state) { return (state == ps_state_ON) ? "ON" : "READY"; }
+const char *ps_state_name(uint32_t state) { return (state == ps_state_RUNNING) ? "RUNNING" : "READY"; }
 
 TickType_t xTaskGetTickCount(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (TickType_t)(t.tv_sec * 1000 + t.tv_nsec / 1000000); }
 void vTaskDelay(TickType_t t) { usleep(t * 1000); }
 
-/* Tasks with one message (a notification value that a new one overwrites). */
-struct task { pthread_t thread; TaskFunction_t f; pthread_mutex_t lock; pthread_cond_t cond; bool full; uint32_t value; };
-static __thread struct task *m_self;
+/* Tasks as threads, and a simple queue for each task (as task_message.c, but with no urgent places). */
+struct task { pthread_t thread; TaskFunction_t f; };
+static struct { task_message_t message[16]; unsigned in, out; } m_queue[task_id_COUNT];
+static uint32_t m_urgent[task_id_COUNT];
+static pthread_mutex_t m_lock = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t m_cond = PTHREAD_COND_INITIALIZER;
 static volatile bool m_dead;
-static void *run(void *p) { m_self = p; m_self->f(NULL); return NULL; }
+static void *run(void *p) { ((struct task *)p)->f(NULL); return NULL; }
 BaseType_t xTaskCreate(TaskFunction_t f, const char *n, int s, void *p, int prio, TaskHandle_t *h)
 {
     struct task *t = calloc(1, sizeof(*t));
     (void)n; (void)s; (void)p; (void)prio;
-    t->f = f; pthread_mutex_init(&t->lock, NULL); pthread_cond_init(&t->cond, NULL);
-    *h = t; pthread_create(&t->thread, NULL, run, t); return pdPASS;
+    t->f = f; *h = t; pthread_create(&t->thread, NULL, run, t); return pdPASS;
 }
-BaseType_t xTaskNotify(TaskHandle_t h, uint32_t v, int a)
-{ struct task *t = h; (void)a; pthread_mutex_lock(&t->lock); t->value = v; t->full = true; pthread_cond_signal(&t->cond); pthread_mutex_unlock(&t->lock); return pdPASS; }
-BaseType_t xTaskNotifyWait(uint32_t a, uint32_t b, uint32_t *v, TickType_t w)
+void task_queue_create(task_id_t task) { (void)task; }
+static bool put(task_id_t to, uint32_t type, uint32_t value, bool urgent)
 {
-    struct task *t = m_self; (void)a; (void)b; (void)w;
-    do { pthread_mutex_lock(&t->lock); while (!t->full) pthread_cond_wait(&t->cond, &t->lock); *v = t->value; t->full = false; pthread_mutex_unlock(&t->lock); }
-    while (m_dead && (t == xCreatedMachineTask));
-    return pdPASS;
+    pthread_mutex_lock(&m_lock);
+    m_urgent[to] += urgent;
+    const bool place = (m_queue[to].in - m_queue[to].out) < 16u;
+    if (place) m_queue[to].message[m_queue[to].in++ % 16u] = (task_message_t){ .type = type, .value = value, .urgent = m_urgent[to] };
+    pthread_cond_broadcast(&m_cond); pthread_mutex_unlock(&m_lock);
+    return place;
+}
+bool task_send(task_id_t to, uint32_t type, uint32_t value) { return put(to, type, value, false); }
+bool task_send_urgent(task_id_t to, uint32_t type, uint32_t value) { return put(to, type, value, true); }
+bool task_send_once(task_id_t to, uint32_t type) { return put(to, type, 0u, false); }
+bool task_message_is_old(task_id_t self, const task_message_t *m) { return m->urgent != m_urgent[self]; }
+/* ticks 0: do not wait. A dead Machine reads its messages and does nothing. */
+bool task_receive(task_id_t self, task_message_t *m, uint32_t ticks)
+{
+    bool got;
+    pthread_mutex_lock(&m_lock);
+    do
+    {
+        while ((m_queue[self].in == m_queue[self].out) && (ticks != 0u)) pthread_cond_wait(&m_cond, &m_lock);
+        got = m_queue[self].in != m_queue[self].out;
+        if (got) *m = m_queue[self].message[m_queue[self].out++ % 16u];
+    } while (got && m_dead && (self == task_id_MACHINE));
+    pthread_mutex_unlock(&m_lock);
+    return got;
+}
+
+/* The answer of the Machine: the number of the thread is its handle. */
+static struct { uint32_t value; bool there; } m_answer[64]; static uint32_t m_threads; static __thread uint32_t m_self;
+TaskHandle_t xTaskGetCurrentTaskHandle(void) { if (m_self == 0u) m_self = __atomic_add_fetch(&m_threads, 1u, __ATOMIC_SEQ_CST); if (m_self > 63u) abort(); return (TaskHandle_t)(uintptr_t)m_self; }
+BaseType_t xTaskNotifyStateClearIndexed(TaskHandle_t t, UBaseType_t i) { (void)t; (void)i; pthread_mutex_lock(&m_lock); m_answer[m_self].there = false; pthread_mutex_unlock(&m_lock); return pdTRUE; }
+BaseType_t xTaskNotifyIndexed(TaskHandle_t t, UBaseType_t i, uint32_t value, int action)
+{ (void)i; (void)action; pthread_mutex_lock(&m_lock); m_answer[(uintptr_t)t].value = value; m_answer[(uintptr_t)t].there = true; pthread_cond_broadcast(&m_cond); pthread_mutex_unlock(&m_lock); return pdPASS; }
+BaseType_t xTaskNotifyWaitIndexed(UBaseType_t i, uint32_t c1, uint32_t c2, uint32_t *value, TickType_t t)
+{
+    struct timespec end; (void)i; (void)c1; (void)c2;
+    clock_gettime(CLOCK_REALTIME, &end); end.tv_nsec += (long)(t % 1000u) * 1000000; end.tv_sec += t / 1000u + end.tv_nsec / 1000000000; end.tv_nsec %= 1000000000;
+    pthread_mutex_lock(&m_lock);
+    while (!m_answer[m_self].there && (pthread_cond_timedwait(&m_cond, &m_lock, &end) == 0)) { }
+    const bool got = m_answer[m_self].there; *value = m_answer[m_self].value; m_answer[m_self].there = false;
+    pthread_mutex_unlock(&m_lock); return got ? pdTRUE : pdFALSE;
 }
 
 static Socket_t wrap(int fd, int tx) { Socket_t s = calloc(1, sizeof(*s)); s->fd = fd; s->timeout = 5000; s->txsize = tx; return s; }
@@ -138,28 +177,31 @@ const char *FreeRTOS_inet_ntoa(uint32_t ip, char *b) { struct in_addr a = { ip }
 
 
 /* The Supervisor: interlocks, its Reset, and the state of the loop. */
-TaskHandle_t xCreatedSupervisorTask; static struct task m_supervisor = { .lock = PTHREAD_MUTEX_INITIALIZER };
+TaskHandle_t xCreatedSupervisorTask; static struct task m_supervisor;
 supervisor_state_t get_supervisor_state(void) { return (supervisor_state_t)REGS.byName.SUPERVISOR_STATE; }
 static void setInterlock(uint32_t bit)
 {
     if (!(bit & PARS.byName.INTERLOCKS_MASK)) return;
     setAlarm(event_INTERLOCK, bit); REGS.byName.SUPERVISOR_STATE = supervisor_state_INTERLOCK;
-    if (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) xTaskNotify(xCreatedMachineTask, machine_message_INTERLOCK, eSetValueWithOverwrite);
+    if (REGS.byName.MACHINE_STATE != machine_state_INTERLOCK) (void)task_send_urgent(task_id_MACHINE, machine_message_SUPERVISOR_INTERLOCK_SET, bit);
 }
 static void *supervisor(void *p)
 {
     (void)p;
     for (;;)
     {
-        bool full; uint32_t v;
+        task_message_t m;
         usleep(10000);
-        pthread_mutex_lock(&m_supervisor.lock); full = m_supervisor.full; v = m_supervisor.value; m_supervisor.full = false; pthread_mutex_unlock(&m_supervisor.lock);
-        if (full && (v == supervisor_message_SOFT_INTERLOCK)) setInterlock(SOFT_INTERLOCK_BIT);
-        if (full && (v == supervisor_message_RESET))
+        while (task_receive(task_id_PS, &m, 0u)) { }
+        const bool full = task_receive(task_id_SUPERVISOR, &m, 0u);
+        if (full && (m.type == supervisor_message_SET_SOFT_INTERLOCK)) setInterlock(SOFT_INTERLOCK_BIT);
+        if (full && (m.type == supervisor_message_RESET))
         {
             clearAlarms(REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK);
             if (REGS.byName.SUPERVISOR_STATE == supervisor_state_INTERLOCK)
-            { usleep(50000); REGS.byName.SUPERVISOR_STATE = supervisor_state_ON; }
+            { usleep(50000); REGS.byName.SUPERVISOR_STATE = supervisor_state_OK; }
+            for (uint32_t b = 1; b; b <<= 1) if (m_cause & b) setInterlock(b);
+            if (REGS.byName.SUPERVISOR_STATE == supervisor_state_OK) (void)task_send(task_id_MACHINE, machine_message_SUPERVISOR_RESET_DONE, 0u);
         }
         for (uint32_t b = 1; b; b <<= 1) if (m_cause & b) setInterlock(b);
         (void)get_ps_state();   /* PS_STATUS: the loop runs or not */
@@ -197,30 +239,38 @@ static void *store(void *p)
     }
     return NULL;
 }
-static bool store_request(uint32_t command)
+static refusal_t store_request(uint32_t command)
 {
-    const flash_store_status_t no = (m_store == 1) ? flash_store_status_OFFLINE :
-        (m_request || ((command == command_LOAD_PARAMETERS) && (!machine_allows_config() || m_cal))) ? flash_store_status_REFUSED : flash_store_status_IDLE;
-    if (no != flash_store_status_IDLE) { if (!m_request) REGS.byName.PARAMS_STORE_STATUS = no; return false; }
-    m_request_set = REGS.byName.PARAMS_SET; m_snapshot = PARS; REGS.byName.PARAMS_STORE_STATUS = flash_store_status_BUSY; m_request = command; return true;
+    const refusal_t why = (m_store == 1) ? refusal_STORE_OFFLINE : m_request ? refusal_STORE_BUSY : refusal_NONE;
+    if (why != refusal_NONE) { if (!m_request) REGS.byName.PARAMS_STORE_STATUS = (m_store == 1) ? flash_store_status_OFFLINE : flash_store_status_REFUSED; return why; }
+    m_request_set = REGS.byName.PARAMS_SET; m_snapshot = PARS; REGS.byName.PARAMS_STORE_STATUS = flash_store_status_BUSY; m_request = command; return why;
 }
+/* The parts of the tasks in m_rules[]. */
+bool flash_store_is_loading(void) { return m_request == command_LOAD_PARAMETERS; }
+refusal_t flash_store_start_load(void) { return store_request(command_LOAD_PARAMETERS); }
+void flash_store_load_refused(refusal_t why) { (void)why; if (!m_request) REGS.byName.PARAMS_STORE_STATUS = (m_store == 1) ? flash_store_status_OFFLINE : flash_store_status_REFUSED; }
+refusal_t ana18b_start_work(ana18b_message_t m) { (void)m; return refusal_NONE; }
+refusal_t fw_update_start(fw_update_message_t m) { (void)m; return refusal_NO_IMAGE; }
+void fw_update_install_refused(refusal_t why) { (void)why; }
+void fw_update_rollback_refused(refusal_t why) { (void)why; }
+bool fw_update_is_working(void) { return false; }
 /* As dsProcessSysCommand() and dsProcessUserSysCommand(), for the state commands. */
-static bool sys_command(uint32_t command)
+static refusal_t sys_command(uint32_t command)
 {
     switch (command)
     {
-        case command_OFF:       return machine_request(machine_message_OFF);
-        case command_STANDBY:   return machine_request(machine_message_STANDBY);
-        case command_ON:        return machine_request(machine_message_ON);
-        case command_RESET:     return machine_request(machine_message_RESET);
-        case command_INTERLOCK: return app_notify(xCreatedSupervisorTask, supervisor_message_SOFT_INTERLOCK, eSetValueWithOverwrite);
-        case command_LOAD_PARAMETERS:
+        case command_OFF:       return machine_command(machine_message_GO_TO_OFF);
+        case command_STANDBY:   return machine_command(machine_message_GO_TO_STANDBY);
+        case command_ON:        return machine_command(machine_message_GO_TO_ON);
+        case command_RESET:     return machine_command(machine_message_RESET);
+        case command_INTERLOCK: return machine_command(machine_message_SET_SOFT_INTERLOCK);
+        case command_LOAD_PARAMETERS: return machine_command(machine_message_LOAD_PARAMETERS);
         case command_SAVE_PARAMETERS: return store_request(command);
-        default:                return false;
+        default:                return refusal_NOT_AVAILABLE;
     }
 }
 bool dsProcessSysCommand(ds_sys_command_t c, uint32_t in, uint32_t *out, reply_t *reply)
-{ (void)in; *out = 0; const bool ok = sys_command(c); reply->val = ok ? 0 : -1; fprintf(stderr, "panel command %u: %s\n", c, ok ? "OK" : "refused"); return ok; }
+{ (void)in; *out = sys_command(c); reply->val = *out ? -1 : 0; fprintf(stderr, "panel command %u: %s\n", c, *out ? "refused" : "OK"); return true; }
 void dsSetRegister(uint16_t address, uint32_t value, reply_t *reply)
 {
     float f; memcpy(&f, &value, sizeof(f)); fprintf(stderr, "panel write register %u: %.6f\n", address, (double)f);
@@ -296,14 +346,14 @@ int main(int argc, char **argv)
     char line[80], name[40]; unsigned v, w; pthread_t ds, st;
     m_port = (argc > 1) ? atoi(argv[1]) : 0;
     if (m_port) pthread_create(&ds, NULL, datastream, NULL);
-    PARS.byName.INTERLOCKS_MASK = 0xFFFFFFFFu; REGS.byName.SUPERVISOR_STATE = supervisor_state_ON;
+    PARS.byName.INTERLOCKS_MASK = 0xFFFFFFFFu; REGS.byName.SUPERVISOR_STATE = supervisor_state_OK;
     task_app_machine_create(); xCreatedSupervisorTask = &m_supervisor; pthread_create(&m_supervisor.thread, NULL, supervisor, NULL);
     event_history_boot();
     pthread_create(&st, NULL, store, NULL);
     task_app_control_panel_create();
     while (fgets(line, sizeof(line), stdin))
     {
-        if (sscanf(line, "state %u", &v) == 1) { REGS.byName.MACHINE_STATE = v; REGS.byName.SUPERVISOR_STATE = (v == machine_state_INTERLOCK) ? supervisor_state_INTERLOCK : supervisor_state_ON; }
+        if (sscanf(line, "state %u", &v) == 1) { REGS.byName.MACHINE_STATE = v; REGS.byName.SUPERVISOR_STATE = (v == machine_state_INTERLOCK) ? supervisor_state_INTERLOCK : supervisor_state_OK; }
         if (sscanf(line, "owner %u", &v) == 1) SYS_REGS.byName.CONTROL_INTERFACE = v;
         if (sscanf(line, "warn %u", &v) == 1)  REGS.byName.WARNINGS = v;
         if (sscanf(line, "reg %u %x", &v, &w) == 2) REGS.byAddress[v] = w;

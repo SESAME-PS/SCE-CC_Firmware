@@ -45,8 +45,8 @@
  *
  * The code also selects the ANA board input switch of the channel (spec
  * adc_input_range, IR1): codes 0-7 put ADCx- on AGND (ADCx_SE = 1), codes
- * 8-11 put the ADCx- input on the ADC (ADCx_SE = 0). The ANA board task
- * derives the switch from the code (ana_board.c); nothing else sets it. */
+ * 8-11 put the ADCx- input on the ADC (ADCx_SE = 0). The ANA18b task
+ * derives the switch from the code (ana18b.c); nothing else sets it. */
 #define AD7606C_RANGE_PM2V5         0u
 #define AD7606C_RANGE_PM5V          1u
 #define AD7606C_RANGE_PM6V25        2u

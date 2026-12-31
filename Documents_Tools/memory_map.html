@@ -284,8 +284,8 @@ code { font-family: var(--font-mono); font-size: .9em; }
       <rect class="box b-ext" x="660" y="508" width="310" height="112"/>
       <text class="t-b" x="672" y="530">Hardware semaphores (HSEM)</text>
       <text class="t-s" x="672" y="550">0 · boot handshake (CM4 releases CM7)</text>
-      <text class="t-s" x="672" y="568">2 · released by CM7 after each ADC block</text>
-      <text class="t-s" x="672" y="586">     (wake-up for the future CM4 consumer)</text>
+      <text class="t-s" x="672" y="568">1 · stop of the voltage loop (CM4 → CM7 interrupt)</text>
+      <text class="t-s" x="672" y="586">2 · released by CM7 after each ADC block</text>
       <text class="t-s" x="672" y="606">No lock guards data: single writers + barriers</text>
     </svg>
     </div>
@@ -439,41 +439,41 @@ code { font-family: var(--font-mono); font-size: .9em; }
   <p>CM4 uses <code>heap_4</code> with one array, <code>ucHeap</code> (200 KB, <code>configTOTAL_HEAP_SIZE</code>), in the CM4 <code>.bss</code> at 0x3000_0E04 (D2 SRAM). All task stacks, task control blocks, queues, semaphores, timers and sockets come from this heap. FreeRTOS+TCP uses <code>BufferAllocation_2</code>, so each network buffer also comes from this heap, at the time when the stack needs it. CM7 has no RTOS and no heap. Keep this section current: <code>Documents_Tools/heap_diagram/heap_section.py</code> generates it (rule "CM4 heap diagram" in <code>CLAUDE.md</code>).</p>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 15.9 KB, network 33.8 KB at boot, RTOS services 8.2 KB, up to 32.5 KB more for network traffic, and at least 109.6 KB always free.">
+<svg viewBox="0 0 1000 262" role="img" aria-label="CM4 FreeRTOS heap of 204 800 bytes: application tasks 16.0 KB, network 33.9 KB at boot, RTOS services 9.4 KB, up to 29.2 KB more for network traffic, and at least 111.6 KB always free.">
 <text class="band-label" x="980" y="22" text-anchor="end">ucHeap · heap_4 · 0x3000_0E04 · 204 800 B</text>
-<rect class="box b-cm4" x="20.0" y="76" width="76.2" height="56" />
-<rect class="box b-dma" x="96.2" y="76" width="23.8" height="56" />
-<rect class="box b-dma" x="120.0" y="76" width="115.8" height="56" />
-<rect class="box b-dma" x="235.8" y="76" width="22.8" height="56" />
-<rect class="box b-shared" x="258.6" y="76" width="4.1" height="56" />
-<rect class="box b-shared" x="262.8" y="76" width="35.2" height="56" />
-<rect class="box b-peak" x="298.0" y="76" width="155.9" height="56" />
-<rect class="box b-free" x="453.9" y="76" width="526.1" height="56" />
-<text class="t-b" x="58.1" y="101" text-anchor="middle">App tasks</text>
-<text class="t-m" x="58.1" y="119" text-anchor="middle">15.9 KB</text>
-<text class="t-b" x="177.9" y="101" text-anchor="middle">RX buffers</text>
-<text class="t-m" x="177.9" y="119" text-anchor="middle">24.1 KB</text>
-<text class="t-b" x="376.0" y="101" text-anchor="middle">Traffic peak</text>
-<text class="t-m" x="376.0" y="119" text-anchor="middle">32.5 KB</text>
-<text class="t-b" x="717.0" y="101" text-anchor="middle">Free at worst</text>
-<text class="t-m" x="717.0" y="119" text-anchor="middle">109.6 KB</text>
-<path class="a" d="M108.1 76 V24 H372" />
+<rect class="box b-cm4" x="20.0" y="76" width="76.8" height="56" />
+<rect class="box b-dma" x="96.8" y="76" width="24.0" height="56" />
+<rect class="box b-dma" x="120.8" y="76" width="115.8" height="56" />
+<rect class="box b-dma" x="236.6" y="76" width="22.8" height="56" />
+<rect class="box b-shared" x="259.4" y="76" width="4.2" height="56" />
+<rect class="box b-shared" x="263.6" y="76" width="40.8" height="56" />
+<rect class="box b-peak" x="304.4" y="76" width="140.0" height="56" />
+<rect class="box b-free" x="444.4" y="76" width="535.6" height="56" />
+<text class="t-b" x="58.4" y="101" text-anchor="middle">App tasks</text>
+<text class="t-m" x="58.4" y="119" text-anchor="middle">16.0 KB</text>
+<text class="t-b" x="178.7" y="101" text-anchor="middle">RX buffers</text>
+<text class="t-m" x="178.7" y="119" text-anchor="middle">24.1 KB</text>
+<text class="t-b" x="374.4" y="101" text-anchor="middle">Traffic peak</text>
+<text class="t-m" x="374.4" y="119" text-anchor="middle">29.2 KB</text>
+<text class="t-b" x="712.2" y="101" text-anchor="middle">Free at worst</text>
+<text class="t-m" x="712.2" y="119" text-anchor="middle">111.6 KB</text>
+<path class="a" d="M108.8 76 V24 H372" />
 <text class="t-s" x="376" y="28">Network tasks 5.0 KB</text>
-<path class="a" d="M247.2 76 V36 H372" />
+<path class="a" d="M248.0 76 V36 H372" />
 <text class="t-s" x="376" y="40">IP event queue + sockets 4.8 KB</text>
-<path class="a" d="M260.7 76 V48 H372" />
+<path class="a" d="M261.5 76 V48 H372" />
 <text class="t-s" x="376" y="52">Kernel tasks 0.9 KB</text>
-<path class="a" d="M280.4 76 V60 H372" />
-<text class="t-s" x="376" y="64">Other kernel objects 7.3 KB (RTOS total 8.2 KB)</text>
-<path class="a" d="M96.2 140 V146 H258.6 V140" />
-<text class="t" x="177.4" y="162" text-anchor="middle">Network at boot: 33.8 KB</text>
-<path class="a" d="M20.0 178 V184 H298.0 V178" />
-<text class="t" x="159.0" y="200" text-anchor="middle">Used at boot: 59 304 B (29 %) · calculated</text>
-<path class="a" d="M20.0 216 V222 H453.9 V216" />
-<text class="t" x="237.0" y="238" text-anchor="middle">Used under the highest load: 92 568 B (45 %) · calculated</text>
+<path class="a" d="M284.0 76 V60 H372" />
+<text class="t-s" x="376" y="64">Other kernel objects 8.5 KB (RTOS total 9.4 KB)</text>
+<path class="a" d="M96.8 140 V146 H259.4 V140" />
+<text class="t" x="178.1" y="162" text-anchor="middle">Network at boot: 33.9 KB</text>
+<path class="a" d="M20.0 178 V184 H304.4 V178" />
+<text class="t" x="162.2" y="200" text-anchor="middle">Used at boot: 60 672 B (30 %) · measured</text>
+<path class="a" d="M20.0 216 V222 H444.4 V216" />
+<text class="t" x="232.2" y="238" text-anchor="middle">Used under the highest load: 90 536 B (44 %) · measured</text>
 </svg>
     </div>
-    <figcaption>Heap use with build version 0.3 (c8b7a2e2; IP-task measured on this build; the other tasks keep the lowest value of the earlier builds) (2026-12-29). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (104 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 8 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 112 232 B (109.6 KB) free.</figcaption>
+    <figcaption>Heap use with build after version 0.32 (task_messages S8; the lowest value of all builds of version 0.3 and later stays where the task did not change) (2027-01-01). <b>Measured</b> (<code>sys-stats</code>): the free heap 48 s after boot, and the minimum free heap under the highest load (REGRESSION N5, 30-minute stress test). <b>Calculated</b> from the configuration and the compiled sizes (heap_4 block header 8 B): task stacks and control blocks (112 B each), 16 Ethernet RX buffers of 1 544 B (<code>ETH_RX_DESC_CNT</code>; the driver keeps one buffer in each RX descriptor), the IP event queue (69 events × 8 B). <b>Estimated</b>: 8 listening sockets (480 B each, with an event group). <b>Kernel objects</b> is the remainder of the boot use: queues, mutexes, semaphores, event groups, software timers and the CLI command list. <b>Traffic peak</b> is the extra use under the highest load: network buffers for frames in flight, TCP stream buffers and child sockets of connected clients. The heap never had less than 114 264 B (111.6 KB) free.</figcaption>
   </figure>
   <div class="legend">
     <span><i class="sw cm4"></i>application tasks</span>
@@ -484,7 +484,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
   </div>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1000 616" role="img" aria-label="Stack of each CM4 task: the full bar is the stack size from the heap, the dark part is the highest use, the light part is the minimum free stack under the highest load. Below the 25 % limit: none.">
+<svg viewBox="0 0 1000 592" role="img" aria-label="Stack of each CM4 task: the full bar is the stack size from the heap, the dark part is the highest use, the light part is the minimum free stack under the highest load. Below the 25 % limit: none.">
 <text class="band-label" x="20" y="18">TASK</text>
 <text class="band-label" x="190" y="18">STACK FROM THE HEAP (WORDS) · USED · FREE</text>
 <text class="band-label" x="740" y="18">MIN FREE (WORDS)</text>
@@ -506,11 +506,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="83">45 %</text>
 <text class="t" x="20" y="107">[DS] TCP</text>
 <rect class="box b-free" x="190" y="95" width="151.6" height="16" />
-<rect class="box b-dma" x="190" y="95" width="95.5" height="16" />
+<rect class="box b-dma" x="190" y="95" width="99.5" height="16" />
 <line class="lim" x1="303.7" y1="93" x2="303.7" y2="113" />
 <text class="t-m" x="347.6" y="107">192</text>
-<text class="t-m" x="740" y="107">117 → 71</text>
-<text class="t-fr" x="900" y="107">37 %</text>
+<text class="t-m" x="740" y="107">105 → 66</text>
+<text class="t-fr" x="900" y="107">34 %</text>
 <text class="t" x="20" y="131">[DS] UDP</text>
 <rect class="box b-free" x="190" y="119" width="151.6" height="16" />
 <rect class="box b-dma" x="190" y="119" width="108.2" height="16" />
@@ -530,8 +530,8 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <rect class="box b-cm4" x="190" y="167" width="347.4" height="16" />
 <line class="lim" x1="550.0" y1="165" x2="550.0" y2="185" />
 <text class="t-m" x="676.0" y="179">608</text>
-<text class="t-m" x="740" y="179" font-style="italic">168 → 168 (c)</text>
-<text class="t-fr" x="900" y="179" font-style="italic">28 %</text>
+<text class="t-m" x="740" y="179">168 → 168</text>
+<text class="t-fr" x="900" y="179">28 %</text>
 <text class="t" x="20" y="203">[A] USB CLI</text>
 <rect class="box b-free" x="190" y="191" width="252.6" height="16" />
 <rect class="box b-cm4" x="190" y="191" width="185.5" height="16" />
@@ -540,12 +540,12 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-m" x="740" y="203">122 → 85</text>
 <text class="t-fr" x="900" y="203">27 %</text>
 <text class="t" x="20" y="227">[A] Flash store</text>
-<rect class="box b-free" x="190" y="215" width="151.6" height="16" />
-<rect class="box b-cm4" x="190" y="215" width="108.2" height="16" />
-<line class="lim" x1="303.7" y1="213" x2="303.7" y2="233" />
-<text class="t-m" x="347.6" y="227">192</text>
-<text class="t-m" x="740" y="227">117 → 55</text>
-<text class="t-fr" x="900" y="227">29 %</text>
+<rect class="box b-free" x="190" y="215" width="176.8" height="16" />
+<rect class="box b-cm4" x="190" y="215" width="130.3" height="16" />
+<line class="lim" x1="322.6" y1="213" x2="322.6" y2="233" />
+<text class="t-m" x="372.8" y="227">224</text>
+<text class="t-m" x="740" y="227">136 → 59</text>
+<text class="t-fr" x="900" y="227">26 %</text>
 <text class="t" x="20" y="251">[A] TCP DEBUG CLI</text>
 <rect class="box b-free" x="190" y="239" width="101.1" height="16" />
 <rect class="box b-cm4" x="190" y="239" width="73.4" height="16" />
@@ -555,11 +555,11 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-fr" x="900" y="251">27 %</text>
 <text class="t" x="20" y="275">[A] TCP CLI</text>
 <rect class="box b-free" x="190" y="263" width="277.9" height="16" />
-<rect class="box b-cm4" x="190" y="263" width="176.1" height="16" />
+<rect class="box b-cm4" x="190" y="263" width="190.3" height="16" />
 <line class="lim" x1="398.4" y1="261" x2="398.4" y2="281" />
 <text class="t-m" x="473.9" y="275">352</text>
-<text class="t-m" x="740" y="275">259 → 129</text>
-<text class="t-fr" x="900" y="275">37 %</text>
+<text class="t-m" x="740" y="275">259 → 111</text>
+<text class="t-fr" x="900" y="275">32 %</text>
 <text class="t" x="20" y="299">[A] Panel</text>
 <rect class="box b-free" x="190" y="287" width="303.2" height="16" />
 <rect class="box b-cm4" x="190" y="287" width="210.0" height="16" />
@@ -588,72 +588,65 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <text class="t-m" x="372.8" y="371">224</text>
 <text class="t-m" x="740" y="371">123 → 73</text>
 <text class="t-fr" x="900" y="371">33 %</text>
-<text class="t" x="20" y="395">[A] ADC Cal</text>
-<rect class="box b-free" x="190" y="383" width="151.6" height="16" />
-<rect class="box b-cm4" x="190" y="383" width="112.9" height="16" />
-<line class="lim" x1="303.7" y1="381" x2="303.7" y2="401" />
-<text class="t-m" x="347.6" y="395">192</text>
-<text class="t-m" x="740" y="395">161 → 49</text>
-<text class="t-fr" x="900" y="395">26 %</text>
-<text class="t" x="20" y="419">[A] ANA Board</text>
-<rect class="box b-free" x="190" y="407" width="126.3" height="16" />
-<rect class="box b-cm4" x="190" y="407" width="82.9" height="16" />
-<line class="lim" x1="284.7" y1="405" x2="284.7" y2="425" />
-<text class="t-m" x="322.3" y="419">160</text>
-<text class="t-m" x="740" y="419">82 → 55</text>
-<text class="t-fr" x="900" y="419">34 %</text>
-<text class="t" x="20" y="443">[A] Machine</text>
+<text class="t" x="20" y="395">[A] ANA18b</text>
+<rect class="box b-free" x="190" y="383" width="227.4" height="16" />
+<rect class="box b-cm4" x="190" y="383" width="161.1" height="16" />
+<line class="lim" x1="360.5" y1="381" x2="360.5" y2="401" />
+<text class="t-m" x="423.4" y="395">288</text>
+<text class="t-m" x="740" y="395">204 → 84</text>
+<text class="t-fr" x="900" y="395">29 %</text>
+<text class="t" x="20" y="419">[A] Machine</text>
+<rect class="box b-free" x="190" y="407" width="151.6" height="16" />
+<rect class="box b-cm4" x="190" y="407" width="78.9" height="16" />
+<line class="lim" x1="303.7" y1="405" x2="303.7" y2="425" />
+<text class="t-m" x="347.6" y="419">192</text>
+<text class="t-m" x="740" y="419">152 → 92</text>
+<text class="t-fr" x="900" y="419">48 %</text>
+<text class="t" x="20" y="443">[A] Supervisor</text>
 <rect class="box b-free" x="190" y="431" width="101.1" height="16" />
-<rect class="box b-cm4" x="190" y="431" width="56.1" height="16" />
+<rect class="box b-cm4" x="190" y="431" width="67.1" height="16" />
 <line class="lim" x1="265.8" y1="429" x2="265.8" y2="449" />
 <text class="t-m" x="297.1" y="443">128</text>
-<text class="t-m" x="740" y="443">97 → 57</text>
-<text class="t-fr" x="900" y="443">45 %</text>
-<text class="t" x="20" y="467">[A] Supervisor</text>
+<text class="t-m" x="740" y="443">53 → 43</text>
+<text class="t-fr" x="900" y="443">34 %</text>
+<text class="t" x="20" y="467">[A] PS</text>
 <rect class="box b-free" x="190" y="455" width="101.1" height="16" />
-<rect class="box b-cm4" x="190" y="455" width="62.4" height="16" />
+<rect class="box b-cm4" x="190" y="455" width="65.5" height="16" />
 <line class="lim" x1="265.8" y1="453" x2="265.8" y2="473" />
 <text class="t-m" x="297.1" y="467">128</text>
-<text class="t-m" x="740" y="467">63 → 49</text>
-<text class="t-fr" x="900" y="467">38 %</text>
-<text class="t" x="20" y="491">[A] PS</text>
-<rect class="box b-free" x="190" y="479" width="101.1" height="16" />
-<rect class="box b-cm4" x="190" y="479" width="60.8" height="16" />
-<line class="lim" x1="265.8" y1="477" x2="265.8" y2="497" />
-<text class="t-m" x="297.1" y="491">128</text>
-<text class="t-m" x="740" y="491">63 → 51</text>
-<text class="t-fr" x="900" y="491">40 %</text>
-<text class="t" x="20" y="515">[A] LED1</text>
+<text class="t-m" x="740" y="467">55 → 45</text>
+<text class="t-fr" x="900" y="467">35 %</text>
+<text class="t" x="20" y="491">[A] LED1</text>
+<rect class="box b-free" x="190" y="479" width="50.5" height="16" />
+<rect class="box b-cm4" x="190" y="479" width="18.2" height="16" />
+<line class="lim" x1="227.9" y1="477" x2="227.9" y2="497" />
+<text class="t-m" x="246.5" y="491">64</text>
+<text class="t-m" x="740" y="491">41 → 41</text>
+<text class="t-fr" x="900" y="491">64 %</text>
+<text class="t" x="20" y="515">[A] LED2</text>
 <rect class="box b-free" x="190" y="503" width="50.5" height="16" />
 <rect class="box b-cm4" x="190" y="503" width="18.2" height="16" />
 <line class="lim" x1="227.9" y1="501" x2="227.9" y2="521" />
 <text class="t-m" x="246.5" y="515">64</text>
 <text class="t-m" x="740" y="515">41 → 41</text>
 <text class="t-fr" x="900" y="515">64 %</text>
-<text class="t" x="20" y="539">[A] LED2</text>
-<rect class="box b-free" x="190" y="527" width="50.5" height="16" />
-<rect class="box b-cm4" x="190" y="527" width="18.2" height="16" />
-<line class="lim" x1="227.9" y1="525" x2="227.9" y2="545" />
-<text class="t-m" x="246.5" y="539">64</text>
-<text class="t-m" x="740" y="539">41 → 41</text>
-<text class="t-fr" x="900" y="539">64 %</text>
-<text class="t" x="20" y="563">Tmr Svc</text>
-<rect class="box b-free" x="190" y="551" width="75.8" height="16" />
-<rect class="box b-shared" x="190" y="551" width="48.2" height="16" />
-<line class="lim" x1="246.8" y1="549" x2="246.8" y2="569" />
-<text class="t-m" x="271.8" y="563">96</text>
-<text class="t-m" x="740" y="563">40 → 35</text>
-<text class="t-fr" x="900" y="563">36 %</text>
-<text class="t" x="20" y="587">IDLE</text>
-<rect class="box b-free" x="190" y="575" width="50.5" height="16" />
-<rect class="box b-shared" x="190" y="575" width="10.3" height="16" />
-<line class="lim" x1="227.9" y1="573" x2="227.9" y2="593" />
-<text class="t-m" x="246.5" y="587">64</text>
-<text class="t-m" x="740" y="587">51 → 51</text>
-<text class="t-fr" x="900" y="587">80 %</text>
+<text class="t" x="20" y="539">Tmr Svc</text>
+<rect class="box b-free" x="190" y="527" width="75.8" height="16" />
+<rect class="box b-shared" x="190" y="527" width="48.2" height="16" />
+<line class="lim" x1="246.8" y1="525" x2="246.8" y2="545" />
+<text class="t-m" x="271.8" y="539">96</text>
+<text class="t-m" x="740" y="539">40 → 35</text>
+<text class="t-fr" x="900" y="539">36 %</text>
+<text class="t" x="20" y="563">IDLE</text>
+<rect class="box b-free" x="190" y="551" width="50.5" height="16" />
+<rect class="box b-shared" x="190" y="551" width="10.3" height="16" />
+<line class="lim" x1="227.9" y1="549" x2="227.9" y2="569" />
+<text class="t-m" x="246.5" y="563">64</text>
+<text class="t-m" x="740" y="563">51 → 51</text>
+<text class="t-fr" x="900" y="563">80 %</text>
 </svg>
     </div>
-    <figcaption>Stack of each task (23 tasks, 4 864 words = 19.0 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: none.</figcaption>
+    <figcaption>Stack of each task (22 tasks, 4 896 words = 19.1 KB from the heap). The dark part is the highest use, the light part is the minimum free stack (<code>task-stats</code>, high-water mark in 32-bit words), at boot and under the highest load. The thin line in each bar is the 25 % limit of REGRESSION B3. Values in italics with "(c)" are calculated, not measured. Below the limit: none.</figcaption>
   </figure>
 </section>
 </div>

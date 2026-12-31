@@ -1,0 +1,9 @@
+tasks_i2c: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# tasks_test i2c 2026-12-30 13:52:27: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+clock enables 0x4008 0x200005, ANA_FAULT_TIME 3.0 s
+PASS calibration accepted True; fault seen {1: (0.29, 1)} (status: time, ADC_CAL_STATUS; 1 = it ran); interlock (3.3, '0x10000'); calibration end (0.78, 6)
+PASS the calibration still ran when the fault came to the registers
+PASS with the clock: ANA_I2C_STATUS 0 True, ANA_GPIO_APPLIED 0xffffffff -> 0x200
+PASS after a Reset: no interlock, all parameters have the old value
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+0 failure(s)

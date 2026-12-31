@@ -1,0 +1,195 @@
+state_text.py help seq  host 2026-12-30T10:09:30.092275+00:00
+--- help
+  USB STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  USB: the help does not say 'a hex number'
+  USB STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+  TCP STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  TCP: the help does not say 'a hex number'
+  TCP STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+--- seq
+  V_PS_INTERLOCK_VAL (parameter word 13) before the test: 0x40C00000 = 6.000 V
+  -- no interlock
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 0, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 0
+      | SDRAM timer register: 38
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  command 4: the first interlock only
+  PASS  FIRST_INTERLOCK_TIME - host = -0.620 s (limit 1 s + 0.5 s)
+  -- one interlock
+  registers: {'INTERLOCKS': 32768, 'WARNINGS': 0, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 1798625390, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 20 1 0 20 0x00008000 0x00000000 0x00008000 0x00000000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00008000 0x00000000 0x00008000 0x00000000
+      | Machine:    INTERLOCK
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T10:09:50Z
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 1 0 20 0x00008000 0x00000000 0x00008000 0x00000000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00008000 0x00000000 0x00008000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T10:09:50Z
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00008000
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T10:09:50Z
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 0
+      | SDRAM timer register: 52
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  V_PS_MEAS -0.000 V, V_PS_INTERLOCK_VAL 6.000 V -> -1.000 V (live, not saved)
+  PASS  the old limit is written back
+  PASS  the limit gives the second interlock (V_PS)
+  PASS  SECOND_INTERLOCK_TIME - host = -1.457 s (limit 1 s + 0.5 s)
+  -- two interlocks
+  registers: {'INTERLOCKS': 32772, 'WARNINGS': 0, 'FIRST_INTERLOCK': 32768, 'SECOND_INTERLOCK': 4, 'FIRST_INTERLOCK_TIME': 1798625390, 'SECOND_INTERLOCK_TIME': 1798625402, 'MASK': 4294967295}
+      | 20 3 0 20 0x00008004 0x00000000 0x00008000 0x00000004
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00008004 0x00000000 0x00008000 0x00000004
+      | Machine:    INTERLOCK
+      | PS:         FAULT
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T10:09:50Z
+      | Second:     V_PS over-voltage, 2026-12-30T10:10:02Z
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 3 0 20 0x00008004 0x00000000 0x00008000 0x00000004
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00008004 0x00000000 0x00008000 0x00000004
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:         FAULT
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T10:09:50Z
+      | Second:     V_PS over-voltage, 2026-12-30T10:10:02Z
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00008004
+      |   bit  2  V_PS over-voltage
+      |   bit 15  Soft interlock
+      | First:      Soft interlock, 2026-12-30T10:09:50Z
+      | Second:     V_PS over-voltage, 2026-12-30T10:10:02Z
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 0
+      | SDRAM timer register: 65
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+  PASS  the order and the times stay until the Reset
+  PASS  V_PS_INTERLOCK_VAL after the test: 0x40C00000 = 6.000 V
+  PASS  command 5 clears the interlocks, their order and times
+  PASS  the machine is in OFF
+  -- after the Reset
+  registers: {'INTERLOCKS': 0, 'WARNINGS': 0, 'FIRST_INTERLOCK': 0, 'SECOND_INTERLOCK': 0, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294967295}
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 0 1 0 1 0x00000000 0x00000000 0x00000000 0x00000000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00000000 0x00000000 0x00000000 0x00000000
+      | STATE:GENERAL:S
+      | Machine:    OFF
+      | PS:         READY
+      | Logger:     OFF
+      | Supervisor: ON
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+  4 pages in 5 s
+      | Interlocks: 0x00000000
+      | First:      none
+      | Second:     none
+      | Disabled:   none
+      | Warnings:   0x00000000
+      | This is Bank 0
+      | SDRAM timer register: 81
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  4 of 4 pages agree with the registers
+  PASS  0 of 4 pages have a lost or double line
+0 checks failed
+record: logs/state_text_20261230_131031.txt

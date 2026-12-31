@@ -1,0 +1,650 @@
+--- a/CM4/application/source/application_commands.c
++++ b/CM4/application/source/application_commands.c
+@@ -27,6 +27,7 @@
+ #include "flash_store.h"
+ #include "ADC.h"
+ #include "machine.h"
++#include "task_message.h"      // TEST BUILD ONLY
+ #include "logger.h"
+ #include "supervisor.h"
+ #include "ps.h"
+@@ -174,6 +175,223 @@
+     -1 /* The number is optional. */
+ };
+ 
++/* ---- TEST BUILD ONLY (msg_time.patch) ----------------------------------- */
++void tt_start(void)
++{
++    taskENTER_CRITICAL();
++    for (uint32_t i = 0u; i <= TT_LAST_OF_RUN; i++)
++    {
++        TT(i) = 0u;
++    }
++    TT(TT_SETTING) = 0u; TT(TT_APPLIED) = 0u;
++    TT(TT_START) = TT_NOW();
++    TT(TT_RUNS)++;
++    taskEXIT_CRITICAL();
++}
++
++/* The trial of TM1: one receiver task for each transport. */
++typedef struct { uint32_t type; uint32_t sender; uint32_t value; } tt_msg_t;
++enum { TT_VALUE, TT_BITS, TT_QUEUE };
++static QueueHandle_t     m_tt_queue;
++static volatile uint32_t m_tt_mode, m_tt_time, m_tt_n;
++static volatile uint32_t m_tt_got[12];
++
++static void prvTtReceiver(void *arg)
++{
++    tt_msg_t msg = { 0 };
++    (void)arg;
++    for (;;)
++    {
++        if (m_tt_mode == TT_QUEUE)
++        {
++            (void)xQueueReceive(m_tt_queue, &msg, portMAX_DELAY);
++        }
++        else
++        {
++            (void)xTaskNotifyWait(0u, 0xFFFFFFFFu, &msg.type, portMAX_DELAY);
++        }
++        m_tt_time = DWT->CYCCNT;
++        if (m_tt_n < 12u)
++        {
++            m_tt_got[m_tt_n] = msg.type;
++        }
++        m_tt_n++;
++    }
++}
++
++static bool tt_send(TaskHandle_t task, uint32_t type, bool front)
++{
++    const tt_msg_t msg = { type, 1u, 0u };
++    if (m_tt_mode == TT_QUEUE)
++    {
++        return (front ? xQueueSendToFront(m_tt_queue, &msg, 0u) : xQueueSendToBack(m_tt_queue, &msg, 0u)) == pdPASS;
++    }
++    return xTaskNotify(task, (m_tt_mode == TT_BITS) ? (1uL << type) : type,
++                       (m_tt_mode == TT_BITS) ? eSetBits : eSetValueWithOverwrite) == pdPASS;
++}
++
++static BaseType_t prvTtTrial(char *out, size_t max, const char *cmd)
++{
++    static const char *const name[] = { "value", "bits", "queue" };
++    const UBaseType_t me = TCP_CLI_TASK_PRIORITY;     // this command runs in the TCP CLI task
++    size_t used = 0u;
++    (void)cmd;
++    const uint32_t heap0 = xPortGetFreeHeapSize();
++    m_tt_queue = xQueueCreate(8u, sizeof(tt_msg_t));
++    used += (size_t)snprintf(&out[used], max - used, "heap of a queue with 8 messages of 12 bytes: %lu bytes\r\n",
++                     (unsigned long)(heap0 - xPortGetFreeHeapSize()));
++    for (m_tt_mode = TT_VALUE; m_tt_mode <= TT_QUEUE; m_tt_mode++)
++    {
++        TaskHandle_t rx = NULL;
++        // 0: the receiver has a higher priority; 1: the same priority, and the sender yields
++        for (uint32_t equal = 0u; equal < 2u; equal++)
++        {
++            uint32_t low = UINT32_MAX, high = 0u, sum = 0u;
++            m_tt_n = 0u;
++            if (xTaskCreate(prvTtReceiver, "TT", 128, NULL, me + (equal ? 0u : 2u), &rx) != pdPASS) { return pdFALSE; }
++            vTaskDelay(2);
++            for (uint32_t i = 0u; i < 500u; i++)
++            {
++                const uint32_t n = m_tt_n, t0 = DWT->CYCCNT;
++                (void)tt_send(rx, 1u, false);
++                while (m_tt_n == n) { taskYIELD(); }
++                const uint32_t t = m_tt_time - t0;
++                low = (t < low) ? t : low; high = (t > high) ? t : high; sum += t;
++                if ((i % 50u) == 0u) { vTaskDelay(1); }
++            }
++            used += (size_t)snprintf(&out[used], max - used, "%s, %s priority: %lu / %lu / %lu cycles (min, mean, max)\r\n", name[m_tt_mode],
++                             equal ? "same" : "higher", (unsigned long)low, (unsigned long)(sum / 500u), (unsigned long)high);
++            vTaskDelete(rx);
++            vTaskDelay(20);
++        }
++        // the sequence: the receiver cannot run before all messages are sent (1 START, 2 STOP, 3 RESET)
++        for (uint32_t front = 0u; front <= ((m_tt_mode == TT_QUEUE) ? 1u : 0u); front++)
++        {
++            uint32_t failed = 0u;
++            if (xTaskCreate(prvTtReceiver, "TT", 128, NULL, 1u, &rx) != pdPASS) { return pdFALSE; }
++            vTaskDelay(5);
++            m_tt_n = 0u;
++            taskENTER_CRITICAL();
++            taskEXIT_CRITICAL();
++            failed += !tt_send(rx, 1u, false); failed += !tt_send(rx, 2u, front != 0u); failed += !tt_send(rx, 3u, false);
++            vTaskDelay(5);
++            used += (size_t)snprintf(&out[used], max - used, "%s%s: sent 1 2 3, got", name[m_tt_mode], front ? ", 2 to the front" : "");
++            for (uint32_t i = 0u; (i < m_tt_n) && (i < 12u); i++)
++            {
++                used += (size_t)snprintf(&out[used], max - used, " 0x%lX", (unsigned long)m_tt_got[i]);
++            }
++            // more messages than places
++            m_tt_n = 0u;
++            for (uint32_t i = 0u; i < 9u; i++) { failed += !tt_send(rx, 1u, false); }
++            const bool stop = tt_send(rx, 2u, true);
++            vTaskDelay(5);
++            used += (size_t)snprintf(&out[used], max - used, "; 9 STARTs then a STOP: %lu refused, STOP %s, received %lu\r\n",
++                             (unsigned long)failed, stop ? "sent" : "refused", (unsigned long)m_tt_n);
++            vTaskDelete(rx);
++            vTaskDelay(20);
++        }
++    }
++    vQueueDelete(m_tt_queue);
++    (void)snprintf(&out[used], max - used, "CM4 clock %lu Hz\r\nEND\r\n", (unsigned long)SystemCoreClock);
++    return pdFALSE;
++}
++
++static BaseType_t prvTtGet(char *out, size_t max, const char *cmd)
++{
++    size_t used = 0u;
++    (void)cmd;
++    for (uint32_t i = 0u; i <= TT_CM7_RATE; i++)
++    {
++        used += (size_t)snprintf(&out[used], max - used, "%lu ", (unsigned long)TT(i));
++    }
++    (void)snprintf(&out[used], max - used, "%08lX %08lX %08lX END\r\n", (unsigned long)TT(TT_UID + 0),
++                   (unsigned long)TT(TT_UID + 1), (unsigned long)TT(TT_UID + 2));
++    return pdFALSE;
++}
++
++/* The message of a firmware apply, with a number that installs nothing. */
++static BaseType_t prvTtFw(char *out, size_t max, const char *cmd)
++{
++    (void)cmd;
++    TT(TT_FW_GOT)  = 0u;
++    TT(TT_FW_SEND) = xTaskGetTickCount();
++    (void)task_send(task_id_FW_UPDATE, 99u, 0u);
++    (void)snprintf(out, max, "END\r\n");
++    return pdFALSE;
++}
++
++/* TIM3 against the tick of this core: counts in 100 ms (nominal 50000) */
++static BaseType_t prvTtRate(char *out, size_t max, const char *cmd)
++{
++    (void)cmd;
++    vTaskDelay(1);
++    const uint32_t c = TIM3->CNT;
++    vTaskDelay(100);
++    (void)snprintf(out, max, "%lu END\r\n", (unsigned long)((TIM3->CNT - c) & 0xFFFFu));
++    return pdFALSE;
++}
++
++/* TT:RUN n mode span switches : start the start-stop runs of ps.c; n = 0 sets only the switches */
++static BaseType_t prvTtRun(char *out, size_t max, const char *cmd)
++{
++    uint32_t v[4] = { 0u };
++    const char *p = strchr(cmd, ' ');
++    for (uint32_t i = 0u; (i < 4u) && (p != NULL); i++)
++    {
++        char *next;
++        v[i] = strtoul(p, &next, 10);
++        p = next;
++    }
++    for (uint32_t i = TT_DONE; i <= TT_UNDERRUNS; i++)
++    {
++        if ((i != TT_SAMPLES) && (i != TT_TIME)) { TT(i) = 0u; }
++    }
++    TT(TT_PROF_RESET) = 1u;
++    TT(TT_MACHINE_GAP) = 0u;
++    TT(TT_SWITCH) = v[3]; TT(TT_SPAN) = v[2]; TT(TT_MODE) = v[1]; TT(TT_LEFT) = v[0];
++    (void)snprintf(out, max, "END\r\n");
++    return pdFALSE;
++}
++static BaseType_t prvTtGet2(char *out, size_t max, const char *cmd)
++{
++    size_t used = 0u;
++    (void)cmd;
++    for (uint32_t i = TT_SWITCH; i < TT_COUNT; i++)
++    {
++        used += (size_t)snprintf(&out[used], max - used, "%lu ", (unsigned long)TT(i));
++    }
++    (void)snprintf(&out[used], max - used, "END\r\n");
++    return pdFALSE;
++}
++
++/* TT:FULL volts : a setpoint while the queue of the PS task is full, so SETTINGS has no place */
++static BaseType_t prvTtFull(char *out, size_t max, const char *cmd)
++{
++    const float value = strtof(strchr(cmd, ' '), NULL);
++    uint32_t n = 0u;
++    if (!(value >= 0.0f) || (value > 1.0f)) { return pdFALSE; }
++    tt_start();
++    taskENTER_CRITICAL();
++    while (task_send(task_id_PS, 31u, 0u)) { n++; }
++    REGS.byName.V_PS_SETPOINT = value;
++    ps_settings_changed();
++    taskEXIT_CRITICAL();
++    (void)snprintf(out, max, "%lu END\r\n", (unsigned long)n);
++    return pdFALSE;
++}
++
++static const CLI_Command_Definition_t TtCommands[] =
++{
++    { "TT:TRIAL", "\r\nTT:TRIAL :\r\n Test build.\r\n", prvTtTrial, 0 },
++    { "TT:GET",   "\r\nTT:GET :\r\n Test build.\r\n",   prvTtGet, 0 },
++    { "TT:FW",    "\r\nTT:FW :\r\n Test build.\r\n",    prvTtFw, 0 },
++    { "TT:RATE",  "\r\nTT:RATE :\r\n Test build.\r\n",  prvTtRate, 0 },
++    { "TT:RUN",   "\r\nTT:RUN :\r\n Test build.\r\n",   prvTtRun, 4 },
++    { "TT:GET2",  "\r\nTT:GET2 :\r\n Test build.\r\n",  prvTtGet2, 0 },
++    { "TT:FULL",  "\r\nTT:FULL :\r\n Test build.\r\n",  prvTtFull, 1 },
++};
++/* ---- end of the test code ------------------------------------------------ */
++
+ void vRegisterApplicationCLICommands( void )
+ {
+     /* Register all the command line commands defined immediately above. */
+@@ -183,6 +401,7 @@
+     FreeRTOS_CLIRegisterCommand( &FirmwareReset );
+     FreeRTOS_CLIRegisterCommand( &FirmwareApply );
+     FreeRTOS_CLIRegisterCommand( &FirmwareRollback );
++    for (uint32_t i = 0u; i < 7u; i++) { FreeRTOS_CLIRegisterCommand( &TtCommands[i] ); }    // TEST BUILD ONLY
+     FreeRTOS_CLIRegisterCommand( &GeneralStateRead );
+     FreeRTOS_CLIRegisterCommand( &GeneralStateReadString );
+     FreeRTOS_CLIRegisterCommand( &StateHistory );
+@@ -445,6 +664,17 @@
+  * m_rules[] (machine.c). "Accepted" is not "done": the registers show the result. */
+ static refusal_t do_sys_command(sys_command_t command)
+ {
++    // TEST BUILD ONLY
++    if (((sys_command_t)command == command_STANDBY) || ((sys_command_t)command == command_OFF) ||
++        ((sys_command_t)command == command_INTERLOCK) || ((sys_command_t)command == command_RESET))
++    {
++        tt_start();
++    }
++    if ((sys_command_t)command == command_ON)
++    {
++        TT(TT_EN1) = 0u; TT(TT_OUT1) = 0u; TT(TT_ON_START) = TT_NOW();
++    }
++
+     switch (command)
+     {
+         case command_OFF:                       return machine_command(machine_message_GO_TO_OFF);
+--- a/CM4/application/source/fw_update.c
++++ b/CM4/application/source/fw_update.c
+@@ -15,6 +15,7 @@
+  */
+ 
+ #include "fw_update.h"
++#include "shared_data.h"      // TEST BUILD ONLY
+ #include "rtc_time.h"
+ #include "fw_version.h"
+ 
+@@ -938,6 +939,9 @@
+             case fw_update_message_ROLL_BACK_FIRMWARE:
+                 do_rollback();
+                 break;
++            case 99:    // TEST BUILD ONLY: installs nothing
++                TT(TT_FW_GOT) = xTaskGetTickCount();
++                break;
+             case fw_update_message_CLIENT_CONNECTED:
+                 // One message can stand for more than one client.
+                 while (fw_update_tcp_serve())
+--- a/CM4/application/source/machine.c
++++ b/CM4/application/source/machine.c
+@@ -45,6 +45,7 @@
+ #include "dsRegisters.h"
+ #include "crash_record.h"
+ #include "event_history.h"
++#include "shared_data.h"      // TEST BUILD ONLY
+ 
+ // Task handle
+ TaskHandle_t    xCreatedMachineTask;
+@@ -54,7 +55,9 @@
+ /* Set the state. The loop follows the START_LOOP and the STOP_LOOP, not this value. */
+ static void machine_set_state(machine_state_t state)
+ {
++    const bool tt_new = (REGS.byName.MACHINE_STATE != state);    // TEST BUILD ONLY
+     REGS.byName.MACHINE_STATE = state;
++    if (tt_new) { TT_STAMP(TT_MACHINE); }
+ }
+ 
+ /* ---- The conditions of the rules ----------------------------------------- */
+@@ -285,6 +288,12 @@
+     {
+         case machine_message_POLL:
+             m_poll_count++;
++            {   // TEST BUILD ONLY: the longest time between two polls, in ms
++                static TickType_t last = 0u;
++                const TickType_t  now  = xTaskGetTickCount();
++                if ((last != 0u) && ((now - last) > TT(TT_MACHINE_GAP))) { TT(TT_MACHINE_GAP) = now - last; }
++                last = now;
++            }
+             break;
+         case machine_message_SUPERVISOR_INTERLOCK_SET:
+             // The Supervisor sent the STOP_LOOP to the PS task itself.
+--- a/CM4/application/source/parameters.c
++++ b/CM4/application/source/parameters.c
+@@ -34,6 +34,7 @@
+ #include "flash_store.h"
+ #include "value_check.h"
+ #include "ps.h"
++extern void tt_start(void);    // TEST BUILD ONLY
+ #include "machine.h"
+ 
+ // Union used to read and write parameters as binary
+@@ -525,6 +526,7 @@
+     (void)address;
+     (void)oldValue;
+     (void)newValue;
++    tt_start();    // TEST BUILD ONLY
+     ps_settings_changed();
+ }
+ 
+--- a/CM4/application/source/ps.c
++++ b/CM4/application/source/ps.c
+@@ -189,7 +189,9 @@
+  * boot, and nothing writes it after that. */
+ static void write_cm7_settings(void)
+ {
++    const bool tt_new = (SHARED.vout_setpoint != REGS.byName.V_PS_SETPOINT);    // TEST BUILD ONLY
+     SHARED.vout_setpoint = REGS.byName.V_PS_SETPOINT;
++    if (tt_new) { TT_STAMP(TT_SETTING); }
+     SHARED.kp = PARS.byName.KP;
+     SHARED.ki = PARS.byName.KI;
+     // Scales CM7's feedforward duty term (1 = full Vout_ref/Vin, 0 = pure PI).
+@@ -246,7 +248,12 @@
+ 
+     m_run = false;
+     SHARED.regulator_enable = 0u;
+-    if (was_on)
++    if (was_on && (TT(TT_EN0) == 0u))    // TEST BUILD ONLY
++    {
++        TT_STAMP(TT_EN0);
++        TT(TT_WHO) = (xTaskGetCurrentTaskHandle() == xCreatedPsTask) ? 1u : 2u;
++    }
++    if (was_on && ((TT(TT_SWITCH) & 1u) == 0u))
+     {
+         __DMB();    // CM7 must see the command when it gets the interrupt
+         (void)HAL_HSEM_FastTake(HSEM_ID_STOP);
+@@ -273,6 +280,7 @@
+         m_send_refused = !task_send_once(task_id_MACHINE, machine_message_PS_START_REFUSED);
+         return;
+     }
++    TT_STAMP(TT_EN1);    // TEST BUILD ONLY
+     m_run                   = true;
+     m_send_refused          = false;
+     SHARED.regulator_enable = 1u;
+@@ -401,6 +409,66 @@
+     return status;
+ }
+ 
++/* TEST BUILD ONLY: one start and one stop of the loop, in the machine state ON.
++ * TT_MODE 0: the stop comes at a moment of the start on CM7 (0 to TT_SPAN us after its begin).
++ * TT_MODE 1: the loop runs for 1 to 5 ms before the stop.
++ * TT_MODE 2: as 1, with a new start directly after the stop: did the loop stop? */
++#define TT_OUTPUTS_ON   ((HRTIM1->sCommonRegs.OENR & (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)) != 0u)
++#define TT_CYCLES_US    240u
++static void tt_run(void)
++{
++    if ((REGS.byName.MACHINE_STATE != machine_state_ON) || (m_faults != 0u) || !supervisor_permits_loop())
++    {
++        TT(TT_LEFT)  = 0u;
++        TT(TT_ABORT) = 1u;
++        return;
++    }
++    taskENTER_CRITICAL();
++    stop_loop();
++    taskEXIT_CRITICAL();
++    vTaskDelay(((TT(TT_SWITCH) & 1u) != 0u) ? 12u : 2u);
++
++    TT(TT_EN_BEGIN) = 0u;
++    SHARED.regulator_enable = 1u;
++    const uint32_t start = DWT->CYCCNT;
++    if (TT(TT_MODE) != 0u)
++    {
++        vTaskDelay(11u + (TT(TT_DONE) % 5u));
++    }
++    else
++    {
++        while ((TT(TT_EN_BEGIN) == 0u) && ((DWT->CYCCNT - start) < (12000u * TT_CYCLES_US))) { }
++        const uint32_t begin = DWT->CYCCNT;
++        const uint32_t wait  = (TT(TT_DONE) % 1000u) * TT(TT_SPAN) * TT_CYCLES_US / 1000u;
++        while ((DWT->CYCCNT - begin) < wait) { }
++    }
++    if (TT(TT_EN_BEGIN) == 0u) { TT(TT_NO_START)++; }
++    if (SHARED.modulator_underruns > TT(TT_UNDERRUNS)) { TT(TT_UNDERRUNS) = SHARED.modulator_underruns; }
++
++    if (TT(TT_MODE) == 2u) { TT(TT_OUT0) = 0u; }
++    taskENTER_CRITICAL();
++    stop_loop();
++    if (TT(TT_MODE) == 2u) { SHARED.regulator_enable = 1u; }
++    taskEXIT_CRITICAL();
++    const uint32_t stop   = DWT->CYCCNT;
++    const uint32_t window = ((TT(TT_SWITCH) & 1u) != 0u) ? (12000u * TT_CYCLES_US) : (400u * TT_CYCLES_US);
++    uint32_t after = 0u, now;
++    while ((now = DWT->CYCCNT - stop) < window)
++    {
++        if (TT_OUTPUTS_ON) { after = now; }
++    }
++    if (after != 0u) { TT(TT_ON_AFTER)++; }
++    if (after > TT(TT_AFTER_MAX)) { TT(TT_AFTER_MAX) = after; }
++    if ((TT(TT_MODE) == 2u) ? (TT(TT_OUT0) == 0u) : TT_OUTPUTS_ON) { TT(TT_STUCK)++; }
++    TT(TT_DONE)++;
++    TT(TT_LEFT)--;
++    if (TT(TT_LEFT) == 0u)      // as after a START_LOOP: the machine is in ON
++    {
++        m_run                   = true;
++        SHARED.regulator_enable = 1u;
++    }
++}
++
+ static void ps_poll(void)
+ {
+     // Pick up a new per-channel scale if CM7 reconfigured the ADC.
+@@ -420,7 +488,7 @@
+     // First the faults and the stop: nothing must delay a stop. The poll of the Supervisor
+     // comes directly after this one. It reads ps_faults() and sets the interlock.
+     add_faults();
+-    check_loop();
++    if (TT(TT_LEFT) != 0u) { tt_run(); } else { check_loop(); }    // TEST BUILD ONLY
+     check_warnings(dc_link);
+ 
+     if (m_send_refused)
+--- a/CM4/application/source/registers.c
++++ b/CM4/application/source/registers.c
+@@ -35,6 +35,7 @@
+ #include "event_history.h"
+ #include "value_check.h"
+ #include "ps.h"
++extern void tt_start(void);    // TEST BUILD ONLY
+ 
+ // Union used to read and write parameters as binary
+ union Register
+@@ -334,6 +335,7 @@
+     {
+         REGS.byName.PARAMS_SET = oldValue;
+     }
++    tt_start();    // TEST BUILD ONLY
+     // One call for each register: the setpoint and the waveform are settings of CM7.
+     ps_settings_changed();
+ }
+--- a/CM4/application/source/supervisor.c
++++ b/CM4/application/source/supervisor.c
+@@ -324,6 +324,7 @@
+     {
+         clearAlarms(true);
+         REGS.byName.SUPERVISOR_STATE = supervisor_state_OK;
++        TT_STAMP(TT_RESET_DONE);    // TEST BUILD ONLY
+ 
+         // Remove Interlock on LED2
+         task_app_led_set_delay(LED2_INDEX, LED_STARTUP_PERIOD_0_MS, LED_STARTUP_PERIOD_1_MS);
+@@ -380,6 +381,19 @@
+     // The direct stop of the power stage needs the HRTIM clock on this core.
+     __HAL_RCC_HRTIM1_CLK_ENABLE();
+ 
++    // TEST BUILD ONLY: the cycle counter of this core, and TIM3 with 2 us for each count
++    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
++    DWT->CTRL        |= DWT_CTRL_CYCCNTENA_Msk;
++    for (uint32_t i = 0u; i < TT_WORDS; i++)
++    {
++        TT(i) = 0u;
++    }
++    __HAL_RCC_TIM3_CLK_ENABLE();
++    TIM3->PSC = (2u * HAL_RCC_GetPCLK1Freq()) / 500000u - 1u;
++    TIM3->ARR = 0xFFFFu;
++    TIM3->EGR = TIM_EGR_UG;
++    TIM3->CR1 = TIM_CR1_CEN;
++
+     for( ;; )
+     {
+         if (!task_receive(task_id_SUPERVISOR, &message, portMAX_DELAY))
+--- a/CM7/application/source/pwm.c
++++ b/CM7/application/source/pwm.c
+@@ -8,6 +8,7 @@
+  *  Author: Sofian.jafar
+  */
+ 
++#include "shared_data.h"
+ #include "pwm.h"
+ #include "hrtim.h"
+ #include "application_config.h"
+@@ -183,6 +184,7 @@
+   // last commanded is already in the active compare registers by now - the
+   // preload transfers on every roll-over, one PWM period after the write.
+   HAL_HRTIM_WaveformOutputStart(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
++  TT_STAMP(TT_OUT1);    // TEST BUILD ONLY
+ }
+ 
+ void PWM_DisableOutputs(void)
+@@ -191,12 +193,14 @@
+   // leaves the phase node floating. Timer A keeps running, so CONVST stays
+   // phase-locked and the ADC keeps sampling with the power stage quiet.
+   HAL_HRTIM_WaveformOutputStop(&hhrtim, HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2);
++  TT_STAMP(TT_OUT0);    // TEST BUILD ONLY
+ }
+ 
+ void PWM_DisableOutputsFromIsr(void)
+ {
+   // Not the HAL call: it does nothing if the interrupted code holds the lock.
+   hhrtim.Instance->sCommonRegs.ODISR = HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2;
++  TT_STAMP(TT_OUT0);    // TEST BUILD ONLY
+ }
+ 
+ void PWM_StopConvst(void)
+--- a/CM7/application/source/regulator.c
++++ b/CM7/application/source/regulator.c
+@@ -413,6 +413,7 @@
+         return;
+     }
+ 
++    const uint32_t tt_begin = DWT->CYCCNT; TT(TT_EN_BEGIN) = 1u;    // TEST BUILD ONLY
+     controller_reset(&m_controller);
+     // The duty modulator carries state between PWM periods just as the
+     // integrator does, and for the same reason it must not inherit the previous
+@@ -459,7 +460,8 @@
+     // An interrupt can stop the loop between the two steps above. The stop
+     // interrupt does nothing before the first step, so read the command again: a
+     // stop that came during this start wins.
+-    if (!m_enabled || (SHARED.regulator_enable == 0u))
++    if ((DWT->CYCCNT - tt_begin) > TT(TT_EN_CYC)) { TT(TT_EN_CYC) = DWT->CYCCNT - tt_begin; }    // TEST BUILD ONLY
++    if (!m_enabled || ((SHARED.regulator_enable == 0u) && ((TT(TT_SWITCH) & 2u) == 0u)))
+     {
+         m_enabled = 0;
+         PWM_DisableOutputsFromIsr();
+@@ -486,18 +488,20 @@
+  * and the filters, and that is work for the main loop. */
+ void HSEM1_IRQHandler(void)
+ {
++    const uint32_t tt_begin = DWT->CYCCNT;    // TEST BUILD ONLY
+     // Clear first: the next stop makes a new interrupt.
+     HSEM->C1ICR = HSEM_STOP_MASK;
+     __DSB();
+ 
+     // Do not read the command here. CM4 can already have a new start after this
+     // stop: the loop stops now, and the main loop starts it again.
+-    if (m_enabled)
++    if (m_enabled && ((SHARED.regulator_enable == 0u) || ((TT(TT_SWITCH) & 4u) == 0u)))    // TEST BUILD ONLY: switch 4
+     {
+         m_enabled = 0u;
+         PWM_DisableOutputsFromIsr();
+         SHARED.regulator_status = 0u;
+     }
++    if ((DWT->CYCCNT - tt_begin) > TT(TT_STOP_CYC)) { TT(TT_STOP_CYC) = DWT->CYCCNT - tt_begin; }    // TEST BUILD ONLY
+ }
+ 
+ void Regulator_FollowEnable(void)
+@@ -673,6 +677,8 @@
+     if (waveform_mode == (uint32_t)WAVEFORM_MODE_OFF)
+     {
+         Regulator_SetSetpoint(SHARED.vout_setpoint);
++        static float tt_last = 0.0f;    // TEST BUILD ONLY
++        if (tt_last != SHARED.vout_setpoint) { tt_last = SHARED.vout_setpoint; TT_STAMP(TT_APPLIED); }
+     }
+ 
+     // PI and feedforward gains commanded by CM4 over shared memory (the
+--- a/CM7/Core/Src/main.c
++++ b/CM7/Core/Src/main.c
+@@ -228,6 +228,7 @@
+   /* Infinite loop */
+   /* USER CODE BEGIN WHILE */
+ 
++  __HAL_RCC_TIM3_CLK_ENABLE();      // TEST BUILD ONLY
+   while (1)
+   {
+     /* USER CODE END WHILE */
+@@ -280,6 +281,34 @@
+         SHARED.cm7_heartbeat++;
+     }
+ 
++    // TEST BUILD ONLY: the time of the ADC interrupt, and the count of the samples against TIM3
++    {
++        static uint32_t s_n = 0u, s_t = 0u, s_tick = 0u;
++        if (TT(TT_PROF_RESET) != 0u) { isr_profile_reset(); TT(TT_PROF_RESET) = 0u; }
++        if (now != s_tick)
++        {
++            s_tick = now;
++            __disable_irq();
++            const uint32_t n = ADC_STORE.ctrl.live_count, t = TIM3->CNT;
++            __enable_irq();
++            TT(TT_SAMPLES) += n - s_n;  TT(TT_TIME) += (t - s_t) & 0xFFFFu;
++            s_n = n;  s_t = t;
++            TT(TT_ADC_MAX) = g_prof_dma1_s0.max;  TT(TT_ADC_ELAPSED) = g_prof_dma1_s0.elapsed_max;  TT(TT_MOD_LAT) = g_prof_mod_latency.max;
++        }
++    }
++
++    // TEST BUILD ONLY: counts of TIM3 in 100 ticks of this core (nominal 50000)
++    static uint32_t tt_tick = 0u, tt_count = 0u;
++    if ((now - tt_tick) >= 100u)
++    {
++        const uint32_t c = TIM3->CNT;
++        TT(TT_CM7_RATE) = ((c - tt_count) & 0xFFFFu) | ((now - tt_tick) << 16);
++        // CM4 cannot read the chip ID (bus fault)
++        TT(TT_UID) = HAL_GetUIDw0(); TT(TT_UID + 1) = HAL_GetUIDw1(); TT(TT_UID + 2) = HAL_GetUIDw2();
++        tt_tick  = now;
++        tt_count = c;
++    }
++
+     // ~1 Hz heartbeat LED.
+     if ((now - last_led_tick) >= 500u)
+     {
+--- a/Common/header/application_config.h
++++ b/Common/header/application_config.h
+@@ -43,7 +43,7 @@
+  * cross-check matters: that one perturbs nothing.
+  *
+  * Measure on Release. Debug is -Og and its numbers mean nothing. */
+-#define ENABLE_ISR_PROFILING        0
++#define ENABLE_ISR_PROFILING        1
+ 
+ /****************************************************
+  ********** Power On reset definitions **************
+--- a/Common/header/shared_data.h
++++ b/Common/header/shared_data.h
+@@ -327,6 +327,18 @@
+                "the AD7606C settings and the shared ADC arrays must agree on channels");
+ _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
+                "shared_data_t must contain only 4-byte-aligned 32-bit fields");
++/* TEST BUILD ONLY (msg_time.patch): times of the commands between the tasks and the cores.
++ * TIM3 is the clock of both cores: 2 us for each count, 16 bits. A stamp is the count
++ * with bit 16 set, so 0 means "did not occur". The first stamp of a run stays. */
++#define TT_WORDS        64u
++#define TT(n)           (*(volatile uint32_t *)(SHARED_DATA_BASE + SHARED_DATA_MAX_SIZE - 4u * TT_WORDS + 4u * (n)))
++#define TT_NOW()        (TIM3->CNT | 0x10000u)
++#define TT_STAMP(n)     do { if (TT(n) == 0u) { TT(n) = TT_NOW(); } } while (0)
++enum { TT_START, TT_MACHINE, TT_EN0, TT_OUT0, TT_RESET_DONE, TT_WHO, TT_LAST_OF_RUN = TT_WHO,
++       TT_ON_START, TT_EN1, TT_OUT1, TT_RUNS, TT_SETTING, TT_APPLIED, TT_FW_SEND, TT_FW_GOT, TT_CM7_RATE, TT_UID,
++       TT_SWITCH = 18, TT_LEFT, TT_MODE, TT_SPAN, TT_DONE, TT_STUCK, TT_ON_AFTER, TT_AFTER_MAX, TT_NO_START, TT_ABORT, TT_EN_BEGIN,
++       TT_EN_CYC, TT_STOP_CYC, TT_ADC_MAX, TT_ADC_ELAPSED, TT_MOD_LAT, TT_SAMPLES, TT_TIME, TT_UNDERRUNS, TT_PROF_RESET, TT_MACHINE_GAP, TT_COUNT };
++_Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE - 4u * TT_WORDS, "the test words overlap SHARED");
+ _Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE,
+                "shared_data_t is larger than its AXI_SHARED slot");
+ 

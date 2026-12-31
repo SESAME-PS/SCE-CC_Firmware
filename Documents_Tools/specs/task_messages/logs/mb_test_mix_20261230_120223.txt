@@ -1,0 +1,21 @@
+mix: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# mix_test 25 s, seed 1, 2026-12-30 12:02:23: DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+counters at the start: [0, 0, 0, 0]
+PASS ON at 1.0 V: V_PS 1.002 V
+PASS V_PS_SETPOINT_MAX 0.8 V in ON: V_PS 0.800 V, different in the shared memory: []
+PASS interlock 26 disabled in ON: signal_tolerance is 0: []
+PASS limit and mask written back, V_PS 1.000 V, different: []
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+TCP      OFF 1, ON 1, Reset 3, STANDBY 4, setpoint 1, soft 1, wave 4
+UDP      OFF 3, ON 2, Reset 2, STANDBY 5, setpoint 5, soft 3, wave 2
+console  ON 1, Reset 1, STANDBY 2, setpoint 2, soft 1, wave 1
+panel    OFF 3, ON 2, Reset 3, STANDBY 5, setpoint 4, soft 4
+compare  all settings 1
+reads by the two other clients: {'UDP 1': 10181, 'UDP 2': 10183, 'lost replies': 0}
+PASS 67 commands, 0 not correct
+PASS refused messages, backup interlocks, backup stops, backup settings: [0, 0, 0, 0] -> [0, 0, 0, 0]
+PASS all settings in the shared memory are correct at the end: []
+PASS no new crash record (3)
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, V_PS -0.0002 V, setpoint and waveform written back
+0 failure(s)

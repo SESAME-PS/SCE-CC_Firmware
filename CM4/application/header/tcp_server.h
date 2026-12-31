@@ -57,10 +57,13 @@ void tcp_server_open(tcp_server_t *pxServer, uint16_t usPort, const tcp_server_c
  * The client socket has a receive timeout of TCP_SERVER_ACCEPT_POLL_MS. */
 Socket_t tcp_server_accept(tcp_server_t *pxServer);
 
-/* As tcp_server_accept(), but wait at most xWait ticks for a client.
- * Returns FREERTOS_INVALID_SOCKET if none came. A task that must also act on
- * other events (for example task notifications) calls this in its loop. */
-Socket_t tcp_server_accept_wait(tcp_server_t *pxServer, TickType_t xWait);
+/* As tcp_server_accept(), but do not wait: returns FREERTOS_INVALID_SOCKET if
+ * no client waits. For a task that waits on its message queue: the function of
+ * tcp_server_on_client() sends it a message. */
+Socket_t tcp_server_accept_now(tcp_server_t *pxServer);
+
+/* The IP task calls pxFunction when a client connects. It must not wait. */
+void tcp_server_on_client(tcp_server_t *pxServer, void (*pxFunction)(Socket_t xSocket));
 
 /* Look at the listen queue (at most once each TCP_SERVER_ACCEPT_POLL_MS).
  * Call it from the session loop after each receive. */

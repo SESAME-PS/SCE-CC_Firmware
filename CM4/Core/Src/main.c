@@ -37,8 +37,7 @@
 #include "machine.h"
 #include "logger.h"
 #include "supervisor.h"
-#include "ana_board.h"
-#include "adc_cal.h"
+#include "ana18b.h"
 #include "flash_store.h"
 #include "fw_update.h"
 #include "ad7606c_params.h"
@@ -442,7 +441,7 @@ int main(void)
   HAL_Delay(10);
 
   // ANA board I/O expander to its boot state (TCA9555 on I2C1)
-  ana_board_init();
+  ana18b_init();
 
   // QSPI NOR flash (parameter sets). Before dsInitialize(), which loads them.
   // A failure is reported by mx25l_status(); the store then runs on defaults.
@@ -541,7 +540,7 @@ int main(void)
       SHARED.adc_settings = adc_settings;
       // The input switches follow these codes: a differential channel goes to
       // its ADCx- input only after CM7 has programmed its code (IR3).
-      ana_board_request_ranges(adc_settings.range);
+      ana18b_request_ranges(adc_settings.range);
   }
 
   shared_data_publish_ready();
@@ -576,14 +575,12 @@ int main(void)
 
   // State machine: OFF / STANDBY / ON / INTERLOCK, owns the CM7 loop
   // request (spec machine_task). The Logger and CM4 Regulator tasks are
-  // not created; app_notify() refuses their commands.
+  // not created, so their commands are refused.
   task_app_machine_create();
 
-  // ANA board: I/O expander from the range codes and the calibration, TMP117 into ANA_TEMPERATURE
-  task_app_ana_board_create();
-
-  // AD7606C calibration, started by system command 10
-  task_app_adc_cal_create();
+  // ANA18b: the ANA board (I/O expander, TMP117 into ANA_TEMPERATURE), and the setup and
+  // the calibration of the AD7606C
+  task_app_ana18b_create();
 
   // Parameter store: writes saves to flash in the background.
   task_app_flash_store_create();

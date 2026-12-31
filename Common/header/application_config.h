@@ -53,13 +53,6 @@
 #define RESET_DETECT_FLAG_VALUE    0xABC123E0
 #define FIRST_RESET_DELAY_MS       5000
 
-/* set TESTING to 1 to be able to control the DAC and I/O values directly */
-#define TESTING                     0
-/* if TESTING is enabled do you want the calibration procedure to be enabled?
- * if calibration is enabled the I/O pins controlling the calibration procedure
- * will not be available for direct manipulation */
-#define ENABLE_CAL                  1
-
 /* Enable allocating functions in ITCM */
 #define ALLOCATE_FUNCTIONS_IN_ITCM  1
 
@@ -75,13 +68,6 @@
  ****************************************************/
 // use notifications for blocking messaging between tasks
 #define xTaskMessageWait(message)   xTaskNotifyWait( 0xffffffff, 0xffffffff, message, portMAX_DELAY)
-
-// Send a message to a task only if the task exists (spec machine_task, R1 and
-// R4). xTaskNotify() with a NULL handle fails configASSERT and stops CM4
-// (fault A). True when the task got the message; false for a NULL handle, or
-// when eSetValueWithoutOverwrite finds a message that is not read yet.
-#define app_notify(task, message, action) \
-    ( ((task) != NULL) && (xTaskNotify((task), (uint32_t)(message), (action)) == pdPASS) )
 
 // gpio_set_pin_level helper macro
 #define set_pin(port, pin, level)   HAL_GPIO_WritePin(port, pin, level)
@@ -400,8 +386,11 @@
     #define MACHINE_TASK_PRIORITY       tskIDLE_PRIORITY + 4
     // Task stack size, in words: 71 used after the first ON, because the check
     // of the DC link uses the FPU and each context switch then saves 34 words
-    // more (spec tcp_control_panel, 7.12); the task_stack_sizing rule gives 128
-    #define MACHINE_TASK_STACK_SIZE     ( 128 )
+    // more (spec tcp_control_panel, 7.12). It also checks the AD7606C settings, with 200
+    // bytes of local data (spec task_messages, S8); the task_stack_sizing rule gives 192
+    #define MACHINE_TASK_STACK_SIZE     ( 192 )
+    // Longest time that an interface waits for the answer to its command
+    #define MACHINE_ANSWER_MS           100u
     // Task name
     #define MACHINE_TASK_NAME           "[A] Machine"
     // number of bits to shift for general status register
@@ -415,21 +404,13 @@
     // Task name
     #define SUPERVISOR_TASK_NAME            "[A] Supervisor"
 
-/**************** ANA board (I2C1) **********************/
-    // Task Priority - slow housekeeping, below everything that matters to regulation
-    #define ANA_BOARD_TASK_PRIORITY         tskIDLE_PRIORITY + 2
-    // Task stack size in words: 101 used at the worst case, rule TS1 (spec task_stack_sizing)
-    #define ANA_BOARD_TASK_STACK_SIZE       ( 160 )
+/**************** ANA18b board (I2C1), AD7606C setup and calibration **********************/
+    // Task Priority - housekeeping, below everything that matters to regulation
+    #define ANA18B_TASK_PRIORITY            tskIDLE_PRIORITY + 3
+    // Task stack size in words: 204 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define ANA18B_TASK_STACK_SIZE          ( 288 )
     // Task name
-    #define ANA_BOARD_TASK_NAME             "[A] ANA Board"
-
-/**************** AD7606C calibration **********************/
-    // Task Priority - housekeeping; it mostly waits on the ADC and on CM7
-    #define ADC_CAL_TASK_PRIORITY           tskIDLE_PRIORITY + 3
-    // Task stack size in words: 144 used at the worst case, rule TS1 (spec task_stack_sizing)
-    #define ADC_CAL_TASK_STACK_SIZE         ( 192 )
-    // Task name
-    #define ADC_CAL_TASK_NAME               "[A] ADC Cal"
+    #define ANA18B_TASK_NAME                "[A] ANA18b"
     // Slowest achieved ADC rate a calibration may run at. Each measurement waits
     // whole reader windows (ADC_STORE_READER_ROWS samples), so at 100 Hz one window is
     // 5 s and a calibration takes many minutes; below it, refuse.
@@ -438,8 +419,8 @@
 /**************** Parameter store **********************/
     // Task Priority - lowest useful: a save may wait seconds on a sector erase
     #define FLASH_STORE_TASK_PRIORITY       tskIDLE_PRIORITY + 1
-    // Task stack size in words: 135 used at the worst case, rule TS1 (spec task_stack_sizing)
-    #define FLASH_STORE_TASK_STACK_SIZE     ( 192 )
+    // Task stack size in words: 165 used at the worst case, rule TS1 (spec task_stack_sizing)
+    #define FLASH_STORE_TASK_STACK_SIZE     ( 224 )
     // Task name
     #define FLASH_STORE_TASK_NAME           "[A] Flash store"
     // How long MEMORY_RESET must be held at boot to start on defaults

@@ -19,6 +19,7 @@
 #include <task.h>
 
 #include "fw_image.h"
+#include "apptypes.h"
 
 extern TaskHandle_t xCreatedFwUpdateTask;
 
@@ -41,12 +42,17 @@ uint32_t fw_update_last_error(void);
 
 void task_app_fw_update_create(void);
 
-/* Apply (command 20) and rollback (command 21). The caller has checked the
- * interface in control. These check the machine state (OFF or INTERLOCK) and
- * the update state, and send the message to the update task. They return at
- * once: true = accepted. A refusal shows in FW_UPDATE_ERROR. */
-bool fw_update_request_apply(void);
-bool fw_update_request_rollback(void);
+/* Apply (command 20) and rollback (command 21): machine_command(machine_message_INSTALL_FIRMWARE or
+ * _ROLL_BACK_FIRMWARE), in OFF or INTERLOCK. These functions are the part of the update in it,
+ * only for m_rules[] in machine.c:
+ * start       there is an image, and no download or installation runs: reserve the update and
+ *             send the message. Only the Machine task calls it
+ * ..._refused the work does not come: show it in FW_UPDATE_ERROR
+ * is_working  from start until the work ended. The machine stays in OFF or INTERLOCK */
+refusal_t fw_update_start(fw_update_message_t message);
+void      fw_update_install_refused(refusal_t why);
+void      fw_update_rollback_refused(refusal_t why);
+bool      fw_update_is_working(void);
 
 /* ------------------------------------------------------------------------ *
  * Session interface for a transport. All calls come from the update task.
@@ -71,7 +77,8 @@ void fw_update_session_end(fw_error_t reason);
 
 /* TCP transport (fw_update_tcp.c), port FW_UPDATE_PORT. */
 void fw_update_tcp_open(void);
-/* Wait at most xWait ticks for a client; serve its session to the end. */
-void fw_update_tcp_serve(TickType_t xWait);
+/* Serve one waiting client to the end of its session. False if none waits.
+ * fw_update_message_CLIENT_CONNECTED tells the task that a client connected. */
+bool fw_update_tcp_serve(void);
 
 #endif /* FW_UPDATE_H_ */

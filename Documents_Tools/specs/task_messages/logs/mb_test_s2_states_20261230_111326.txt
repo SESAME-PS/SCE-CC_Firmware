@@ -1,0 +1,16 @@
+s2_states: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS start: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS ON in OFF is refused (-1) ('OFF', '0x0')
+PASS STANDBY (0) ('STANDBY', '0x0')
+PASS Reset in STANDBY stays (0) ('STANDBY', '0x0')
+PASS OFF (0) ('OFF', '0x0')
+PASS soft interlock from OFF (0) ('INTERLOCK', '0x8000')
+PASS STANDBY in INTERLOCK is refused (-1) ('INTERLOCK', '0x8000')
+PASS OFF in INTERLOCK: -1 ('INTERLOCK', '0x8000')
+PASS Reset (0) ('OFF', '0x0')
+PASS soft interlock from STANDBY (0) ('INTERLOCK', '0x8000')
+PASS STANDBY in INTERLOCK is refused (-1) ('INTERLOCK', '0x8000')
+PASS OFF in INTERLOCK: -1 ('INTERLOCK', '0x8000')
+PASS Reset (0) ('OFF', '0x0')
+PASS 20 Resets: OFF after 0.7 to 1.3 ms (with the network)
+machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3 0

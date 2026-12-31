@@ -75,7 +75,7 @@ stats = console(["task-stats"], wait=1.2)[0]
 src = open(h.HERE.parents[1] / "Common/header/application_config.h", encoding="utf-8").read()
 for name, macro in (("Panel", "CONTROL_PANEL_TASK_STACK_SIZE"), ("TCP CLI", "TCP_CLI_TASK_STACK_SIZE"), ("USB CLI", "USB_CLI_TASK_STACK_SIZE"),
                     ("Flash store", "FLASH_STORE_TASK_STACK_SIZE"), ("Supervisor", "SUPERVISOR_TASK_STACK_SIZE"), ("PS", "PS_TASK_STACK_SIZE"),
-                    ("ANA Board", "ANA_BOARD_TASK_STACK_SIZE")):
+                    ("ANA18b", "ANA18B_TASK_STACK_SIZE")):
     free = re.search(rf"\[A\] {name}\s+\w\s+\d+\s+(\d+)", stats)
     size = re.search(rf"#define\s+{macro}\s+\(?\s*(.+)", src)
     print(f"      {name}: {free[1] if free else '?'} words free, size {size[1].split('/')[0].strip() if size else '?'}")

@@ -1,0 +1,12 @@
+tasks_one: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# tasks_test one 2027-01-01 00:32:24: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS the image is staged: Send the apply command (fw_update.py IP --apply) to install it.
+PASS commands 11 and 20: (status, value) [(0, 0), (1, 1), (-1, 4)], right is ADC_CAL_STATUS = 1 at once, then the reason 4
+PASS commands 10 and 20: (status, value) [(0, 0), (1, 1), (-1, 4)], right is ADC_CAL_STATUS = 1 at once, then the reason 4
+PASS commands 8 and 20: (status, value) [(0, 0), (1, 1), (-1, 6)], right is PARAMS_STORE_STATUS = 1 at once, then the reason 6
+PASS all parameters have the old value
+PASS commands 20, 2, 20, 8: [(0, 0), (-1, 7), (-1, 7), (-1, 7)]
+PASS STANDBY during the installation, for 14.1 s until the restart: states {0}
+PASS the new image runs: FW_UPDATE_STATE 4, error 0
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+0 failure(s)

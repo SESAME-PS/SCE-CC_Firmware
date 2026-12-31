@@ -1,0 +1,9 @@
+mb6: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS in ON
+PASS the CM7 loop runs (PS_STATUS bit 0)
+PASS ADC configure (18) refused: status -1
+PASS Load Parameters (8) refused: status -1
+PASS ADC_RANGE_APPLIED unchanged [3, 3, 3, 3, 3, 3, 3, 3]
+PASS ADC_CONFIG_COUNT unchanged (1)
+PASS still ON, loop runs
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7

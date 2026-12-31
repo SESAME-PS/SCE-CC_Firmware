@@ -1,0 +1,7 @@
+before: 3 crash records, IP-task 83 words free, up 189.1705 s
+after:  3 crash records, IP-task 83 words free, up 219.1476 s
+PASS  1001 answers of other computers: 0 answers, 0 bad, 1001 with no answer
+PASS  no restart
+PASS  no new crash record
+PASS  IP-task: 83 of 288 words free (28 %)
+0 failure(s)

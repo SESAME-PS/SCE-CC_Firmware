@@ -1,0 +1,17 @@
+msg_trial: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time trial 100 2026-12-30 09:15:58: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+heap of a queue with 8 messages of 12 bytes: 192 bytes
+value, higher priority: 750 / 773 / 1138 cycles (min, mean, max)
+value, same priority: 808 / 836 / 1204 cycles (min, mean, max)
+value: sent 1 2 3, got 0x3; 9 STARTs then a STOP: 0 refused, STOP sent, received 1
+bits, higher priority: 774 / 798 / 1164 cycles (min, mean, max)
+bits, same priority: 831 / 856 / 1140 cycles (min, mean, max)
+bits: sent 1 2 3, got 0xE; 9 STARTs then a STOP: 0 refused, STOP sent, received 1
+queue, higher priority: 1217 / 1242 / 1450 cycles (min, mean, max)
+queue, same priority: 1290 / 1322 / 1519 cycles (min, mean, max)
+queue: sent 1 2 3, got 0x1 0x2 0x3; 9 STARTs then a STOP: 1 refused, STOP refused, received 8
+queue, 2 to the front: sent 1 2 3, got 0x2 0x1 0x3; 9 STARTs then a STOP: 1 refused, STOP refused, received 8
+CM4 clock 240000000 Hz
+END
+
+0 failure(s)

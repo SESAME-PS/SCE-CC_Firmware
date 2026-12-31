@@ -1,0 +1,6 @@
+13:10:31 control_test.py leave 3, board 10.1.22.208
+13:10:33 PASS  TCP, close: 3 of 3; after A left: owner nobody, write of B refused
+13:10:34 PASS  TCP, reset: 3 of 3; after A left: owner nobody, write of B refused
+13:10:39 PASS  CLI, close: 3 of 3; after A left: owner nobody, write of B refused
+13:10:44 PASS  CLI, reset: 3 of 3; after A left: owner nobody, write of B refused
+13:10:44 0 checks failed

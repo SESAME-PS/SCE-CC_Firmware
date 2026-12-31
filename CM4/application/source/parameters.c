@@ -33,6 +33,8 @@
 #include "ad7606c_params.h"
 #include "flash_store.h"
 #include "value_check.h"
+#include "ps.h"
+#include "machine.h"
 
 // Union used to read and write parameters as binary
 union Parameter
@@ -516,6 +518,16 @@ void dsInitializeParameters(ds_parameters_t * parList)
     vRegisterParameters_CLICommands();
 }
 
+/* datastream hook, called after a parameter is written: many parameters are
+ * settings of CM7. */
+void dsParameterSetCallback(uint16_t address, uint32_t oldValue, uint32_t newValue)
+{
+    (void)address;
+    (void)oldValue;
+    (void)newValue;
+    ps_settings_changed();
+}
+
 /* datastream hook, called before a parameter write from DSHub or PAR:W is
  * stored; false refuses it with VALUE_ERROR (value_check.c). */
 bool dsParameterValidateCallback(uint16_t address, uint32_t value)
@@ -542,7 +554,8 @@ void dsWriteBoardNameToFlash(const char* name)
 
 void dsReadParametersFromFlash(ds_parameters_t * parList)
 {
-    (void)flash_store_request_load(parList);
+    (void)parList;     // always PARS
+    (void)machine_command(machine_message_LOAD_PARAMETERS);
 }
 
 void dsReadBoardNameFromFlash(char* name, size_t maxLen)

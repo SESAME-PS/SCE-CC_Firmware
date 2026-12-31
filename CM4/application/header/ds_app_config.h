@@ -52,7 +52,7 @@
 // Spec: Documents_Tools/specs/Done/udp_streaming/udp_streaming.md
 #define DS_STREAM_ENABLE        1
 #define DS_STREAM_PORT          22012
-#define DS_STREAM_TASK_PRIORITY 1               // below the ANA board task (2): finding F-S2, user decision 2026-12-22 (D6 was 5)
+#define DS_STREAM_TASK_PRIORITY 1               // below the ANA18b task (3): finding F-S2, user decision 2026-12-22 (D6 was 5)
 #define DS_STREAM_OPTIMIZE_O2   1               // dsStream.c with -O2 (the project builds with -O0), decision D13
 #define DS_STREAM_TASK_STACK_SIZE 320            // words; 256 had 55 free (21 %) at 16 ch, full rate (S4, 2026-12-22)
 

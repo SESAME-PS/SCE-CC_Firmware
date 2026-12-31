@@ -23,7 +23,7 @@
 #include <math.h>
 #include "printf.h"
 #include "fw_version.h"
-#include "ana_board.h"
+#include "ana18b.h"
 #include "application_config.h"
 #include "dsParameters.h"
 #include "application_commands.h"
@@ -34,6 +34,7 @@
 #include "crash_log.h"
 #include "event_history.h"
 #include "value_check.h"
+#include "ps.h"
 
 // Union used to read and write parameters as binary
 union Register
@@ -250,7 +251,7 @@ void dsInitializeRegisters(ds_registers_t * regList)
 
     // Starts with whatever the parameter boot load has to report (restored an
     // older record / running on defaults); Reset clears it like any warning.
-    setAlarm(event_WARNING, flash_store_boot_warnings() | ana_board_boot_warnings() |
+    setAlarm(event_WARNING, flash_store_boot_warnings() | ana18b_boot_warnings() |
                             fw_update_boot_warnings() | crash_log_boot_warnings());
 
     // The registers that start from a parameter; a Load Parameters sets
@@ -262,11 +263,11 @@ void dsInitializeRegisters(ds_registers_t * regList)
     // The expander outputs have no register: the firmware sets them
     // (spec adc_input_range); ANA_GPIO_APPLIED shows them.
     regList->byName.ANA_TEMPERATURE                    = NAN;
-    // ANA board I2C: the boot result of ana_board_init(). Nothing is applied
+    // ANA board I2C: the boot result of ana18b_init(). Nothing is applied
     // until the task has configured the expander on its first pass.
-    regList->byName.ANA_I2C_STATUS                     = ana_board_i2c_status();
-    regList->byName.ANA_I2C_ERRORS                     = ana_board_i2c_errors();
-    regList->byName.ANA_I2C_RECOVERIES                 = ana_board_i2c_recoveries();
+    regList->byName.ANA_I2C_STATUS                     = ana18b_i2c_status();
+    regList->byName.ANA_I2C_ERRORS                     = ana18b_i2c_errors();
+    regList->byName.ANA_I2C_RECOVERIES                 = ana18b_i2c_recoveries();
     regList->byName.ANA_GPIO_APPLIED                   = ANA_GPIO_APPLIED_NONE;
     regList->byName.ADC_INPUT_SETTLING                 = 0;
 
@@ -313,6 +314,7 @@ void registers_parameters_loaded(const ds_parameters_t *pars)
     {
         setAlarm(event_WARNING, SETPOINT_LIMITED_WARNING_BIT);
     }
+    ps_settings_changed();
 }
 
 /* datastream hook, called before a writable register is written from DSHub or
@@ -332,4 +334,6 @@ void dsRegisterSetCallback(uint16_t address, uint32_t oldValue, uint32_t newValu
     {
         REGS.byName.PARAMS_SET = oldValue;
     }
+    // One call for each register: the setpoint and the waveform are settings of CM7.
+    ps_settings_changed();
 }

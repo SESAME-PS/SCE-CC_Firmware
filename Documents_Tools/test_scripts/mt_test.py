@@ -31,7 +31,7 @@ for m in re.finditer(r'^\s*(?:uint32_t|int32_t|float)\s+(\w+)(?:\[(\d+)\])?\s*;'
     n += int(m.group(2) or 1)
 
 STATES = {0: 'OFF', 3: 'STANDBY', 4: 'ON', 20: 'INTERLOCK'}
-SUP = {1: 'ON', 20: 'INTERLOCK', 999: 'UNDEFINED'}
+SUP = {1: 'OK', 20: 'INTERLOCK', 999: 'UNDEFINED'}
 
 args = sys.argv[1:]
 proto = 'tcp'

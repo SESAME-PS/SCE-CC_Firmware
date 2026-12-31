@@ -1,0 +1,20 @@
+t3, tcp
+start: machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 7
+PASS command 3 -> status -1, machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 1 -> status -1, machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 2 -> status 0, machine STANDBY, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 2 -> status -1, machine STANDBY, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 3 -> status 0, machine ON, loop 1, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 2 -> status 0, machine STANDBY, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 3 -> status 0, machine ON, loop 1, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 1 -> status 0, machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 2 -> status 0, machine STANDBY, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 3 -> status 0, machine ON, loop 1, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 4 -> status 0, machine INTERLOCK, loop 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x100, CRASH_COUNT 7
+PASS INTERLOCKS has SOFT_INTERLOCK (bit 15)
+PASS command 2 -> status -1, machine INTERLOCK, loop 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 3 -> status -1, machine INTERLOCK, loop 0, supervisor INTERLOCK, INTERLOCKS 0x8000, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 5 -> status 0, machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS Reset cleared INTERLOCKS and WARNINGS (not the bits 8, 12, 13, 14)
+PASS command 12 -> status -1, machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS command 13 -> status -1, machine OFF, loop 0, supervisor OK, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7

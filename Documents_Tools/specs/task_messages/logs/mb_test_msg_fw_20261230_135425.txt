@@ -1,0 +1,5 @@
+msg_fw: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time fw 40 2026-12-30 13:54:25: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+message -> FW Update task runs: 40 runs, min 0, median 0.0, max 1 ms
+PASS less than 50 ms in each run
+0 failure(s)

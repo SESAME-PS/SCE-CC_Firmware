@@ -1,0 +1,11 @@
+tasks_port: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# tasks_test port 2027-01-01 01:00:59: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS 30 clients one after the other: each got the refusal of its header, median 9.3, max 9.8 ms
+PASS a second client of the same host takes the session: it got a reply, the first one is closed: True
+PASS two clients at the same time, 1.5 s after the last session: the second one got a reply
+two clients at the same time, 0.0 s after the last session: ConnectionRefusedError (information: the last session can still close)
+download, with a client of the same host that connects and leaves: progress: NONE, value 53248 (0x0000D000), 0.5 s
+PASS after a download that stopped at 100000 bytes, the next complete download: done: NONE, value 2303141939 (0x89472833), 7.4 s, state 1
+PASS the port still serves a client after that
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+0 failure(s)

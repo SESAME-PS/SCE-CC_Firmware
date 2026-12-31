@@ -1,0 +1,30 @@
+msg_faults: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# msg_time faults 20 2027-01-01 00:47:02: UID 002E0025 3033510B 34323437, DC link 6.000 V, V_PS 0.0000 V, range codes [3, 3], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+V_PS high      command -> machine state             20 runs: min   0.390  median   5.505  95 %   8.614  max   8.962 ms
+V_PS high      command -> stop value for CM7        20 runs: min   0.340  median   5.455  95 %   8.564  max   8.912 ms
+V_PS high      stop value -> outputs off            20 runs: min   0.000  median   0.000  95 %   0.000  max   0.002 ms
+V_PS high      command -> outputs off               20 runs: min   0.340  median   5.455  95 %   8.564  max   8.912 ms
+               first stop command by: PS task 20, Supervisor 0, none 0
+PASS V_PS high: outputs off in each run; first interlock ['0x4']; the limit is written back
+DC link high   command -> machine state             20 runs: min   0.486  median   5.077  95 %   9.316  max   9.782 ms
+DC link high   command -> stop value for CM7        20 runs: min   0.434  median   5.026  95 %   9.266  max   9.730 ms
+DC link high   stop value -> outputs off            20 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+DC link high   command -> outputs off               20 runs: min   0.436  median   5.027  95 %   9.266  max   9.732 ms
+               first stop command by: PS task 20, Supervisor 0, none 0
+PASS DC link high: outputs off in each run; first interlock ['0x200000']; the limit is written back
+DC link low    command -> machine state             20 runs: min   0.568  median   5.496  95 %   8.580  max   9.306 ms
+DC link low    command -> stop value for CM7        20 runs: min   0.518  median   5.444  95 %   8.528  max   9.254 ms
+DC link low    stop value -> outputs off            20 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+DC link low    command -> outputs off               20 runs: min   0.518  median   5.445  95 %   8.528  max   9.256 ms
+               first stop command by: PS task 20, Supervisor 0, none 0
+PASS DC link low: outputs off in each run; first interlock ['0x100000']; the limit is written back
+temperature    command -> machine state             20 runs: min   0.012  median   0.014  95 %   0.014  max   0.076 ms
+               first stop command by: PS task 0, Supervisor 0, none 20
+FAIL temperature: outputs off in each run; first interlock ['0x0']; the limit is written back
+               first stop command by: PS task 0, Supervisor 0, none 20
+FAIL signal: outputs off in each run; first interlock ['0x0']; the limit is written back
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS longest time between two polls of the Machine 100 ms (the Supervisor stops the loop at 300 ms)
+PASS refused messages: [0] -> [0]
+PASS OFF, the loop is off, no interlock
+2 failure(s)

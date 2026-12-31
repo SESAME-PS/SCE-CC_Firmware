@@ -1,0 +1,43 @@
+2026-12-30 13:04:28 values
+PASS  Setpoint           1.000 agrees with V_PS_SETPOINT in 20 of 20 pictures (largest difference 0.0000)
+PASS  Output voltage     0.000 agrees with V_PS_MEAS in 20 of 20 pictures (largest difference 0.0002)
+PASS  Output current     4.764 agrees with I_PS_MEAS in 20 of 20 pictures (largest difference 0.0001)
+PASS  DC link             5.95 agrees with V_DC_LINK in 20 of 20 pictures (largest difference 0.0049)
+PASS  Board temp.         27.3 agrees with ANA_TEMPERATURE in 20 of 20 pictures (largest difference 0.0125)
+PASS  now: Machine OFF
+PASS  now: Output off
+PASS  now: In control nobody
+PASS  now: INTERLOCKS 0x00000000: ['none']
+PASS  now: WARNINGS 0x00000000: ['none']
+PASS  now: the page with all names shows 16 interlocks, ACTIVE: []
+PASS  now: the page with all names shows 16 warnings, LATCHED: []
+ SCE2-CC control panel 0.32 10.1.22.208      UTC 2026-12-30 10:04:34    LIVE |  
+┌─ ALL INTERLOCKS ─────────────────────┐┌─ ALL WARNINGS ───────────────────────┐
+│                                      ││                                      │
+│ -        External                    ││ -        Params restored             │
+│ -        I_PS over-current           ││ -        Params defaults             │
+│ -        V_PS over-voltage           ││ -        Params store fault          │
+│ -        PS fault                    ││ -        ANA board I2C               │
+│ -        Soft interlock              ││ -        Firmware install            │
+│ -        ANA board                   ││ -        Crash at last run           │
+│ -        ADC readings stopped        ││ -        Malloc failed               │
+│ -        ADC setup                   ││ -        ANA temp sensor             │
+│ -        Measurement invalid         ││ -        Timing refused              │
+│ -        DC link low                 ││ -        Interlock disabled          │
+│ -        DC link high                ││ -        DC link low                 │
+│ -        ANA board temperature       ││ -        DC link high                │
+│ -        CM7 stopped                 ││ -        ANA temp high               │
+│ -        CM4 stopped                 ││ -        Control client lost         │
+│ -        Default parameters          ││ -        Setpoint limited            │
+│ -        V_PS signal                 ││ -        Regulation limited          │
+│                                      ││                                      │
+└──────────────────────────────────────┘└──────────────────────────────────────┘
+ View only. This panel changes nothing until you take the control.              
+                                                                                
+ Esc back   H history   P sets   W waveform   L limits   Q leave                
+PASS  now: Esc goes back to the main screen
+PASS  the limits agree with the parameters: ['max  6.000', 'trip 6.000', 'trip 7.500', '5.00..7.00', 'trip 70.0']
+PASS  a new second of RTC_TIME is on the screen after 24 ms (median), 248 ms (longest of 10)
+PASS  a new picture each 251 ms (median), 251 ms (longest of 40)
+PASS  no unknown output bytes []
+RESULT: PASS

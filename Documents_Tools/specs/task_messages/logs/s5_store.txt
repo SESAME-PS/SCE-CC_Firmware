@@ -1,0 +1,19 @@
+state RUNNING  live_count 83560835  live_pos 834
+blocks written 334243  dropped 0  mdma errors 0  write_slot 163
+ring: 479 headers checked, 0 bad, 0 gaps
+block copy: last 120 us, max 121 us
+
+--- Number of tasks: 			23
+--- Free Heap: 				131456
+--- Minimum Free Heap: 			119176
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	41
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Task Messages: 			refused 0
+--- Network RX: frames 74971, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 1386086, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		604 of 1536
+--- Time since startup [s]: 		1832.2860
+

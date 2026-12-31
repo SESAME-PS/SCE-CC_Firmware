@@ -1,0 +1,18 @@
+history_test.py list  host 2026-12-30T10:04:55.990934+00:00
+--- list
+  Events 7809 to 9775, flash OK, newest first. * = after the last Reset or start
+  PASS  1967 events, 7809 to 9775, gaps []
+  PASS  the mark * is on the events after number 9775
+    9764   | 2026-12-30T10:03:27Z | INTERLOCK | Soft interlock | OFF | READY
+    9765   | 2026-12-30T10:03:27Z | RESET | operator | INTERLOCK | READY
+    9766   | 2026-12-30T10:03:27Z | INTERLOCK | Soft interlock | OFF | READY
+    9767   | 2026-12-30T10:03:27Z | RESET | operator | INTERLOCK | READY
+    9768   | 2026-12-30T10:03:27Z | INTERLOCK | Soft interlock | OFF | READY
+    9769   | 2026-12-30T10:03:27Z | RESET | operator | INTERLOCK | READY
+    9770   | 2026-12-30T10:03:39Z | START | version 0.32 | OFF | NOT READY
+    9771   | 2026-12-30T10:03:49Z | START | version 0.32 | OFF | NOT READY
+    9772   | 2026-12-30T10:03:57Z | START | version 0.32 | OFF | NOT READY
+    9773   | 2026-12-30T10:04:04Z | RESET | operator | OFF | READY
+    9774   | 2026-12-30T10:04:05Z | RESET | operator | OFF | READY
+    9775   | 2026-12-30T10:04:05Z | RESET | operator | OFF | READY
+0 checks failed

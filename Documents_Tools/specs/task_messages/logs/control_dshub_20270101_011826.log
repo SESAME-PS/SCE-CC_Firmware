@@ -1,0 +1,4 @@
+01:18:26 control_test.py dshub, board 10.1.22.208
+01:18:26 PASS  T8 DSHub on TCP (value 1): take and write True; after a new connection refused, then take True
+01:18:26 PASS  T8 DSHub on UDP (value 2): take and write True; release 5
+01:18:26 0 checks failed

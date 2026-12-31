@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE2-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · version 0.32 · master <span class="mono">v0.32</span> · 2026-12-30</div>
+    <div class="meta">Datasheet and operator reference · version 0.32 · master <span class="mono">v0.32</span> · 2026-12-31</div>
   </div>
   <p class="lead">Dual-core control of the SCE2-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -182,7 +182,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
       <ol class="steps">
         <li><div><b>Take control.</b> Datastream type 5 with value 1, or the console command <code>CONTROL</code>. Only the interface in control can write and send commands. Release the control at the end: value 0, or <code>CONTROL 0</code>.</div></li>
         <li><div><b>Set the setpoint.</b> Write the output voltage to register <code>V_PS_SETPOINT</code> (86, float). The range is <code>V_PS_SETPOINT_MIN</code> to <code>V_PS_SETPOINT_MAX</code>; a value outside it is refused.</div></li>
-        <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set, the ANA board has a fault or an ADC calibration runs. ON also needs a power supply that is ready: <code>PS_STATE</code> reads 1.</div></li>
+        <li><div><b>Go to STANDBY.</b> System command 2. The machine refuses it if an interlock is set, the ANA board has a fault, or ADC work or a parameter Load runs. The reply gives the reason. ON also needs a power supply that is ready: <code>PS_STATE</code> reads 1.</div></li>
         <li><div><b>Go to ON.</b> System command 3. <code>MACHINE_STATE</code> reads 4, and <code>PS_STATE</code> reads 2 when the voltage loop runs.</div></li>
       </ol>
       <p style="margin:14px 0 0;color:var(--dim)">To stop: command 2 (back to STANDBY, loop off) or command 1 (OFF).</p>
@@ -207,7 +207,7 @@ python3 dsreg.py ctl sys:1</pre>
 </section>
 
 <section id="states">
-  <h2>Four machine states, one rule table<small>Each command goes through the same rule table (<code>m_rules[]</code> in <code>machine.c</code>). A command that the state does not permit gives <code>SYS_COMMAND_ERROR</code>. No command can stop the controller.</small></h2>
+  <h2>Four machine states, one rule table<small>Each command goes through the same rule table (<code>m_rules[]</code> in <code>machine.c</code>). A command that is not permitted gives <code>SYS_COMMAND_ERROR</code> and the <a href="#reasons">reason</a>. No command can stop the controller.</small></h2>
   <div class="card svgbox" role="img" aria-label="State diagram: OFF to STANDBY with command 2; STANDBY to ON with command 3; ON to STANDBY with command 2; STANDBY and ON to OFF with command 1; any state to INTERLOCK on an interlock or command 4; INTERLOCK to OFF with command 5, the operator Reset.">
   <svg viewBox="0 0 1000 305" xmlns="http://www.w3.org/2000/svg">
      <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
@@ -265,8 +265,8 @@ python3 dsreg.py ctl sys:1</pre>
         <thead><tr><th>Register</th><th>No.</th><th>Values</th></tr></thead>
         <tbody>
           <tr><td><code>MACHINE_STATE</code></td><td class="n">1</td><td>0 OFF · 3 STANDBY · 4 ON · 20 INTERLOCK</td></tr>
-          <tr><td><code>PS_STATE</code></td><td class="n">2</td><td>0 NOT READY (a start is not permitted) · 1 READY · 2 ON (the voltage loop runs) · 3 FAULT (until the Reset)</td></tr>
-          <tr><td><code>SUPERVISOR_STATE</code></td><td class="n">5</td><td>1 ON (from boot) · 20 INTERLOCK</td></tr>
+          <tr><td><code>PS_STATE</code></td><td class="n">2</td><td>0 NOT READY (a start is not permitted) · 1 READY · 2 RUNNING (the voltage loop runs) · 3 FAULT (until the Reset)</td></tr>
+          <tr><td><code>SUPERVISOR_STATE</code></td><td class="n">5</td><td>1 OK (no interlock) · 20 INTERLOCK</td></tr>
           <tr><td><code>INTERLOCKS</code></td><td class="n">7</td><td>bit mask; 0 = no interlock</td></tr>
           <tr><td><code>WARNINGS</code></td><td class="n">10</td><td>bit mask; latched until the Reset</td></tr>
           <tr><td><code>PS_STATUS</code></td><td class="n">11</td><td>bit mask: the details of <code>PS_STATE</code></td></tr>
@@ -299,23 +299,45 @@ python3 dsreg.py ctl sys:1</pre>
       <thead><tr><th>No.</th><th>Command</th><th>Effect</th><th>Permitted</th><th>Result in</th></tr></thead>
       <tbody>
         <tr><td class="n">1</td><td>Off</td><td>STANDBY or ON → OFF. The loop stops.</td><td>STANDBY, ON</td><td><code>MACHINE_STATE</code></td></tr>
-        <tr><td class="n">2</td><td>Standby</td><td>OFF → STANDBY, or ON → STANDBY</td><td>OFF (no interlock, no ANA board fault, no calibration), ON</td><td><code>MACHINE_STATE</code></td></tr>
+        <tr><td class="n">2</td><td>Standby</td><td>OFF → STANDBY, or ON → STANDBY</td><td>OFF (no interlock, no ANA board fault, no ADC work, no Load, no installation), ON</td><td><code>MACHINE_STATE</code></td></tr>
         <tr><td class="n">3</td><td>On</td><td>STANDBY → ON. The voltage loop starts.</td><td>STANDBY, with <code>PS_STATE</code> READY</td><td><code>MACHINE_STATE</code>, <code>PS_STATE</code></td></tr>
         <tr><td class="n">4</td><td>Soft interlock</td><td>Sets the software interlock → INTERLOCK</td><td>any</td><td><code>INTERLOCKS</code></td></tr>
         <tr><td class="n">5</td><td>Reset</td><td>Clears INTERLOCKS and WARNINGS. INTERLOCK → OFF if the cause is gone. The events stay in the history (<code>STATE:HISTORY</code>).</td><td>any</td><td><code>MACHINE_STATE</code></td></tr>
-        <tr><td class="n">8</td><td>Load parameters</td><td>Loads the set in <code>PARAMS_SET</code> and makes it the active set and the boot set</td><td>OFF, INTERLOCK</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
+        <tr><td class="n">8</td><td>Load parameters</td><td>Loads the set in <code>PARAMS_SET</code> and makes it the active set and the boot set</td><td>OFF, INTERLOCK, no other work (*)</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
         <tr><td class="n">9</td><td>Save parameters</td><td>Saves the live parameters into the set in <code>PARAMS_SET</code></td><td>any</td><td><code>PARAMS_STORE_STATUS</code></td></tr>
-        <tr><td class="n">10</td><td>Calibrate ADC (chip)</td><td>Sets the AD7606C gain and offset trims from the reference</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
-        <tr><td class="n">11</td><td>Calibrate ADC (firmware)</td><td>Sets <code>ADC_OFFSET</code> and <code>ADC_GAIN</code> from the residual</td><td>OFF</td><td><code>ADC_CAL_STATUS</code></td></tr>
-        <tr><td class="n">18</td><td>ADC configure</td><td>Programs the AD7606C and the input switches from the <code>AD7606_*</code> parameters</td><td>OFF, INTERLOCK</td><td><code>ADC_CONFIG_STATUS</code></td></tr>
+        <tr><td class="n">10</td><td>Calibrate ADC (chip)</td><td>Sets the AD7606C gain and offset trims from the reference</td><td>OFF, no other work (*)</td><td><code>ADC_CAL_STATUS</code></td></tr>
+        <tr><td class="n">11</td><td>Calibrate ADC (firmware)</td><td>Sets <code>ADC_OFFSET</code> and <code>ADC_GAIN</code> from the residual</td><td>OFF, no other work (*)</td><td><code>ADC_CAL_STATUS</code></td></tr>
+        <tr><td class="n">18</td><td>ADC configure</td><td>Programs the AD7606C and the input switches from the <code>AD7606_*</code> parameters. The reply “OK” means accepted: read the result in the register. Settings that are not valid give an error at once.</td><td>OFF, INTERLOCK, no other work (*)</td><td><code>ADC_CONFIG_STATUS</code></td></tr>
         <tr><td class="n">19</td><td>ADC defaults</td><td>Sets the <code>AD7606_*</code> parameters to the compiled defaults. The chip changes only at command 18.</td><td>any</td><td>—</td></tr>
-        <tr><td class="n">20</td><td>Firmware apply</td><td>Installs the staged image into the other bank, swaps, resets</td><td>OFF, INTERLOCK</td><td><code>FW_UPDATE_STATE</code></td></tr>
-        <tr><td class="n">21</td><td>Firmware rollback</td><td>Swaps back to the image in the other bank, resets</td><td>OFF, INTERLOCK</td><td><code>FW_LAST_RESULT</code></td></tr>
+        <tr><td class="n">20</td><td>Firmware apply</td><td>Installs the staged image into the other bank, swaps, resets</td><td>OFF, INTERLOCK, no other work (*)</td><td><code>FW_UPDATE_STATE</code></td></tr>
+        <tr><td class="n">21</td><td>Firmware rollback</td><td>Swaps back to the image in the other bank, resets</td><td>OFF, INTERLOCK, no other work (*)</td><td><code>FW_LAST_RESULT</code></td></tr>
         <tr><td class="n">22</td><td>Set time</td><td>Copies <code>RTC_SET_TIME</code> into the RTC and marks the time valid. Refused out of 2000–2099 or when the RTC does not run.</td><td>any</td><td><code>RTC_TIME</code>, <code>RTC_STATUS</code></td></tr>
         <tr><td class="n">255</td><td>Reset firmware</td><td>Restarts the controller at once</td><td>any</td><td>—</td></tr>
-        <tr><td class="n">6, 7, 12–17</td><td>Logger, remote/local, oscilloscope</td><td>Not available in this release. Refused with <code>SYS_COMMAND_ERROR</code>.</td><td>—</td><td>—</td></tr>
+        <tr><td class="n">6, 7, 12–17</td><td>Logger, remote/local, oscilloscope</td><td>Not available in this release. Refused with <code>SYS_COMMAND_ERROR</code>, reason 14.</td><td>—</td><td>—</td></tr>
       </tbody>
     </table>
+    <p style="margin:8px 0 0">(*) Only one work at a time: an ADC calibration, an ADC setup, a Load, an installation or a rollback. STANDBY and ON also wait for its end. When the reply comes, the status register shows the work already.</p>
+  </div>
+  <div class="card" id="reasons">
+    <h3 style="margin-top:0">Why a command is refused</h3>
+    <p style="margin:0 0 8px">The datastream reply has the status −1 and the number of the reason in the value field. An accepted command has the value 0. A console shows the text, for example <code>Command error: a Load of the parameters runs</code>.</p>
+    <table class="stack"><thead><tr><th>Reason</th><th>Meaning</th></tr></thead><tbody>
+        <tr><td class="n">1</td><td>not permitted in this machine state</td></tr>
+        <tr><td class="n">2</td><td>an interlock is active</td></tr>
+        <tr><td class="n">3</td><td>the ANA board does not answer or is not set up</td></tr>
+        <tr><td class="n">4</td><td>an ADC calibration or an ADC setup runs</td></tr>
+        <tr><td class="n">5</td><td>the power supply is not ready: read <code>PS_STATUS</code></td></tr>
+        <tr><td class="n">6</td><td>a Load of the parameters runs</td></tr>
+        <tr><td class="n">7</td><td>a firmware download or installation runs</td></tr>
+        <tr><td class="n">8</td><td>the ADC parameters are not valid</td></tr>
+        <tr><td class="n">9</td><td>a Load or a Save is in progress</td></tr>
+        <tr><td class="n">10</td><td>the parameter flash does not answer</td></tr>
+        <tr><td class="n">11</td><td>there is no firmware image for it</td></tr>
+        <tr><td class="n">12</td><td>the time is not valid, or the clock does not run</td></tr>
+        <tr><td class="n">13</td><td>too many commands wait: send it again</td></tr>
+        <tr><td class="n">14</td><td>the command is not available</td></tr>
+        <tr><td class="n">15</td><td>the machine did not answer in 100 ms. The command can still occur: read <code>MACHINE_STATE</code> before you try again</td></tr>
+      </tbody></table>
   </div>
 </section>
 
@@ -350,7 +372,7 @@ python3 dsreg.py ctl sys:1</pre>
     <div class="card">
       <h3 style="margin-top:0">Diagnostics and maintenance</h3>
       <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
-        <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, lowest free main stack, allocation failures</td></tr>
+        <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, refused messages between tasks (normally 0), lowest free main stack, allocation failures</td></tr>
         <tr><td><code>task-stats</code></td><td>State, priority, free stack and CPU time of each task</td></tr>
         <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 2.5-second ADC store: blocks written and dropped, MDMA errors, bad headers and gaps, copy time. Freeze or resume the copy.</td></tr>
         <tr><td><code>ADC:STORE REG [n]</code></td><td>The same, then the newest <i>n</i> regulation samples (1–20, default 10): sample number, flags, Vin, Vout, setpoint and error in µV; P, I, feedforward and duty in millionths</td></tr>
@@ -446,7 +468,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <p style="margin:8px 0 0">The control belongs to one interface. The firmware releases it when its TCP client leaves or is lost: take it again after each new connection. If the link is lost and the client cannot close the connection, the datastream server (port 22009) needs up to about 60 s to release the control. Until then, another interface can take or release it. On UDP, all clients share one control, and only a request releases it.</p>
       <h3>Error codes</h3>
       <table class="stack"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
-        <tr><td class="n">−1</td><td>Command refused (state, interlock, task not present)</td></tr>
+        <tr><td class="n">−1</td><td>Command refused. The value field has the <a href="#reasons">reason</a>.</td></tr>
         <tr><td class="n">−2</td><td>Unknown request type</td></tr>
         <tr><td class="n">−3</td><td>Wrong packet size</td></tr>
         <tr><td class="n">−4</td><td>Address out of range</td></tr>
@@ -705,7 +727,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
 </section>
 
 <section id="safety">
-  <h2>Safety: the firmware sets, only the operator clears<small>An interlock stops the loop within 20 ms: the supervisor sets the stop in its 10 ms cycle, and CM7 applies it at its 10 ms housekeeping. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
+  <h2>Safety: the firmware sets, only the operator clears<small>OFF, STANDBY and the soft interlock turn the outputs off in 0.2 ms (measured without network load; at most 14 ms with a network flood). A voltage or temperature limit turns them off within 10 ms, the period of the check. Interlock and warning bits stay set until the Reset (command 5), so no fault goes unseen.</small></h2>
   <div class="grid2">
     <div class="card">
       <h3 style="margin-top:0">Interlocks (<code>INTERLOCKS</code>, 7)</h3>
@@ -723,7 +745,7 @@ st, a, raw = tx(1, 1)         # read MACHINE_STATE</pre>
       <h3>Warnings (<code>WARNINGS</code>, 10)</h3>
       <p style="margin:0">Parameter store events, ANA board I2C fault (bit 8), only the ANA board temperature sensor (bit 12), a refused PWM or ADC timing parameter (bit 13), firmware update fault, a crash at the last run (bit 10), a memory allocation failure (bit 11), an interlock that is disabled (bit 14), DC link low or high (bits 15 and 16), ANA board temperature high (bit 17), the client in control left or was lost in ON (bit 18: datastream TCP, TCP console, control panel, or 15 minutes with no input on the USB console), a setpoint outside its range after a load or a range change: the limit is used (bit 19), and a loop that does not follow its setpoint for the time <code>V_PS_LIMITED_TIME</code> (bit 20).</p>
       <h3>Who checks what</h3>
-      <p style="margin:0 0 8px">The PS task on the M4 checks the output voltage, the current, the DC link and the regulation 100 times each second, and stops the loop itself. The supervisor sets the interlock. Commands 2 and 3 look only at the states of the tasks. If the PS task, the supervisor or the M4 stops, the M7 turns the outputs off in about 0.1 s (measured: 93 to 108 ms).</p>
+      <p style="margin:0 0 8px">The PS task on the M4 checks the output voltage, the current, the DC link and the regulation 100 times each second, and stops the loop itself. It is the only task that starts and stops the loop: the machine and the supervisor send it messages, and a hardware semaphore gives a stop to the M7 at once. The supervisor sets the interlock. Commands 2 and 3 look only at the states of the tasks. If the PS task, the supervisor or the M4 stops, the M7 turns the outputs off in about 0.1 s (measured: 92 to 108 ms). If the machine task stops, the supervisor turns the outputs off in about 0.3 s and sets interlock 24.</p>
       <h3>Read them by name</h3>
       <p style="margin:0 0 8px">Type <code>STATE:GENERAL:S</code> on the USB console or on TCP port 22008. The USB info page shows the same lines. Example:</p>
       <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Interlocks: 0x00008004
@@ -739,8 +761,8 @@ Warnings:   0x00000100
       <p style="margin:0 0 8px">Each new interlock and warning, each Reset and each start of the board is one event. The Reset and a power loss do not erase it: the flash keeps the newest 1921 to 2048 events. Type <code>STATE:HISTORY</code>, or push <code>H</code> in the control panel. Example:</p>
       <pre class="mono" style="margin:0;font-size:13px;line-height:1.45;overflow-x:auto">Events 1 to 4, flash OK, newest first. * = after the last Reset or start
     4  2026-12-29T20:42:18Z  RESET      operator        INTERLOCK  READY
-    3  2026-12-29T20:41:25Z  INTERLOCK  Soft interlock  ON         ON
-    2  2026-12-29T20:40:02Z  WARNING    DC link low     ON         ON
+    3  2026-12-29T20:41:25Z  INTERLOCK  Soft interlock  ON         RUNNING
+    2  2026-12-29T20:40:02Z  WARNING    DC link low     ON         RUNNING
     1  up 0.000 s            START      version 0.32    OFF        NOT READY</pre>
       <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">The last two columns are the states of the machine and of the power supply at that time. A bit that is still set gives no second event before the Reset. An interlock that <code>INTERLOCKS_MASK</code> disables is not in the history. If the flash has a fault, the first line shows "FLASH FAULT", and the newest 128 events stay in RAM until the next start.</p>
     </div>
@@ -821,7 +843,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE2-CC controller firmware · version 0.32 · master <span class="mono">v0.32</span> · 2026-12-30. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE2-CC controller firmware · version 0.32 · master <span class="mono">v0.32</span> · 2026-12-31. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

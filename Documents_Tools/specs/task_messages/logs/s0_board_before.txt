@@ -1,0 +1,15 @@
+state 4, progress 0, error 0, active bank 2, staged 0x0000, other 0x001F, last result 4, last step 2026-12-30T06:00:45Z, running version 0.32
+
+Machine:    OFF 
+PS:         READY 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00000000
+
+crash log: 1 records
+#1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+

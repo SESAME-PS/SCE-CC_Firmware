@@ -1,0 +1,43 @@
+13:10:44 control_test.py release, board 10.1.22.208
+13:10:44 PASS  T1 TCP: before a take False, take True, write True, release 5, owner 0, write False, second release -6, take again True
+13:10:44 PASS  T1 UDP: before a take False, take True, write True, release 5, owner 0, write False, second release -6, take again True
+13:10:46 PASS  T1 CLI: before a take False, take True, write True, release 5, owner 0, write False, second release -6, take again True
+13:11:12 PASS  T1 USB: before a take False, take True, write True, release 5, owner 0, write False, second release -6, take again True
+13:11:17 PASS  T1 panel: before a take False, take True, write True, release 5, owner 0, write False, second release -6, take again True
+13:11:17 PASS  T2 UDP releases the control of TCP: reply 5, owner 0, write of TCP False
+13:11:17 PASS  T2 CLI releases the control of TCP: reply 5, owner 0, write of TCP False
+13:11:19 PASS  T2 USB releases the control of TCP: reply 5, owner 0, write of TCP False
+13:11:20 PASS  T2 TCP releases the control of UDP: reply 5, owner 0, write of UDP False
+13:11:20 PASS  T2 CLI releases the control of UDP: reply 5, owner 0, write of UDP False
+13:11:22 PASS  T2 USB releases the control of UDP: reply 5, owner 0, write of UDP False
+13:11:23 PASS  T2 TCP releases the control of CLI: reply 5, owner 0, write of CLI False
+13:11:23 PASS  T2 UDP releases the control of CLI: reply 5, owner 0, write of CLI False
+13:11:26 PASS  T2 USB releases the control of CLI: reply 5, owner 0, write of CLI False
+13:11:32 PASS  T2 TCP releases the control of USB: reply 5, owner 0, write of USB False
+13:11:38 PASS  T2 UDP releases the control of USB: reply 5, owner 0, write of USB False
+13:11:44 PASS  T2 CLI releases the control of USB: reply 5, owner 0, write of USB False
+13:11:46 PASS  T2 TCP releases the control of panel: reply 5, owner 0, write of panel False
+13:11:47 PASS  T2 UDP releases the control of panel: reply 5, owner 0, write of panel False
+13:11:48 PASS  T2 CLI releases the control of panel: reply 5, owner 0, write of panel False
+13:11:51 PASS  T2 USB releases the control of panel: reply 5, owner 0, write of panel False
+13:11:52 PASS  CLI: CONTROL takes the control
+13:11:52 PASS  CLI: CONTROL 1 takes the control
+13:11:52 PASS  CLI: CONTROL TAKE takes the control
+13:11:52 PASS  CLI: CONTROL 0 releases the control
+13:11:52 PASS  CLI: CONTROL RELEASE releases the control
+13:11:52 PASS  CLI: CONTROL 2: 'Parameters Error', no change
+13:11:52 PASS  CLI: CONTROL 10: 'Parameters Error', no change
+13:11:53 PASS  CLI: CONTROL REL: 'Parameters Error', no change
+13:11:53 PASS  CLI: CONTROL 0 1: 'Parameters Error', no change
+13:11:53 PASS  CLI: CONTROL release: 'Parameters Error', no change
+13:11:54 PASS  USB: CONTROL takes the control
+13:11:56 PASS  USB: CONTROL 1 takes the control
+13:11:57 PASS  USB: CONTROL TAKE takes the control
+13:12:00 PASS  USB: CONTROL 0 releases the control
+13:12:03 PASS  USB: CONTROL RELEASE releases the control
+13:12:06 PASS  USB: CONTROL 2: 'Parameters Error', no change
+13:12:07 PASS  USB: CONTROL 10: 'Parameters Error', no change
+13:12:09 PASS  USB: CONTROL REL: 'Parameters Error', no change
+13:12:10 PASS  USB: CONTROL 0 1: 'Parameters Error', no change
+13:12:12 PASS  USB: CONTROL release: 'Parameters Error', no change
+13:12:14 0 checks failed

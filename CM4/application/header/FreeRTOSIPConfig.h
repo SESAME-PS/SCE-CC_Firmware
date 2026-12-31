@@ -388,6 +388,11 @@ aborted. */
 /* USE_TCP: Use TCP and all its features */
 #define ipconfigUSE_TCP    ( 1 )
 
+/* A socket can have a function that the IP task calls at each event of it
+(FREERTOS_SO_WAKEUP_CALLBACK). The firmware update task gets a message from it
+when a client connects (spec task_messages, F8). */
+#define ipconfigSOCKET_HAS_USER_WAKE_CALLBACK   ( 1 )
+
 /* USE_WIN: Let TCP use windowing mechanism. */
 #define ipconfigUSE_TCP_WIN   ( 1 )
 

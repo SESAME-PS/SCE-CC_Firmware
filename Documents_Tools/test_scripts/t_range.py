@@ -43,7 +43,7 @@ SE_BIT = 1 << HW            # ANA_GPIO_ADC7_SE
 CAL_GND = 1 << 9            # ANA_GPIO_ADC_CAL_2V5_GND
 CAL = 1 << 10               # ANA_GPIO_ADC_CAL
 SPARE = 6                   # an empty set (PARAMS_SETS_VALID 0xA7 on 2026-12-16)
-SETTLE_S = float(__import__("os").environ.get("SETTLE_S", "2.0"))  # seconds; the input path decays slowly after a switch (adc_cal.c)
+SETTLE_S = float(__import__("os").environ.get("SETTLE_S", "2.0"))  # seconds; the input path decays slowly after a switch (ana18b_cal.c)
 LOG = None
 
 

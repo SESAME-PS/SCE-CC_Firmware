@@ -1,0 +1,22 @@
+mix: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# mix_test 25 s, seed 1, 2026-12-30 12:01:05: DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+counters at the start: [0, 0, 0, 0]
+PASS ON at 1.0 V: V_PS -0.000 V
+PASS V_PS_SETPOINT_MAX 0.8 V in ON: V_PS 0.800 V, different in the shared memory: ['vout_setpoint[0] 0x1, not 0x3F800000', 'kp[0] 0x3F800000, not 0x3DCCCCCD', 'ki[0] 0x3DCCCCCD, not 0x41A00000', 'feedforward_gain[0] 0x41A00000, not 0x3F800000', 'waveform_mode[0] 0x5, not 0x0', 'vout_setpoint_max[0] 0x0, not 0x3F4CCCCD', 'signal_tolerance[0] 0x0, not 0x3E99999A', 'feedback_filter_divisor[0] 0x3F4CCCCD, not 0x20', 'adc_offset[0] 0x20, not 0x0', 'adc_gain[0] 0x0, not 0x3F800000']
+FAIL interlock 26 disabled in ON: signal_tolerance is 0: ['vout_setpoint[0] 0x1, not 0x3F800000', 'kp[0] 0x3F800000, not 0x3DCCCCCD', 'ki[0] 0x3DCCCCCD, not 0x41A00000', 'feedforward_gain[0] 0x41A00000, not 0x3F800000', 'waveform_mode[0] 0x5, not 0x0', 'vout_setpoint_max[0] 0x0, not 0x40C00000', 'feedback_filter_divisor[0] 0x40C00000, not 0x20', 'adc_offset[0] 0x20, not 0x0', 'adc_gain[0] 0x0, not 0x3F800000']
+FAIL limit and mask written back, V_PS 1.000 V, different: ['vout_setpoint[0] 0x1, not 0x3F800000', 'kp[0] 0x3F800000, not 0x3DCCCCCD', 'ki[0] 0x3DCCCCCD, not 0x41A00000', 'feedforward_gain[0] 0x41A00000, not 0x3F800000', 'waveform_mode[0] 0x5, not 0x0', 'vout_setpoint_max[0] 0x0, not 0x40C00000', 'signal_tolerance[0] 0x0, not 0x3E99999A', 'feedback_filter_divisor[0] 0x40C00000, not 0x20', 'adc_offset[0] 0x20, not 0x0', 'adc_gain[0] 0x0, not 0x3F800000']
+PASS      the ON dialog starts on No
+FAIL 12:01:27 different in the shared memory: ['vout_setpoint[0] 0x0, not 0x3F75C28F', 'kp[0] 0x3F75C28F, not 0x3DCCCCCD', 'ki[0] 0x3DCCCCCD, not 0x41A00000', 'feedforward_gain[0] 0x41A00000, not 0x3F800000', 'waveform_mode[0] 0x5, not 0x0', 'waveform_amplitude[0] 0x0, not 0x3DCCCCCD', 'waveform_offset[0] 0x3DCCCCCD, not 0x3F4CCCCD', 'waveform_frequency[0] 0x3F4CCCCD, not 0x40A00000', 'waveform_phase[0] 0x40A00000, not 0x0', 'vout_setpoint_max[0] 0x0, not 0x40C00000', 'signal_tolerance[0] 0x0, not 0x3E99999A', 'feedback_filter_divisor[0] 0x40C00000, not 0x20', 'adc_offset[0] 0x20, not 0x0', 'adc_gain[0] 0x0, not 0x3F800000']: machine INTERLOCK, loop 0, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 3, V_PS -0.000 V
+PASS      the ON dialog starts on No
+TCP      OFF 1, ON 1, Reset 3, STANDBY 4, setpoint 1, soft 1, wave 4
+UDP      OFF 3, ON 2, Reset 2, STANDBY 5, setpoint 5, soft 3, wave 2
+console  ON 1, Reset 1, STANDBY 2, setpoint 2, soft 1, wave 1
+panel    OFF 3, ON 2, Reset 3, STANDBY 5, setpoint 4, soft 4
+compare  all settings 1
+reads by the two other clients: {'TCP': 0, 'UDP': 10131, 'lost replies': 0}
+FAIL 67 commands, 1 not correct
+PASS refused messages, backup interlocks, backup stops, backup settings: [0, 0, 0, 0] -> [0, 0, 0, 0]
+FAIL all settings in the shared memory are correct at the end: ['vout_setpoint[0] 0x0, not 0x3F800000', 'kp[0] 0x3F800000, not 0x3DCCCCCD', 'ki[0] 0x3DCCCCCD, not 0x41A00000', 'feedforward_gain[0] 0x41A00000, not 0x3F800000', 'waveform_mode[0] 0x5, not 0x0', 'vout_setpoint_max[0] 0x0, not 0x40C00000', 'signal_tolerance[0] 0x0, not 0x3E99999A', 'feedback_filter_divisor[0] 0x40C00000, not 0x20', 'adc_offset[0] 0x20, not 0x0', 'adc_gain[0] 0x0, not 0x3F800000']
+PASS no new crash record (3)
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, V_PS -0.0002 V, setpoint and waveform written back
+4 failure(s)

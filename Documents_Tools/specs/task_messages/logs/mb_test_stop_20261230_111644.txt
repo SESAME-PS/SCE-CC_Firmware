@@ -1,0 +1,16 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# stop_test stop 2026-12-30 11:16:44: DC link 5.955 V, V_PS -0.0001 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the PS task: outputs off after 97.8 ms by the function under test
+PASS the PS task: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the Supervisor: outputs off after 94.2 ms by the function under test
+PASS the Supervisor: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS CM4: outputs off after 98.6 ms by the function under test
+PASS CM4: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the CM7 main loop: outputs off after 93.7 ms by the function under test
+PASS the CM7 main loop: interlock 23: machine INTERLOCK, loop 0, INTERLOCKS 0x800000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x800000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

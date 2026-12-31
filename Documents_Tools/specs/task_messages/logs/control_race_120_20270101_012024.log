@@ -1,0 +1,5 @@
+01:20:24 control_test.py race 120, board 10.1.22.208
+01:22:24 PASS  T3 120 s: {'TCP': '19067 takes, 649 already released', 'CLI': '719 takes, 70 already released'}; UDP: 45220 x 3 writes, all refused; []
+01:22:24 PASS  T3 owners seen: {'nobody': 4673, 'TCP': 39620, 'CLI': 927}
+01:22:24 PASS  T3 after the loop: free, refused, then a take and a write work
+01:22:24 0 checks failed

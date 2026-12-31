@@ -1,0 +1,10 @@
+history_test.py race:200  host 2026-12-30T10:05:00.745821+00:00
+--- race:200
+  V_PS_SETPOINT_MAX 6.000 -> 0.990, live (status 4)
+  PASS  V_PS_SETPOINT_MAX is written back
+  200 Resets, 400 events, the newest number is 10176
+  PASS  all 200 Resets are in the history
+  PASS  events that came two times between two Resets: 0
+  PASS  intervals with no setpoint warning: 0 (bit 0x80000 comes again after each Reset)
+  PASS  gaps in the numbers: 0
+0 checks failed

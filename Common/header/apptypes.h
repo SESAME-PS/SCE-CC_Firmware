@@ -11,17 +11,6 @@
 
 #include <stdint.h>
 
-/****************** TCP Datastream *******************/
-enum datastream_inputType
-{
-    SYS_COMMAND         = 0,
-    READ_REGISTER       = 1,
-    WRITE_REGISTER      = 2,
-    READ_PARAMETER      = 3,
-    WRITE_PARAMETER     = 4,
-    CONTROL_INTERFACE   = 5
-};
-
 /****************** CONTROL *******************/
 typedef enum
 {
@@ -50,45 +39,63 @@ typedef enum
     command_RESET_FIRMWARE      =   255
 }sys_command_t;
 
+// Why a command is refused. The reply to a system command has this number in its value
+// field, with the status SYS_COMMAND_ERROR. machine_refusal_text() gives the text.
+// Clients use the numbers: do not change them, add new ones at the end.
 typedef enum
 {
-    control_UNDECIDED       = 0,
-    control_TCP_CLI         = 1,
-    control_TCP_DATASTREAM  = 2,
-    control_UDP_DATASTREAM  = 3,
-    control_USB             = 4
-}control_interface_t;
+    refusal_NONE            = 0 ,   // the command is accepted
+    refusal_STATE           = 1 ,   // not permitted in this machine state
+    refusal_INTERLOCK       = 2 ,   // an interlock is active
+    refusal_ANA_BOARD       = 3 ,   // the ANA board does not answer, or is not set up
+    refusal_ADC_WORK        = 4 ,   // an ADC calibration or an ADC setup runs
+    refusal_PS              = 5 ,   // the PS task does not permit it: PS_STATUS gives the reason
+    refusal_LOAD            = 6 ,   // a Load of the parameters runs
+    refusal_UPDATE          = 7 ,   // a firmware download or installation runs
+    refusal_PARAMETERS      = 8 ,   // the parameters do not permit it (ADC settings, ADC rate)
+    refusal_STORE_BUSY      = 9 ,   // the parameter store does other work
+    refusal_STORE_OFFLINE   = 10,   // the parameter flash does not answer
+    refusal_NO_IMAGE        = 11,   // no firmware image to install or to go back to
+    refusal_CLOCK           = 12,   // the time is not valid, or the clock does not run
+    refusal_NO_PLACE        = 13,   // the queue of a task is full: try again
+    refusal_NOT_AVAILABLE   = 14,   // this firmware does not have the command
+    refusal_NO_ANSWER       = 15    // the Machine task did not answer in time: it can do the command later
+} refusal_t;
 
 /****************** MACHINE *******************/
-// Messages that can be sent to the task using the notifications
+// Messages to the task (task_message.h)
 typedef enum
 {
-    machine_message_STANDBY     ,   // set PS ON
-    machine_message_ON          ,   // STANDBY -> ON: the voltage loop runs
-    machine_message_OFF         ,   // set PS OFF
-    machine_message_REMOTE      ,   // set PS in remote mode
-    machine_message_LOCAL       ,   // set PS in local mode
-    machine_message_INTERLOCK   ,   // set PS to Interlock state
-    machine_message_RESET       ,   // reset the state to off
-    machine_message_POLL            // poll inputs to check PS status
+    // Commands of the interfaces: machine_command(). The value is the task that waits for the answer, or 0
+    machine_message_GO_TO_STANDBY            ,
+    machine_message_GO_TO_ON                 ,   // STANDBY -> ON: the voltage loop runs
+    machine_message_GO_TO_OFF                ,
+    machine_message_RESET                    ,   // operator Reset
+    machine_message_SET_SOFT_INTERLOCK       ,   // the Supervisor sets the interlock
+    machine_message_CALIBRATE_ADC_CHIP       ,   // command 10
+    machine_message_CALIBRATE_ADC_FIRMWARE   ,   // command 11
+    machine_message_CONFIGURE_ADC            ,   // command 18, and the ANA18b task after a power loss of the ANA board
+    machine_message_LOAD_PARAMETERS          ,   // command 8: load the selected parameter set
+    machine_message_INSTALL_FIRMWARE         ,   // command 20: install the staged firmware
+    machine_message_ROLL_BACK_FIRMWARE       ,   // command 21: go back to the other firmware
+    machine_message_COMMANDS                 ,   // the number of commands
+    // Messages of the other tasks
+    machine_message_SUPERVISOR_INTERLOCK_SET ,   // Supervisor: an interlock is set, the STOP_LOOP is sent
+    machine_message_PS_START_REFUSED         ,   // PS task: the loop did not start
+    machine_message_SUPERVISOR_RESET_DONE    ,   // Supervisor: its Reset is done, and no interlock is there
+    machine_message_POLL                         // 10 Hz: a sign of life
 } machine_message_t;
-// message size
-#define xmachine_message_SIZE   ( sizeof(machine_Command_t) )
 
 // state of task
 typedef enum
 {
-    machine_state_OFF               ,   // power supply is off
-    machine_state_RAMPINGUP         ,   // AGPS is transitioning from OFF to STANDBY and has not reached desired AG Current
-    machine_state_RAMPINGDN         ,   // AGPS is transitioning to OFF and has not reached desired AG Current
-    machine_state_STANDBY           ,   // ready: no interlock, the voltage loop is off; ON starts it
-    machine_state_ON                ,   // the CM7 voltage loop runs (was TRIGON, from AGPS; this is not a triggered system)
-    machine_state_RESET             ,   // a transient state between states
-    machine_state_LOCAL             ,   // AGPS power supplies are being controller locally
-    machine_state_TIMEOUT   = 10    ,   // time-out event after state transition, it means one of the power supplies is not responding
-    machine_state_INTERLOCK = 20    ,   // AGPS interlocked
+    // Other numbers were states of AGPS. Do not use them again.
+    machine_state_OFF       = 0     ,   // power supply is off
+    machine_state_STANDBY   = 3     ,   // ready: no interlock, the voltage loop is off; ON starts it
+    machine_state_ON        = 4     ,   // the CM7 voltage loop runs (was TRIGON, from AGPS; this is not a triggered system)
+    machine_state_INTERLOCK = 20    ,   // an interlock is active, the loop is off
     machine_state_UNDEFINED = 999   ,   // for catching things that should not happen
-    
+
     machine_state_dummy     = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit 
 } machine_state_t;
 
@@ -101,22 +108,19 @@ typedef enum
 } control_mode_t;
 
 /****************** SUPERVISOR *******************/
-// Messages that can be sent to the task using the notifications
+// Messages to the task (task_message.h)
 typedef enum
 {
-    supervisor_message_RESET            ,
-    supervisor_message_SOFT_INTERLOCK   ,
-    supervisor_message_POLL         // poll inputs to check PS status
+    supervisor_message_RESET              ,
+    supervisor_message_SET_SOFT_INTERLOCK ,
+    supervisor_message_POLL                   // 100 Hz: check the interlocks and the warnings
 } supervisor_message_t;
-// message size
-#define xsupervisor_message_SIZE   ( sizeof(supervisor_Command_t) )
 
 // state of task
 typedef enum
 {
-    supervisor_state_ON        = 1  ,
+    supervisor_state_OK        = 1  ,
     supervisor_state_INTERLOCK = 20 ,
-    supervisor_state_UNDEFINED = 999,   // for catching things that should not happen
 
     supervisor_state_dummy     = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit 
 } supervisor_state_t;
@@ -216,8 +220,6 @@ typedef enum
     logger_message_RESET                ,
     logger_message_POLL                     // add reading
 } logger_message_t;
-// command size
-#define xlogger_message_SIZE    ( sizeof(logger_message_t) )
 
 // state of logger
 typedef enum
@@ -255,37 +257,32 @@ typedef enum
 } log_dump_state_t;
 
 /****************** ADC CALIBRATION *******************/
-// Messages that can be sent to the task using the notifications
+// Only the Machine task sends these messages (spec task_messages, S6)
 typedef enum
 {
-    adc_cal_message_CHIP        ,   // AD7606C offset/gain trims (system command 10)
-    adc_cal_message_FIRMWARE    ,   // firmware ADC_OFFSET/ADC_GAIN fine calibration (system command 11)
-    adc_cal_message_ADC_SETUP       // program the AD7606C again after an ANA board power loss (no calibration)
-} adc_cal_message_t;
-// message size
-#define xadc_cal_message_SIZE   ( sizeof(adc_cal_message_t) )
+    ana18b_message_CALIBRATE_ADC_CHIP     ,   // AD7606C offset/gain trims (system command 10)
+    ana18b_message_CALIBRATE_ADC_FIRMWARE ,   // firmware ADC_OFFSET/ADC_GAIN fine calibration (system command 11)
+    ana18b_message_CONFIGURE_ADC              // program the AD7606C from the AD7606_* parameters (no calibration)
+} ana18b_message_t;
 
 /****************** FIRMWARE UPDATE *******************/
-// Messages that can be sent to the task using the notifications
+// Messages to the task (task_message.h)
 typedef enum
 {
-    fw_update_message_APPLY     ,   // install the staged image (command 20); checks done by fw_update_request_apply()
-    fw_update_message_ROLLBACK      // swap back to the inactive bank (command 21); checks done by fw_update_request_rollback()
+    fw_update_message_INSTALL_FIRMWARE   ,   // install the staged image (command 20); the Machine checked the state
+    fw_update_message_ROLL_BACK_FIRMWARE ,   // swap back to the inactive bank (command 21); the Machine checked the state
+    fw_update_message_CLIENT_CONNECTED       // a client connected to the update port. Only one waits
 } fw_update_message_t;
-// message size
-#define xfw_update_message_SIZE     ( sizeof(fw_update_message_t) )
 
 /****************** PARAMETER STORE *******************/
-// Messages that can be sent to the task using the notifications
+// Messages to the task (task_message.h)
 typedef enum
 {
-    flash_store_message_SAVE    ,   // write the snapshot taken by flash_store_request_save() to the selected set
-    flash_store_message_LOAD    ,   // load the selected set and make it the active set
-    flash_store_message_FW      ,   // firmware update request (flash_store_fw_*): stage, read or record
-    flash_store_message_HISTORY     // new events of the interlocks and warnings (event_history.c)
+    flash_store_message_SAVE_PARAMETERS     ,   // write the snapshot taken by flash_store_request_save() to the selected set
+    flash_store_message_LOAD_PARAMETERS     ,   // load the selected set and make it the active set
+    flash_store_message_DO_FIRMWARE_REQUEST ,   // firmware update request (flash_store_fw_*): stage, read or record
+    flash_store_message_SAVE_HISTORY            // new events of the interlocks and warnings (event_history.c)
 } flash_store_message_t;
-// message size
-#define xflash_store_message_SIZE   ( sizeof(flash_store_message_t) )
 
 // What the parameter store last did (PARAMS_STORE_STATUS register).
 // Spec: Documents_Tools/specs/Done/parameter_sets_qspi/parameter_sets_qspi.md, section 3.8
@@ -306,10 +303,14 @@ typedef enum
 } flash_store_status_t;
 
 /****************** Power Supply *******************/
-// Messages that can be sent to the task using the notifications
+// Messages to the task (task_message.h)
 typedef enum
 {
-    ps_message_POLL             // 100 Hz: judge the power supply
+    ps_message_POLL          ,   // 100 Hz: judge the power supply
+    ps_message_START_LOOP    ,   // start the voltage loop. If it does not start: PS_START_REFUSED to the Machine
+    ps_message_STOP_LOOP     ,   // stop the voltage loop. Never refused
+    ps_message_RESET         ,   // operator Reset: forget the faults, then check again
+    ps_message_COPY_SETTINGS     // a setting changed: copy the settings for CM7. Only one waits
 } ps_message_t;
 
 // state of task (spec ps_task, PT4); 0 is also the value before the task runs
@@ -317,7 +318,7 @@ typedef enum
 {
     ps_state_NOT_READY  = 0 ,   // loop off, a start is not permitted: no valid readings, or the DC link is too low
     ps_state_READY      = 1 ,   // loop off, the power supply can start
-    ps_state_ON         = 2 ,   // the voltage loop runs
+    ps_state_RUNNING         = 2 ,   // the voltage loop runs
     ps_state_FAULT      = 3 ,   // a measured value was outside a limit (PS_STATUS_FAULT_*); until the operator Reset
 
     ps_state_dummy      = 0xFFFFFFFF // this is included to make sure enum is 32 bit instead of 8 bit

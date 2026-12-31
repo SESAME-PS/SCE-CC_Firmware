@@ -48,7 +48,7 @@ How to use this spec:
 | M33 | 2026-12-29 | Over-voltage below the negative limit: tested only on the computer | ps_task PT18 | Open |
 | M34 | 2026-12-29 | V_PS open at 1.0 V and DC link wire open: not repeated with the final build | ps_task T4, T7 | Open |
 | M35 | 2026-12-29 | A name question from the network (LLMNR) restarted CM4: stack overflow in the IP-task | network_ports F9 | Done in version 0.3 |
-| M36 | 2026-12-30 | Two tasks can claim the `[A] ADC Cal` task at the same time | code review (task map) | Open |
+| M36 | 2026-12-30 | Two tasks can claim the `[A] ADC Cal` task at the same time | code review (task map) | Repaired by task_messages (S6): only the Machine gives work to the task. Tested with a simulated power loss. A real power cut of the ANA board is open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -161,7 +161,7 @@ How to use this spec:
 
 ### M15 – A Save and command 19 are accepted during an ADC calibration
 
-- **Facts:** `flash_store_request_save()` (`flash_store.c:385`) does not check `adc_cal_is_running()`. A Load does (`flash_store.c:420`). During a chip calibration, the parameters hold trial values of the gain and offset trims (`adc_cal.c:261-497`). Command 19 (`application_commands.c:576`) writes the ADC defaults into the parameters in each state, also during a calibration.
+- **Facts:** `flash_store_request_save()` (`flash_store.c:385`) does not check `ana18b_is_working()` (before 2026-12-30: `adc_cal_is_running()`). A Load does (`flash_store.c:420`). During a chip calibration, the parameters hold trial values of the gain and offset trims (`adc_cal.c:261-497`). Command 19 (`application_commands.c:576`) writes the ADC defaults into the parameters in each state, also during a calibration.
 - **Risk:** a Save in this time stores trial trims in a parameter set. After the next Load, the ADC readings, and so the regulated voltage, have an error.
 - **Proposed action:** refuse the Save and command 19 while a calibration runs, with the same reply as the Load.
 - **Test:** before: start command 10, then send a Save to an empty set: it is accepted (confirms). After: refused; the Save is accepted after the end of the calibration. The user must approve the Save.
@@ -351,5 +351,5 @@ How to use this spec:
 - **Facts (from the code of version 0.31, not tested):** `adc_cal_start()` (`adc_cal.c:720`) tests `m_running` and then sets it, with no lock. `adc_cal_request_setup()` (`adc_cal.c:735`) does the same in a critical section.
 - **How it can occur:** the USB console (priority 1) sends command 10 or 11. Between the test and the set, the ANA board task (priority 2) sends an ADC setup after a power loss of the board. The setup ends and sets `m_running` to false. The calibration that follows then runs with `m_running` = false.
 - **Risk (very improbable, but the effect touches safety):** the Machine, the PS task and the Load use `adc_cal_is_running()`. With a false value they permit ON while the ADC inputs are on the calibration source, so the feedback is not the output voltage.
-- **Proposed action:** one claim function with a critical section, used by both functions.
-- **Test:** a test build with a delay between the test and the set in `adc_cal_start()`, power stage off. Send command 10 from the USB console, and switch the ANA board power off and on in the delay. Before: the calibration runs while `adc_cal_is_running()` is false. After: one of the two requests is refused, and the flag stays true until the calibration ends.
+- **Repair (task_messages, S6, 2026-12-30):** the calibration and the ANA board are one task (`[A] ANA18b`), and only the Machine gives it work, so there is only one claim. Tested (`tasks_test.py loss`): a simulated power loss during a calibration. The setup waits until the calibration ends, and `ana18b_is_working()` stays true. Not tested: a real power cut of the ANA board.
+- **Open test:** power stage off. Send command 10 and switch the ANA board power off and on during the calibration. The calibration ends (or fails with `ADC_CAL_STATUS` 6), then one ADC setup comes, and the ANA board interlock stays until the Reset.

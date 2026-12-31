@@ -1,0 +1,3 @@
+INTERLOCK: 16 names in the table, 16 bits in apptypes.h, 16 names in DSHub
+WARNING: 16 names in the table, 16 bits in apptypes.h, 16 names in DSHub
+PASS

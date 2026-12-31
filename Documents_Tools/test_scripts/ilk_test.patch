@@ -1,6 +1,26 @@
+--- a/CM4/application/source/ana18b.c
++++ b/CM4/application/source/ana18b.c
+@@ -368,7 +368,7 @@
+ 
+ bool ana18b_ready(void)
+ {
+-    return m_ready;
++    return m_ready || ILK_TEST_BOARD;
+ }
+ 
+ bool ana18b_interlock(void)
+@@ -385,7 +385,7 @@
+     const bool long_fault = m_fault &&
+         ((xTaskGetTickCount() - m_fault_tick) >= pdMS_TO_TICKS((uint32_t)(PARS.byName.ANA_FAULT_TIME * 1000.0f)));
+ 
+-    return new_loss || m_setup_pending || long_fault;
++    return (new_loss || m_setup_pending || long_fault) && !ILK_TEST_BOARD;
+ }
+ 
+ uint32_t ana18b_i2c_status(void)
 --- a/CM4/application/source/flash_store.c
 +++ b/CM4/application/source/flash_store.c
-@@ -171,6 +171,9 @@
+@@ -172,6 +172,9 @@
   * counter, which runs before the scheduler. */
  static bool factory_reset_held(void)
  {
@@ -10,9 +30,19 @@
      const uint32_t cycles = (SystemCoreClock / 1000u) * FLASH_STORE_FACTORY_RESET_MS;
  
      CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+--- a/CM4/application/source/supervisor.c
++++ b/CM4/application/source/supervisor.c
+@@ -214,6 +214,7 @@
+  * a time limit for them. */
+ static bool adc_setup_bad(void)
+ {
++    if (ILK_TEST_BOARD) { return false; }
+     switch ((ad7606c_status_t)REGS.byName.ADC_CONFIG_STATUS)
+     {
+         case ad7606c_status_NOT_CONFIGURED:
 --- a/CM4/Core/Src/main.c
 +++ b/CM4/Core/Src/main.c
-@@ -519,6 +519,9 @@
+@@ -517,6 +517,9 @@
     * CM4 has finished its own initialization and handed over a valid config. */
    SHARED.pwm_clock_divider_power = PARS.byName.PWM_CLOCK_DIVIDER_POWER;
    SHARED.pwm_period_counts       = PARS.byName.PWM_PERIOD_COUNTS;
@@ -36,7 +66,7 @@
   * Regulator_ApplyConfig), never from an interrupt. */
 --- a/CM7/application/source/ADC.c
 +++ b/CM7/application/source/ADC.c
-@@ -225,6 +225,26 @@
+@@ -225,6 +225,32 @@
      }
  }
  
@@ -49,6 +79,12 @@
 +    {
 +        ADC_reading[0] = *(volatile uint32_t *)(end - 20u) & AD7606C_CODE_MASK;
 +        ADC_reading[1] = *(volatile uint32_t *)(end - 12u) & AD7606C_CODE_MASK;
++        if (ILK_TEST_BOARD)
++        {
++            // The loop has gains for 48 kHz, so a model of the output is not stable here.
++            const bool on = (HRTIM1->sCommonRegs.OENR & (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)) != 0u;
++            ADC_reading[1] = on ? ((uint32_t)(SHARED.vout_setpoint_active * (262144.0f / 20.0f)) & AD7606C_CODE_MASK) : 0u;
++        }
 +        ISR_PROFILE_SCOPE(profile);
 +        ADC_DMA_RX_Complete_Callback(NULL);
 +        ISR_PROFILE_SCOPE_END(profile, g_prof_dma1_s0);
@@ -65,7 +101,15 @@
      
 --- a/CM7/application/source/regulator.c
 +++ b/CM7/application/source/regulator.c
-@@ -352,6 +352,10 @@
+@@ -359,6 +359,7 @@
+  * gives 0 if the operator disabled the interlock. */
+ static void Regulator_CheckSignals(void)
+ {
++    if (ILK_TEST_BOARD) { return; }     // the simulated V_PS does not agree with the duty
+     // CM4 can turn the outputs off directly (IR8). V_PS then falls, but no signal
+     // is lost.
+     const bool outputs_on = (HRTIM1->sCommonRegs.OENR & (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)) != 0u;
+@@ -374,6 +375,10 @@
      Regulator_CheckCm4();
      Regulator_CheckSignals();
  
@@ -94,7 +138,7 @@
      static uint32_t last_housekeeping_tick = 0;
 --- a/Common/header/application_config.h
 +++ b/Common/header/application_config.h
-@@ -173,6 +173,18 @@
+@@ -162,6 +162,22 @@
  // 1: the CLI command "FAULT:TEST MALLOC|ASSERT|HARDFAULT|HARDFAULT7|ERROR|CREATE"
  // makes one failure on purpose. The rig scripts are in the spec folder.
  #define FAULT_TEST                      0
@@ -106,7 +150,11 @@
 + *   end - 16  0x17E57002 = V_PS_MEAS is not a number
 + *   end - 20  raw counts of the DC link channel
 + *   end - 24  0x17E57003 = the CM7 main loop is blocked
++ *   end - 28  0x17E57004 = a simulated ANA board: no fault of the board and of the ADC setup, no check
++ *             of the duty (interlock 26), and V_PS is the active setpoint (0 V with the outputs off).
++ *             Then end - 12 has no effect
 + * CAUTION: never run this build with a supply connected. */
++#define ILK_TEST_BOARD              (*(volatile uint32_t *)0x2405FFE4u == 0x17E57004u)
 +#define ILK_TEST                    1
 +// 1: start as if the memory reset input is held (default parameters, nothing erased)
 +#define ILK_TEST_DEFAULTS           0

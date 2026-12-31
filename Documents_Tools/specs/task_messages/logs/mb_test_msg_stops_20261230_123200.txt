@@ -1,0 +1,25 @@
+msg_stops: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time stops 50 2026-12-30 12:32:00: UID 00310017 3033510B 34323437, DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+ON             command -> start value for CM7       50 runs: min   0.084  median   0.086  95 %   0.086  max   0.088 ms
+ON             command -> outputs on                50 runs: min   0.400  median   3.901  95 %   9.416  max   9.942 ms
+               first stop command by: PS task 50, Supervisor 0, none 0
+OFF            command -> machine state             50 runs: min   0.090  median   0.092  95 %   0.094  max   0.190 ms
+OFF            command -> stop value for CM7        50 runs: min   0.082  median   0.083  95 %   0.084  max   0.182 ms
+OFF            stop value -> outputs off            50 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+OFF            command -> outputs off               50 runs: min   0.082  median   0.084  95 %   0.086  max   0.182 ms
+               first stop command by: PS task 50, Supervisor 0, none 0
+soft interlock command -> machine state             50 runs: min   0.114  median   0.116  95 %   0.118  max   0.200 ms
+soft interlock command -> stop value for CM7        50 runs: min   0.104  median   0.104  95 %   0.106  max   0.188 ms
+soft interlock stop value -> outputs off            50 runs: min   0.000  median   0.000  95 %   0.004  max   0.004 ms
+soft interlock command -> outputs off               50 runs: min   0.104  median   0.106  95 %   0.108  max   0.190 ms
+               first stop command by: PS task 50, Supervisor 0, none 0
+Reset          command -> Supervisor ON             50 runs: min   0.116  median   0.118  95 %   0.118  max   0.120 ms
+Reset          command -> machine OFF               50 runs: min   0.134  median   0.134  95 %   0.136  max   0.136 ms
+               first stop command by: PS task 0, Supervisor 0, none 50
+PASS OFF, soft interlock: the outputs went off in each run
+PASS Reset: OFF in each run
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS longest time between two polls of the Machine 100 ms (the Supervisor stops the loop at 300 ms)
+PASS refused messages, backup interlocks, backup stops: [0, 0, 0, 0] -> [0, 0, 0, 0]
+PASS OFF, the loop is off, no interlock
+0 failure(s)

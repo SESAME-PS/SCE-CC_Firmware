@@ -1,0 +1,24 @@
+msg_faults: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time faults 100 2026-12-30 11:22:50: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0001 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+DC link low    command -> machine state            100 runs: min   0.170  median   5.048  95 %   9.344  max  10.030 ms
+DC link low    command -> stop value for CM7       100 runs: min   0.102  median   4.988  95 %   9.284  max   9.970 ms
+DC link low    stop value -> outputs off           100 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+DC link low    command -> outputs off              100 runs: min   0.102  median   4.990  95 %   9.286  max   9.972 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+PASS DC link low: outputs off in each run; first interlock ['0x100000']; the limit is written back
+temperature    command -> machine state            100 runs: min   0.162  median   4.404  95 %   9.314  max   9.976 ms
+temperature    command -> stop value for CM7       100 runs: min   0.144  median   4.394  95 %   9.290  max   9.964 ms
+temperature    stop value -> outputs off           100 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+temperature    command -> outputs off              100 runs: min   0.146  median   4.396  95 %   9.292  max   9.964 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+PASS temperature: outputs off in each run; first interlock ['0x400000']; the limit is written back
+signal         command -> machine state            100 runs: min  10.136  median  14.996  95 %  19.578  max  20.020 ms
+signal         command -> stop value for CM7       100 runs: min  10.076  median  14.935  95 %  19.516  max  19.958 ms
+signal         stop value -> outputs off           100 runs: min 123.042  median 123.054  95 % 123.054  max 123.054 ms
+signal         command -> outputs off              100 runs: min   2.058  median   6.917  95 %  11.498  max  11.940 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+PASS signal: outputs off in each run; first interlock ['0x4000000']; the limit is written back
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS refused messages, backup interlocks, backup stops: [0, 0, 0] -> [0, 0, 0]
+PASS OFF, the loop is off, no interlock
+0 failure(s)

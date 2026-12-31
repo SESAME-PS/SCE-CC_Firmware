@@ -16,6 +16,7 @@
 
 #include "machine.h"
 #include "supervisor.h"
+#include "task_message.h"
 #include "logger.h"
 #include "ps.h"
 #include "dsRegisters.h"
@@ -171,19 +172,19 @@ static void prv1HzTimerCallback(TimerHandle_t xTimer)
 
 static void prv10HzTimerCallback(TimerHandle_t xTimer)
 {
-    // notify functions without overwrite, this way the state machine has superiority over this notification
-    // Machine poll: the backup check for a lost INTERLOCK event (spec machine_task, MT6).
-    (void)app_notify(xCreatedMachineTask, machine_message_POLL, eSetValueWithoutOverwrite);
+    // Machine poll: its sign of life. A poll that still waits is
+    // not sent again.
+    (void)task_send_once(task_id_MACHINE, machine_message_POLL);
     // TODO: enable I2C temperature reading
     // trigTempReading();
 }
 
 static void prv100HzTimerCallback(TimerHandle_t xTimer)
 {
-    // notify functions without overwrite, this way the state machine has superiority over this notification
     // The PS task first: it runs before the Supervisor (same priority, spec ps_task).
-    (void)app_notify(xCreatedPsTask, ps_message_POLL, eSetValueWithoutOverwrite);
-    xTaskNotify(xCreatedSupervisorTask  , supervisor_message_POLL   , eSetValueWithoutOverwrite);
+    // A poll that still waits is not sent again.
+    (void)task_send_once(task_id_PS, ps_message_POLL);
+    (void)task_send_once(task_id_SUPERVISOR, supervisor_message_POLL);
     // RTC_TIME and RTC_STATUS: at 100 Hz, so that a new second shows within 10 ms
     rtc_time_update_registers();
 }

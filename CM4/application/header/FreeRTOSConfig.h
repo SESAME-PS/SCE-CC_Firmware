@@ -47,6 +47,10 @@
 /* Section where include file can be added */
 /* USER CODE END Includes */
 
+/* Task notifications of each task: index 0 for all uses, index 1 for the answer of the
+ * Machine task to a command (machine.c). */
+#define configTASK_NOTIFICATION_ARRAY_ENTRIES   2
+
 /* Ensure definitions are only used by the compiler, and not by the assembler. */
 #if defined(__ICCARM__) || defined(__CC_ARM) || defined(__GNUC__)
   #include <stdint.h>

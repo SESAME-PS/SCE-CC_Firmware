@@ -1,0 +1,3 @@
+12:59:28 help: 20 runs, output lengths [2667], last line b' Calls FreeRTOS_netstat()'
+12:59:49 task-stats: 20 runs, output lengths [1214], last line b'[A] Machine    \tB\t4\t86\t8\t10.6            <1%'
+13:00:09 sys-stats: 20 runs, output lengths [592], last line b'--- Time since startup [s]: \t\t134.4366'

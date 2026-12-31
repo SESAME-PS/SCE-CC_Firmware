@@ -1,0 +1,8 @@
+tasks_silent: machine INTERLOCK, loop 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 7
+# tasks_test silent 2027-01-01 01:07:32: machine INTERLOCK, loop 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 7
+PASS the image is staged: Send the apply command (fw_update.py IP --apply) to install it.
+PASS apply accepted True, the install starts after 1052 ms, the silent client got b'\x01\x00\x0f\x00\x00\x00\x00\x00'
+the board installs the image and restarts
+PASS the new image runs: FW_UPDATE_STATE 4, error 0
+FAIL the end: machine INTERLOCK, loop 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 7
+1 failure(s)

@@ -1,0 +1,73 @@
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0020, last result 4, last step 2026-12-30T09:15:37Z, running version 0.32
+Machine:    OFF 
+PS:         READY 
+Logger:     OFF 
+Supervisor: ON 
+Interlocks: 0x00000000
+First:      none
+Second:     none
+Disabled:   none
+Warnings:   0x00000000
+crash log: 3 records
+#1 CM4 STACK_OVERFLOW at 2026-12-29T11:55:09Z up=3411.387s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+#2 CM4 HARDFAULT at 2026-12-30T06:14:23Z up=5.903s pc=0x0810312A lr=0x08125365 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E800 task=[A] TCP CLI :0 n=1
+#3 CM4 HARDFAULT at 2026-12-30T06:14:33Z up=8.809s pc=0x0810312A lr=0x08125365 cfsr=0x00008200 hfsr=0x40000000 bfar=0x1FF1E800 task=[A] TCP CLI :0 n=1
+Events 5633 to 7623, flash OK, newest first. * = after the last Reset or start
+ 7623* 2026-12-30T09:15:37Z  START      version 0.32             OFF        NOT READY
+ 7622  2026-12-30T09:15:10Z  START      version 0.32             OFF        NOT READY
+ 7621  2026-12-30T09:14:50Z  RESET      operator                 INTERLOCK  READY
+ 7620  2026-12-30T09:14:50Z  INTERLOCK  Soft interlock           ON         ON
+ 7619  2026-12-30T09:14:50Z  RESET      operator                 INTERLOCK  READY
+ 7618  2026-12-30T09:14:50Z  INTERLOCK  Soft interlock           ON         ON
+ 7617  2026-12-30T09:14:50Z  RESET      operator                 INTERLOCK  READY
+ 7616  2026-12-30T09:14:50Z  INTERLOCK  Soft interlock           ON         ON
+ 7615  2026-12-30T09:14:49Z  RESET      operator                 INTERLOCK  READY
+ 7614  2026-12-30T09:14:49Z  INTERLOCK  Soft interlock           ON         ON
+ 7613  2026-12-30T09:14:49Z  RESET      operator                 INTERLOCK  READY
+ 7612  2026-12-30T09:14:49Z  INTERLOCK  Soft interlock           ON         ON
+ 7611  2026-12-30T09:14:49Z  RESET      operator                 INTERLOCK  READY
+ 7610  2026-12-30T09:14:49Z  INTERLOCK  Soft interlock           ON         ON
+ 7609  2026-12-30T09:14:48Z  RESET      operator                 INTERLOCK  READY
+ 7608  2026-12-30T09:14:48Z  INTERLOCK  Soft interlock           ON         ON
+ 7607  2026-12-30T09:14:48Z  RESET      operator                 INTERLOCK  READY
+ 7606  2026-12-30T09:14:48Z  INTERLOCK  Soft interlock           ON         ON
+ 7605  2026-12-30T09:14:48Z  RESET      operator                 INTERLOCK  READY
+ 7604  2026-12-30T09:14:48Z  INTERLOCK  Soft interlock           ON         ON
+Older: STATE:HISTORY 7603
+--- Number of tasks: 			23
+--- Free Heap: 				133136
+--- Minimum Free Heap: 			130016
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 242, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 262, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		604 of 1536
+--- Time since startup [s]: 		664.2455
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	139	17	10.7            <1%
+IDLE           	R	0	51	14	660520.9        99%
+Tmr Svc        	B	10	40	15	1335.3          <1%
+[DS] Stream    	B	1	257	20	395.8           <1%
+[A] ANA Board  	B	2	82	9	732.9           <1%
+EMAC-task      	B	12	72	16	70.5            <1%
+[A] FW Update  	B	1	51	12	16.7            <1%
+[A] LED1       	B	12	41	2	3.1             <1%
+IP-task        	B	11	150	1	29.8            <1%
+[A] LED2       	B	12	41	3	129.6           <1%
+[DS] UDP       	B	6	91	19	6.3             <1%
+[A] USB CLI    	B	1	285	5	0.0             <1%
+[A] ADC Cal    	B	3	161	10	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	35	23	0.1             <1%
+[A] Log Dump   	B	2	123	21	0.0             <1%
+[A] Panel      	B	2	305	22	0.0             <1%
+[DS] TCP       	B	6	105	18	0.3             <1%
+[A] SDCard Logg	S	1	168	13	0.1             <1%
+[A] Flash store	B	1	106	11	68.3            <1%
+[A] Machine    	B	4	97	8	27.2            <1%
+[A] PS         	B	7	55	7	1662.8          <1%
+[A] Supervisor 	B	7	63	6	606.8           <1%

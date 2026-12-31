@@ -1,0 +1,24 @@
+t_check exit 0 13:54:13: PASS 2 FAIL 0 | 0 failure(s)
+t_writers exit 0 13:54:17: PASS 8 FAIL 0 | 0 failure(s)
+t_settings exit 0 13:54:25: PASS 1 FAIL 0 | 0 failure(s)
+t_fw exit 0 13:54:36: PASS 1 FAIL 0 | 0 failure(s)
+t_stops exit 0 13:55:13: PASS 5 FAIL 0 | 0 failure(s)
+t_faults exit 0 13:55:40: PASS 8 FAIL 0 | 0 failure(s)
+t_short exit 0 13:55:54: PASS 4 FAIL 0 | 0 failure(s)
+t_order exit 0 13:56:59: PASS 6 FAIL 0 | 0 failure(s)
+t_orderu exit 0 13:58:03: PASS 6 FAIL 0 | 0 failure(s)
+hang exit 0 13:59:19: PASS 38 FAIL 0 | 0 failure(s)
+compare exit 0 13:59:47: PASS 1 FAIL 0 | PASS 15 settings, no write by this script: different in the shared memory: []
+loss exit 0 13:59:52: PASS 6 FAIL 0 | 0 failure(s)
+i2c exit 0 13:59:57: PASS 5 FAIL 0 | 0 failure(s)
+adc exit 0 14:00:26: PASS 16 FAIL 0 | 0 failure(s)
+s2a exit 0 14:00:33: PASS 13 FAIL 0 | after: machine OFF, loop 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+s2b exit 0 14:00:40: PASS 13 FAIL 0 | after: machine OFF, loop 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+s3 exit 0 14:00:45: PASS 18 FAIL 0 | PASS command 13 -> status -1, machine OFF, loop 0, supervisor ON, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+s4 exit 0 14:00:47: PASS 8 FAIL 0 | end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+s5a exit 0 14:00:50: PASS 7 FAIL 0 | end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+s5b exit 0 14:00:53: PASS 8 FAIL 0 | end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+s8_limits exit 0 14:01:08: PASS 15 FAIL 0 | 0 failure(s)
+s8_refuse exit 0 14:01:13: PASS 6 FAIL 0 | 0 failure(s)
+s8_masked exit 0 14:01:17: PASS 4 FAIL 0 | 0 failure(s)
+14:01:21 the ST-LINK and the network cable were removed during s8_range (state ON): s8_range, S9, port, store and all later tests did not run

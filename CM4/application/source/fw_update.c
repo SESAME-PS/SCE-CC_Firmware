@@ -33,10 +33,7 @@
 #include "ds_app_config.h"
 #include "crash_record.h"
 #include "event_history.h"
-#include "machine.h"
-
-/* Longest wait for a client before the task loop runs again [ms]. */
-#define FW_UPDATE_POLL_MS   500u
+#include "task_message.h"
 
 TaskHandle_t xCreatedFwUpdateTask;
 
@@ -389,6 +386,14 @@ bool fw_update_session_data(const uint8_t *data, uint32_t len)
 
 bool fw_update_session_tick(void)
 {
+    // An apply or a rollback waits in the queue: a client that sent no image yet
+    // must not delay it.
+    if (m_install_active && (m_s.phase == SESSION_HEADER))
+    {
+        reply(fw_reply_HEADER, fw_error_BUSY, 0u);  // not in FW_UPDATE_ERROR: that is for the apply
+        m_s.phase = SESSION_FINISHED;
+        return false;
+    }
     if ((xTaskGetTickCount() - m_s.last_rx) < pdMS_TO_TICKS(FW_UPDATE_TIMEOUT_MS))
     {
         return true;
@@ -554,11 +559,6 @@ static fw_error_t install_copy(void)
 static uint32_t active_index(void)   { return fw_update_active_bank() - 1u; }
 static uint32_t inactive_index(void) { return 1u - active_index(); }
 
-static bool machine_allows(void)
-{
-    return machine_allows_config();   // OFF or INTERLOCK (machine.c)
-}
-
 /* Show the record in the registers. */
 static void show_record(void)
 {
@@ -605,13 +605,13 @@ static void swap_banks(void)
     HAL_FLASH_Lock();
 }
 
-/* A5 and A6: record the swap, check the machine state again, swap. If the
- * state does not permit it now, `if_refused` becomes the record state. */
-static fw_error_t start_swap(uint32_t kind, fw_state_t if_refused)
+/* A5 and A6: record the swap, then swap. The machine is in OFF or INTERLOCK: it permits no
+ * STANDBY while m_install_active is true. If the swap fails, `if_failed` becomes the record state. */
+static fw_error_t start_swap(uint32_t kind, fw_state_t if_failed)
 {
     m_record.swap_kind    = kind;
     m_record.swap_target  = inactive_index();
-    m_record.return_state = if_refused;
+    m_record.return_state = if_failed;
     if (!record_write(fw_state_SWAPPING))
     {
         return fw_error_RECORD;
@@ -619,16 +619,10 @@ static fw_error_t start_swap(uint32_t kind, fw_state_t if_refused)
     REGS.byName.FW_UPDATE_STATE = fw_state_SWAPPING;
     CUT_POINT(5u);
 
-    // The operator can change the state while the copy runs: check it again.
-    if (!machine_allows())
-    {
-        (void)record_write(if_refused);
-        return fw_error_STATE;
-    }
     swap_banks();
 
     // Only here if the option bytes could not be programmed.
-    (void)record_write(if_refused);
+    (void)record_write(if_failed);
     return fw_error_FLASH;
 }
 
@@ -700,7 +694,7 @@ static void do_apply(void)
 
     note_active_bank();
     error = start_swap(0u, fw_state_INSTALL_READY);
-    finish(error, error != fw_error_STATE);
+    finish(error, true);
 }
 
 /* Command 21: swap back to the image in the inactive bank. */
@@ -748,55 +742,48 @@ static bool claim(void)
     return ok;
 }
 
-bool fw_update_request_apply(void)
+bool fw_update_is_working(void)
 {
-    fw_error_t error = fw_error_NONE;
-
-    if (!machine_allows())
-    {
-        error = fw_error_STATE;
-    }
-    else if ((m_record.state != fw_state_STAGED) && (m_record.state != fw_state_INSTALL_READY))
-    {
-        error = fw_error_NOT_STAGED;
-    }
-    else if (!claim())
-    {
-        error = fw_error_BUSY;
-    }
-    if (error != fw_error_NONE)
-    {
-        REGS.byName.FW_UPDATE_ERROR = error;
-        return false;
-    }
-    (void)xTaskNotify(xCreatedFwUpdateTask, fw_update_message_APPLY, eSetValueWithOverwrite);
-    return true;
+    return m_install_active;
 }
 
-bool fw_update_request_rollback(void)
+refusal_t fw_update_start(fw_update_message_t message)
 {
-    fw_error_t error = fw_error_NONE;
-
     // The CRC of the inactive bank takes about 0.2 s: the task checks it.
-    if (!machine_allows())
+    const bool image = (message == fw_update_message_INSTALL_FIRMWARE)
+                       ? ((m_record.state == fw_state_STAGED) || (m_record.state == fw_state_INSTALL_READY))
+                       : (m_record.bank_crc32[inactive_index()] != 0u);
+
+    if (!image)
     {
-        error = fw_error_STATE;
+        return refusal_NO_IMAGE;
     }
-    else if (m_record.bank_crc32[inactive_index()] == 0u)
+    if (!claim())
     {
-        error = fw_error_NO_ROLLBACK;
+        return refusal_UPDATE;
     }
-    else if (!claim())
+    if (!task_send(task_id_FW_UPDATE, message, 0u))
     {
-        error = fw_error_BUSY;
+        m_install_active = false;
+        return refusal_NO_PLACE;
     }
-    if (error != fw_error_NONE)
-    {
-        REGS.byName.FW_UPDATE_ERROR = error;
-        return false;
-    }
-    (void)xTaskNotify(xCreatedFwUpdateTask, fw_update_message_ROLLBACK, eSetValueWithOverwrite);
-    return true;
+    return refusal_NONE;
+}
+
+static void show_refusal(refusal_t why, fw_error_t no_image)
+{
+    REGS.byName.FW_UPDATE_ERROR = (why == refusal_STATE)    ? fw_error_STATE :
+                                  (why == refusal_NO_IMAGE) ? no_image       : fw_error_BUSY;
+}
+
+void fw_update_install_refused(refusal_t why)
+{
+    show_refusal(why, fw_error_NOT_STAGED);
+}
+
+void fw_update_rollback_refused(refusal_t why)
+{
+    show_refusal(why, fw_error_NO_ROLLBACK);
 }
 
 /* ------------------------------------------------------------------------ *
@@ -934,35 +921,30 @@ static void prvFwUpdateTask(void *pvParameters)
 {
     (void)pvParameters;
 
-    /* this is to get around compiler complaining about improper type of variable
-     * complain from xTaskNotifyWait */
-    union {
-        uint32_t                xReceived_message;
-        fw_update_message_t     Received_message;
-    } message;
+    task_message_t message;
 
     show_record();
     fw_update_tcp_open();
     for (;;)
     {
-        // Serve a download session, or wait at most FW_UPDATE_POLL_MS for a client.
-        fw_update_tcp_serve(pdMS_TO_TICKS(FW_UPDATE_POLL_MS));
-
-        // Apply or rollback: the request functions checked and claimed it.
-        if (xTaskNotifyWait(0u, 0xFFFFFFFFu, &message.xReceived_message, 0u) == pdTRUE)
+        (void)task_receive(task_id_FW_UPDATE, &message, portMAX_DELAY);
+        switch (message.type)
         {
-            switch (message.Received_message)
-            {
-                case fw_update_message_APPLY:
-                    do_apply();
-                    break;
-                case fw_update_message_ROLLBACK:
-                    do_rollback();
-                    break;
-                default:
-                    m_install_active = false;
-                    break;
-            }
+            // fw_update_start() checked and reserved the installation.
+            case fw_update_message_INSTALL_FIRMWARE:
+                do_apply();
+                break;
+            case fw_update_message_ROLL_BACK_FIRMWARE:
+                do_rollback();
+                break;
+            case fw_update_message_CLIENT_CONNECTED:
+                // One message can stand for more than one client.
+                while (fw_update_tcp_serve())
+                {
+                }
+                break;
+            default:
+                break;
         }
     }
 }
@@ -981,6 +963,7 @@ void task_app_fw_update_create(void)
         FreeRTOS_CLIRegisterCommand(&T7Commands[i]);
     }
 #endif
+    task_queue_create(task_id_FW_UPDATE);
     if (xTaskCreate(prvFwUpdateTask, FW_UPDATE_TASK_NAME, FW_UPDATE_TASK_STACK_SIZE, NULL,
                     FW_UPDATE_TASK_PRIORITY, &xCreatedFwUpdateTask) != pdPASS)
     {

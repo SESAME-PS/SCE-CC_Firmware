@@ -1,6 +1,27 @@
+--- a/CM4/application/source/machine.c
++++ b/CM4/application/source/machine.c
+@@ -45,6 +45,7 @@
+ #include "dsRegisters.h"
+ #include "crash_record.h"
+ #include "event_history.h"
++#include "shared_data.h"      // TEST BUILD ONLY
+ 
+ // Task handle
+ TaskHandle_t    xCreatedMachineTask;
+@@ -328,6 +329,10 @@
+     {
+         if (task_receive(task_id_MACHINE, &message, portMAX_DELAY))
+         {
++        while ((STOP_TEST_ACTIVE == STOP_TEST_MACHINE) || (STOP_TEST_ACTIVE == STOP_TEST_COMMAND))       // TEST BUILD ONLY
++        {
++            vTaskDelay(1);
++        }
+             do_message(&message);
+         }
+     }
 --- a/CM4/application/source/ps.c
 +++ b/CM4/application/source/ps.c
-@@ -130,6 +130,10 @@
+@@ -136,6 +136,10 @@
  {
      REGS.byName.V_PS_MEAS       = SHARED.vout_measured;
      REGS.byName.V_DC_LINK       = SHARED.vin_measured;
@@ -11,23 +32,34 @@
      REGS.byName.PWM_DUTY        = SHARED.duty_applied;
      REGS.byName.ERROR           = SHARED.error;
      REGS.byName.PI_FEEDFORWARD  = SHARED.feedforward;
-@@ -472,6 +476,10 @@
-         switch (message.Received_message)
+@@ -509,6 +513,10 @@
+         switch (message.type)
          {
              case ps_message_POLL:
-+                while (STOP_TEST_ACTIVE == STOP_TEST_PS)    // TEST BUILD ONLY
++                while (STOP_TEST_PS_HANGS)                  // TEST BUILD ONLY
 +                {
 +                    vTaskDelay(1);
 +                }
                  ps_poll();
                  break;
-             default:
+             case ps_message_START_LOOP:
 --- a/CM4/application/source/supervisor.c
 +++ b/CM4/application/source/supervisor.c
-@@ -546,6 +546,18 @@
-                     supervisorTestingAction();
-                 #endif
-                 
+@@ -390,6 +390,10 @@
+         switch (message.type)
+         {
+             case supervisor_message_RESET:
++                if (STOP_TEST_ACTIVE == STOP_TEST_RESET_NEW)    // TEST BUILD ONLY: a cause that came and went
++                {
++                    setAlarm(event_INTERLOCK, DC_LINK_HIGH_INTERLOCK_BIT);
++                }
+                 supervisor_reset(message.value);
+                 break;
+             case supervisor_message_SET_SOFT_INTERLOCK:
+@@ -419,6 +423,54 @@
+                 xLastPoll = xNow;
+             }
+ #endif
 +                while (STOP_TEST_ACTIVE == STOP_TEST_SUPERVISOR)    // TEST BUILD ONLY
 +                {
 +                    vTaskDelay(1);
@@ -40,16 +72,73 @@
 +                    }
 +                    taskEXIT_CRITICAL();
 +                }
++                // One cause, 30 ms after the begin of the part
++                static uint32_t parts = 0u;
++                const uint32_t part = STOP_TEST_ACTIVE;
++                parts = (part != 0u) ? (parts + 1u) : 0u;
++                if ((parts == 4u) && (part == STOP_TEST_CM7_NO_STOP))
++                {
++                    (void)machine_command(machine_message_GO_TO_OFF);
++                }
++                if ((parts == 10u) && (part == STOP_TEST_RESET_NEW))
++                {
++                    (void)machine_command(machine_message_RESET);
++                }
++                if ((parts == 4u) && ((part == STOP_TEST_PS_INTERLOCK) || (part == STOP_TEST_FULL) ||
++                                      (part == STOP_TEST_NO_PLACE) || (part == STOP_TEST_RESET_NEW)))
++                {
++                    if (part == STOP_TEST_FULL)
++                    {
++                        // Fill both queues: a command gets an error, a stop has a place.
++                        taskENTER_CRITICAL();
++                        uint32_t n = 0u;
++                        while (task_send(task_id_PS, 31u, 0u)) { n++; }
++                        while (task_send(task_id_MACHINE, 31u, 0u)) { n += 0x100u; }
++                        if (machine_command(machine_message_RESET) != refusal_NONE) { n += 0x10000u; }
++                        STOP_TEST_WORD(6) = n;
++                        taskEXIT_CRITICAL();
++                    }
++                    if (part == STOP_TEST_NO_PLACE)
++                    {
++                        // The Machine queue is full, also the urgent places. The Reset comes
++                        // directly after this poll, before the Machine can run.
++                        while (task_send_urgent(task_id_MACHINE, 31u, 0u)) { }
++                        (void)task_send(task_id_SUPERVISOR, supervisor_message_RESET, event_interlock_count());
++                    }
++                    STOP_TEST_WORD(5) = 1u;
++                    setAlarm(event_INTERLOCK, SOFT_INTERLOCK_BIT);
++                }
                  readInputs();
  
                  m_cm7_ok = check_cm7_heartbeat();
 --- a/CM7/application/source/regulator.c
 +++ b/CM7/application/source/regulator.c
-@@ -558,8 +558,53 @@
+@@ -489,6 +489,7 @@
+     // Clear first: the next stop makes a new interrupt.
+     HSEM->C1ICR = HSEM_STOP_MASK;
+     __DSB();
++    if (STOP_TEST_ACTIVE == STOP_TEST_CM7_NO_STOP) { return; }    // TEST BUILD ONLY
+ 
+     // Do not read the command here. CM4 can already have a new start after this
+     // stop: the loop stops now, and the main loop starts it again.
+@@ -502,6 +503,7 @@
+ 
+ void Regulator_FollowEnable(void)
+ {
++    if (STOP_TEST_ACTIVE == STOP_TEST_CM7_NO_STOP) { return; }    // TEST BUILD ONLY
+     const int wanted = (SHARED.regulator_enable != 0u);
+ 
+     if (!wanted)
+@@ -606,8 +608,68 @@
      SHARED.modulator_underruns = PWM_CheckModulatorProgress(m_active_divider);
  }
  
 +/* TEST BUILD ONLY (stop_test.patch) */
++#if defined(ILK_TEST) && (ILK_TEST == 1)
++#define STOP_TEST_MS(ms)    (ms)            /* simulated readings at 1 kHz */
++#else
++#define STOP_TEST_MS(ms)    ((ms) * 48u)
++#endif
 +static void StopTest_OnSample(void)
 +{
 +    static uint32_t part = 0u, samples = 0u, accepted = 0u;
@@ -58,32 +147,42 @@
 +    {
 +        const uint32_t request = STOP_TEST_REQUEST;
 +        STOP_TEST_REQUEST = 0u;
-+        if (m_enabled && (request > STOP_TEST_MAGIC) && (request <= STOP_TEST_MAGIC + STOP_TEST_NOTHING))
++        if (m_enabled && (request > STOP_TEST_MAGIC) && (request <= STOP_TEST_MAGIC + STOP_TEST_LAST))
 +        {
 +            part    = request - STOP_TEST_MAGIC;
 +            samples = 0u;
 +            accepted++;
 +            STOP_TEST_OFF_SAMPLES = 0u;
 +            STOP_TEST_BY_LIMIT    = 0u;
++            STOP_TEST_WORD(5)     = 0u;
++            STOP_TEST_WORD(7)     = 0u;
 +        }
 +    }
 +    else
 +    {
 +        const bool on = (HRTIM1->sCommonRegs.OENR & (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN)) != 0u;
 +
++        // Parts with a cause: the time starts there, not at the begin of the part.
++        static uint32_t before = 0u;
++        const bool cause = (part == STOP_TEST_CM7_NO_STOP) ? (SHARED.regulator_enable == 0u) :
++                           (((part == STOP_TEST_PS_INTERLOCK) || (part == STOP_TEST_FULL) || (part >= STOP_TEST_NO_PLACE)) ? (STOP_TEST_WORD(5) != 0u) : true);
++
 +        samples++;
++        if (!cause) { before = samples; }
++        else if (samples == 1u) { before = 0u; }
 +        if (!on && (STOP_TEST_OFF_SAMPLES == 0u))
 +        {
-+            STOP_TEST_OFF_SAMPLES = samples;
++            STOP_TEST_OFF_SAMPLES = samples - (cause ? before : 0u);
 +        }
++        if (on && (STOP_TEST_OFF_SAMPLES != 0u)) { STOP_TEST_WORD(7)++; }     // on again
 +        // The time limit, 0.5 s at 48 kHz: it needs no other part of the firmware.
-+        if (on && (samples >= 24000u))
++        if (on && (samples >= STOP_TEST_MS(500u)))
 +        {
 +            STOP_TEST_BY_LIMIT = 1u;
 +            PWM_DisableOutputsFromIsr();
 +            Regulator_StopFromTick(&SHARED.adc_readings_lost);
 +        }
-+        if (samples >= 48000u)
++        if (samples >= (((part == STOP_TEST_NO_ANSWER) || (part == STOP_TEST_COMMAND)) ? STOP_TEST_MS(3000u) : STOP_TEST_MS(1000u)))
 +        {
 +            part = 0u;      // the stopped part continues
 +        }
@@ -114,7 +213,7 @@
      static uint32_t last_housekeeping_tick = 0;
 --- a/Common/header/shared_data.h
 +++ b/Common/header/shared_data.h
-@@ -322,6 +322,20 @@
+@@ -327,6 +327,23 @@
                 "the AD7606C settings and the shared ADC arrays must agree on channels");
  _Static_assert((sizeof(shared_data_t) % 4u) == 0u,
                 "shared_data_t must contain only 4-byte-aligned 32-bit fields");
@@ -129,7 +228,10 @@
 +#define STOP_TEST_BY_LIMIT      STOP_TEST_WORD(3)   /* 1 = the time limit switched them off */
 +#define STOP_TEST_COUNT         STOP_TEST_WORD(4)   /* accepted requests since the boot */
 +#define STOP_TEST_MAGIC         0x57000000u
-+enum { STOP_TEST_PS = 1, STOP_TEST_SUPERVISOR, STOP_TEST_CM4, STOP_TEST_CM7_MAIN, STOP_TEST_NAN, STOP_TEST_NOTHING };
++enum { STOP_TEST_PS = 1, STOP_TEST_SUPERVISOR, STOP_TEST_CM4, STOP_TEST_CM7_MAIN, STOP_TEST_NAN, STOP_TEST_NOTHING,
++       STOP_TEST_MACHINE, STOP_TEST_CM7_NO_STOP, STOP_TEST_PS_INTERLOCK, STOP_TEST_FULL, STOP_TEST_NO_ANSWER,
++       STOP_TEST_NO_PLACE, STOP_TEST_RESET_NEW, STOP_TEST_COMMAND, STOP_TEST_LAST = STOP_TEST_COMMAND };
++#define STOP_TEST_PS_HANGS      ((STOP_TEST_ACTIVE == STOP_TEST_PS) || (STOP_TEST_ACTIVE == STOP_TEST_PS_INTERLOCK) || (STOP_TEST_ACTIVE == STOP_TEST_NO_ANSWER))
 +
 +_Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE - 64u, "the test words overlap SHARED");
  _Static_assert(sizeof(shared_data_t) <= SHARED_DATA_MAX_SIZE,

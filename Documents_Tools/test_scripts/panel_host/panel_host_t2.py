@@ -61,8 +61,9 @@ d, m = push(p, "ON"); check(d and fw("get") == ON and m.startswith("ON done at")
 fw("cause 100000"); check(wait(p, lambda: "Interlock at" in message(p)) and "DC link low. The output is off." in message(p), "an interlock in ON: " + message(p))
 d, m = push(p, "Reset"); check(fw("get") == INTERLOCK and m.startswith("Reset sent. An interlock is active: DC link low."), m)
 fw("cause 0"); d, m = push(p, "Reset"); check(fw("get") == OFF and m.startswith("Reset done at"), m)
+fw("state 0"); p.read(0.35); check("[ Soft interlock ]" in p.text() and "[ STANDBY ]" in p.text() and "[ ON ]" not in p.text(), "in OFF: the buttons Soft interlock and STANDBY are permitted, ON is not")
 fw("reg %d 100" % R["WARNINGS"]); d, m = push(p, "Reset"); check(fw("get") == OFF and "Reset done" in m, "Reset in OFF: " + m)
-fw("dead 1"); d, m = push(p, "STANDBY"); check(fw("get") == OFF and "the state did not change" in m, "a Machine task that does not act: " + m); fw("dead 0"); p.read(0.2); fw("state 0")
+fw("dead 1"); d, m = push(p, "STANDBY"); check(fw("get") == OFF and "no answer from the machine" in m and "refused" not in m and "Look at the state" in m, "a Machine task that does not act: " + m); fw("dead 0"); p.read(0.2); fw("state 0")
 fw(mask(0xFFFFFFFF & ~(1 << 15))); d, m = push(p, "Soft interlock"); check(fw("get") == OFF and "Soft interlock NOT SET" in m and "INTERLOCKS_MASK" in m, m); fw(mask(0xFFFFFFFF))
 # ON pushed many times while its condition comes and goes: only the dialog may send it
 import threading

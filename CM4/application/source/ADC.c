@@ -173,7 +173,7 @@ bool ADC_CheckReadings(void)
 float read_V_ps(void)   {return (read_ADC(PARS.byName.V_PS_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_V_PS_scale);}
 float read_I_GUN(void)   {return (read_ADC(PARS.byName.I_GUN_ADC_CH,   PARS.byName.ADC_AVERAGE_SAMPLES) * ADC_I_GUN_scale);}
 /*
- * Measurement helpers for the calibration (adc_cal.c). They read the shared
+ * Measurement helpers for the calibration (ana18b_cal.c). They read the shared
  * sample ring raw from the chip - before the firmware ADC_OFFSET/ADC_GAIN -
  * which is what both the AD7606C's own trims and the firmware fine calibration
  * are worked out from.

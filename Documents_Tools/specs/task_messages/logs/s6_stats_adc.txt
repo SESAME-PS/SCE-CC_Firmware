@@ -1,0 +1,39 @@
+--- Number of tasks: 			22
+--- Free Heap: 				132320
+--- Minimum Free Heap: 			125088
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Task Messages: 			refused 0
+--- Network RX: frames 15711, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 30975, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		604 of 1536
+--- Time since startup [s]: 		52.9171
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	146	16	14.2            <1%
+IDLE           	R	0	51	13	50382.9         92%
+Tmr Svc        	B	10	39	14	134.1           <1%
+[DS] Stream    	B	1	257	19	28.8            <1%
+[A] Analog     	B	3	84	9	442.6           <1%
+[A] LED2       	B	12	41	3	129.5           <1%
+EMAC-task      	B	12	70	15	833.1           1%
+[DS] UDP       	B	6	104	18	0.0             <1%
+IP-task        	B	11	131	1	1661.2          3%
+[A] LED1       	B	12	41	2	0.3             <1%
+[A] USB CLI    	B	1	285	5	0.0             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	35	22	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.1             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] FW Update  	B	1	51	11	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.0             <1%
+[A] Flash store	B	1	59	10	51.6            <1%
+[DS] TCP       	B	6	66	17	379.3           <1%
+[A] PS         	B	7	45	7	136.7           <1%
+[A] Supervisor 	B	7	47	6	79.6            <1%
+[A] Machine    	B	4	68	8	10.9            <1%
+

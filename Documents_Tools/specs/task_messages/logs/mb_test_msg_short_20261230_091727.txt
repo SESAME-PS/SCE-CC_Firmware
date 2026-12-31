@@ -1,0 +1,8 @@
+msg_short: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time short 100 2026-12-30 09:17:27: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+     71 x both accepted, stop value written, outputs went off
+     29 x both accepted, the PS task did not see it, OUTPUTS STAYED ON
+FAIL each accepted STANDBY stops the outputs (29 of 100 lost)
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS OFF, the loop is off, no interlock
+1 failure(s)

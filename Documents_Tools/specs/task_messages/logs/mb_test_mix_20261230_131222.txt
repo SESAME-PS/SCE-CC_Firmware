@@ -1,0 +1,7 @@
+mix: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# mix_test 600 s, seed 1798625542, 2026-12-30 13:12:23: DC link 5.955 V, V_PS -0.0001 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+counters at the start: [0]
+PASS ON at 1.0 V: V_PS 1.002 V
+PASS V_PS_SETPOINT_MAX 0.8 V in ON: V_PS 0.799 V, different in the shared memory: []
+PASS interlock 26 disabled in ON: signal_tolerance is 0: []
+PASS limit and mask written back, V_PS 1.000 V, different: []

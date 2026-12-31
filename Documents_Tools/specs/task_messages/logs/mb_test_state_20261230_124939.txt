@@ -1,0 +1,39 @@
+state: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+mb_test.py TEST : machine_task tests of section 6 that need no operator action
+(datastream TCP 22009, board DS_BOARD_IP, default 10.1.22.208). Register and parameter numbers come
+from the headers.
+
+TEST:
+  mb3   FW apply (20) and rollback (21) in STANDBY and ON: refused with
+        FW_UPDATE_ERROR STATE (19). In INTERLOCK: apply (20) only, and only
+        when no image is staged; the state gate passes when the error is not
+        STATE (NOT_STAGED, 16). Rollback (21) is not sent in INTERLOCK: it
+        could swap the banks.
+  mb4   OFF -> STANDBY -> ON; V_PS_INTERLOCK_VAL (live, not saved) below the
+        measured V_PS_MEAS: the V_PS interlock bit (2) is set, the machine
+        goes to INTERLOCK, the CM7 loop stops. The old limit is written back,
+        then Reset.
+  mb6   ON (the loop runs): ADC configure (18) and Load Parameters (8) are
+        refused; ADC_RANGE_APPLIED and ADC_CONFIG_COUNT do not change.
+  lim   Machine in OFF, loop off: V_PS_INTERLOCK_VAL, then I_PS_INTERLOCK_VAL
+        (live, not saved) 1 below the measured value. Each must set its bit
+        (2, 1) and give INTERLOCK. Each limit is written back and read back,
+        then Reset. The output stays off.
+  ana   A board without the ANA board: the "ANA board" interlock (bit 16) is
+        set, commands 2 and 3 are refused, and a Reset gives the interlock
+        again. Then with bits 16-18 of INTERLOCKS_MASK off (live, not saved):
+        a Reset gives OFF, and STANDBY is accepted. ON is refused if the
+        firmware has the check of the ADC readings (bit 17 was set). The
+        output stays off. The mask is written back and read back. The PS task
+        must not show READY or ON.
+        `ana supply-off` is for a board WITH the ANA board, whose power the
+        person disconnected: it restarts the board first (command 255). CAUTION:
+        before it, the output and the supply of the power stage must be off.
+  ana_end off|on  After `ana supply-off` and with the ANA power on again: the board
+        recovers, one Reset gives OFF with no interlock and no warning, the ADC
+        ranges are the set ones (code 9), and V_PS is near 0 V. `off`: the supply
+        is still off, the DC link reads near 0 V. `on`: the supply is on, the DC
+        link is between its two limits. No ON before `ana_end on` passed.
+Records: logs/mb_test_<TEST>_<date>.txt in the current folder.
+Set DS_UDP=1 to use datastream UDP 22011, for example while DSHub uses TCP 22009.
+Exit 1 when a check fails.

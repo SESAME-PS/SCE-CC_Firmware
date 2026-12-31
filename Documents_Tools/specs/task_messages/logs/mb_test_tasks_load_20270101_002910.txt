@@ -1,0 +1,23 @@
+tasks_load: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# tasks_test load 2027-01-01 00:29:11: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+FAIL commands (8, 2) in OFF, 50 times: (state, loaded, ADC setups) {(3, True, 0): 50}, right is (0, True, 0); replies {((0, 0), (0, 0)): 50}, right is {((0, 0), (-1, 6)): 50}
+FAIL commands (2, 8) in OFF, 50 times: (state, loaded, ADC setups) {(3, True, 0): 50}, right is (3, False, 0); replies {((0, 0), (0, 0)): 50}, right is {((0, 0), (0, 0)): 50}
+FAIL commands (8, 18) in OFF, 50 times: (state, loaded, ADC setups) {(0, True, 0): 6, (0, False, 0): 44}, right is (0, True, 0); replies {((0, 0), (0, 0)): 6, ((-1, 0), (-1, 0)): 44}, right is {((0, 0), (-1, 6)): 50}
+FAIL commands (18, 8) in OFF, 50 times: (state, loaded, ADC setups) {(0, False, 0): 44, (0, True, 0): 6}, right is (0, False, 1); replies {((-1, 0), (-1, 0)): 44, ((0, 0), (0, 0)): 6}, right is {((0, 0), (-1, 4)): 50}
+FAIL commands (8, 8) in OFF, 50 times: (state, loaded, ADC setups) {(0, False, 0): 8, (0, True, 0): 42}, right is (0, True, 0); replies {((-1, 0), (-1, 0)): 8, ((0, 0), (-1, 0)): 42}, right is {((0, 0), (-1, 6)): 50}
+PASS an accepted command has the reason 0: (0, 0)
+FAIL OFF, OFF and ON: replies (status, reason) {1: (-1, 0), 3: (-1, 0)}, right is (-1, 1)
+FAIL OFF, commands that are not available: replies (status, reason) {6: (-1, 0), 7: (-1, 0), 12: (-1, 0), 13: (-1, 0), 14: (-1, 0), 15: (-1, 0), 16: (-1, 0), 17: (-1, 0)}, right is (-1, 14)
+FAIL OFF, a time that is not valid: replies (status, reason) {22: (-1, 0)}, right is (-1, 12)
+FAIL OFF, install with no image: replies (status, reason) {20: (-1, 0)}, right is (-1, 11)
+PASS STANDBY
+FAIL STANDBY: replies (status, reason) {2: (-1, 0), 8: (-1, 0), 10: (-1, 0), 11: (-1, 0), 18: (-1, 0), 20: (-1, 0), 21: (-1, 0)}, right is (-1, 1)
+PASS INTERLOCK
+FAIL INTERLOCK: replies (status, reason) {1: (-1, 0), 2: (-1, 0), 3: (-1, 0), 10: (-1, 0), 11: (-1, 0)}, right is (-1, 1)
+FAIL a calibration runs (accepted: True): replies (status, reason) {2: (-1, 0), 8: (-1, 0), 10: (-1, 0), 11: (-1, 0), 18: (-1, 0)}, right is (-1, 4)
+FAIL console, SYS:COM 3: 'Command error'
+FAIL console, SYS:COM 6: 'Command error'
+PASS all parameters have the old value
+PASS refused messages: [0] -> [0]
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+14 failure(s)

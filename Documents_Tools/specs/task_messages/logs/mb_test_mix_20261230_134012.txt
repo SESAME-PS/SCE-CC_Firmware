@@ -1,0 +1,59 @@
+mix: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# mix_test 600 s, seed 1798627212, 2026-12-30 13:40:13: DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+counters at the start: [0]
+PASS ON at 1.0 V: V_PS 1.002 V
+PASS V_PS_SETPOINT_MAX 0.8 V in ON: V_PS 0.799 V, different in the shared memory: []
+PASS interlock 26 disabled in ON: signal_tolerance is 0: []
+PASS limit and mask written back, V_PS 1.000 V, different: []
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+PASS      the ON dialog starts on No
+TCP      OFF 41, ON 61, Reset 72, STANDBY 97, setpoint 88, soft 69, wave 68
+UDP      OFF 33, ON 53, Reset 62, STANDBY 81, setpoint 95, soft 68, wave 64
+console  OFF 34, ON 53, Reset 72, STANDBY 76, setpoint 101, soft 73, wave 38
+panel    OFF 29, ON 40, Reset 86, STANDBY 84, setpoint 138, soft 82
+compare  all settings 27
+reads by the two other clients: {'UDP 1': 220396, 'UDP 2': 220427, 'lost replies': 0}
+PASS 1885 commands, 0 not correct
+PASS refused messages: [0] -> [0]
+PASS all settings in the shared memory are correct at the end: []
+PASS no new crash record (3)
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, V_PS -0.0002 V, setpoint and waveform written back
+0 failure(s)

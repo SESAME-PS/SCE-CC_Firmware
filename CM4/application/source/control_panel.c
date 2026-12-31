@@ -28,7 +28,7 @@
 #include <FreeRTOS_Sockets.h>
 
 #include "ADC.h"
-#include "adc_cal.h"
+#include "ana18b.h"
 #include "application_config.h"
 #include "apptypes.h"
 #include "crash_record.h"
@@ -898,15 +898,15 @@ typedef struct
 
 static const command_info_t m_commands[] =      /* in the sequence of focus_t */
 {
-    { "OFF",            command_OFF,       machine_message_OFF,       machine_state_OFF       },
-    { "STANDBY",        command_STANDBY,   machine_message_STANDBY,   machine_state_STANDBY   },
-    { "ON",             command_ON,        machine_message_ON,        machine_state_ON        },
-    { "Reset",          command_RESET,     machine_message_RESET,     machine_state_UNDEFINED },
-    { "Soft interlock", command_INTERLOCK, machine_message_INTERLOCK, machine_state_INTERLOCK },
+    { "OFF",            command_OFF,       machine_message_GO_TO_OFF,       machine_state_OFF       },
+    { "STANDBY",        command_STANDBY,   machine_message_GO_TO_STANDBY,   machine_state_STANDBY   },
+    { "ON",             command_ON,        machine_message_GO_TO_ON,        machine_state_ON        },
+    { "Reset",          command_RESET,     machine_message_RESET,           machine_state_UNDEFINED },
+    { "Soft interlock", command_INTERLOCK, machine_message_SET_SOFT_INTERLOCK, machine_state_INTERLOCK },
 };
 
 /* Tell why a command is refused, and the next step. */
-static void say_refused(focus_t focus, machine_refusal_t why)
+static void say_refused(focus_t focus, refusal_t why)
 {
     const command_info_t *info = &m_commands[focus];
     const machine_state_t state = get_machine_state();
@@ -916,7 +916,11 @@ static void say_refused(focus_t focus, machine_refusal_t why)
 
     switch (why)
     {
-        case machine_refusal_STATE:
+        case refusal_NO_ANSWER:     // not refused: the Machine can still do it
+            snprintf(m_text, sizeof(m_text), "%s: no answer from the machine.", info->name);
+            say(m_text, "Look at the state before you try again.", LOOK_RED);
+            return;
+        case refusal_STATE:
             next = "";
             if (state == machine_state_INTERLOCK)
             {
@@ -932,19 +936,25 @@ static void say_refused(focus_t focus, machine_refusal_t why)
                 next = "Go to STANDBY first.";
             }
             break;
-        case machine_refusal_SUPERVISOR:
+        case refusal_INTERLOCK:
             reason = "an interlock is active.";
             next = "Remove the cause, then select Reset.";
             break;
-        case machine_refusal_ANA_BOARD:
+        case refusal_ANA_BOARD:
             reason = "the ANA board does not answer or is not set up.";
             next = "Examine the ANA board and its supply.";
             break;
-        case machine_refusal_ADC_CAL:
+        case refusal_ADC_WORK:
             reason = "an ADC calibration runs.";
             next = "Wait until it is finished.";
             break;
-        case machine_refusal_PS:
+        case refusal_LOAD:
+        case refusal_UPDATE:
+            snprintf(text, sizeof(text), "%s.", machine_refusal_text(why));
+            reason = text;
+            next = "Wait until it is finished.";
+            break;
+        case refusal_PS:
             // The PS task gives the reason as bits.
             if (get_ps_state() == ps_state_FAULT)
             {
@@ -984,9 +994,10 @@ static void send_command(focus_t focus)
     {
         return;
     }
-    if (!dsProcessSysCommand((ds_sys_command_t)info->command, 0, &value, &reply))
+    (void)dsProcessSysCommand((ds_sys_command_t)info->command, 0, &value, &reply);
+    if (reply.val != SYS_COMMAND_OK_REPLY_VAL)
     {
-        say_refused(focus, machine_refusal(info->message));
+        say_refused(focus, (refusal_t)value);
         return;
     }
     m_s.pending = true;
@@ -1677,11 +1688,12 @@ static bool set_is_stored(uint32_t set)
     return (REGS.byName.PARAMS_SETS_VALID & (1uL << set)) != 0u;
 }
 
-/* The conditions of Load and Save, the same as in flash_store.c. False: the message tells why. */
+/* The conditions of Load and Save. False: the message tells why. */
 static bool store_allowed(bool save)
 {
-    char reason[40];
+    char reason[64];
     const char *why = NULL, *next = "";
+    const refusal_t refusal = save ? refusal_NONE : machine_check(machine_message_LOAD_PARAMETERS);
 
     if ((m_s.store != DIALOG_NONE) || (REGS.byName.PARAMS_STORE_STATUS == flash_store_status_BUSY))
     {
@@ -1693,15 +1705,16 @@ static bool store_allowed(bool save)
         snprintf(reason, sizeof(reason), "set %d is empty.", m_s.row + 1);
         why = reason;
     }
-    else if (!save && !machine_allows_config())
+    else if (refusal == refusal_STATE)
     {
         snprintf(reason, sizeof(reason), "the machine is in %s.", get_machine_state_string());
         why = reason;
         next = "Go to OFF first.";
     }
-    else if (!save && adc_cal_is_running())
+    else if (refusal != refusal_NONE)
     {
-        why = "an ADC calibration runs.";
+        snprintf(reason, sizeof(reason), "%s.", machine_refusal_text(refusal));
+        why = reason;
         next = "Wait until it is finished.";
     }
     if (why != NULL)
@@ -1723,14 +1736,16 @@ static void start_store(bool save)
 
     dsSetRegister((uint16_t)REG_WORD(PARAMS_SET), set, &reply);
     ok = (reply.val == WRITE_REGISTER_OK_REPLY_VAL) && (REGS.byName.PARAMS_SET == set);
-    ok = ok && dsProcessSysCommand((ds_sys_command_t)(save ? command_SAVE_PARAMETERS : command_LOAD_PARAMETERS), 0, &value, &reply);
+    if (ok)
+    {
+        (void)dsProcessSysCommand((ds_sys_command_t)(save ? command_SAVE_PARAMETERS : command_LOAD_PARAMETERS), 0, &value, &reply);
+        ok = (reply.val == SYS_COMMAND_OK_REPLY_VAL);
+    }
     if (!ok)
     {
-        const bool offline = REGS.byName.PARAMS_STORE_STATUS == flash_store_status_OFFLINE;
-
         dsSetRegister((uint16_t)REG_WORD(PARAMS_SET), old_set, &reply);
-        snprintf(m_text, sizeof(m_text), "%s refused: %s", save ? "Save" : "Load",
-                 offline ? "the parameter flash does not answer." : "the firmware did not accept it.");
+        snprintf(m_text, sizeof(m_text), "%s refused: %s.", save ? "Save" : "Load",
+                 (value != refusal_NONE) ? machine_refusal_text((refusal_t)value) : "the firmware did not accept it");
         say(m_text, "Nothing is changed.", LOOK_RED);
         return;
     }
@@ -1847,9 +1862,9 @@ static void check_dialog(void)
 
     if (m_s.dialog == DIALOG_ON)
     {
-        const machine_refusal_t why = machine_refusal(machine_message_ON);
+        const refusal_t why = machine_check(machine_message_GO_TO_ON);
 
-        allowed = why == machine_refusal_NONE;
+        allowed = why == refusal_NONE;
         if (!allowed)
         {
             say_refused(FOCUS_ON, why);
@@ -1996,9 +2011,9 @@ static void enter_key(void)
     {
         /* Do not send ON here, also not to get its refusal: the conditions can
          * become good at this moment. Only the dialog sends it. */
-        const machine_refusal_t why = machine_refusal(machine_message_ON);
+        const refusal_t why = machine_check(machine_message_GO_TO_ON);
 
-        if (why == machine_refusal_NONE)
+        if (why == refusal_NONE)
         {
             open_dialog(DIALOG_ON);
         }
@@ -2367,7 +2382,7 @@ static void draw_controls(void)
     for (int i = FOCUS_OFF; i <= FOCUS_SOFT; i++)
     {
         c += (i == FOCUS_RESET) ? 5 : 0;
-        const bool can = m_s.in_control && (machine_refusal(m_commands[i].message) == machine_refusal_NONE);
+        const bool can = m_s.in_control && (machine_check(m_commands[i].message) == refusal_NONE);
 
         c = button(16, c, m_commands[i].name, can, focus && (m_s.focus == (focus_t)i));
     }

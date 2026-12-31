@@ -40,7 +40,7 @@
 #include "rtc_time.h"
 #include "adc_store_cli.h"
 #include "ad7606c_params.h"
-#include "adc_cal.h"
+#include "ana18b.h"
 #include "fw_update.h"
 #include "interlock_text.h"
 #include "event_history.h"
@@ -197,6 +197,19 @@ void vRegisterApplicationCLICommands( void )
 /*-----------------------------------------------------------*/
 
 // The functions for sending a command to the system
+/* The reply to a system command, with the reason if it is refused. */
+static void write_reply( char *buffer, size_t length, const reply_t *reply, uint32_t why )
+{
+    if (reply->val == SYS_COMMAND_ERROR_REPLY_VAL)
+    {
+        snprintf(buffer, length, "Command error: %s\r\n", machine_refusal_text((refusal_t)why));
+    }
+    else
+    {
+        snprintf(buffer, length, "%s", reply->string);
+    }
+}
+
 static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
     char            *pcCommand, *pcValue;
@@ -240,8 +253,7 @@ static BaseType_t prvSYS_Command( char *pcWriteBuffer, size_t xWriteBufferLen, c
     // Every handler writes a result here, so it must not be NULL.
     uint32_t out_value = 0;
     dsProcessSysCommand(command, value, &out_value, &reply);
-
-    strcat( pcWriteBuffer, reply.string);
+    write_reply(pcWriteBuffer, xWriteBufferLen, &reply, out_value);
 
     return pdFALSE;
 }
@@ -358,38 +370,29 @@ static BaseType_t prvFirmwareResetCommand( char *pcWriteBuffer, size_t xWriteBuf
     return pdFALSE;
 }
 
-/* FW:APPLY / FW:ROLLBACK: the interface in control only. The reply means
- * "accepted"; FW_UPDATE_STATE and FW_UPDATE_ERROR give the outcome. */
-static BaseType_t prvFirmwareRequest( char *pcWriteBuffer, size_t xWriteBufferLen, bool (*request)(void) )
+/* FW:APPLY / FW:ROLLBACK: the same as commands 20 and 21. The reply means "accepted";
+ * FW_UPDATE_STATE and FW_UPDATE_ERROR give the outcome. */
+static BaseType_t prvFirmwareRequest( char *pcWriteBuffer, size_t xWriteBufferLen, sys_command_t command )
 {
-    configASSERT( pcWriteBuffer );
+    uint32_t why = 0u;
+    reply_t  reply;
 
-    if (!dsCheckTaskWritePermission())
-    {
-        strcpy(pcWriteBuffer, CONTROL_INTERFACE_ERROR.string);
-    }
-    else if (request())
-    {
-        strcpy(pcWriteBuffer, SYS_COMMAND_OK.string);
-    }
-    else
-    {
-        snprintf(pcWriteBuffer, xWriteBufferLen, "%s (error %lu)\r\n", SYS_COMMAND_ERROR.string,
-                 (unsigned long)REGS.byName.FW_UPDATE_ERROR);
-    }
+    configASSERT( pcWriteBuffer );
+    dsProcessSysCommand((ds_sys_command_t)command, 0u, &why, &reply);
+    write_reply(pcWriteBuffer, xWriteBufferLen, &reply, why);
     return pdFALSE;
 }
 
 static BaseType_t prvFirmwareApplyCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
     ( void ) pcCommandString;
-    return prvFirmwareRequest(pcWriteBuffer, xWriteBufferLen, fw_update_request_apply);
+    return prvFirmwareRequest(pcWriteBuffer, xWriteBufferLen, command_FIRMWARE_APPLY);
 }
 
 static BaseType_t prvFirmwareRollbackCommand( char *pcWriteBuffer, size_t xWriteBufferLen, const char *pcCommandString )
 {
     ( void ) pcCommandString;
-    return prvFirmwareRequest(pcWriteBuffer, xWriteBufferLen, fw_update_request_rollback);
+    return prvFirmwareRequest(pcWriteBuffer, xWriteBufferLen, command_FIRMWARE_ROLLBACK);
 }
 
 // implement general state read command
@@ -438,255 +441,52 @@ static BaseType_t prvGeneralStateReadStringCommand( char *pcWriteBuffer, size_t 
     return pdFALSE;
 }
 
-/*
- * Conditions both ADC calibrations (commands 10 and 11) need: the supply OFF
- * and the voltage loop off - both requested and actually stopped on CM7 -
- * because the calibration source replaces every input, feedback included; and
- * no ADC configure in flight. adc_cal_start() adds "not already running" and
- * the minimum ADC rate.
- */
-static bool adc_cal_allowed(void)
+/* Do a system command, or tell why not. The commands of the Machine have their rules in
+ * m_rules[] (machine.c). "Accepted" is not "done": the registers show the result. */
+static refusal_t do_sys_command(sys_command_t command)
 {
-    return (REGS.byName.MACHINE_STATE == machine_state_OFF) &&
-           (SHARED.regulator_status == 0u) &&
-           (SHARED.adc_config_request == SHARED.adc_config_handled);
+    switch (command)
+    {
+        case command_OFF:                       return machine_command(machine_message_GO_TO_OFF);
+        case command_STANDBY:                   return machine_command(machine_message_GO_TO_STANDBY);
+        case command_ON:                        return machine_command(machine_message_GO_TO_ON);
+        case command_INTERLOCK:                 return machine_command(machine_message_SET_SOFT_INTERLOCK);
+        case command_RESET:                     return machine_command(machine_message_RESET);
+        case command_CALIBRATE_ADC:             return machine_command(machine_message_CALIBRATE_ADC_CHIP);
+        case command_CALIBRATE_ADC_FIRMWARE:    return machine_command(machine_message_CALIBRATE_ADC_FIRMWARE);
+        case command_ADC_CONFIGURE:             return machine_command(machine_message_CONFIGURE_ADC);
+        case command_LOAD_PARAMETERS:           return machine_command(machine_message_LOAD_PARAMETERS);
+        case command_FIRMWARE_APPLY:            return machine_command(machine_message_INSTALL_FIRMWARE);
+        case command_FIRMWARE_ROLLBACK:         return machine_command(machine_message_ROLL_BACK_FIRMWARE);
+
+        // These have no rule for the machine state.
+        case command_SAVE_PARAMETERS:
+            return flash_store_request_save(&PARS);
+        case command_ADC_RESTORE_DEFAULTS:
+            // Parameters only: the chip is untouched until ADC_CONFIGURE, and flash until a Save.
+            ad7606c_params_set_defaults(&PARS);
+            return refusal_NONE;
+        case command_SET_TIME:
+            return rtc_time_set(REGS.byName.RTC_SET_TIME) ? refusal_NONE : refusal_CLOCK;
+        case command_RESET_FIRMWARE:
+            HAL_NVIC_SystemReset();
+            return refusal_NONE;
+
+        // The logger and the oscilloscope have no task (the ADC store replaces them), and
+        // remote and local need the PS pins (spec machine_task, MT4).
+        default:
+            return refusal_NOT_AVAILABLE;
+    }
 }
 
+/* The datastream library calls this for all interfaces, after it checked the control. The
+ * value of the reply is the reason (refusal_t), 0 = accepted. */
 bool dsProcessUserSysCommand(ds_sys_command_t command, uint32_t inValue, uint32_t *outValue, reply_t *reply)
 {
-    // None of these commands returns a value. The library passes an
-    // uninitialised variable and sends whatever it holds, so say so here once
-    // rather than in every case.
-    *outValue = 0;
+    const refusal_t why = do_sys_command((sys_command_t)command);
 
-    if (dsCheckTaskWritePermission())
-    {
-        switch ((sys_command_t)command)
-        {
-            /* State commands (spec machine_task). machine_request() checks
-             * the rules of the Machine task (m_rules[] in machine.c, the one
-             * source of truth) and sends the message. A refused command, or a
-             * task that is not there (fault A), gives SYS_COMMAND_ERROR. */
-            case command_STANDBY:
-            case command_ON:
-            case command_OFF:
-            {
-                const machine_message_t msg = ((sys_command_t)command == command_STANDBY) ? machine_message_STANDBY :
-                                              ((sys_command_t)command == command_ON)      ? machine_message_ON :
-                                                                                            machine_message_OFF;
-                if (machine_request(msg))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            }
-            case command_INTERLOCK:
-                // Soft interlock: the Supervisor sets the bit, stops the loop
-                // and sends INTERLOCK to the Machine.
-                if (app_notify(xCreatedSupervisorTask, supervisor_message_SOFT_INTERLOCK, eSetValueWithOverwrite))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_RESET:
-                // Operator Reset, in any state: the only way to clear the
-                // latched WARNINGS and INTERLOCKS.
-                if (machine_request(machine_message_RESET))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            /* Logger commands: the Logger task is not created (the ADC store
-             * replaces it), so app_notify() refuses them. */
-            case command_START_LOGGER:
-                if (app_notify(xCreatedLoggerTask, logger_message_START, eSetValueWithOverwrite))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_STOP_LOGGER:
-                if (app_notify(xCreatedLoggerTask, logger_message_STOP, eSetValueWithOverwrite))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_SAVE_PARAMETERS:
-                // Into the selected set, any machine state. The reply means
-                // "accepted"; PARAMS_STORE_STATUS gives the outcome.
-                if (flash_store_request_save(&PARS))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_LOAD_PARAMETERS:
-                // Selected set becomes live and active. Only OFF/INTERLOCK,
-                // no calibration running.
-                if (flash_store_request_load(&PARS))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_CALIBRATE_ADC:
-                // AD7606C calibration (adc_cal.c). Only with the supply OFF and
-                // the voltage loop off - both requested and actually stopped on
-                // CM7 - because the calibration source replaces every input,
-                // feedback included. Runs in its own task; the reply means
-                // "started", and ADC_CAL_STATUS reports the outcome.
-                // Also refused below ADC_CAL_MIN_RATE_HZ (adc_cal_start()).
-                if (adc_cal_allowed() && adc_cal_start(adc_cal_message_CHIP))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_CALIBRATE_ADC_FIRMWARE:
-                // Firmware fine calibration on top of the chip trims: measures
-                // the residual on GND and the reference and sets the ADC_OFFSET /
-                // ADC_GAIN parameters. Leaves the chip alone, but needs the same
-                // conditions as command 10, because it switches every input to
-                // the calibration source too.
-                if (adc_cal_allowed() && adc_cal_start(adc_cal_message_FIRMWARE))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            /* Remote and local control need the PS pins, which are not
-             * assigned yet (spec machine_task, MT4): refused. */
-            case command_CONTROL_REMOTE:
-            case command_CONTROL_LOCAL:
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            /* Oscilloscope commands: the Logger task is not created, so
-             * app_notify() refuses them. */
-            case command_OSCILLOSCOPE_ENABLE:
-            case command_OSCILLOSCOPE_ARM:
-            case command_OSCILLOSCOPE_STOP:
-            case command_OSCILLOSCOPE_DISABLE:
-            {
-                logger_message_t msg = logger_message_OSCILLOSCOPE_ENABLE;
-
-                if ((sys_command_t)command == command_OSCILLOSCOPE_ARM)
-                {
-                    msg = logger_message_OSCILLOSCOPE_ARM;
-                }
-                else if ((sys_command_t)command == command_OSCILLOSCOPE_STOP)
-                {
-                    msg = logger_message_OSCILLOSCOPE_STOP;
-                }
-                else if ((sys_command_t)command == command_OSCILLOSCOPE_DISABLE)
-                {
-                    msg = logger_message_OSCILLOSCOPE_DISABLE;
-                }
-
-                if (app_notify(xCreatedLoggerTask, msg, eSetValueWithOverwrite))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            }
-            case command_ADC_CONFIGURE:
-                // Reprogram the AD7606C from the AD7606_* parameters. Allowed
-                // only while the supply is off or interlocked, and refused while
-                // a previous request is still in flight. CM7 pauses the voltage
-                // loop (buck outputs off) for the few milliseconds it takes and
-                // resumes it if it was running. Settings that fail validation
-                // are refused here, before anything is sent, so the chip keeps
-                // its current configuration.
-                // Also refused while a calibration is running: it owns the
-                // trims and issues its own configure passes.
-                if ( !machine_allows_config() ||
-                     adc_cal_is_running() ||
-                     !ad7606c_request_configure(NULL) )
-                {
-                    *reply = SYS_COMMAND_ERROR;
-                    return false;
-                }
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
-            case command_ADC_RESTORE_DEFAULTS:
-                // Parameters only: the chip is untouched until ADC_CONFIGURE,
-                // and flash until WRITE_FLASH.
-                ad7606c_params_set_defaults(&PARS);
-                *reply = SYS_COMMAND_OK;
-                return true;
-                break;
-            case command_FIRMWARE_APPLY:
-                // Install the staged image (OFF or INTERLOCK). The reply means
-                // "accepted"; FW_UPDATE_STATE / FW_UPDATE_ERROR give the outcome.
-                if (fw_update_request_apply())
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_FIRMWARE_ROLLBACK:
-                // Swap back to the image in the inactive bank (OFF or INTERLOCK).
-                if (fw_update_request_rollback())
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_SET_TIME:
-                // Set the RTC from RTC_SET_TIME. The time has no effect on the
-                // regulation: permitted in all machine states.
-                if (rtc_time_set(REGS.byName.RTC_SET_TIME))
-                {
-                    *reply = SYS_COMMAND_OK;
-                    return true;
-                }
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-            case command_RESET_FIRMWARE:
-                // reset the firmware
-                HAL_NVIC_SystemReset();
-                return true;
-                break;
-            default:
-                *reply = SYS_COMMAND_ERROR;
-                return false;
-                break;
-        }
-    }
-    else
-    {
-        *reply = CONTROL_INTERFACE_ERROR;
-        return false;
-    }
+    (void)inValue;
+    *outValue = (uint32_t)why;
+    *reply    = (why == refusal_NONE) ? SYS_COMMAND_OK : SYS_COMMAND_ERROR;
+    return true;    // the reply is complete: with false, the library sets the value to 0
 }

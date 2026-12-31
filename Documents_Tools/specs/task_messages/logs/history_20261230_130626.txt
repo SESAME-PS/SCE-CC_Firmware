@@ -1,0 +1,4 @@
+history_test.py two  host 2026-12-30T10:05:51.498036+00:00
+--- two
+  PASS  20 times on two consoles: 0 bad replies
+0 checks failed

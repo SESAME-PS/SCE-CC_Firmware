@@ -30,7 +30,7 @@ typedef struct { int32_t lTxBufSize, lTxWinSize, lRxBufSize, lRxWinSize; } WinPr
 typedef unsigned int host_socklen_t;
 #define socklen_t host_socklen_t
 #endif
-enum { FREERTOS_AF_INET = 2, FREERTOS_SOCK_STREAM = 1, FREERTOS_IPPROTO_TCP = 6, FREERTOS_SO_RCVTIMEO = 1, FREERTOS_SO_WIN_PROPERTIES = 2, FREERTOS_SHUT_RDWR = 2, FREERTOS_MSG_DONTWAIT = 1 };
+enum { FREERTOS_AF_INET = 2, FREERTOS_SOCK_STREAM = 1, FREERTOS_IPPROTO_TCP = 6, FREERTOS_SO_RCVTIMEO = 1, FREERTOS_SO_WIN_PROPERTIES = 2, FREERTOS_SO_WAKEUP_CALLBACK = 3, FREERTOS_SHUT_RDWR = 2, FREERTOS_MSG_DONTWAIT = 1 };
 #define ipconfigTCP_MSS 1460
 #define FreeRTOS_htons(x) (x)
 Socket_t FreeRTOS_socket(int a, int b, int c); BaseType_t FreeRTOS_bind(Socket_t s, struct freertos_sockaddr *a, socklen_t n);
@@ -49,16 +49,20 @@ extern struct { struct { volatile uint32_t CONTROL_INTERFACE; } byName; } SYS_RE
 extern union { ds_register_names_t byName; volatile uint32_t byAddress[sizeof(ds_register_names_t) / 4]; } REGS;
 typedef union { ds_parameter_names_t byName; uint32_t byAddress[sizeof(ds_parameter_names_t) / 4]; } ds_parameters_t;
 extern ds_parameters_t PARS;
-bool ADC_readings_ok(void); bool ana_board_ready(void); bool adc_cal_is_running(void);
+bool ADC_readings_ok(void); bool ana18b_ready(void); bool ana18b_is_working(void);
 /* task messages */
 extern TaskHandle_t xCreatedSupervisorTask;
 enum { eSetValueWithOverwrite = 3 };
 BaseType_t xTaskNotify(TaskHandle_t task, uint32_t value, int action);
 BaseType_t xTaskNotifyWait(uint32_t clear1, uint32_t clear2, uint32_t *value, TickType_t t);
+TaskHandle_t xTaskGetCurrentTaskHandle(void);
+BaseType_t xTaskNotifyStateClearIndexed(TaskHandle_t task, UBaseType_t index);
+BaseType_t xTaskNotifyIndexed(TaskHandle_t task, UBaseType_t index, uint32_t value, int action);
+BaseType_t xTaskNotifyWaitIndexed(UBaseType_t index, uint32_t clear1, uint32_t clear2, uint32_t *value, TickType_t t);
 #define portYIELD_FROM_ISR(x) (void)(x)
 /* system commands */
 typedef struct { int16_t val; const char *string; } reply_t; typedef uint16_t ds_sys_command_t;
-enum { WRITE_REGISTER_OK_REPLY_VAL = 2, WRITE_PARAMETER_OK_REPLY_VAL = 4 };
+enum { SYS_COMMAND_OK_REPLY_VAL = 0, SYS_COMMAND_ERROR_REPLY_VAL = -1, WRITE_REGISTER_OK_REPLY_VAL = 2, WRITE_PARAMETER_OK_REPLY_VAL = 4 };
 void dsSetParameter(uint16_t address, uint32_t value, reply_t *reply);
 void dsSetRegister(uint16_t address, uint32_t value, reply_t *reply);
 bool dsProcessSysCommand(ds_sys_command_t command, uint32_t in, uint32_t *out, reply_t *reply);

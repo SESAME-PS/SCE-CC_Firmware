@@ -77,7 +77,8 @@ void Regulator_Disable(void);
 /* Non-zero while the closed loop is running. */
 int  Regulator_IsEnabled(void);
 /* Enable or disable the loop to match SHARED.regulator_enable, and publish the
- * result in SHARED.regulator_status. Thread context, housekeeping poll. */
+ * result in SHARED.regulator_status. Thread context, housekeeping poll. A stop
+ * normally comes earlier, from the stop interrupt (HSEM1_IRQHandler). */
 void Regulator_FollowEnable(void);
 
 /* Call at 1 kHz from the HAL tick interrupt. Checks that the ADC readings

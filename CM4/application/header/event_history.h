@@ -51,6 +51,9 @@ void setAlarm(event_type_t type, uint32_t bits);
  * interlocks. Only the Supervisor calls it. */
 void clearAlarms(bool interlocks);
 
+/* How many times new interlock bits came since the boot. */
+uint32_t event_interlock_count(void);
+
 /* Boot, before the first setAlarm(): the event "start of the board". */
 void event_history_boot(void);
 

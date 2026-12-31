@@ -1,0 +1,7 @@
+tasks_one: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# tasks_test one 2027-01-01 00:31:07: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS the image is staged: Send the apply command (fw_update.py IP --apply) to install it.
+FAIL commands 11 and 20: (status, value) [(0, 0), (1, 6), (0, 0)], right is ADC_CAL_STATUS = 1 at once, then the reason 4
+the installation was accepted: the board installs the image and restarts
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+1 failure(s)

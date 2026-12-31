@@ -1,0 +1,8 @@
+msg_short: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time short 100 2026-12-30 11:18:30: UID 00310017 3033510B 34323437, DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+    100 x both accepted, stop value written, outputs went off
+PASS each accepted STANDBY stops the outputs (0 of 100 lost)
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS refused messages, backup interlocks, backup stops: [0, 0, 0] -> [0, 0, 0]
+PASS OFF, the loop is off, no interlock
+0 failure(s)

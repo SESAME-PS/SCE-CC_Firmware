@@ -442,7 +442,7 @@ static uint32_t m_config_request_handled = 0u;
 void init_SPI(void)
 {
   // No reset here. The AD7606C's RESET pin is ADC_RST on the ANA board's
-  // TCA9555, which CM4 owns; CM4 pulses it in ana_board_init() before it
+  // TCA9555, which CM4 owns; CM4 pulses it in ana18b_init() before it
   // releases this core, so the chip is already fresh from a full reset. PG7
   // (ADC_RESET) is not the chip's reset on this board and is left idle.
   configure_AD7606C();

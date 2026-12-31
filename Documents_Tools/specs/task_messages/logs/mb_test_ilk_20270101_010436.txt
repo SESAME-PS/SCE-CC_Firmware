@@ -1,0 +1,5 @@
+ilk: machine INTERLOCK, loop 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 7
+PASS 20 starts: only the interlocks and warnings of the missing board
+PASS 20 Resets: as above
+PASS 3 ADC configurations (last status 0): as above
+end: machine INTERLOCK, loop 0, INTERLOCKS 0x70000, WARNINGS 0x100, CRASH_COUNT 7

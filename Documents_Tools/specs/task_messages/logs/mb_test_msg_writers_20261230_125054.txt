@@ -1,0 +1,12 @@
+msg_writers: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time writers 100 2026-12-30 12:50:55: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS datastream, 200 setpoints: True, counters [0] -> [0]
+PASS datastream, 200 parameter writes: True, counters [0] -> [0]
+PASS console, setpoint: True, counters [0] -> [0]
+PASS console, parameter: True, counters [0] -> [0]
+PASS OFF, the PS queue is full, so SETTINGS has no place (4 places filled): counters [0] -> [2], the next poll gives the value to CM7: True
+PASS ADC calibration of the firmware (command 11): True, counters [2] -> [2]
+changed parameters before the Load: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 136]
+PASS Load of the active set 0: True, counters [2] -> [2]
+PASS all parameters and the setpoint have the old value: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+0 failure(s)

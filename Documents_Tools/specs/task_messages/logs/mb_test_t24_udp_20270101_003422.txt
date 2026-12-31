@@ -1,0 +1,10 @@
+t24_udp: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+3892 commands 18, 8, 2 and 1 in turn, 53 accepted: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+[DS] Stream    	B	1	257	19	66.9            <1%
+[A] ANA18b     	B	3	125	9	47.6            <1%
+[DS] UDP       	B	6	84	18	166.2           <1%
+[DS] TCP       	B	6	98	17	236.6           <1%
+[A] Machine    	B	4	92	8	141.0           <1%
+[A] PS         	B	7	45	7	313.2           <1%
+[A] Supervisor 	B	7	43	6	190.5           <1%

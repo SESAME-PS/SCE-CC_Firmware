@@ -53,7 +53,7 @@ const MACHINE: &[(u32, &str, Role)] = &[
 const PS: &[(u32, &str, Role)] = &[
     (0, "NOT READY", Role::Idle),
     (1, "READY", Role::Info),
-    (2, "ON", Role::Ok),
+    (2, "RUNNING", Role::Ok),
     (3, "FAULT", Role::Error),
 ];
 const LOGGER: &[(u32, &str, Role)] = &[
@@ -74,7 +74,7 @@ const LOG_DUMP: &[(u32, &str, Role)] = &[
     (999, "UNDEFINED", Role::Error),
 ];
 const SUPERVISOR: &[(u32, &str, Role)] = &[
-    (1, "ON", Role::Ok),
+    (1, "OK", Role::Ok),
     (20, "INTERLOCK", Role::Error),
     (999, "UNDEFINED", Role::Error),
 ];
@@ -158,7 +158,7 @@ const DIG_OUT_BITS: &[(u8, &str)] = &[
     (16, "ADC cal"),
     (17, "ADC 3V/GND"),
 ];
-/// ANA_GPIO_APPLIED, the ADC (ANA18b) board's TCA9555 outputs (ana_board.h).
+/// ANA_GPIO_APPLIED, the ADC (ANA18b) board's TCA9555 outputs (ana18b.h).
 /// Only the firmware sets them; the SE bits follow AD7606_RANGE.
 const ANA_GPIO_BITS: &[(u8, &str)] = &[
     (0, "ADC reset"),
@@ -196,7 +196,7 @@ const ADC_CAL: &[(u32, &str, Role)] = &[
     (5, "FAILED · TIMEOUT", Role::Error),
     (6, "FAILED · I2C", Role::Error),
 ];
-/// ANA_I2C_STATUS (ana_i2c_status_t in ana_board.h).
+/// ANA_I2C_STATUS (ana_i2c_status_t in ana18b.h).
 const ANA_I2C: &[(u32, &str, Role)] = &[
     (0, "OK", Role::Ok),
     (1, "EXPANDER", Role::Error),

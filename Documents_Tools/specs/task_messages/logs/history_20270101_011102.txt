@@ -1,0 +1,18 @@
+history_test.py list  host 2026-12-31T22:10:58.051419+00:00
+--- list
+  Events 7809 to 9731, flash OK, newest first. * = after the last Reset or start
+  PASS  1923 events, 7809 to 9731, gaps []
+  PASS  the mark * is on the events after number 9727
+    9720   | up 12.224 s | INTERLOCK | ADC setup | INTERLOCK | NOT READY
+    9721   | up 12.301 s | WARNING | ANA board I2C | INTERLOCK | NOT READY
+    9722   | up 12.527 s | RESET | operator | INTERLOCK | NOT READY
+    9723   | up 12.527 s | INTERLOCK | ANA board | INTERLOCK | NOT READY
+    9724   | up 12.527 s | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    9725   | up 12.527 s | INTERLOCK | ADC setup | INTERLOCK | NOT READY
+    9726   | up 12.601 s | WARNING | ANA board I2C | INTERLOCK | NOT READY
+    9727 * | 2026-12-31T22:07:53Z | START | version 0.32 | OFF | NOT READY
+    9728 * | 2026-12-31T22:07:53Z | WARNING | ANA board I2C | OFF | NOT READY
+    9729 * | 2026-12-31T22:07:53Z | INTERLOCK | ADC setup | OFF | NOT READY
+    9730 * | 2026-12-31T22:07:54Z | INTERLOCK | ADC readings stopped | INTERLOCK | NOT READY
+    9731 * | 2026-12-31T22:07:56Z | INTERLOCK | ANA board | INTERLOCK | NOT READY
+0 checks failed

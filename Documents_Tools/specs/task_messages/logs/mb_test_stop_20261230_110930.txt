@@ -1,0 +1,13 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# stop_test stop 2026-12-30 11:09:30: DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+FAIL the Machine: outputs off after 500.0 ms by the time limit
+FAIL the Machine: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x20000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x20000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+FAIL CM7 does not obey an OFF: outputs off after 40.0 ms by the function under test
+PASS CM7 does not obey an OFF: interlock 23: machine INTERLOCK, loop 0, INTERLOCKS 0x800000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x800000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS a soft interlock while the PS task hangs: outputs off after 0.0 ms by the function under test
+PASS a soft interlock while the PS task hangs: interlock 15: machine INTERLOCK, loop 0, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x8000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+3 failure(s)

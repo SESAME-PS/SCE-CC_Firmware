@@ -13,9 +13,10 @@
  *   PS_STATUS   the details, as bits (PS_STATUS_* in apptypes.h)
  *
  * It also is the link to CM7: it copies the values to the registers, gives the
- * settings, and starts and stops the loop. A fault stops the loop in the same
- * poll. The Supervisor sets the interlock for each fault (PT9), and stops the
- * loop for its own interlocks.
+ * settings, and starts and stops the loop. It is the only task that does this
+ * (spec task_messages). The other tasks send it START_LOOP, STOP_LOOP and RESET. A fault
+ * stops the loop in the same poll. The Supervisor sets the interlock for each
+ * fault (PT9), and sends STOP_LOOP for its own interlocks.
  *
  * The timer task sends the poll to this task before the poll to the Supervisor.
  * Both have the same priority, so the PS task runs first in each period. CM7
@@ -34,7 +35,7 @@
 #include "timebase_config.h"
 
 #include "ADC.h"
-#include "adc_cal.h"
+#include "ana18b.h"
 #include "crash_record.h"
 #include "dsParameters.h"
 #include "dsRegisters.h"
@@ -42,6 +43,7 @@
 #include "shared_data.h"
 #include "stm32h7xx_hal.h"
 #include "supervisor.h"
+#include "task_message.h"
 #include "value_check.h"
 
 // Task handle
@@ -57,11 +59,14 @@ TaskHandle_t    xCreatedPsTask;
 
 /* Fault bits of PS_STATUS since the last operator Reset. */
 static volatile uint32_t m_faults = 0u;
-/* The operator Reset: the next poll clears m_faults. A flag, because a message can
- * be lost when the poll message comes at the same time. */
-static volatile bool m_reset_request = false;
+/* The loop is started: START_LOOP sets it, a STOP_LOOP or a fault clears it. */
+static bool     m_run           = false;
 /* Finished polls, for the heartbeat of the Supervisor. */
 static volatile uint32_t m_poll_count = 0u;
+/* PS_START_REFUSED had no place: the next poll sends it again. */
+static bool     m_send_refused  = false;
+// A COPY_SETTINGS message had no place: the next poll copies the settings. Each task can set it.
+static volatile bool m_settings_refused = false;
 /* The loop started and did not reach the setpoint yet. */
 static bool     m_starting      = false;
 static bool     m_loop_was_on   = false;
@@ -87,7 +92,7 @@ static bool below(float value, float limit)
 bool ps_input_valid(uint32_t ch)
 {
     return (REGS.byName.MACHINE_STATE == machine_state_ON) ||
-           (!adc_cal_is_running() && ((REGS.byName.ADC_INPUT_SETTLING & (1uL << ch)) == 0u));
+           (!ana18b_is_working() && ((REGS.byName.ADC_INPUT_SETTLING & (1uL << ch)) == 0u));
 }
 
 /* One fault: its bit if the condition is true and the operator did not disable
@@ -177,46 +182,34 @@ static void read_cm7_values(void)
     REGS.byName.ADC_CONFIG_COUNT  = SHARED.adc_config_count;
 }
 
-/*
- * Push the operator-set output-voltage setpoint, PI/feedforward gains and
- * setpoint-waveform parameters from the datastream registers out to CM7's
- * regulator via shared memory. Single 32-bit stores; CM4 is the only writer of
- * these shared fields (KD is a placeholder, not used yet).
- *
- * The waveform itself is generated on CM7, at the control-loop rate - this poll
- * only runs at 100 Hz, so it carries parameters, never samples. While
- * WAVEFORM_MODE is non-zero CM7 ignores vout_setpoint and follows the waveform.
- *
- * Note: regulation_divider is initialized at boot from PARS.byName.REGULATION_FREQ_DIVIDER
- * in CM4/Core/Src/main.c and is not re-written after that.
- */
+/* Copies the settings for CM7: from the registers and the parameters to the shared
+ * memory. CM7 reads them at 100 Hz. It has no access to PARS and REGS.
+ * CM7 makes the waveform itself, at the rate of the loop. While WAVEFORM_MODE is
+ * not 0, it does not use vout_setpoint. main() writes regulation_divider at the
+ * boot, and nothing writes it after that. */
 static void write_cm7_settings(void)
 {
-    SHARED.vout_setpoint      = REGS.byName.V_PS_SETPOINT;
-    SHARED.kp                 = PARS.byName.KP;
-    SHARED.ki                 = PARS.byName.KI;
-
-    // Gains, interlock limits and the filter divider come straight from the
-    // parameters, so a parameter write or a Load is in force within 10 ms.
+    SHARED.vout_setpoint = REGS.byName.V_PS_SETPOINT;
+    SHARED.kp = PARS.byName.KP;
+    SHARED.ki = PARS.byName.KI;
     // Scales CM7's feedforward duty term (1 = full Vout_ref/Vin, 0 = pure PI).
     // CM7 clamps it to [0, 2].
-    SHARED.feedforward_gain   = PARS.byName.FEEDFORWARD_GAIN;
+    SHARED.feedforward_gain = PARS.byName.FEEDFORWARD_GAIN;
 
-    SHARED.waveform_mode      = REGS.byName.WAVEFORM_MODE;
+    SHARED.waveform_mode = REGS.byName.WAVEFORM_MODE;
     SHARED.waveform_amplitude = REGS.byName.WAVEFORM_AMPLITUDE;
-    SHARED.waveform_offset    = REGS.byName.WAVEFORM_OFFSET;
+    SHARED.waveform_offset = REGS.byName.WAVEFORM_OFFSET;
     SHARED.waveform_frequency = REGS.byName.WAVEFORM_FREQUENCY;
-    SHARED.waveform_phase     = REGS.byName.WAVEFORM_PHASE;
+    SHARED.waveform_phase = REGS.byName.WAVEFORM_PHASE;
 
     // The range that CM7 applies to each reference, the setpoint and the
     // waveform (spec ps_task, PT14).
-    SHARED.vout_setpoint_max  = PARS.byName.V_PS_SETPOINT_MAX;
-    SHARED.vout_setpoint_min  = PARS.byName.V_PS_SETPOINT_MIN;
+    SHARED.vout_setpoint_max = PARS.byName.V_PS_SETPOINT_MAX;
+    SHARED.vout_setpoint_min = PARS.byName.V_PS_SETPOINT_MIN;
 
     // The check for a lost V_PS or DC link signal on CM7. Off if the operator
     // disabled its interlock, because CM7 must not stop with no reason shown.
-    SHARED.signal_tolerance   = ((PARS.byName.INTERLOCKS_MASK & SIGNAL_INTERLOCK_BIT) != 0u)
-                                    ? PARS.byName.V_PS_SIGNAL_TOLERANCE : 0.0f;
+    SHARED.signal_tolerance = ((PARS.byName.INTERLOCKS_MASK & SIGNAL_INTERLOCK_BIT) != 0u) ? PARS.byName.V_PS_SIGNAL_TOLERANCE : 0.0f;
 
     // Feedback anti-alias filter corner, as a divisor of the ADC sample rate.
     // Zero means automatic; anything else is the operator overriding it. CM7
@@ -225,47 +218,84 @@ static void write_cm7_settings(void)
     // FEEDBACK_FILTER_FREQUENCY.
     SHARED.feedback_filter_divisor = PARS.byName.FEEDBACK_FILTER_DIVIDER;
 
-    // Firmware ADC offset/gain calibration for CM7's control-loop measurements,
-    // straight from the ADC_OFFSET / ADC_GAIN parameters - there are no
-    // registers for them. Seeded at boot in main() before the cores handshake -
-    // see shared_data.h for why that matters - and refreshed here so an edit or
-    // a firmware calibration (command 11) takes effect without a reboot. CM7
-    // has no access to PARS, which is the whole reason these travel through
-    // shared memory.
+    // Firmware ADC offset and gain for the measurements of the control loop, from
+    // the parameters: there are no registers for them. main() writes them at the
+    // boot before CM7 starts (see shared_data.h for the reason).
     for (uint32_t i = 0; i < SHARED_ADC_CHANNELS; i++)
     {
         SHARED.adc_offset[i] = PARS.byName.ADC_OFFSET[i];
-        SHARED.adc_gain[i]   = PARS.byName.ADC_GAIN[i];
+        SHARED.adc_gain[i] = PARS.byName.ADC_GAIN[i];
     }
 }
 
-/* Starts and stops the voltage loop. CM7 follows this at its 100 Hz housekeeping and
- * reports what it did in regulator_status. The loop runs only in the machine state
- * ON (spec machine_task, MT3), never while a calibration has the inputs on the
- * calibration source, and never with a fault or an interlock. */
-static void command_loop(void)
+void ps_settings_changed(void)
 {
-    // The Supervisor can stop the loop too. With no lock, this task can write an
-    // old "on" over its stop.
-    taskENTER_CRITICAL();
-    SHARED.regulator_enable = ((REGS.byName.MACHINE_STATE == machine_state_ON) && !adc_cal_is_running() &&
-                               (m_faults == 0u) && supervisor_permits_loop()) ? 1u : 0u;
-    taskEXIT_CRITICAL();
+    // It has no place only if the PS task is late. Then the next poll copies the
+    // settings. If the PS task hangs, the heartbeat stops the loop.
+    if (!task_send_once(task_id_PS, ps_message_COPY_SETTINGS))
+    {
+        m_settings_refused = true;
+    }
 }
 
-void ps_stop_loop(void)
+/* Stops the loop: the command, then an interrupt on CM7. If CM7 does not get the
+ * interrupt, it finds the command at its 100 Hz housekeeping. */
+static void stop_loop(void)
 {
+    const bool was_on = (SHARED.regulator_enable != 0u);
+
+    m_run = false;
     SHARED.regulator_enable = 0u;
+    if (was_on)
+    {
+        __DMB();    // CM7 must see the command when it gets the interrupt
+        (void)HAL_HSEM_FastTake(HSEM_ID_STOP);
+        HAL_HSEM_Release(HSEM_ID_STOP, 0u);
+    }
+}
+
+/* The conditions of the loop, for a start and at each poll: never while a
+ * calibration has the inputs on the calibration source, and never with a fault or
+ * an interlock. */
+static bool loop_permitted(void)
+{
+    return !ana18b_is_working() && (m_faults == 0u) && supervisor_permits_loop();
+}
+
+/* START_LOOP from the Machine, which is in ON already. CM7 follows a start at its 100 Hz
+ * housekeeping and reports what it did in regulator_status. */
+static void start_loop(const task_message_t *message)
+{
+    // A STOP_LOOP or a RESET is always done, but a START_LOOP only if no newer STOP_LOOP waits.
+    if (task_message_is_old(task_id_PS, message) || !loop_permitted() ||
+        (REGS.byName.MACHINE_STATE != machine_state_ON))
+    {
+        m_send_refused = !task_send_once(task_id_MACHINE, machine_message_PS_START_REFUSED);
+        return;
+    }
+    m_run                   = true;
+    m_send_refused          = false;
+    SHARED.regulator_enable = 1u;
+}
+
+/* At each poll: stop the loop if it must not run any more. */
+static void check_loop(void)
+{
+    if (m_run && !loop_permitted())
+    {
+        stop_loop();
+    }
+}
+
+/* Adds the faults of the newest values. */
+static void add_faults(void)
+{
+    m_faults |= find_faults(REGS.byName.V_PS_MEAS, REGS.byName.V_DC_LINK, REGS.byName.I_PS_MEAS);
 }
 
 uint32_t ps_faults(void)
 {
     return m_faults;
-}
-
-void ps_reset_faults(void)
-{
-    m_reset_request = true;
 }
 
 uint32_t ps_poll_count(void)
@@ -387,16 +417,24 @@ static void ps_poll(void)
     const float dc_link = REGS.byName.V_DC_LINK;
     const float i_ps    = REGS.byName.I_PS_MEAS;
 
-    // First the faults and the command to CM7: nothing must delay a stop.
-    if (m_reset_request)
-    {
-        m_reset_request = false;
-        m_faults        = 0u;
-    }
-    m_faults |= find_faults(v_ps, dc_link, i_ps);
-    command_loop();
-    write_cm7_settings();
+    // First the faults and the stop: nothing must delay a stop. The poll of the Supervisor
+    // comes directly after this one. It reads ps_faults() and sets the interlock.
+    add_faults();
+    check_loop();
     check_warnings(dc_link);
+
+    if (m_send_refused)
+    {
+        m_send_refused = !task_send_once(task_id_MACHINE, machine_message_PS_START_REFUSED);
+    }
+
+    // A COPY_SETTINGS message had no place. Clear the mark first: a write during the
+    // copy sets it again.
+    if (m_settings_refused)
+    {
+        m_settings_refused = false;
+        write_cm7_settings();
+    }
 
     uint32_t status = judge_regulation();
 
@@ -429,7 +467,7 @@ static void ps_poll(void)
     }
     else if ((status & PS_STATUS_LOOP_ON_BIT) != 0u)
     {
-        state = ps_state_ON;
+        state = ps_state_RUNNING;
     }
     else
     {
@@ -444,6 +482,7 @@ static void ps_poll(void)
 
 void task_app_ps_create(void)
 {
+    task_queue_create(task_id_PS);
     /* Create the task that handles the PS. */
     if (xTaskCreate(prvPSTask, PS_TASK_NAME, PS_TASK_STACK_SIZE, NULL, PS_TASK_PRIORITY, &xCreatedPsTask)
         != pdPASS) {
@@ -453,24 +492,41 @@ void task_app_ps_create(void)
 
 static void prvPSTask( void *pvParameters )
 {
-    /* this is to get around compiler complaining about improper type of variable
-     * complain from xTaskNotifyWait */
-    union {
-    uint32_t        xReceived_message;
-    ps_message_t    Received_message;
-    } message;
+    task_message_t message;
 
     ( void ) pvParameters;
 
+    // The settings of the boot. From here, each change sends COPY_SETTINGS.
+    write_cm7_settings();
+
     for( ;; )
     {
-        // wait for a command message
-        xTaskMessageWait(&(message.xReceived_message));
+        if (!task_receive(task_id_PS, &message, portMAX_DELAY))
+        {
+            continue;
+        }
 
-        switch (message.Received_message)
+        switch (message.type)
         {
             case ps_message_POLL:
                 ps_poll();
+                break;
+            case ps_message_START_LOOP:
+                start_loop(&message);
+                break;
+            case ps_message_STOP_LOOP:
+                stop_loop();
+                break;
+            case ps_message_COPY_SETTINGS:
+                write_cm7_settings();
+                break;
+            case ps_message_RESET:
+                // Forget the faults, and find each one that is still there.
+                m_faults = 0u;
+                read_cm7_values();
+                REGS.byName.I_PS_MEAS = read_I_ps();
+                add_faults();
+                check_loop();
                 break;
             default:
                 break;
@@ -497,8 +553,8 @@ const char * ps_state_name(uint32_t state)
             return "NOT READY";
         case ps_state_READY:
             return "READY";
-        case ps_state_ON:
-            return "ON";
+        case ps_state_RUNNING:
+            return "RUNNING";
         case ps_state_FAULT:
             return "FAULT";
         default:

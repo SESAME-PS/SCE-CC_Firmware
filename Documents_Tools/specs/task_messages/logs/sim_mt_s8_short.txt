@@ -1,0 +1,9 @@
+msg_short: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# msg_time short 60 2027-01-01 00:46:53: UID 002E0025 3033510B 34323437, DC link 6.000 V, V_PS -0.0000 V, range codes [3, 3], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+     60 x both accepted, stop value written, outputs went off
+PASS each accepted STANDBY stops the outputs (0 of 60 lost)
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS longest time between two polls of the Machine 100 ms (the Supervisor stops the loop at 300 ms)
+PASS refused messages: [0] -> [0]
+PASS OFF, the loop is off, no interlock
+0 failure(s)

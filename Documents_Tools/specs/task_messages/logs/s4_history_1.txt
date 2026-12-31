@@ -1,0 +1,22 @@
+Events 6657 to 8613, flash OK, newest first. * = after the last Reset or start
+ 8613* 2026-12-30T09:33:33Z  START      version 0.32             OFF        NOT READY
+ 8612  2026-12-30T09:33:31Z  INTERLOCK  CM7 stopped              INTERLOCK  NOT READY
+ 8611  2026-12-30T09:33:31Z  INTERLOCK  ADC readings stopped     OFF        READY
+ 8610  2026-12-30T09:33:23Z  RESET      operator                 INTERLOCK  READY
+ 8609  2026-12-30T09:33:22Z  INTERLOCK  Soft interlock           ON         ON
+ 8608  2026-12-30T09:33:22Z  RESET      operator                 INTERLOCK  READY
+ 8607  2026-12-30T09:33:22Z  INTERLOCK  Soft interlock           ON         ON
+ 8606  2026-12-30T09:33:22Z  RESET      operator                 INTERLOCK  READY
+ 8605  2026-12-30T09:33:22Z  INTERLOCK  Soft interlock           ON         ON
+ 8604  2026-12-30T09:33:21Z  RESET      operator                 INTERLOCK  READY
+ 8603  2026-12-30T09:33:21Z  INTERLOCK  Soft interlock           ON         ON
+ 8602  2026-12-30T09:33:21Z  RESET      operator                 INTERLOCK  READY
+ 8601  2026-12-30T09:33:21Z  INTERLOCK  Soft interlock           ON         ON
+ 8600  2026-12-30T09:33:21Z  RESET      operator                 INTERLOCK  READY
+ 8599  2026-12-30T09:33:20Z  INTERLOCK  Soft interlock           ON         ON
+ 8598  2026-12-30T09:33:20Z  RESET      operator                 INTERLOCK  READY
+ 8597  2026-12-30T09:33:20Z  INTERLOCK  Soft interlock           ON         ON
+ 8596  2026-12-30T09:33:20Z  RESET      operator                 INTERLOCK  READY
+ 8595  2026-12-30T09:33:20Z  INTERLOCK  Soft interlock           ON         ON
+ 8594  2026-12-30T09:33:20Z  RESET      operator                 INTERLOCK  READY
+Older: STATE:HISTORY 8593

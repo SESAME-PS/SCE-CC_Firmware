@@ -1,0 +1,10 @@
+tasks_store: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# tasks_test store 2026-12-30 13:03:22: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+active set 0, PARAMS_SET 0, status 7
+PASS 100 soft interlocks, each one with a Load at the same time: 100 interlocks, 100 loads
+PASS firmware requests at the same time: {'crash log': 85, 'history': 85}, wrong: []
+PASS all parameters have the old value
+PASS refused messages: [0] -> [0]
+PASS no new crash record
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+0 failure(s)

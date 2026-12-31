@@ -26,6 +26,9 @@ void ad7606c_params_set_defaults(ds_parameters_t *pars);
  * validates, because it is the side that must never trust shared memory. */
 void ad7606c_params_to_settings(const ds_parameters_t *pars, ad7606c_settings_t *settings);
 
+/* The AD7606_* parameters pass ad7606c_validate(). */
+bool ad7606c_params_valid(void);
+
 /*
  * Ask CM7 to program the chip from the current AD7606_* parameters. Returns
  * false - and sends nothing - if a request is already in flight or the
@@ -33,8 +36,8 @@ void ad7606c_params_to_settings(const ds_parameters_t *pars, ad7606c_settings_t 
  * apply the input switches within ANA_SWITCH_TIMEOUT_MS; otherwise the
  * request number, for ad7606c_wait_configured(), goes in *request. Sets the
  * input switches first (spec adc_input_range, IR3), so it blocks for up to
- * ANA_SWITCH_TIMEOUT_MS: task context only. Does not check machine state;
- * callers decide when a reconfigure is allowed.
+ * ANA_SWITCH_TIMEOUT_MS. Only the ANA18b task calls it: the Machine checked the
+ * state before.
  */
 bool ad7606c_request_configure(uint32_t *request);
 

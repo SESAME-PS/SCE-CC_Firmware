@@ -1,0 +1,6 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# stop_test range 2027-01-01 01:01:56: DC link 6.000 V, V_PS 0.0000 V, range codes [3, 3], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+FAIL sine of 0 to 2 V, range 0.8 to 1.2 V: V_PS 1.0232 to 1.2000 V in 9065 reads: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 2, PS_STATUS 0x107
+PASS the range is written back
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+1 failure(s)

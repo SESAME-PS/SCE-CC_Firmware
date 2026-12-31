@@ -1,0 +1,42 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# stop_test stop 2026-12-30 11:14:49: DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS nothing stopped: the time limit: outputs off after 500.0 ms by the time limit
+PASS nothing stopped: the time limit: interlock 17: machine INTERLOCK, loop 0, INTERLOCKS 0x20000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x20000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the PS task: outputs off after 93.1 ms by the function under test
+PASS the PS task: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the Supervisor: outputs off after 95.8 ms by the function under test
+PASS the Supervisor: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS CM4: outputs off after 95.9 ms by the function under test
+PASS CM4: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the CM7 main loop: outputs off after 91.5 ms by the function under test
+PASS the CM7 main loop: interlock 23: machine INTERLOCK, loop 0, INTERLOCKS 0x800000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x800000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS V_PS not a number on CM4: outputs off after 9.9 ms by the function under test
+PASS V_PS not a number on CM4: interlock 19: machine INTERLOCK, loop 0, INTERLOCKS 0x80000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x80000, PS_STATE 3, PS_STATUS 0x40004
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS the Machine: outputs off after 293.9 ms by the function under test
+PASS the Machine: interlock 24: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS CM7 does not obey an OFF: outputs off after 30.0 ms by the function under test
+PASS CM7 does not obey an OFF: interlock 23: machine INTERLOCK, loop 0, INTERLOCKS 0x800000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x800000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS a soft interlock while the PS task hangs: outputs off after 20.0 ms by the function under test
+PASS a soft interlock while the PS task hangs: interlock 15: machine INTERLOCK, loop 0, INTERLOCKS 0x1008000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x8000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS a soft interlock with full queues: outputs off after 0.1 ms by the function under test
+PASS full queues: 4 places in the PS queue, 4 in the Machine queue, a Reset is refused: True
+PASS a soft interlock with full queues: interlock 15: machine INTERLOCK, loop 0, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x8000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS Reset (0) while the PS task hangs (True): states [20], machine INTERLOCK, loop 1, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 2, PS_STATUS 0x17
+PASS the late answer changes nothing: machine INTERLOCK, loop 0, INTERLOCKS 0x1000000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x1000000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS INTERLOCK with no place in the Machine queue, then a Reset: the machine is in INTERLOCK: machine INTERLOCK, loop 0, INTERLOCKS 0x8000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x8000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS an interlock that comes and goes while the Reset waits: the machine is in INTERLOCK: machine INTERLOCK, loop 0, INTERLOCKS 0x208000, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x8000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

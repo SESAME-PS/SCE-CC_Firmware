@@ -1,0 +1,17 @@
+# check_interfaces.py 10.1.22.208, 2027-01-01 01:22:58
+PASS  TCP 22008 Text console             b'AGPS command server.\r\nType "help" to vie'
+PASS  TCP 22009 Datastream TCP           register 0 read
+PASS  TCP 22010 Log dump                 b'COMMAND ERROR\n'
+PASS  UDP 22011 Datastream UDP           register 0 read
+PASS  UDP 22011 Discovery                it gives TCP 22009, UDP 22011, name SCE2-CC
+PASS  UDP 22012 Data stream              STATUS OK
+PASS  TCP 22020 Debug log                b'SCE2-CC firmware 0.32, debug output.\r\n'
+PASS  TCP 22025 Firmware update          a bad header is refused
+PASS  TCP 22030 Control panel            b'\xff\xfb\x01\xff\xfb\x03\xff\xfd\x1f\r\x1b[K\x1b[?1049h\x1b[?25l'
+PASS  TCP 2008 old number                refused
+PASS  TCP 2009 old number                refused
+PASS  TCP 2011 old number                refused
+PASS  TCP 2020 old number                refused
+PASS  TCP 2025 old number                refused
+PASS  TCP 2030 old number                refused
+0 checks failed

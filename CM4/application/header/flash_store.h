@@ -51,13 +51,20 @@ uint32_t flash_store_active_save_time(void);
 uint32_t flash_store_fw_record_time(void);
 
 /* Save Parameters: snapshot `pars` and the board name into the selected set
- * (PARAMS_SET). Any machine state. Returns at once; false if refused. */
-bool flash_store_request_save(const ds_parameters_t *pars);
+ * (PARAMS_SET). Any machine state, so it does not go through the Machine. Returns at
+ * once: refusal_NONE = accepted. PARAMS_STORE_STATUS gives the result. */
+refusal_t flash_store_request_save(const ds_parameters_t *pars);
 
-/* Load Parameters: load the selected set into `pars` and make it the active
- * set. Only in OFF/INTERLOCK with no calibration running. Returns at once;
- * false if refused. An empty set is refused later, leaving `pars` alone. */
-bool flash_store_request_load(ds_parameters_t *pars);
+/* Load Parameters: machine_command(machine_message_LOAD_PARAMETERS) loads the selected set into
+ * PARS and makes it the active set. These functions are the part of the store in it,
+ * only for m_rules[] in machine.c:
+ * start_load the flash answers and no other request runs: reserve the store and send the Load.
+ *            Only the Machine task calls it
+ * refused    the Load does not come: show it in PARAMS_STORE_STATUS
+ * is_loading from start_load until the Load is finished */
+refusal_t flash_store_start_load(void);
+void      flash_store_load_refused(refusal_t why);
+bool      flash_store_is_loading(void);
 
 /* True if PARAMS_SET may select `set`. Selecting has no other effect. */
 bool flash_store_select(uint32_t set);

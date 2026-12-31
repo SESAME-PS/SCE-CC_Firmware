@@ -1,0 +1,3 @@
+13:38:14 control_test.py owner 200, board 10.1.22.208
+13:40:11 PASS  T13 200 of 200 steps show the true owner; {'come': 59, 'reset': 31, 'take': 63, 'leave': 24, 'release': 23}
+13:40:11 0 checks failed

@@ -1,0 +1,6 @@
+msg_check: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time check 100 2026-12-30 11:17:51: UID 00310017 3033510B 34323437, DC link 5.955 V, V_PS -0.0003 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+TIM3 counts in 100 ms: CM4 [50000, 50000, 50000, 50000, 50000], CM7 [50000, 50000, 50000, 50000, 50000]
+PASS TIM3 agrees with the ticks of both cores (50000, 1 %)
+PASS this is the board with the ANA board
+0 failure(s)

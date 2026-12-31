@@ -1,0 +1,12 @@
+msg_load: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time load 20 2026-12-30 10:40:09: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0003 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+loop on, no stops, 8 s: 48.0000 kHz, ADC interrupt longest 2.93 us, with the interrupts that delay it 3.11 us, modulator delay 0.12 us
+20 starts and stops, switch 0: outputs on after the stop command in 0 runs, longest 0.0 us; still on at the end of the window (0.4 ms) in 0
+longest start on CM7 2.2 us, longest stop interrupt 0.22 us; no start in 0 runs
+ADC interrupt longest 2.92 us, with the interrupts that delay it 3.10 us, modulator delay 0.11 us, underruns 17, lost samples 0.0
+PASS all runs are done, each with a start
+PASS the outputs are off at the end of each run
+FAIL no lost sample, no underrun
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS OFF, the loop is off, no interlock
+1 failure(s)

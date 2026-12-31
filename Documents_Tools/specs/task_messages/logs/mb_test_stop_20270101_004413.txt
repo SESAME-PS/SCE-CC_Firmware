@@ -1,0 +1,7 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# stop_test stop 2027-01-01 00:44:13: DC link 6.000 V, V_PS 0.0000 V, range codes [3, 3], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS nothing stopped: the time limit: outputs off after 501.0 ms by the time limit
+PASS nothing stopped: the time limit: interlock 17: machine INTERLOCK, loop 0, INTERLOCKS 0x20000, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x20000, PS_STATE 1, PS_STATUS 0x4
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

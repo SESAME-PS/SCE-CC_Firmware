@@ -38,8 +38,10 @@ bool            ps_input_valid(uint32_t ch);
 
 /* For the Supervisor */
 uint32_t        ps_faults(void);            /* PS_STATUS_FAULT_* since the last Reset */
-void            ps_reset_faults(void);      /* the operator Reset */
-void            ps_stop_loop(void);         /* stops the CM7 loop now */
 uint32_t        ps_poll_count(void);        /* finished polls, for the heartbeat */
+
+/* A register or a parameter that CM7 uses changed: the PS task copies the settings
+ * now. Call it after the write, also in a critical section. It does not wait. */
+void            ps_settings_changed(void);
 
 #endif /* PS_H_ */

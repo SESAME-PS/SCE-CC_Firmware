@@ -10,6 +10,8 @@
 #include "fw_update.h"
 
 #include "application_config.h"
+#include "apptypes.h"
+#include "task_message.h"
 #include "tcp_server.h"
 
 static tcp_server_t m_server;
@@ -19,6 +21,13 @@ static bool tcp_send(const fw_reply_t *reply, void *ctx)
 {
     tcp_server_t *server = (tcp_server_t *)ctx;
     return FreeRTOS_send(server->xClient, reply, sizeof(*reply), 0) == (BaseType_t)sizeof(*reply);
+}
+
+/* The IP task calls it when a client connects. */
+static void client_connected(Socket_t socket)
+{
+    (void)socket;
+    (void)task_send_once(task_id_FW_UPDATE, fw_update_message_CLIENT_CONNECTED);
 }
 
 void fw_update_tcp_open(void)
@@ -31,13 +40,16 @@ void fw_update_tcp_open(void)
         .lTxWinSize = FW_UPDATE_TX_WINDOW_MSS
     };
     tcp_server_open(&m_server, FW_UPDATE_PORT, &config);
+    tcp_server_on_client(&m_server, client_connected);
+    // A client that connected before the line above gave no message.
+    client_connected(FREERTOS_INVALID_SOCKET);
 }
 
-void fw_update_tcp_serve(TickType_t xWait)
+bool fw_update_tcp_serve(void)
 {
-    if (tcp_server_accept_wait(&m_server, xWait) == FREERTOS_INVALID_SOCKET)
+    if (tcp_server_accept_now(&m_server) == FREERTOS_INVALID_SOCKET)
     {
-        return;
+        return false;
     }
     fw_update_session_begin(tcp_send, &m_server);
 
@@ -80,4 +92,5 @@ void fw_update_tcp_serve(TickType_t xWait)
 
     // Close the client (FIN, then wait for its close). The listen socket stays open.
     tcp_server_close(&m_server);
+    return true;
 }

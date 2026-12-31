@@ -1,0 +1,8 @@
+msg_settings: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time settings 100 2026-12-30 11:58:13: UID 00310017 3033510B 34323437, DC link 5.955 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+setpoint       write -> copy for CM7               100 runs: min   0.008  median   0.008  95 %   0.010  max   0.010 ms
+setpoint       copy -> CM7 uses it                 100 runs: min   0.122  median   5.087  95 %   9.130  max   9.854 ms
+setpoint       write -> CM7 uses it                100 runs: min   0.130  median   5.096  95 %   9.138  max   9.862 ms
+               first stop command by: PS task 0, Supervisor 0, none 100
+PASS each value arrived; counters [2, 0, 0, 1]
+0 failure(s)

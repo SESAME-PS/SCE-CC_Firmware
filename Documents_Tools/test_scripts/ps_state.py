@@ -25,7 +25,7 @@ import mb_test as mb                    # noqa: E402  (do not import ilk_test: i
 JL = sorted(glob.glob("/opt/st/stm32cubeide_*/plugins/com.st.stm32cube.ide.mcu.externaltools.jlink.linux64_*/tools/bin/JLinkExe"))[-1]
 RUN, V_PS, NAN, DC, BLOCK = 0x2405FFF8, 0x2405FFF4, 0x2405FFF0, 0x2405FFEC, 0x2405FFE8     # ilk_test.patch
 READINGS_ON, NAN_ON = 0x17E57001, 0x17E57002
-STATES = {0: "NOT READY", 1: "READY", 2: "ON", 3: "FAULT"}
+STATES = {0: "NOT READY", 1: "READY", 2: "RUNNING", 3: "FAULT"}
 BITS = {0: "loop", 1: "outputs", 2: "valid", 3: "starting", 4: "at setpoint", 5: "limited", 6: "duty min", 7: "duty max",
         8: "waveform", 9: "DC low", 21: "F signal", 16: "F V_PS", 17: "F I_PS", 18: "F invalid", 19: "F DC low", 20: "F DC high"}
 NOT_READY, READY, ON, FAULT = 0, 1, 2, 3

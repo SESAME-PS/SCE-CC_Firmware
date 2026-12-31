@@ -1,0 +1,18 @@
+msg_faults: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time faults 100 2026-12-30 11:21:55: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0002 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+V_PS high      command -> machine state            100 runs: min   0.170  median   4.703  95 %   9.294  max   9.986 ms
+V_PS high      command -> stop value for CM7       100 runs: min   0.102  median   4.641  95 %   9.234  max   9.914 ms
+V_PS high      stop value -> outputs off           100 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+V_PS high      command -> outputs off              100 runs: min   0.104  median   4.643  95 %   9.236  max   9.916 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+PASS V_PS high: outputs off in each run; first interlock ['0x4']; the limit is written back
+DC link high   command -> machine state            100 runs: min   0.192  median   5.601  95 %   9.644  max   9.976 ms
+DC link high   command -> stop value for CM7       100 runs: min   0.132  median   5.541  95 %   9.584  max   9.914 ms
+DC link high   stop value -> outputs off           100 runs: min   0.000  median   0.002  95 %   0.002  max   0.002 ms
+DC link high   command -> outputs off              100 runs: min   0.134  median   5.543  95 %   9.586  max   9.916 ms
+               first stop command by: PS task 100, Supervisor 0, none 0
+PASS DC link high: outputs off in each run; first interlock ['0x200000']; the limit is written back
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS refused messages, backup interlocks, backup stops: [0, 0, 0] -> [0, 0, 0]
+PASS OFF, the loop is off, no interlock
+0 failure(s)

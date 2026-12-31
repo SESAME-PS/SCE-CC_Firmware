@@ -1,0 +1,24 @@
+history_test.py race cut two download:img/s8.fwu  host 2026-12-31T22:23:48.571585+00:00
+--- race
+  V_PS_SETPOINT_MAX 6.000 -> 0.990, live (status 4)
+  PASS  V_PS_SETPOINT_MAX is written back
+  1000 Resets, 6000 events, the newest number is 20615
+  PASS  all 1000 Resets are in the history
+  PASS  events that came two times between two Resets: 0
+  PASS  intervals with no setpoint warning: 0 (bit 0x80000 comes again after each Reset)
+  PASS  gaps in the numbers: 0
+--- cut
+  Events 18945 to 20954, flash OK, newest first. * = after the last Reset or start
+  PASS  the 1932 older events: 0 changed, 0 gone (the oldest can go: the ring)
+  PASS  20 starts of the board for 20 restarts
+  PASS  the flash works
+  jumps of the number (a cut write): []
+  PASS  no crash: CRASH_COUNT 7
+--- two
+  PASS  20 times on two consoles: 0 bad replies
+--- download:img/s8.fwu
+    staged  741376 of 823524 bytes ( 90 %) / STAGED in 7.5 s. / Send the apply command (fw_update.py IP --apply) to install it.
+  PASS  the download is good
+  PASS  31 Resets during the download, all in the history (interlocks 0x70000)
+  PASS  no gap in the numbers, flash OK
+0 checks failed

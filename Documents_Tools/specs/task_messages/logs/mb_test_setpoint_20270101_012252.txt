@@ -1,0 +1,23 @@
+setpoint: machine INTERLOCK, loop 0, INTERLOCKS 0x70000, WARNINGS 0x80100, CRASH_COUNT 7
+# setpoint_limit off 2027-01-01 01:22:52, ELF img/s8_cm7.elf, with the setpoint range
+PASS machine in INTERLOCK, the output is off
+PASS write 0.495 V, reply 2 (accepted is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write 1.99 V, reply -10 (refused is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write 0.495 V, reply 2 (accepted is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write -1 V, reply -10 (refused is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write 0.495 V, reply 2 (accepted is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write nan V, reply -10 (refused is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write inf V, reply -10 (refused is correct): register 0.495 V, CM7 reference 0.495 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write 0 V, reply 2 (accepted is correct): register 0.000 V, CM7 reference 0.000 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS write 0.99 V, reply 2 (accepted is correct): register 0.990 V, CM7 reference 0.990 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS before: no warning 19: register 0.990 V, CM7 reference 0.990 V, range 0.000 to 0.990 V, WARNINGS 0x100
+FAIL maximum 1 V below the live setpoint: warning 19: register 0.990 V, CM7 reference -0.010 V, range 0.000 to -0.010 V, WARNINGS 0x80100
+PASS the reference is the new maximum (-0.010 V)
+PASS maximum written back: the warning stays: register 0.990 V, CM7 reference 0.990 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS after the Reset: no warning 19: register 0.990 V, CM7 reference 0.990 V, range 0.000 to 0.990 V, WARNINGS 0x100
+PASS write -1 V, reply 2 (accepted is correct): register -1.000 V, CM7 reference -1.000 V, range -2.000 to 0.990 V, WARNINGS 0x100
+PASS write -2.5 V, reply -10 (refused is correct): register -1.000 V, CM7 reference -1.000 V, range -2.000 to 0.990 V, WARNINGS 0x100
+PASS minimum written back, the live setpoint is below it: warning 19: register -1.000 V, CM7 reference 0.000 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+PASS the reference is the minimum (0.000 V)
+FAIL end: the start values are back: register -1.000 V, CM7 reference 0.000 V, range 0.000 to 0.990 V, WARNINGS 0x80100
+2 failure(s)

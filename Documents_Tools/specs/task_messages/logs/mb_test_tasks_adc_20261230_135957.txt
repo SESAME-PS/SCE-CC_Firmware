@@ -1,0 +1,19 @@
+tasks_adc: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# tasks_test adc 2026-12-30 13:59:57: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS ADC configure, 50 times: reply after median 0.5, max 1.0 ms, status 1
+PASS commands (18, 2) in OFF, 50 times: replies [(0, 0)], (state, ADC setups) at the end {(0, 1): 50}, right is (0, 1)
+PASS commands (2, 18) in OFF, 50 times: replies [(0, 0)], (state, ADC setups) at the end {(3, 0): 50}, right is (3, 0)
+PASS commands (18, 18) in OFF, 50 times: replies [(0, 0)], (state, ADC setups) at the end {(0, 1): 50}, right is (0, 1)
+PASS commands (11, 2) in OFF: replies [0, 0], state 0, ADC_CAL_STATUS 1, then 2
+PASS commands (2, 11) in OFF: replies [0, 0], state 3, ADC_CAL_STATUS 2: STANDBY and no calibration
+PASS STANDBY: commands 10, 11, 18 are refused [-1, -1, -1]
+PASS commands (10, 2) in OFF: replies [0, 0], state 0, ADC_CAL_STATUS 1, then 2
+PASS commands (2, 10) in OFF: replies [0, 0], state 3, ADC_CAL_STATUS 2: STANDBY and no calibration
+PASS STANDBY: commands 10, 11, 18 are refused [-1, -1, -1]
+PASS INTERLOCK: commands 10 and 11 refused, 18 accepted [-1, -1, 0], ADC setups 1
+PASS firmware calibration (command 11): accepted True, a second one refused True, status 2 after 1.6 s
+PASS chip calibration (command 10): accepted True, a second one refused True, status 2 after 4.1 s
+PASS Load of set 0 and ADC configure: all parameters have the old value, status 1
+PASS refused messages: [0] -> [0]
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+0 failure(s)

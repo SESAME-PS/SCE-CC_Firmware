@@ -1,0 +1,8 @@
+stop: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# stop_test masked 2027-01-01 01:01:52: DC link 6.000 V, V_PS -0.0000 V, range codes [3, 3], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+PASS V_PS over its limit, interlock 2 disabled: the loop runs, no fault: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 2, PS_STATUS 0x17
+PASS Reset in this state: the loop runs, no fault: machine ON, loop 1, INTERLOCKS 0x0, WARNINGS 0x4100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 2, PS_STATUS 0x17
+PASS limit and mask written back
+PASS Reset: OFF, no interlock, PS READY: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7, FIRST 0x0, PS_STATE 1, PS_STATUS 0x4
+0 failure(s)

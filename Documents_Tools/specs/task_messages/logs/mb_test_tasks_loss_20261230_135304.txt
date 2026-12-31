@@ -1,0 +1,9 @@
+tasks_loss: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# tasks_test loss 2026-12-30 13:53:04: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS OFF: one ADC setup (1), INTERLOCKS 0x10000, Reset True
+PASS STANDBY: INTERLOCKS 0x10000, state 20 (1 = INTERLOCK), then one setup (1); Reset True
+PASS during a calibration (True, status 1): no setup (0), ANA_I2C_STATUS 4 (4 = it waits), INTERLOCKS 0x10000, STANDBY refused -1; result 2, then one setup (1); Reset True
+PASS 8 power losses while command 18 comes without a pause (49 accepted, 50 setups): ANA_I2C_STATUS 0, Reset True
+PASS Load: all parameters have the old value
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+0 failure(s)

@@ -1,0 +1,23 @@
+tasks_load: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+# tasks_test load 2027-01-01 00:32:07: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+PASS commands (8, 2) in OFF, 50 times: (state, loaded, ADC setups) {(0, True, 0): 50}, right is (0, True, 0); replies {((0, 0), (-1, 6)): 50}, right is {((0, 0), (-1, 6)): 50}
+FAIL commands (2, 8) in OFF, 50 times: (state, loaded, ADC setups) {(3, False, 0): 50}, right is (3, False, 0); replies {((0, 0), (-1, 1)): 50}, right is {((0, 0), (0, 0)): 50}
+PASS commands (8, 18) in OFF, 50 times: (state, loaded, ADC setups) {(0, True, 0): 50}, right is (0, True, 0); replies {((0, 0), (-1, 6)): 50}, right is {((0, 0), (-1, 6)): 50}
+FAIL commands (18, 8) in OFF, 50 times: (state, loaded, ADC setups) {(0, False, 0): 50}, right is (0, False, 1); replies {((0, 0), (-1, 4)): 6, ((-1, 4), (-1, 4)): 44}, right is {((0, 0), (-1, 4)): 50}
+FAIL commands (8, 8) in OFF, 50 times: (state, loaded, ADC setups) {(0, False, 0): 4, (0, True, 0): 46}, right is (0, True, 0); replies {((-1, 4), (-1, 4)): 4, ((0, 0), (-1, 6)): 46}, right is {((0, 0), (-1, 6)): 50}
+PASS an accepted command has the reason 0: (0, 0)
+PASS OFF, OFF and ON: replies (status, reason) {1: (-1, 1), 3: (-1, 1)}, right is (-1, 1)
+PASS OFF, commands that are not available: replies (status, reason) {6: (-1, 14), 7: (-1, 14), 12: (-1, 14), 13: (-1, 14), 14: (-1, 14), 15: (-1, 14), 16: (-1, 14), 17: (-1, 14)}, right is (-1, 14)
+PASS OFF, a time that is not valid: replies (status, reason) {22: (-1, 12)}, right is (-1, 12)
+PASS OFF, install with no image: replies (status, reason) {20: (-1, 11)}, right is (-1, 11)
+PASS STANDBY
+PASS STANDBY: replies (status, reason) {2: (-1, 1), 8: (-1, 1), 10: (-1, 1), 11: (-1, 1), 18: (-1, 1), 20: (-1, 1), 21: (-1, 1)}, right is (-1, 1)
+PASS INTERLOCK
+PASS INTERLOCK: replies (status, reason) {1: (-1, 1), 2: (-1, 1), 3: (-1, 1), 10: (-1, 1), 11: (-1, 1)}, right is (-1, 1)
+PASS a calibration runs (accepted: True): replies (status, reason) {2: (-1, 4), 8: (-1, 4), 10: (-1, 4), 11: (-1, 4), 18: (-1, 4)}, right is (-1, 4)
+PASS console, SYS:COM 3: 'Command error: not permitted in this machine state'
+PASS console, SYS:COM 6: 'Command error: not available'
+PASS all parameters have the old value
+PASS refused messages: [0] -> [0]
+PASS the end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x100, CRASH_COUNT 7
+3 failure(s)

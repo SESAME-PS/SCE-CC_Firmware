@@ -1,0 +1,4 @@
+13:00:09 session 0: first command ok
+13:00:10 session 1: first command ok
+13:00:11 session 2: first command ok
+13:00:27 quit: 0 of 20 sessions had a failed first command (session 0 follows no quit)

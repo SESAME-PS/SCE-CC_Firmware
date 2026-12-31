@@ -1,0 +1,18 @@
+msg_order: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+# msg_time order 60 2026-12-30 13:55:55: UID 00310017 3033510B 34323437, DC link 5.954 V, V_PS -0.0003 V, range codes [9, 9], machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+in STANDBY: OFF + ON
+     60 x replies OK/OK, then OFF, loop off, INTERLOCKS 0x0
+PASS the end is OFF in each run
+in STANDBY: ON + OFF
+     60 x replies OK/OK, then OFF, loop off, INTERLOCKS 0x0
+PASS the end is OFF in each run
+in ON: SOFT INTERLOCK + RESET
+     60 x replies OK/OK, then INTERLOCK, loop off, INTERLOCKS 0x8000
+in INTERLOCK: RESET + SOFT INTERLOCK
+     60 x replies OK/OK, then INTERLOCK, loop off, INTERLOCKS 0x8000
+PASS the end is INTERLOCK in each run
+end: machine OFF, loop 0, INTERLOCKS 0x0, WARNINGS 0x0, CRASH_COUNT 3
+PASS longest time between two polls of the Machine 100 ms (the Supervisor stops the loop at 300 ms)
+PASS refused messages: [2] -> [2]
+PASS OFF, the loop is off, no interlock
+0 failure(s)
