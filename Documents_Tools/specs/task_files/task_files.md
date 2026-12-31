@@ -1,7 +1,7 @@
 # Spec: simple source files for the application tasks
 
 **Status:** Draft, 2026-12-31. No code changed.
-**Starts after:** `task_messages` is merged, because it changes most of these files.
+**Can start now:** `task_messages` changed most of these files, and it is in master since 2027-01-01. Its remaining tests with a real output voltage are open (Pending).
 
 **Request of the user:** "create a draft spec to really simplify the implementation of the various applications tasks. [...] not the tasks, rather the files containing the tasks."
 
@@ -12,7 +12,7 @@
 
 A reader who wants to know what one task does must read too much, and must look in too many places.
 
-The numbers are from the branch `cm4/task-messages` (not merged) on 2026-12-31. S0 measures them again on master. "Code" has no comments and no empty lines. "Public" is the number of functions that are not `static`.
+The numbers are from the branch of `task_messages` on 2026-12-31, before its merge. S0 measures them again on master. "Code" has no comments and no empty lines. "Public" is the number of functions that are not `static`.
 
 | File | Lines | Code | Functions | Public | Own includes | Test code (lines) |
 |---|---|---|---|---|---|---|

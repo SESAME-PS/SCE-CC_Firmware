@@ -1,6 +1,6 @@
 # Spec: one method for commands between tasks, and one owner of the regulation
 
-**Status:** active since 2026-12-30 (user request of the same day). The user approved the plan of S0 on 2026-12-30. The user decided TM1–TM16 on 2026-12-30 (section 4.1). **Safety:** this spec changes the path that stops the output.
+**Status:** pending since 2027-01-01. The code is in master (version 0.33). The user accepted the merge without the last tests of S7 and S8 with the ANA board and a real output voltage. The end of section 8.12 has the list. Active from 2026-12-30 (user request of the same day). The user approved the plan of S0 on 2026-12-30. The user decided TM1–TM16 on 2026-12-30 (section 4.1). **Safety:** this spec changes the path that stops the output.
 
 How to use this spec: implement one target at a time. Tick a target only when its acceptance checks pass. Write the date and the commit next to it. When the spec starts, the spec session first checks the facts below on the latest master. Then it presents its plan and the decisions to the user, and waits for the approval before any file change.
 

@@ -56,12 +56,23 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [client_control](client_control/client_control.md) | Draft | 2026-12-28 | — | — |
 | [network_ports](Done/network_ports/network_ports.md) | Done | 2026-12-28 | 2026-12-29 | All services in one free range, 22008–22030; the build stops at a double number |
 | [fault_history](Done/fault_history/fault_history.md) | Done | 2026-12-29 | 2026-12-30 | All interlocks, warnings, Resets and starts stay in flash with their times, also after a power loss |
-| [task_messages](task_messages/task_messages.md) | Active | 2026-12-30 | — | — |
+| [task_messages](Pending/task_messages/task_messages.md) | Pending | 2026-12-30 | 2027-01-01 | One method for all commands between tasks: no lost command, OFF in 0.2 ms, a reason for each refusal |
 | [task_files](task_files/task_files.md) | Draft | 2026-12-31 | — | — |
 
 ## Pending specs
 
 These specs are merged. They wait for the remaining tests, or for the decision of the user to close them.
+
+### task_messages (safety) — Pending since 2027-01-01
+- **Brief:** all commands go through the Machine as messages, and only the PS task controls the regulation. The rule for new tasks and commands is in `Documents_Tools/task_communication.md`.
+- **Benefits:**
+  - OFF, and then ON directly after it, in STANDBY: the OFF was lost 100 of 100 times → no command is lost (1846 mixed commands from four interfaces).
+  - Command to outputs off: 14.9 ms at most → 0.2 ms (S6 build, with the ANA board). A limit: 15.0 ms at most → 10 ms.
+  - A refused command gives its reason, 1 to 15. Before: no reason.
+  - STANDBY and a Load at the same time: both accepted, 50 of 50 → 0 of 50. An installation during a calibration: accepted → refused.
+  - A firmware command starts after 1 ms (before: 476 ms at most).
+- **Remaining tests (the user accepted the merge without them, 2027-01-01):** S7 and S8 with the ANA board, a DC link and a real output voltage: the real stop times (R6), the faults `temperature` and `signal`, the CM7 main loop, the setpoint range up to 95 % of the DC link, ADC setup and calibration, 20 starts, the ADC and stream lists, and a real power cut of the ANA board (`misc_issues` M36). Section 8.12 has the list.
+- **Open decision:** S8b, remove the POLL of the Machine.
 
 ## Finished specs
 
@@ -360,10 +371,9 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
-- **task_messages (safety):** one method for all commands between tasks, with no wait for a poll and no lost command. Only the PS task controls the regulation; the other tasks send it a message. S0 to S8 are coded. S7 and S8 passed the tests on a board without the ANA board (2027-01-01); the tests with the ANA board and a real output remain.
 
 ## Draft specs
-- **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Starts after task_messages.
+- **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Can start now: task_messages is in master.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
 - **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
 - **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.
