@@ -320,7 +320,7 @@ elif mode == "heap":
     import re
 
     def usb_heap():
-        # The USB info page is off after a boot (console.c), so ask for sys-stats.
+        # The USB info page is off after a boot (usb_console.c), so ask for sys-stats.
         out = subprocess.run([sys.executable, os.path.join(HERE, "..", "scripts", "con.py"), "-t", "2.5", "sys-stats"],
                              capture_output=True, text=True).stdout
         v = dict((k.strip(), x.strip()) for k, x in re.findall(r"--- ([^:]+):\s+(\S+)", out))

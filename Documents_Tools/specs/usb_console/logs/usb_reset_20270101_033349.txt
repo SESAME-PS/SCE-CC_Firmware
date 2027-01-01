@@ -1,0 +1,24 @@
+03:33:49 reset 20; board 10.1.22.208
+03:33:58   reset 1: enumeration after 1.6 s, first answer 4.87 s later, version 0.33
+03:34:08   reset 2: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+03:34:19   reset 3: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:34:30   reset 4: enumeration after 1.7 s, first answer 4.86 s later, version 0.33
+03:34:41   reset 5: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:34:52   reset 6: enumeration after 1.6 s, first answer 4.87 s later, version 0.33
+03:35:03   reset 7: enumeration after 1.6 s, first answer 4.88 s later, version 0.33
+03:35:14   reset 8: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:35:25   reset 9: enumeration after 1.6 s, first answer 4.87 s later, version 0.33
+03:35:35   reset 10: enumeration after 1.7 s, first answer 4.86 s later, version 0.33
+03:35:46   reset 11: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:35:57   reset 12: enumeration after 1.6 s, first answer 4.87 s later, version 0.33
+03:36:08   reset 13: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+03:36:19   reset 14: enumeration after 1.6 s, first answer 4.87 s later, version 0.33
+03:36:30   reset 15: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:36:41   reset 16: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+03:36:51   reset 17: enumeration after 1.6 s, first answer 4.87 s later, version 0.33
+03:37:02   reset 18: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:37:13   reset 19: enumeration after 1.7 s, first answer 4.86 s later, version 0.33
+03:37:24   reset 20: enumeration after 1.7 s, first answer 4.87 s later, version 0.33
+03:37:26 PASS reset: 20 of 20, the console answered
+03:37:26 PASS first answer after the enumeration: min 4.86, median 4.87, max 4.88 s (limit 5 s)
+03:37:26 0 checks failed

@@ -16,7 +16,7 @@ These scripts are the shared tools of the project. Operators use them, and each 
 | Script | Use |
 |---|---|
 | `dsreg.py [udp] ARG ...` | Datastream. I is a number or a name from the headers (`r:V_PS_MEAS`, `r:ADC[3]`): `ctl` take the write control and `rel` release it (the firmware also releases it when the TCP connection closes, so put `ctl` and the writes in one command), `sys:N` system command, `r:I` / `rf:I` read a register (raw / float), `w:I=V` write (V: integer, `0x` hex, or float such as `1.0`); `p:I` read and `wp:I=V` write a parameter (live, no Save) |
-| `con.py [-t S] [LINE ...]` | USB console: send lines, print the reply; log in `$TMPDIR/sce_console.log` |
+| `con.py [-t S] [LINE ...]` | USB console: send lines, print the reply; log in `$TMPDIR/sce_console.log`. It sends one character at a time, because firmware 0.33 and older loses the rest of a USB packet |
 | `board_ports.py` | The port table for all scripts, read from `application_config.h` and `ds_app_config.h`. Do not write a port number in a script: use this module. Run it to print the table |
 | `quiet.sh` | Stop the 1 s info page of the USB console |
 | `stats.py [CMD ...]` | TCP console (port 22008); default `sys-stats` and `task-stats` |

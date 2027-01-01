@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Board console: con.py [-t SECONDS] [LINE ...]
-Sends each LINE one character at a time (the console drops the rest of a USB
-packet), prints the board's reply, and appends the whole exchange to $TMPDIR/sce_console.log:
+Sends each LINE one character at a time (firmware 0.33 and older drops the
+rest of a USB packet), prints the board's reply, and appends the whole exchange to $TMPDIR/sce_console.log:
   >>> what was sent      <<< what the board answered (raw)
 Set DS_CONSOLE to use another serial port."""
 import os, sys, termios, time, select, re

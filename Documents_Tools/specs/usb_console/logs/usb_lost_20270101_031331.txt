@@ -1,0 +1,10 @@
+03:13:31 lost 50; board 10.1.22.208
+03:13:33 PASS the live page is off
+03:13:39   3 USB: 2001 characters: 'REG:W <ADDRESS> <VALUE> <DataType:i,f>:\n Write Integer[i] or Float[f] into <ADDRESS>ed location in r'
+03:13:56   13 USB: 36 characters: 'net-stats:\n Calls FreeRTOS_netstat()'
+03:13:58   14 TCP: 698 characters: 'sys-stats:\n Print FreeRTOS statistics\n\nADC:STORE [FREEZE|REARM|REG [n]] :\n ADC store status and ring'
+03:14:03   17 USB: 1714 characters: 'CONTROL [1|TAKE|0|RELEASE]:\n Take the write control for this interface (also with no parameter), or '
+03:14:09   20 TCP: 1884 characters: 'REG:R <ADDRESS> <DataType:i,f> :\n Read Integer[i] or Float[f] from <ADDRESS>ed location in temp regi'
+03:14:59 FAIL USB: 46 of 50 correct answers after a lost TCP client
+03:14:59 FAIL TCP: 45 of 50 correct answers after a lost TCP client
+03:14:59 2 checks failed

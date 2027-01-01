@@ -201,7 +201,7 @@ SYS:COM 1</pre>
 <pre id="ex2">python3 dsreg.py ctl w:V_PS_SETPOINT=1.0 sys:2 sys:3 r:1
 python3 dsreg.py ctl sys:1</pre>
       <p style="margin:6px 0 0;font-size:14px;color:var(--dim)"><code>dsreg.py</code> sends a value with a decimal point or an exponent (<code>1.0</code>, <code>2.5e-1</code>) as a float, a <code>0x</code> value as raw bits, and other values as integers. Use <code>rf:V_PS_SETPOINT</code> to read a register as a float. A register or a parameter can have its name or its number. Each run opens a new connection, so each line takes control again (<code>ctl</code>): the firmware releases the control when the connection closes. In ON, end the line with <code>rel</code>, or warning 18 comes. The script is in <code>Documents_Tools/scripts/</code>. Set <code>DS_BOARD_IP</code> for another board address.</p>
-      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">Do not send an empty line on the USB console: it can stop the console (open item F-F).</p>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--dim)">An empty line on the USB console switches the live information page on and off. On the TCP console, an empty line repeats the last command.</p>
     </div>
   </div>
 </section>
@@ -372,7 +372,7 @@ python3 dsreg.py ctl sys:1</pre>
     <div class="card">
       <h3 style="margin-top:0">Diagnostics and maintenance</h3>
       <table class="stack"><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody>
-        <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, refused messages between tasks (normally 0), lowest free main stack, allocation failures</td></tr>
+        <tr><td><code>sys-stats</code></td><td>Heap, network buffers and counters, refused messages between tasks (normally 0), the line "Console" (commands refused with "Console busy", outputs cut because the client did not read), lowest free main stack, allocation failures</td></tr>
         <tr><td><code>task-stats</code></td><td>State, priority, free stack and CPU time of each task</td></tr>
         <tr><td><code>ADC:STORE [FREEZE|REARM]</code></td><td>State and check of the 2.5-second ADC store: blocks written and dropped, MDMA errors, bad headers and gaps, copy time. Freeze or resume the copy.</td></tr>
         <tr><td><code>ADC:STORE REG [n]</code></td><td>The same, then the newest <i>n</i> regulation samples (1–20, default 10): sample number, flags, Vin, Vout, setpoint and error in µV; P, I, feedforward and duty in millionths</td></tr>
@@ -385,6 +385,17 @@ python3 dsreg.py ctl sys:1</pre>
         <tr><td><code>RTC:SET &lt;unix s&gt;</code></td><td>Set the RTC time (UTC). The interface in control only.</td></tr>
       </tbody></table>
     </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0">Rules of both consoles</h3>
+    <table class="stack"><thead><tr><th>Subject</th><th>Rule</th></tr></thead><tbody>
+      <tr><td>Line length</td><td>At most 59 characters. A longer line does not run, and the console replies <code>Line too long. The maximum is 59 characters.</code></td></tr>
+      <tr><td>Line end</td><td>USB: CR, LF, or CR LF. TCP: LF or CR LF.</td></tr>
+      <tr><td>Fast input</td><td>You can paste many lines at the same time, and a script can send a full line in one write. If the USB input buffer is full, the PC waits.</td></tr>
+      <tr><td>Two consoles</td><td>One command runs at a time. If the other console is busy for more than 2 s, the reply is <code>Console busy. Send the line again.</code> The line did not run.</td></tr>
+      <tr><td>A client that does not read</td><td>After 2 s, the rest of that output is dropped. The command runs to its end, and the console accepts the next line.</td></tr>
+      <tr><td>After a start</td><td>The USB console answers about 0.2 s after the USB port comes up.</td></tr>
+    </tbody></table>
   </div>
 </section>
 

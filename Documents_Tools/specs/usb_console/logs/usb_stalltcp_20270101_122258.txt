@@ -1,0 +1,6 @@
+12:22:58 stalltcp ; board 10.1.22.208
+12:23:00 PASS the live page is off
+12:23:20   USB console: 118 commands, 118 correct, 0 busy, longest time 2.18 s
+12:23:20 PASS a TCP client that does not read does not stop the USB console
+12:23:21 PASS a new TCP client gets a correct answer
+12:23:21 0 checks failed

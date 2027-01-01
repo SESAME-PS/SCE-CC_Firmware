@@ -1,0 +1,16 @@
+04:19:10 power 10; board 10.1.22.208
+04:19:10   >>> power cycle 1: switch OFF, wait 3 s, switch ON
+04:19:34   power cycle 1: enumeration after 18.7 s, first answer 4.85 s later, version 0.33
+04:19:36   >>> power cycle 2: switch OFF, wait 3 s, switch ON
+04:19:52   power cycle 2: enumeration after 11.1 s, first answer 4.87 s later, version 0.33
+04:19:54   >>> power cycle 3: switch OFF, wait 3 s, switch ON
+04:20:08   power cycle 3: enumeration after 8.3 s, first answer 4.86 s later, version 0.33
+04:20:10   >>> power cycle 4: switch OFF, wait 3 s, switch ON
+04:20:28   power cycle 4: enumeration after 13.0 s, first answer 4.86 s later, version 0.33
+04:20:30   >>> power cycle 5: switch OFF, wait 3 s, switch ON
+04:21:31   power cycle 5: enumeration after 47.1 s, first answer 13.93 s later, version 0.33
+04:21:33   >>> power cycle 6: switch OFF, wait 3 s, switch ON
+04:21:43   power cycle 6: enumeration after 4.9 s, first answer 4.87 s later, version 0.33
+04:21:45   >>> power cycle 7: switch OFF, wait 3 s, switch ON
+04:22:06   power cycle 7: enumeration after 6.2 s, first answer 14.29 s later, version 0.33
+04:22:08   >>> power cycle 8: switch OFF, wait 3 s, switch ON

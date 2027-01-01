@@ -1,0 +1,63 @@
+state_text.py help cmds page  host 2027-01-01T09:46:39.349171+00:00
+--- help
+  USB STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  USB: the help does not say 'a hex number'
+  USB STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+  TCP STATE:GENERAL : Get the status in one line: the states of Machine, PS, Regulator, Logger and Supervisor (decimal), then INTERLOCKS, WARNINGS, FIRST_INTERLOCK and SECOND_INTERLOCK (hex).
+  PASS  TCP: the help does not say 'a hex number'
+  TCP STATE:GENERAL:S : Get the status as text: the task states, the active interlocks and warnings by name, and the first and second interlock with their UTC times.
+--- cmds
+  registers: {'INTERLOCKS': 458752, 'WARNINGS': 256, 'FIRST_INTERLOCK': 262144, 'SECOND_INTERLOCK': 131072, 'FIRST_INTERLOCK_TIME': 0, 'SECOND_INTERLOCK_TIME': 0, 'MASK': 4294966783}
+      | 20 0 0 20 0x00070000 0x00000100 0x00040000 0x00020000
+  PASS  TCP STATE:GENERAL: 4 state numbers, then 0x00070000 0x00000100 0x00040000 0x00020000
+      | Machine:    INTERLOCK
+      | PS:         NOT READY
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00070000
+      |   bit 16  ANA board
+      |   bit 17  ADC readings stopped
+      |   bit 18  ADC setup
+      | First:      ADC setup, time not known
+      | Second:     ADC readings stopped, time not known
+      | Disabled:   none
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  TCP STATE:GENERAL:S: the names agree with the registers
+      | STATE:GENERAL
+      | 20 0 0 20 0x00070000 0x00000100 0x00040000 0x00020000
+  PASS  USB STATE:GENERAL: 4 state numbers, then 0x00070000 0x00000100 0x00040000 0x00020000
+      | STATE:GENERAL:S
+      | Machine:    INTERLOCK
+      | PS:         NOT READY
+      | Logger:     OFF
+      | Supervisor: INTERLOCK
+      | Interlocks: 0x00070000
+      |   bit 16  ANA board
+      |   bit 17  ADC readings stopped
+      |   bit 18  ADC setup
+      | First:      ADC setup, time not known
+      | Second:     ADC readings stopped, time not known
+      | Disabled:   none
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+  PASS  USB STATE:GENERAL:S: the names agree with the registers
+  PASS  the same text on TCP and USB
+--- page
+  11 pages in 12 s
+      | Interlocks: 0x00070000
+      |   bit 16  ANA board
+      |   bit 17  ADC readings stopped
+      |   bit 18  ADC setup
+      | First:      ADC setup, time not known
+      | Second:     ADC readings stopped, time not known
+      | Disabled:   none
+      | Warnings:   0x00000100
+      |   bit  8  ANA board I2C
+      | This is Bank 0
+      | SDRAM timer register: 109
+      | QSPI flash: ID 0xC22018, init 0
+      | --- Press ENTER to stop the info print
+  PASS  11 of 11 pages agree with the registers
+  PASS  0 of 11 pages have a lost or double line
+0 checks failed

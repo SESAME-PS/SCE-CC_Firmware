@@ -152,7 +152,7 @@ The firmware reports conditions that need the attention of the operator:
 - The board temperature (TMP117) is monitored.
 
 ### Built-in diagnostics
-- `sys-stats`: heap use, network buffers, network receive and transmit counters, network error counters, and the lowest free main stack (interrupt stack) since the boot.
+- `sys-stats`: heap use, network buffers, network receive and transmit counters, network error counters, console time-outs, and the lowest free main stack (interrupt stack) since the boot.
 - `task-stats`: the state, priority, free stack and CPU time of each task. The output is always safe: it never writes past its buffer.
 - Stack overflow detection: an overflow of a task stack is a fatal failure (see below), with the name of the task in the crash record. Before, an overflow could damage other data without a report.
 - Memory allocation failures are counted in `sys-stats`, with the task and the size of the last request, and set a warning. The controller continues; the network stack handles a buffer that it cannot get.
@@ -233,6 +233,9 @@ All services are in one range, 22008 to 22030: one firewall rule is enough. Only
 
 ### USB console
 - A USB virtual serial port gives the same text commands as the TCP console, and a live information page with the interlocks and warnings by name.
+- **Paste and script.** The console reads each character at full USB speed. Tested: 200 commands in one paste, 200 correct answers in sequence. A line of more than 59 characters is refused with a message, so a cut command never runs.
+- **Two consoles at the same time.** The USB and the TCP console share the commands safely: one command runs at a time, and the other console waits or gives "Console busy" after 2 s. A client that is lost, or that does not read, does not stop the other console.
+- **Ready at once.** The console answers about 0.2 s after the USB port comes up (before: 4.9 s).
 
 ### Control panel in a text terminal (TCP 22030)
 - **No installation.** The firmware draws the screen (80 × 24). Each PC with `telnet`, PuTTY or `nc` is an operator station.

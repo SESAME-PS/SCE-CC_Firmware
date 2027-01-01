@@ -1,0 +1,12 @@
+13:53:50 stall 30; board 10.1.22.208
+13:53:52 PASS the live page is off
+13:53:52 no read for 30 s
+13:54:26 PASS TCP console during this time: 8 of 8 correct answers
+13:54:34   10 pages, the longest time between two pages is 33.7 s (the output waited)
+13:54:39 PASS the live page stops with an empty line
+13:54:45   30 times help with no read; TCP answer '1051260355'
+13:54:45 PASS TCP console correct while the USB CLI waits for its host
+13:54:46   2 of 30 help texts arrived
+13:54:48 PASS the live page is off
+13:54:48 PASS USB console: a correct answer 8 s later
+13:54:48 0 checks failed

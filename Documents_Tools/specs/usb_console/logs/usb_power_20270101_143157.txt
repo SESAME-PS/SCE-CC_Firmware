@@ -1,0 +1,24 @@
+14:31:57 power 10; board 10.1.22.208
+14:31:57   >>> power cycle 1: switch OFF, wait 3 s, switch ON
+15:01:57   power cycle 1: no enumeration, NO ANSWER <- expected None
+15:01:59   >>> power cycle 2: switch OFF, wait 3 s, switch ON
+15:26:57   power cycle 2: enumeration after 1497.6 s, first answer 0.20 s later, version 0.33
+15:26:59   >>> power cycle 3: switch OFF, wait 3 s, switch ON
+15:27:05   power cycle 3: enumeration after 4.8 s, first answer 0.20 s later, version 0.33
+15:27:07   >>> power cycle 4: switch OFF, wait 3 s, switch ON
+15:27:18   power cycle 4: enumeration after 11.1 s, first answer 0.20 s later, version 0.33
+15:27:20   >>> power cycle 5: switch OFF, wait 3 s, switch ON
+15:27:30   power cycle 5: enumeration after 9.4 s, first answer 0.20 s later, version 0.33
+15:27:32   >>> power cycle 6: switch OFF, wait 3 s, switch ON
+15:27:41   power cycle 6: enumeration after 8.0 s, first answer 0.20 s later, version 0.33
+15:27:43   >>> power cycle 7: switch OFF, wait 3 s, switch ON
+15:27:53   power cycle 7: enumeration after 10.3 s, first answer 0.20 s later, version 0.33
+15:27:55   >>> power cycle 8: switch OFF, wait 3 s, switch ON
+15:28:07   power cycle 8: enumeration after 10.8 s, first answer 0.20 s later, version 0.33
+15:28:09   >>> power cycle 9: switch OFF, wait 3 s, switch ON
+15:28:27   power cycle 9: enumeration after 17.7 s, first answer 0.20 s later, version 0.33
+15:28:29   >>> power cycle 10: switch OFF, wait 3 s, switch ON
+15:28:42   power cycle 10: enumeration after 12.8 s, first answer 0.20 s later, version 0.33
+15:28:44 FAIL power cycle: 9 of 10, the console answered
+15:28:44 PASS first answer after the enumeration: min 0.20, median 0.20, max 0.20 s (limit 5 s)
+15:28:44 1 checks failed

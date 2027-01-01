@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "version 0.33 (task_messages; the lowest value of all builds of version 0.3 and later stays where the task did not change)"
+BUILD = "version 0.33 with the change of the spec usb_console (the lowest value of all builds of version 0.3 and later stays where the task did not change)"
 DATE = "2027-01-01"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
@@ -39,8 +39,8 @@ LISTEN_SOCKETS = 8       # TCP CLI, Log Dump, TCP DEBUG, [DS] TCP, [DS] UDP, FW 
 
 # ---- Measured heap values (sys-stats) ---------------------------------------
 # (value, source)
-FREE_AT_BOOT = (144128, "m")       # task_messages: measured on the final build, 2027-01-01 (calculated 144304). Minus 1192 B: Machine stack 128 -> 192 words (+256 B), a second notification for each task (+176 B), 6 message queues (+1008 B), Flash store stack 192 -> 224 words (+128 B), ADC Cal and ANA Board in one task (-376 B). Before that: misc_issues M35: minus 256 B for the IP-task stack (224 -> 288 words). ps_task: the PS task takes 632 B; measured after the first client left: 137432, master 138064. tcp_control_panel 7.9: before the first TCP client. Measured 138064 after the first client left, plus the TCP segment pool (8264 + 56 B); P2 measured 146512 minus the larger Machine stack (128 B)
-MIN_FREE_UNDER_LOAD = (114264, "m")  # task_messages: N5 with an open panel, final build, 2027-01-01 (calculated 111040). Minus 1192 B: Machine stack 128 -> 192 words (+256 B), a second notification for each task (+176 B), 6 message queues (+1008 B), Flash store stack 192 -> 224 words (+128 B), ADC Cal and ANA Board in one task (-376 B). Before that: misc_issues M35: minus 256 B (N5 with no panel measured 122152, 2026-12-29). ps_task: minus 632 B for the PS task (N5 with no panel measured 117728, 2026-12-29). tcp_control_panel: N5 with an open panel, USB console, 2026-12-27 (no stream subscriber)
+FREE_AT_BOOT = (143456, "m")       # usb_console: measured on the final build, 2027-01-01. Minus 672 B: USB CLI stack 320 -> 352 words (+128 B), the USB input buffer (512 B and its control data) and one mutex. Before that: task_messages: 144128 task_messages: measured on the final build, 2027-01-01 (calculated 144304). Minus 1192 B: Machine stack 128 -> 192 words (+256 B), a second notification for each task (+176 B), 6 message queues (+1008 B), Flash store stack 192 -> 224 words (+128 B), ADC Cal and ANA Board in one task (-376 B). Before that: misc_issues M35: minus 256 B for the IP-task stack (224 -> 288 words). ps_task: the PS task takes 632 B; measured after the first client left: 137432, master 138064. tcp_control_panel 7.9: before the first TCP client. Measured 138064 after the first client left, plus the TCP segment pool (8264 + 56 B); P2 measured 146512 minus the larger Machine stack (128 B)
+MIN_FREE_UNDER_LOAD = (113592, "c")  # usb_console: 114264 minus 672 B, N5 with an open panel (N5 with no panel measured 113856, 2027-01-01). Before that: 114264, task_messages: N5 with an open panel, final build, 2027-01-01 (calculated 111040). Minus 1192 B: Machine stack 128 -> 192 words (+256 B), a second notification for each task (+176 B), 6 message queues (+1008 B), Flash store stack 192 -> 224 words (+128 B), ADC Cal and ANA Board in one task (-376 B). Before that: misc_issues M35: minus 256 B (N5 with no panel measured 122152, 2026-12-29). ps_task: minus 632 B for the PS task (N5 with no panel measured 117728, 2026-12-29). tcp_control_panel: N5 with an open panel, USB console, 2026-12-27 (no stream subscriber)
 
 # ---- Tasks ------------------------------------------------------------------
 # (task-stats name, group, stack words, min free words at boot, min free words
@@ -53,10 +53,10 @@ TASKS = [
     ("[DS] UDP",          "net",   192, 107,  55, "m"),
     ("[DS] Stream",       "net",   320, 257, 119, "m"),   # udp_streaming
     ("[A] SDCard Logger", "app",   608, 168, 168, "m"),   # rtc_timestamps F4: 576 -> 608; boot 168 measured (stackrun.py, USB console, 2026-12-24), N5 measured 2027-01-01 (no SD card)
-    ("[A] USB CLI",       "app",   320, 122,  85, "m"),
+    ("[A] USB CLI",       "app",   352, 153, 101, "m"),   # usb_console: 320 -> 352 (71 free of 320 after N5); stackrun.py and N5, 2027-01-01
     ("[A] Flash store",   "app",   224, 136,  59, "m"),   # task_messages: 192 -> 224 (27 free of 192 at a long history flush, S4); lowest of the S6 tests, 2026-12-30
     ("[A] TCP DEBUG CLI", "app",   128,  35,  35, "m"),
-    ("[A] TCP CLI",       "app",   352, 259, 111, "m"),   # task_messages S5: a history of 2000 events, 2026-12-30. Before that: interlock_print: STATE:GENERAL:S; stackrun.py and N5, 2026-12-24
+    ("[A] TCP CLI",       "app",   352, 257, 103, "m"),   # usb_console: console tests, then stackrun.py, 2027-01-01. Before that: 111, task_messages S5: a history of 2000 events, 2026-12-30. Before that: interlock_print: STATE:GENERAL:S; stackrun.py and N5, 2026-12-24
     ("[A] Panel",         "app",   384, 305, 118, "m"),   # tcp_control_panel: ON and OFF from the panel, two cable pulls and 2-minute floods, 2026-12-29
     ("[A] FW Update",     "app",   128,  51,  35, "m"),   # ps_task: download of a bad and a good image, stackrun.py T3g, 2026-12-29
     ("[A] USB Info",      "app",   384, 361, 129, "m"),   # interlock_print: the info page with names; stackrun.py and N5, 2026-12-24

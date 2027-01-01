@@ -1,0 +1,24 @@
+12:38:34 reset 20; board 10.1.22.208
+12:38:38   reset 1: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:38:44   reset 2: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:38:50   reset 3: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:38:56   reset 4: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:02   reset 5: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:08   reset 6: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:14   reset 7: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:20   reset 8: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:26   reset 9: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:33   reset 10: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:39   reset 11: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:39:45   reset 12: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+12:39:51   reset 13: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+12:39:57   reset 14: enumeration after 1.6 s, first answer 0.21 s later, version 0.33
+12:40:03   reset 15: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:40:09   reset 16: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:40:15   reset 17: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:40:21   reset 18: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:40:27   reset 19: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:40:33   reset 20: enumeration after 1.6 s, first answer 0.21 s later, version 0.33
+12:40:35 PASS reset: 20 of 20, the console answered
+12:40:35 PASS first answer after the enumeration: min 0.20, median 0.20, max 0.21 s (limit 5 s)
+12:40:35 0 checks failed

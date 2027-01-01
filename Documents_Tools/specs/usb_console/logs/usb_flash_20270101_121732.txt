@@ -1,0 +1,11 @@
+12:17:32 flash 1 split_t2.hex; board 10.1.22.208
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 3.758s (Prepare: 0.132s, Compare: 0.471s, Erase: 1.663s, Program: 1.221s, Verify: 0.170s, Restore: 0.099s)
+O.K.
+12:17:40   flash 1: enumeration after 1.5 s, first answer 0.20 s later, version 0.33
+12:17:42 PASS flash: 1 of 1, the console answered with the correct version
+12:17:42 PASS first answer after the enumeration: min 0.20, median 0.20, max 0.20 s (limit 5 s)
+12:17:42 0 checks failed

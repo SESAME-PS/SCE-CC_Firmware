@@ -76,7 +76,7 @@ def pinger():
 
 def stats():
     if USB:
-        # The USB info page is off after a boot (console.c), so ask for sys-stats.
+        # The USB info page is off after a boot (usb_console.c), so ask for sys-stats.
         out = subprocess.run([sys.executable, CON, "-t", "2.5", "sys-stats"], capture_output=True, text=True).stdout
         return dict((k.strip(), v.strip()) for k, v in re.findall(r"--- ([^:]+):\s+(\S+)", out))
     try:

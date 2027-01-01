@@ -1,0 +1,11 @@
+11:55:11 hold ; board 10.1.22.208
+11:55:13 PASS the live page is off
+11:55:28   USB: "R\nCommand not recognised.  Enter 'help' to view a list of available commands.\n\n" after 15.0 s
+11:55:28 FAIL USB: busy within the limit of 2 s while the other console holds the locks
+11:55:29 PASS both consoles answer after it
+11:55:30 FAIL the counter in sys-stats goes up: None -> None
+11:55:40   TCP: 'hold done\n' after 9.4 s
+11:55:40 FAIL TCP: busy within the limit of 2 s while the other console holds the locks
+11:55:43 PASS both consoles answer after it
+11:55:43 FAIL the counter in sys-stats goes up: None -> None
+11:55:43 4 checks failed

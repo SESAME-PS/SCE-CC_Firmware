@@ -1,0 +1,47 @@
+16:50:57 busy ; board 10.1.22.208
+16:51:00 PASS the live page is off
+16:51:11   a line with CR in one packet: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n1051260355\n'
+16:51:11 PASS a line with CR in one packet: 1 busy, 0 answers (wanted 1 and 0)
+16:51:11 PASS a line with CR in one packet: the next line has one answer
+16:51:13 PASS a line with CR in one packet: the console answers, the live page is off
+16:51:23   an empty line with CR: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n1051260355\n'
+16:51:23 PASS an empty line with CR: 1 busy, 0 answers (wanted 1 and 0)
+16:51:23 PASS an empty line with CR: the next line has one answer
+16:51:25 PASS an empty line with CR: the console answers, the live page is off
+16:51:35   three lines with CR in one packet: '\nConsole busy. Send the line again.\nREG:R 0 i\n1051260355\nREG:R 0 i\n1051260355\n', next line 'REG:R 0 i\n1051260355\n'
+16:51:35 PASS three lines with CR in one packet: 1 busy, 2 answers (wanted 1 and 2)
+16:51:35 PASS three lines with CR in one packet: the next line has one answer
+16:51:36 PASS three lines with CR in one packet: the console answers, the live page is off
+16:51:47   a line with LF in one packet: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n\n1051260355\n'
+16:51:47 PASS a line with LF in one packet: 1 busy, 0 answers (wanted 1 and 0)
+16:51:47 PASS a line with LF in one packet: the next line has one answer
+16:51:49 PASS a line with LF in one packet: the console answers, the live page is off
+16:51:59   an empty line with LF: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n\n1051260355\n'
+16:51:59 PASS an empty line with LF: 1 busy, 0 answers (wanted 1 and 0)
+16:51:59 PASS an empty line with LF: the next line has one answer
+16:52:01 PASS an empty line with LF: the console answers, the live page is off
+16:52:10   three lines with LF in one packet: '\nConsole busy. Send the line again.\nREG:R 0 i\n\n1051260355\nREG:R 0 i\n\n1051260355\n', next line 'REG:R 0 i\n\n1051260355\n'
+16:52:10 PASS three lines with LF in one packet: 1 busy, 2 answers (wanted 1 and 2)
+16:52:10 PASS three lines with LF in one packet: the next line has one answer
+16:52:12 PASS three lines with LF in one packet: the console answers, the live page is off
+16:52:23   a line with CR LF in one packet: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n1051260355\n'
+16:52:23 PASS a line with CR LF in one packet: 1 busy, 0 answers (wanted 1 and 0)
+16:52:23 PASS a line with CR LF in one packet: the next line has one answer
+16:52:24 PASS a line with CR LF in one packet: the console answers, the live page is off
+16:52:35   an empty line with CR LF: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n1051260355\n'
+16:52:35 PASS an empty line with CR LF: 1 busy, 0 answers (wanted 1 and 0)
+16:52:35 PASS an empty line with CR LF: the next line has one answer
+16:52:37 PASS an empty line with CR LF: the console answers, the live page is off
+16:52:46   three lines with CR LF in one packet: '\nConsole busy. Send the line again.\nREG:R 0 i\n1051260355\nREG:R 0 i\n1051260355\n', next line 'REG:R 0 i\n1051260355\n'
+16:52:46 PASS three lines with CR LF in one packet: 1 busy, 2 answers (wanted 1 and 2)
+16:52:46 PASS three lines with CR LF in one packet: the next line has one answer
+16:52:48 PASS three lines with CR LF in one packet: the console answers, the live page is off
+16:52:56   the LF of CR LF comes alone: '', next line 'REG:R 0 i\n1051260355\n'
+16:52:56 PASS the LF of CR LF comes alone: 0 busy, 0 answers (wanted 0 and 0)
+16:52:56 PASS the LF of CR LF comes alone: the next line has one answer
+16:52:57 PASS the LF of CR LF comes alone: the console answers, the live page is off
+16:53:05   a part of a line: '', next line ' 0 i\n1051260355\n'
+16:53:05 PASS a part of a line: 0 busy, 0 answers (wanted 0 and 0)
+16:53:05 PASS a part of a line: the next line has one answer
+16:53:07 PASS a part of a line: the console answers, the live page is off
+16:53:07 0 checks failed

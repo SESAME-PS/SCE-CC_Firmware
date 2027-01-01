@@ -1,0 +1,144 @@
+03:37:26 flash 20 ../../../CM4/Release_Combined/SCE-CC_Firmware_CM4.hex before_active.bin; board 10.1.22.208
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.439s (Prepare: 0.133s, Compare: 1.057s, Erase: 2.538s, Program: 1.557s, Verify: 0.054s, Restore: 0.099s)
+O.K.
+03:37:41   flash 1: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.715s (Prepare: 0.133s, Compare: 0.324s, Erase: 2.471s, Program: 1.431s, Verify: 0.255s, Restore: 0.099s)
+O.K.
+03:37:57   flash 2: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.439s (Prepare: 0.133s, Compare: 1.058s, Erase: 2.533s, Program: 1.559s, Verify: 0.055s, Restore: 0.099s)
+O.K.
+03:38:14   flash 3: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.718s (Prepare: 0.133s, Compare: 0.325s, Erase: 2.467s, Program: 1.436s, Verify: 0.255s, Restore: 0.099s)
+O.K.
+03:38:30   flash 4: enumeration after 1.6 s, first answer 4.88 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.434s (Prepare: 0.133s, Compare: 1.065s, Erase: 2.521s, Program: 1.560s, Verify: 0.053s, Restore: 0.099s)
+O.K.
+03:38:47   flash 5: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.690s (Prepare: 0.133s, Compare: 0.325s, Erase: 2.439s, Program: 1.436s, Verify: 0.255s, Restore: 0.099s)
+O.K.
+03:39:04   flash 6: enumeration after 1.6 s, first answer 4.88 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.419s (Prepare: 0.133s, Compare: 1.056s, Erase: 2.518s, Program: 1.559s, Verify: 0.053s, Restore: 0.099s)
+O.K.
+03:39:20   flash 7: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.705s (Prepare: 0.133s, Compare: 0.325s, Erase: 2.454s, Program: 1.437s, Verify: 0.254s, Restore: 0.099s)
+O.K.
+03:39:37   flash 8: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.429s (Prepare: 0.133s, Compare: 1.063s, Erase: 2.515s, Program: 1.560s, Verify: 0.056s, Restore: 0.100s)
+O.K.
+03:39:53   flash 9: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.695s (Prepare: 0.133s, Compare: 0.323s, Erase: 2.443s, Program: 1.437s, Verify: 0.257s, Restore: 0.099s)
+O.K.
+03:40:10   flash 10: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.418s (Prepare: 0.133s, Compare: 1.062s, Erase: 2.506s, Program: 1.558s, Verify: 0.056s, Restore: 0.100s)
+O.K.
+03:40:26   flash 11: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.710s (Prepare: 0.133s, Compare: 0.324s, Erase: 2.461s, Program: 1.437s, Verify: 0.254s, Restore: 0.099s)
+O.K.
+03:40:43   flash 12: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.408s (Prepare: 0.133s, Compare: 1.057s, Erase: 2.505s, Program: 1.558s, Verify: 0.054s, Restore: 0.099s)
+O.K.
+03:40:59   flash 13: enumeration after 1.5 s, first answer 4.86 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.706s (Prepare: 0.133s, Compare: 0.323s, Erase: 2.459s, Program: 1.435s, Verify: 0.254s, Restore: 0.099s)
+O.K.
+03:41:16   flash 14: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.425s (Prepare: 0.133s, Compare: 1.063s, Erase: 2.513s, Program: 1.560s, Verify: 0.055s, Restore: 0.100s)
+O.K.
+03:41:32   flash 15: enumeration after 1.5 s, first answer 4.86 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.717s (Prepare: 0.133s, Compare: 0.326s, Erase: 2.466s, Program: 1.435s, Verify: 0.254s, Restore: 0.099s)
+O.K.
+03:41:49   flash 16: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.424s (Prepare: 0.132s, Compare: 1.057s, Erase: 2.519s, Program: 1.557s, Verify: 0.056s, Restore: 0.100s)
+O.K.
+03:42:05   flash 17: enumeration after 1.5 s, first answer 4.87 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.704s (Prepare: 0.133s, Compare: 0.323s, Erase: 2.456s, Program: 1.436s, Verify: 0.254s, Restore: 0.099s)
+O.K.
+03:42:22   flash 18: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 5.423s (Prepare: 0.133s, Compare: 1.060s, Erase: 2.511s, Program: 1.560s, Verify: 0.056s, Restore: 0.101s)
+O.K.
+03:42:38   flash 19: enumeration after 1.5 s, first answer 4.86 s later, version 0.32
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.705s (Prepare: 0.132s, Compare: 0.326s, Erase: 2.455s, Program: 1.436s, Verify: 0.254s, Restore: 0.099s)
+O.K.
+03:42:55   flash 20: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+03:42:57 PASS flash: 20 of 20, the console answered with the correct version
+03:42:57 PASS first answer after the enumeration: min 4.86, median 4.86, max 4.88 s (limit 5 s)
+03:42:57 0 checks failed

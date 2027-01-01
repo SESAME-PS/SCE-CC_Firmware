@@ -34,7 +34,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](Done/parameter_set_names/parameter_set_names.md) | Closed | 2026-12-13 | 2026-12-25 | A name for each stored parameter set, on USB and TCP; stored sets still load when the firmware gets new parameters |
 | [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 passed in machine_task, 2026-12-17) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
-| [usb_console](usb_console/usb_console.md) | Draft | 2026-12-15 | — | — |
+| [usb_console](usb_console/usb_console.md) | Done | 2026-12-15 | 2027-01-01 | Both consoles work at the same time with no mixed answers; fast USB input 0 → 200 of 200 correct; first answer 4.9 → 0.2 s after the USB enumeration |
 | [cm7_hal_tick](Done/cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |
@@ -115,6 +115,16 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - N5 (30 min): 0 errors, 0 of 358 482 pings lost.
 - **Caution:** a client that sends value 0 to take the control now releases it. An older `fw_update.py` cannot start an update of this firmware.
 - **Tests:** none remains.
+
+### usb_console — Done 2027-01-01
+- **Brief:** One lock for the commands of both consoles, a complete USB input path, and time limits for a client that does not read.
+- **Benefits:**
+  - Two consoles at the same time: 4 wrong answers in 5 minutes → 0. After a lost TCP client: 91 → 100 of 100 correct answers.
+  - Lines that arrive in one USB packet: 0 → 200 of 200 correct answers. A paste of 200 commands works.
+  - A line of more than 59 characters on the USB console is refused with a message (before: a cut command ran).
+  - The USB console answers 0.2 s after the USB enumeration (before: 4.9 s).
+  - A client that does not read no longer stops a console; `sys-stats` counts the time-outs.
+- **Closed as not repeated:** the console that did not answer after a flash (F-G): 0 of 47 restarts before the fix, 0 of 55 with the final build or the build before its stack change.
 
 ### tcp_control_panel — Done 2026-12-29 (merged 2026-12-28)
 - **Brief:** a control panel in a text terminal over TCP (port 2030), with arrow keys and entry fields: states, setpoint, parameter sets, waveform and limits.
@@ -372,6 +382,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
+No active spec.
 
 ## Draft specs
 - **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Can start now: task_messages is in master.
@@ -383,7 +394,6 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **sd_logger:** the SD card logger writes no real data and repeats errors for ever; a bad card can stop the start of the board. Make it useful, or remove it.
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
-- **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
 - **misc_issues:** an open list of small issues, M1–M37 (for example **M29, safety: a short of the output does not stop the converter**).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.

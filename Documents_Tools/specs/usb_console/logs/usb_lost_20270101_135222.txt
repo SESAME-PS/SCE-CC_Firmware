@@ -1,0 +1,5 @@
+13:52:22 lost 50; board 10.1.22.208
+13:52:23 PASS the live page is off
+13:53:49 PASS USB: 50 of 50 correct answers after a lost TCP client
+13:53:49 PASS TCP: 50 of 50 correct answers after a lost TCP client
+13:53:49 0 checks failed

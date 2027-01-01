@@ -1,0 +1,9 @@
+03:46:18 resume 10; board 10.1.22.208
+03:46:18 power/control: auto
+03:46:19   1: suspended before, answer '1051260355'
+03:46:34   2: active before, answer '1051260355'
+03:46:58   3: active before, answer '1051260355'
+03:47:14   4: active before, answer '1051260355'
+03:47:29   5: active before, answer '1051260355'
+03:47:45   6: active before, answer '1051260355'
+03:48:00   7: active before, answer '1051260355'

@@ -1,0 +1,14 @@
+03:16:41 both 300; board 10.1.22.208
+03:16:43 PASS the live page is off
+03:16:43   reference help: USB 2586, TCP 2586 characters, equal: True
+03:16:44   reference PARS:LIST: USB 191, TCP 191 characters, equal: True
+03:16:45   reference REG:R 0 i: USB 10, TCP 10 characters, equal: True
+03:16:45   reference no-such-command: USB 75, TCP 75 characters, equal: True
+03:20:05   TCP `no-such-command`: 894 characters for 75, first difference at 0: 'STATE:HISTORY [n] :\n History of the interlocks, warnings, Re'
+03:20:05   USB `help`: 4278 characters for 2586, first difference at 1692: 'erlock with their UTC times.\n\nhelp:\n Lists all the registered commands\n\n\nPAR:W <ADDRESS> <'
+03:20:29   TCP `no-such-command`: 1529 characters for 75, first difference at 0: 'FW:RESET :\n Reset firmware and reload new parameters from fl'
+03:20:52   TCP `help`: 2001 characters for 2586, first difference at 0: 'REG:W <ADDRESS> <VALUE> <DataType:i,f>:\n Write Integer[i] or'
+03:21:46 FAIL USB: 893 correct, 0 busy, 1 wrong answers in 300 s
+03:21:46 FAIL TCP: 1180 correct, 0 busy, 3 wrong answers in 300 s
+03:21:46 PASS no new crash record (7)
+03:21:46 2 checks failed

@@ -1,0 +1,10 @@
+03:12:09 packets 200; board 10.1.22.208
+03:12:11 PASS the live page is off
+03:12:37 103 different registers
+03:12:57 FAIL 0 of 200 correct answers, each line with CR in one write; first bad: ('REG:R 0 i', '1051260355', 'R')
+03:13:00 PASS CR: the live page is still off
+03:13:01 PASS the live page is off
+03:13:21 FAIL 0 of 200 correct answers, each line with CR LF in one write; first bad: ('REG:R 0 i', '1051260355', 'R')
+03:13:24 PASS CR LF: the live page is still off
+03:13:26 PASS the live page is off
+03:13:26 2 checks failed

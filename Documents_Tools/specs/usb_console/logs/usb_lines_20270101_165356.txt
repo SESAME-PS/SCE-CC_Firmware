@@ -1,0 +1,36 @@
+16:53:56 lines ; board 10.1.22.208
+16:53:59 PASS the live page is off
+16:54:00   USB  59 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+16:54:00 PASS USB 59 characters, one word: correct answer
+16:54:00   TCP  59 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+16:54:00 PASS TCP 59 characters, one word: correct answer
+16:54:01   USB  59 REG:R and spaces: '1051260355'
+16:54:01 PASS USB 59 characters, REG:R and spaces: correct answer
+16:54:01   TCP  59 REG:R and spaces: '1051260355'
+16:54:01 PASS TCP 59 characters, REG:R and spaces: correct answer
+16:54:02   USB  60 one word: 'Line too long. The maximum is 59 characters.'
+16:54:02 PASS USB 60 characters, one word: refused with a message
+16:54:02   TCP  60 one word: 'Line too long. The maximum is 59 characters.'
+16:54:02 PASS TCP 60 characters, one word: refused with a message
+16:54:03   USB  60 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+16:54:03 PASS USB 60 characters, REG:R and spaces: refused with a message
+16:54:03   TCP  60 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+16:54:03 PASS TCP 60 characters, REG:R and spaces: refused with a message
+16:54:04   USB  61 one word: 'Line too long. The maximum is 59 characters.'
+16:54:04 PASS USB 61 characters, one word: refused with a message
+16:54:04   TCP  61 one word: 'Line too long. The maximum is 59 characters.'
+16:54:04 PASS TCP 61 characters, one word: refused with a message
+16:54:06   USB  61 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+16:54:06 PASS USB 61 characters, REG:R and spaces: refused with a message
+16:54:06   TCP  61 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+16:54:06 PASS TCP 61 characters, REG:R and spaces: refused with a message
+16:54:08   USB 200 one word: 'Line too long. The maximum is 59 characters.'
+16:54:08 PASS USB 200 characters, one word: refused with a message
+16:54:08   TCP 200 one word: 'Line too long. The maximum is 59 characters.'
+16:54:08 PASS TCP 200 characters, one word: refused with a message
+16:54:11   USB 200 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+16:54:11 PASS USB 200 characters, REG:R and spaces: refused with a message
+16:54:11   TCP 200 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+16:54:11 PASS TCP 200 characters, REG:R and spaces: refused with a message
+16:54:11 PASS USB: the next line is correct
+16:54:11 0 checks failed

@@ -1,0 +1,6 @@
+15:31:33 power 1; board 10.1.22.208
+15:31:33   >>> power cycle 1: switch OFF, wait 3 s, switch ON
+15:32:35   power cycle 1: enumeration after 61.1 s, first answer 0.20 s later, version 0.33
+15:32:37 PASS power cycle: 1 of 1, the console answered
+15:32:37 PASS first answer after the enumeration: min 0.20, median 0.20, max 0.20 s (limit 5 s)
+15:32:37 0 checks failed

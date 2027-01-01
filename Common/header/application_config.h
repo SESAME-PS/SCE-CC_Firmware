@@ -214,7 +214,7 @@
 #define TCP_CLI_TX_WINDOW_MSS           1
 // Task Priority
 #define TCP_CLI_TASK_PRIORITY           tskIDLE_PRIORITY + 5
-// Task stack size in words: 241 used at the worst case, rule TS1 (spec task_stack_sizing)
+// Task stack size in words: 249 used at the worst case, rule TS1 (specs task_stack_sizing, usb_console)
 #define TCP_CLI_TASK_STACK_SIZE         ( 352 )
 // Task name
 #define TCP_CLI_TASK_NAME               "[A] TCP CLI"
@@ -289,10 +289,15 @@
 #endif
 
 /**************** USB CLI ***********************/
+// 1: test build, CLI "CON:HOLD ms": hold the locks of the consoles (spec usb_console, T2). 0 in the product
+#define USB_CONSOLE_TEST                0
+// Longest wait of a console: for the other console, for the live page, and for a
+// client that does not read (spec usb_console, UC2 and UC4)
+#define CONSOLE_WAIT_MS                 2000u
 // Task Priority
 #define USB_CLI_TASK_PRIORITY           (tskIDLE_PRIORITY + 1)
-// Task stack size in words: 235 used at the worst case, rule TS1 (spec task_stack_sizing)
-#define USB_CLI_TASK_STACK_SIZE         ( 320 )
+// Task stack size in words: 251 used at the worst case, rule TS1 (specs task_stack_sizing, usb_console)
+#define USB_CLI_TASK_STACK_SIZE         ( 352 )
 // Task name
 #define USB_CLI_TASK_NAME               "[A] USB CLI"
 // The USB console loses the write control after this time with no received

@@ -6,6 +6,7 @@
  */ 
 
 #include "taskstats.h"
+#include "console.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "FreeRTOS_CLI.h"
@@ -164,6 +165,10 @@ void systemStats( char * pcWriteBuffer, size_t xBufferLen )
     prvStatsLine( &xWriter, "--- Malloc Failures: \t\t\t%lu (last: %lu B, task %s)\r\n", (unsigned long)crash_log_malloc_count(),
                   (unsigned long)crash_log_malloc_size(), crash_log_malloc_task() );
     prvStatsLine( &xWriter, "--- Task Messages: \t\t\trefused %lu\r\n", (unsigned long)task_message_refused() );
+    // Lines that were refused and outputs that were cut, on both consoles (spec usb_console)
+    const console_counters_t xConsole = console_counters();
+    prvStatsLine( &xWriter, "--- Console: \t\t\t\tbusy %lu, output dropped %lu\r\n",
+                  (unsigned long)xConsole.busy, (unsigned long)xConsole.dropped );
 
     /* Network driver counters (spec network_interface, F11). */
     vEthCountersGet( &xEth );

@@ -1,0 +1,11 @@
+12:17:43 hold ; board 10.1.22.208
+12:17:46 PASS the live page is off
+12:17:48   USB: '\nConsole busy. Send the line again.\n' after 2.1 s
+12:17:48 PASS USB: busy within the limit of 2 s while the other console holds the locks
+12:17:58 PASS both consoles answer after it
+12:17:58 PASS the counter in sys-stats goes up: 0 -> 1
+12:18:01   TCP: 'Console busy. Send the line again.\n' after 2.0 s
+12:18:01 PASS TCP: busy within the limit of 2 s while the other console holds the locks
+12:18:12 PASS both consoles answer after it
+12:18:12 PASS the counter in sys-stats goes up: 1 -> 2
+12:18:12 0 checks failed

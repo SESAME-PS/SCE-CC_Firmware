@@ -18,6 +18,7 @@ Run a test from the spec folder: the scripts that keep records write them into `
 | `check_interfaces.py [IP]` | N10 | Each network interface gives its own type of reply on its port, and the old TCP numbers are refused (about 5 s, no write; records in `logs/`) |
 | `check_ports.py [ROOT]` | — | The port numbers in the firmware headers, `Interfaces.txt`, `FEATURES.md`, the datasheet and the scripts agree (no rig) |
 | `panel_host/` | C5 | PC harness of the control panel (no rig): `panel_host.sh OUT` builds the real `control_panel.c` and `tcp_server.c` into the file OUT (give an absolute path); then `panel_host_tp8.py`, `_t2.py`, `_t3.py`, `_p3c.py` and `_history.py` with OUT |
+| `usb_console_test.py PART [ARG]` | C7 | USB and TCP console (spec usb_console), no Save and no output: `lines`, `packets`, `both SECONDS`, `lost N`, `empty SECONDS`, `stall SECONDS`, `stalltcp`; `reset N` and `flash N HEX [BIN]` (J-Link) measure the time to the first answer; `power N` and `resume N` need a person; `hold` and `busy` (no line is lost while the other console holds the locks) need a build with `USB_CONSOLE_TEST` 1 (records in `logs/`) |
 | `udpburst.py` | N | UDP request bursts on port 22011 |
 | `name_test.py [COUNT] [NAME] [--no-reply \| --answers]` | N9 | Name questions (LLMNR) to the board, or name answers of other computers: answers, restart, free stack of the IP-task |
 | `p2.py IP` | P2 | Bad values over the datastream (NaN, infinity, read-only registers) |

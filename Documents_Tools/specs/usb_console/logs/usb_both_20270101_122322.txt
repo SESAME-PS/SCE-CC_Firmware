@@ -1,0 +1,10 @@
+12:23:22 both 300; board 10.1.22.208
+12:23:24 PASS the live page is off
+12:23:24   reference help: USB 2586, TCP 2586 characters, equal: True
+12:23:25   reference PARS:LIST: USB 191, TCP 191 characters, equal: True
+12:23:25   reference REG:R 0 i: USB 10, TCP 10 characters, equal: True
+12:23:26   reference no-such-command: USB 75, TCP 75 characters, equal: True
+12:28:26 PASS USB: 895 correct, 0 busy, 0 wrong answers in 300 s
+12:28:26 PASS TCP: 1183 correct, 0 busy, 0 wrong answers in 300 s
+12:28:27 PASS no new crash record (7)
+12:28:27 0 checks failed

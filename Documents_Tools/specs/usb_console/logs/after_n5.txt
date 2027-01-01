@@ -1,0 +1,49 @@
+--- Number of tasks: 			22
+--- Free Heap: 				131096
+--- Minimum Free Heap: 			113856
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	37
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Task Messages: 			refused 0
+--- Console: 				busy 0, output dropped 0
+--- Network RX: frames 4885214, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 8952170, time-outs 0, failures 0, longest wait 1 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 0
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		2139.4409
+
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] TCP CLI    	X	5	136	16	17.0            <1%
+IDLE           	R	0	51	13	1311955.6       61%
+Tmr Svc        	B	10	40	14	4244.3          <1%
+[DS] Stream    	B	1	257	19	1213.5          <1%
+[A] LED1       	B	12	41	2	10.5            <1%
+[A] LED2       	B	12	41	3	180.9           <1%
+[A] ANA18b     	B	3	217	9	771.7           <1%
+EMAC-task      	B	12	61	15	243794.9        11%
+IP-task        	B	11	123	1	462380.4        21%
+[DS] UDP       	B	6	57	18	11388.2         <1%
+[A] USB CLI    	B	1	103	5	90.9            <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] SDCard Logg	S	1	168	12	0.0             <1%
+[A] USB Info   	S	1	133	4	14.9            <1%
+[A] TCP DEBUG C	B	8	35	22	2.1             <1%
+[A] Log Dump   	B	2	73	20	554.3           <1%
+[A] Flash store	B	1	103	10	3048.5          <1%
+[A] FW Update  	B	1	35	11	408.3           <1%
+[DS] TCP       	B	6	71	17	91300.2         4%
+[A] Machine    	B	4	143	8	198.7           <1%
+[A] PS         	B	7	45	7	5421.3          <1%
+[A] Supervisor 	B	7	43	6	3812.1          <1%
+
+crash log: 7 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:778 n=1
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=[A] TCP CLI main.c:782 n=1
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000 task= :0 n=1
+#5 CM4 STACK_OVERFLOW at time not known up=870.131s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+#6 CM4 ASSERT at time not known up=26.155s pc=0x081020CD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task queue.c:3321 n=1
+#7 CM4 STACK_OVERFLOW at time not known up=84.400s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 task=IP-task :0 n=1
+

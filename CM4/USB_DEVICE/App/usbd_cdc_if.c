@@ -24,8 +24,8 @@
 /* USER CODE BEGIN INCLUDE */
 #include "FreeRTOS.h"
 #include "task.h"
-
-#include "console.h"
+#include "stream_buffer.h"
+#include <string.h>
 
 /* USER CODE END INCLUDE */
 
@@ -35,7 +35,14 @@
 
 /* USER CODE BEGIN PV */
 /* Private variables ---------------------------------------------------------*/
-volatile usbd_cdc_input_char_t RxChar;
+/* Input buffer. The interrupt puts each packet into it, and CDC_Read_HS() takes the
+ * bytes. Its size is the largest packet: when it is empty, each packet fits. */
+#define CDC_RX_STREAM_SIZE  CDC_DATA_HS_OUT_PACKET_SIZE
+static StreamBufferHandle_t m_rx_stream;
+
+/* Length of a packet in UserRxBufferHS that has no space in m_rx_stream yet. While it
+ * is not 0, the endpoint accepts no packet, so the host waits (USB NAK). */
+static volatile uint32_t m_rx_pending;
 
 // buffer to hold LineCoding settings sent by PC (Host)
 static USBD_CDC_LineCodingTypeDef lineCodingBuff;
@@ -165,6 +172,9 @@ static int8_t CDC_Init_HS(void)
   /* Set Application Buffers */
   USBD_CDC_SetTxBuffer(&hUsbDeviceHS, UserTxBufferHS, 0);
   USBD_CDC_SetRxBuffer(&hUsbDeviceHS, UserRxBufferHS);
+  /* A new connection: the class accepts a packet after this function. A packet of
+   * the old connection that waits in UserRxBufferHS is not valid any more. */
+  m_rx_pending = 0U;
   return (USBD_OK);
   /* USER CODE END 8 */
 }
@@ -276,36 +286,27 @@ static int8_t CDC_Control_HS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
 static int8_t CDC_Receive_HS(uint8_t* Buf, uint32_t *Len)
 {
   /* USER CODE BEGIN 11 */
-  USBD_CDC_SetRxBuffer(&hUsbDeviceHS, &Buf[0]);
-  USBD_CDC_ReceivePacket(&hUsbDeviceHS);
+  BaseType_t xHigherPriorityTaskWoken = pdFALSE;
 
-  // prepare charachter information to be sent to the USBCLI task  
-  RxChar.inputChar = Buf[0];
-  RxChar.len       = *Len;
-  
-  BaseType_t xHigherPriorityTaskWoken;
+  /* Take the packet and accept the next one only if all of its bytes have space.
+   * If not, keep the packet: CDC_Read_HS() takes it later. */
+  if (*Len == 0U)
+  {
+    USBD_CDC_ReceivePacket(&hUsbDeviceHS);      /* an empty packet: nothing to keep */
+  }
+  else if ((m_rx_stream != NULL) && (xStreamBufferSpacesAvailable(m_rx_stream) >= *Len))
+  {
+    (void)xStreamBufferSendFromISR(m_rx_stream, Buf, *Len, &xHigherPriorityTaskWoken);
+    USBD_CDC_ReceivePacket(&hUsbDeviceHS);
+  }
+  else
+  {
+    m_rx_pending = *Len;
+  }
 
-  /* xHigherPriorityTaskWoken must be initialised to pdFALSE.  If calling
-  xTaskNotifyFromISR() unblocks the handling task, and the priority of
-  the handling task is higher than the priority of the currently running task,
-  then xHigherPriorityTaskWoken will automatically get set to pdTRUE. */
-  xHigherPriorityTaskWoken = pdFALSE;
-
-  /* Unblock the handling task so the task can perform any processing necessitated
-  by the interrupt.  xHandlingTask is the task's handle, which was obtained
-  when the task was created.  The handling task's 0th notification value
-  is bitwise ORed with the interrupt status - ensuring bits that are already
-  set are not overwritten. */
-  xTaskNotifyFromISR( xCreatedAppUSBCLITask,
-                              (uint32_t) &RxChar,
-                              eSetValueWithOverwrite,
-                              &xHigherPriorityTaskWoken );
-
-  /* Force a context switch if xHigherPriorityTaskWoken is now set to pdTRUE.
-  The macro used to do this is dependent on the port and may be called
-  portEND_SWITCHING_ISR. */
+  /* Switch to the reading task at once if it has a higher priority. */
   portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
-  
+
   return (USBD_OK);
   /* USER CODE END 11 */
 }
@@ -321,12 +322,25 @@ uint8_t CDC_Transmit_HS(uint8_t* Buf, uint16_t Len)
 {
   uint8_t result = USBD_OK;
   /* USER CODE BEGIN 12 */
+  /* The text is copied, so the caller can use its buffer again at once. The USB
+   * interrupt also changes this state, and two tasks can call this function. */
+  taskENTER_CRITICAL();
   USBD_CDC_HandleTypeDef *hcdc = (USBD_CDC_HandleTypeDef*)hUsbDeviceHS.pClassData;
-  if (hcdc->TxState != 0){
-    return USBD_BUSY;
+  if ((hcdc == NULL) || (Len > APP_TX_DATA_SIZE))
+  {
+    result = USBD_FAIL;       /* no host, or too long */
   }
-  USBD_CDC_SetTxBuffer(&hUsbDeviceHS, Buf, Len);
-  result = USBD_CDC_TransmitPacket(&hUsbDeviceHS);
+  else if (hcdc->TxState == 0U)
+  {
+    memcpy(UserTxBufferHS, Buf, Len);
+    USBD_CDC_SetTxBuffer(&hUsbDeviceHS, UserTxBufferHS, Len);
+    result = USBD_CDC_TransmitPacket(&hUsbDeviceHS);
+  }
+  else
+  {
+    result = USBD_BUSY;       /* the host has not read the last text yet */
+  }
+  taskEXIT_CRITICAL();
   /* USER CODE END 12 */
   return result;
 }
@@ -355,6 +369,38 @@ static int8_t CDC_TransmitCplt_HS(uint8_t *Buf, uint32_t *Len, uint8_t epnum)
 }
 
 /* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
+bool CDC_RxCreate(void)
+{
+  m_rx_stream = xStreamBufferCreate(CDC_RX_STREAM_SIZE, 1U);
+  return m_rx_stream != NULL;
+}
+
+/* Take a packet that waits in UserRxBufferHS when it has space, and accept the next
+ * one. In a critical section, because the USB interrupt writes the same data. */
+static void prvTakePendingPacket(void)
+{
+  if (m_rx_pending == 0U)
+  {
+    return;
+  }
+  taskENTER_CRITICAL();
+  const uint32_t len = m_rx_pending;
+  if ((len != 0U) && (xStreamBufferSpacesAvailable(m_rx_stream) >= len))
+  {
+    (void)xStreamBufferSend(m_rx_stream, UserRxBufferHS, len, 0U);
+    m_rx_pending = 0U;
+    USBD_CDC_ReceivePacket(&hUsbDeviceHS);
+  }
+  taskEXIT_CRITICAL();
+}
+
+size_t CDC_Read_HS(void *out, size_t max, TickType_t wait)
+{
+  prvTakePendingPacket();     /* a packet from before CDC_RxCreate() */
+  const size_t n = xStreamBufferReceive(m_rx_stream, out, max, wait);
+  prvTakePendingPacket();
+  return n;
+}
 
 /* USER CODE END PRIVATE_FUNCTIONS_IMPLEMENTATION */
 

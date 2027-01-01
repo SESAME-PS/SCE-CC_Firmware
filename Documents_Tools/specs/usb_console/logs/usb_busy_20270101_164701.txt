@@ -1,0 +1,47 @@
+16:47:01 busy ; board 10.1.22.208
+16:47:04 PASS the live page is off
+16:47:15   a line with CR in one packet: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n1051260355\n'
+16:47:15 PASS a line with CR in one packet: 1 busy, 0 answers (wanted 1 and 0)
+16:47:15 PASS a line with CR in one packet: the next line has one answer
+16:47:16 PASS a line with CR in one packet: the console answers, the live page is off
+16:47:27   an empty line with CR: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n1051260355\n'
+16:47:27 PASS an empty line with CR: 1 busy, 0 answers (wanted 1 and 0)
+16:47:27 PASS an empty line with CR: the next line has one answer
+16:47:29 PASS an empty line with CR: the console answers, the live page is off
+16:47:38   three lines with CR in one packet: '\nConsole busy. Send the line again.\nREG:R 0 i\n1051260355\nREG:R 0 i\n1051260355\n', next line 'REG:R 0 i\n1051260355\n'
+16:47:38 PASS three lines with CR in one packet: 1 busy, 2 answers (wanted 1 and 2)
+16:47:38 PASS three lines with CR in one packet: the next line has one answer
+16:47:40 PASS three lines with CR in one packet: the console answers, the live page is off
+16:47:51   a line with LF in one packet: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n\n1051260355\n'
+16:47:51 PASS a line with LF in one packet: 1 busy, 0 answers (wanted 1 and 0)
+16:47:51 PASS a line with LF in one packet: the next line has one answer
+16:47:52 PASS a line with LF in one packet: the console answers, the live page is off
+16:48:03   an empty line with LF: '\nConsole busy. Send the line again.\n', next line 'REG:R 0 i\n\n1051260355\n'
+16:48:03 PASS an empty line with LF: 1 busy, 0 answers (wanted 1 and 0)
+16:48:03 PASS an empty line with LF: the next line has one answer
+16:48:05 PASS an empty line with LF: the console answers, the live page is off
+16:48:14   three lines with LF in one packet: '\nConsole busy. Send the line again.\nREG:R 0 i\n\n1051260355\nREG:R 0 i\n\n1051260355\n', next line 'REG:R 0 i\n\n1051260355\n'
+16:48:14 PASS three lines with LF in one packet: 1 busy, 2 answers (wanted 1 and 2)
+16:48:14 PASS three lines with LF in one packet: the next line has one answer
+16:48:16 PASS three lines with LF in one packet: the console answers, the live page is off
+16:48:29   a line with CR LF in one packet: '\nConsole busy. Send the line again.\n\nConsole busy. Send the line again.\n', next line ''
+16:48:29 FAIL a line with CR LF in one packet: 2 busy, 0 answers (wanted 1 and 0)
+16:48:29 FAIL a line with CR LF in one packet: the next line has one answer
+16:48:30 PASS a line with CR LF in one packet: the console answers, the live page is off
+16:48:43   an empty line with CR LF: '\nConsole busy. Send the line again.\n\nConsole busy. Send the line again.\n', next line ''
+16:48:43 FAIL an empty line with CR LF: 2 busy, 0 answers (wanted 1 and 0)
+16:48:43 FAIL an empty line with CR LF: the next line has one answer
+16:48:45 PASS an empty line with CR LF: the console answers, the live page is off
+16:48:54   three lines with CR LF in one packet: '\nConsole busy. Send the line again.\nREG:R 0 i\n1051260355\nREG:R 0 i\n1051260355\n', next line 'REG:R 0 i\n1051260355\n'
+16:48:54 PASS three lines with CR LF in one packet: 1 busy, 2 answers (wanted 1 and 2)
+16:48:54 PASS three lines with CR LF in one packet: the next line has one answer
+16:48:56 PASS three lines with CR LF in one packet: the console answers, the live page is off
+16:49:06   the LF of CR LF comes alone: '\nConsole busy. Send the line again.\n', next line ''
+16:49:06 FAIL the LF of CR LF comes alone: 1 busy, 0 answers (wanted 0 and 0)
+16:49:06 FAIL the LF of CR LF comes alone: the next line has one answer
+16:49:07 PASS the LF of CR LF comes alone: the console answers, the live page is off
+16:49:17   a part of a line: '\nConsole busy. Send the line again.\n', next line ''
+16:49:17 FAIL a part of a line: 1 busy, 0 answers (wanted 0 and 0)
+16:49:17 FAIL a part of a line: the next line has one answer
+16:49:19 PASS a part of a line: the console answers, the live page is off
+16:49:19 8 checks failed

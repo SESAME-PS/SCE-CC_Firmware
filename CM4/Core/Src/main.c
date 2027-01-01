@@ -33,6 +33,7 @@
 #include "application_commands.h"
 #include "LED.h"
 #include "console.h"
+#include "usb_console.h"
 
 #include "machine.h"
 #include "logger.h"
@@ -563,6 +564,9 @@ int main(void)
 
   // Task for toggling LED periodically
   task_app_led_create();
+
+  // The lock that the USB and the TCP console share
+  console_create();
 
   // start Tasks to handle USB serial link
   usb_uart_start();

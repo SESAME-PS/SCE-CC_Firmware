@@ -1,0 +1,15 @@
+15:29:02 resume 10; board 10.1.22.208
+15:29:02 Linux suspends the port only before its first use after a connection. Run this loop as root now:
+15:29:02   sudo sh -c 'cd /sys/bus/usb/devices/1-2; for i in $(seq 10); do echo 0 > authorized; sleep 1; echo 1 > authorized; echo auto > power/control; sleep 10; done'
+15:29:54   1: suspended, then answer '1051260355', now active
+15:30:05   2: suspended, then answer '1051260355', now active
+15:30:16   3: suspended, then answer '1051260355', now active
+15:30:27   4: suspended, then answer '1051260355', now active
+15:30:38   5: suspended, then answer '1051260355', now active
+15:30:49   6: suspended, then answer '1051260355', now active
+15:31:00   7: suspended, then answer '1051260355', now active
+15:31:11   8: suspended, then answer '1051260355', now active
+15:31:22   9: suspended, then answer '1051260355', now active
+15:31:33   10: suspended, then answer '1051260355', now active
+15:31:33 PASS 10 answers after 10 USB suspends (10 wanted)
+15:31:33 0 checks failed

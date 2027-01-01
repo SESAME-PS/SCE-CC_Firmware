@@ -1,0 +1,11 @@
+12:18:51 packets 200; board 10.1.22.208
+12:18:53 PASS the live page is off
+12:19:12 102 different registers
+12:19:32 PASS 200 of 200 correct answers, each line with CR in one write
+12:19:34 PASS CR: the live page is still off
+12:19:36 PASS the live page is off
+12:19:56 PASS 200 of 200 correct answers, each line with CR LF in one write
+12:19:59 PASS CR LF: the live page is still off
+12:20:00 PASS the live page is off
+12:20:01 PASS one paste of 2375 bytes: 200 of 200 answers, all correct and in sequence
+12:20:01 0 checks failed

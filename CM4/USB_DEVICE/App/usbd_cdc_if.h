@@ -31,7 +31,8 @@
 #include "usbd_cdc.h"
 
 /* USER CODE BEGIN INCLUDE */
-
+#include <stdbool.h>
+#include "FreeRTOS.h"
 /* USER CODE END INCLUDE */
 
 /** @addtogroup STM32_USB_OTG_DEVICE_LIBRARY
@@ -94,11 +95,6 @@
 extern USBD_CDC_ItfTypeDef USBD_Interface_fops_HS;
 
 /* USER CODE BEGIN EXPORTED_VARIABLES */
-typedef struct
-{
-  char      inputChar;
-  uint32_t  len;
-}usbd_cdc_input_char_t;
 /* USER CODE END EXPORTED_VARIABLES */
 
 /**
@@ -113,6 +109,12 @@ typedef struct
 uint8_t CDC_Transmit_HS(uint8_t* Buf, uint16_t Len);
 
 /* USER CODE BEGIN EXPORTED_FUNCTIONS */
+/* Create the input buffer. Call it before the scheduler starts. false: no memory. */
+bool CDC_RxCreate(void);
+
+/* Read at most max bytes into out. Wait at most wait ticks for the first byte.
+ * Returns the number of bytes. Only one task can read. */
+size_t CDC_Read_HS(void *out, size_t max, TickType_t wait);
 
 /* USER CODE END EXPORTED_FUNCTIONS */
 

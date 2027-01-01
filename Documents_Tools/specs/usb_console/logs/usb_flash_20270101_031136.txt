@@ -1,0 +1,11 @@
+03:11:36 flash 1 ../../../CM4/Release_Combined/SCE-CC_Firmware_CM4.hex; board 10.1.22.208
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+J-Link: Flash download: Total: 4.698s (Prepare: 0.134s, Compare: 0.326s, Erase: 2.447s, Program: 1.435s, Verify: 0.255s, Restore: 0.099s)
+O.K.
+03:11:50   flash 1: enumeration after 1.6 s, first answer 4.86 s later, version 0.33
+03:11:52 PASS 1 of 1 flashs: the console answered with the correct version
+03:11:52 PASS first answer after the enumeration: min 4.86, median 4.86, max 4.86 s (limit 5 s)
+03:11:52 0 checks failed

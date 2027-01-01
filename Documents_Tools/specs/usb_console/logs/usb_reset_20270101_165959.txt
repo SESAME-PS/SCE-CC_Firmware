@@ -1,0 +1,9 @@
+16:59:59 reset 5; board 10.1.22.208
+17:00:03   reset 1: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+17:00:10   reset 2: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+17:00:16   reset 3: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+17:00:22   reset 4: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+17:00:28   reset 5: enumeration after 1.6 s, first answer 0.20 s later, version 0.33
+17:00:30 PASS reset: 5 of 5, the console answered
+17:00:30 PASS first answer after the enumeration: min 0.20, median 0.20, max 0.20 s (limit 5 s)
+17:00:30 0 checks failed

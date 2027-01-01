@@ -1,0 +1,5 @@
+12:28:27 empty 600; board 10.1.22.208
+12:38:28 PASS 1908 empty lines, 406 checks with an answer (0 more tries), longest 0.5 s
+12:38:29 PASS the live page stops with an empty line
+12:38:29 PASS a correct answer at the end
+12:38:29 0 checks failed

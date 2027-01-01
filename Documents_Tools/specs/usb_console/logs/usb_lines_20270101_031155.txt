@@ -1,0 +1,36 @@
+03:11:55 lines ; board 10.1.22.208
+03:11:57 PASS the live page is off
+03:11:58   USB  59 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+03:11:58 PASS USB 59 characters, one word: correct answer
+03:11:58   TCP  59 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+03:11:58 PASS TCP 59 characters, one word: correct answer
+03:11:59   USB  59 REG:R and spaces: '1051260355'
+03:11:59 PASS USB 59 characters, REG:R and spaces: correct answer
+03:11:59   TCP  59 REG:R and spaces: '1051260355'
+03:11:59 PASS TCP 59 characters, REG:R and spaces: correct answer
+03:12:00   USB  60 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+03:12:00 FAIL USB 60 characters, one word: refused with a message
+03:12:00   TCP  60 one word: 'Line too long. The maximum is 59 characters.'
+03:12:00 PASS TCP 60 characters, one word: refused with a message
+03:12:01   USB  60 REG:R and spaces: '1051260355'
+03:12:01 FAIL USB 60 characters, REG:R and spaces: refused with a message
+03:12:01   TCP  60 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+03:12:01 PASS TCP 60 characters, REG:R and spaces: refused with a message
+03:12:03   USB  61 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+03:12:03 FAIL USB 61 characters, one word: refused with a message
+03:12:03   TCP  61 one word: 'Line too long. The maximum is 59 characters.'
+03:12:03 PASS TCP 61 characters, one word: refused with a message
+03:12:04   USB  61 REG:R and spaces: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.'
+03:12:04 FAIL USB 61 characters, REG:R and spaces: refused with a message
+03:12:04   TCP  61 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+03:12:04 PASS TCP 61 characters, REG:R and spaces: refused with a message
+03:12:06   USB 200 one word: "Command not recognised.  Enter 'help' to view a list of available commands."
+03:12:06 FAIL USB 200 characters, one word: refused with a message
+03:12:06   TCP 200 one word: 'Line too long. The maximum is 59 characters.'
+03:12:06 PASS TCP 200 characters, one word: refused with a message
+03:12:09   USB 200 REG:R and spaces: 'Incorrect command parameter(s).  Enter "help" to view a list of available commands.'
+03:12:09 FAIL USB 200 characters, REG:R and spaces: refused with a message
+03:12:09   TCP 200 REG:R and spaces: 'Line too long. The maximum is 59 characters.'
+03:12:09 PASS TCP 200 characters, REG:R and spaces: refused with a message
+03:12:09 PASS USB: the next line is correct
+03:12:09 6 checks failed
