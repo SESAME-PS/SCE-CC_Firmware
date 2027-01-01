@@ -34,7 +34,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [task_stack_sizing](Done/task_stack_sizing/task_stack_sizing.md) | Done | 2026-12-13 | 2026-12-14 | Each stack from its measured worst case: all ≥ 25 % free; overflow halts with the task name; +7.5 KB heap |
 | [parameter_set_names](Done/parameter_set_names/parameter_set_names.md) | Closed | 2026-12-13 | 2026-12-25 | A name for each stored parameter set, on USB and TCP; stored sets still load when the firmware gets new parameters |
 | [failure_hooks](Done/failure_hooks/failure_hooks.md) | Closed | 2026-12-14 | 2026-12-15 (Reset part of T6 passed in machine_task, 2026-12-17) | Each failure on either core: PWM off, crash record kept in QSPI (`FW:CRASH`), restart in OFF |
-| [usb_console](usb_console/usb_console.md) | Done | 2026-12-15 | 2027-01-01 | Both consoles work at the same time with no mixed answers; fast USB input 0 → 200 of 200 correct; first answer 4.9 → 0.2 s after the USB enumeration |
+| [usb_console](Done/usb_console/usb_console.md) | Done | 2026-12-15 | 2027-01-01 | Both consoles work at the same time with no mixed answers; fast USB input 0 → 200 of 200 correct; first answer 4.9 → 0.2 s after the USB enumeration |
 | [cm7_hal_tick](Done/cm7_hal_tick/cm7_hal_tick.md) | Done | 2026-12-15 | 2026-12-17 | CM7 HAL tick 1 ms (ratio to CM4 3.75 → 1.000); CM7 starts only after the clock set-up |
 | [misc_issues](misc_issues/misc_issues.md) | Draft (open list) | 2026-12-15 | — | — |
 | [adc_input_range](Done/adc_input_range/adc_input_range.md) | Done | 2026-12-16 | 2026-12-16 (T6 passed in machine_task, 2026-12-17) | The range code sets the input switch; the inputs are on the ADC after each boot; calibration in each range |

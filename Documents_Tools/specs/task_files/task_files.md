@@ -12,7 +12,7 @@
 
 A reader who wants to know what one task does must read too much, and must look in too many places.
 
-The numbers are from the branch of `task_messages` on 2026-12-31, before its merge. S0 measures them again on master. "Code" has no comments and no empty lines. "Public" is the number of functions that are not `static`.
+The numbers are from the branch of `task_messages` on 2026-12-31, before its merge. S0 measures them again on master. Since version 0.34 (spec `usb_console`), `console.c` is only the common part of both consoles (about 80 lines), and the USB console is in `usb_console.c` (about 740 lines). Where this spec names `console.c` with the USB tasks, read `usb_console.c`. "Code" has no comments and no empty lines. "Public" is the number of functions that are not `static`.
 
 | File | Lines | Code | Functions | Public | Own includes | Test code (lines) |
 |---|---|---|---|---|---|---|
@@ -40,14 +40,14 @@ From the code only. S0 confirms each one before a change.
   - `flash_store.c`: the load at the boot, Save and Load, names of the sets, the flash requests of the firmware update, and test commands.
   - `fw_update.c`: the download protocol, the install, the bank swap, the check at the boot, console commands, and test commands.
   - `ana18b.c`: the I2C pins and their recovery, two chip drivers, the switch logic, and the task.
-  - `console.c`: the USB console task, the USB info task, the UART output, the statistics page, and its own `sprintf()`.
-- **F2 – Test code is mixed with product code.** 500 lines in `flash_store.c`, `fw_update.c`, `supervisor.c`, `console.c` and `TCPDebugLog.c` are in test switches. In `flash_store.c`, this is 24 % of the file.
+  - `usb_console.c` (`console.c` before 0.34): the USB console task, the USB info task, the UART output, the statistics page, and its own `sprintf()`.
+- **F2 – Test code is mixed with product code.** 500 lines in `flash_store.c`, `fw_update.c`, `supervisor.c`, `usb_console.c` and `TCPDebugLog.c` are in test switches. In `flash_store.c`, this is 24 % of the file.
 - **F3 – Some functions are too long to read at once.** Lines of code: `prvLogDumpTask()` 215, `prvTCPCommandInterpreterTask()` 128, `_os_show_statistics()` 109, `ana18b_pass()` 94, `prvAppUSBCLITask()` 86, `input_byte()` 84, `serve()` 82, `prvSupervisorTask()` 80.
 - **F4 – Code that does not run.**
   - `prvLoggerTask()` (94 lines of code) in `logger.c`: nothing calls `task_app_logger_create()`.
   - `readInputs()` in `supervisor.c`: its contents are off (`PS_PINS_ASSIGNED`).
   - 14 `.bak` files are in git, three of them next to the task files (misc_issues M19).
-- **F5 – No common sequence in a file.** The task function is near the end in most files, but at the start of `console.c`, `logger.c` and `LED.c`. In `machine.c` and `supervisor.c`, some functions for other tasks come after it.
+- **F5 – No common sequence in a file.** The task function is near the end in most files, but at the start of `logger.c` and `LED.c`. In `machine.c` and `supervisor.c`, some functions for other tasks come after it.
 - **F6 – The work of a message is in different places.** `machine.c` has one function for each message. In `prvSupervisorTask()`, the full 100 Hz check is inside the `switch`. In `prvPSTask()`, the Reset is.
 - **F7 – The same code is there more than once.** `above()` is in `ps.c` and in `supervisor.c`. Three tasks have the same functions for their state and its text. Each create function has the same steps.
 - **F8 – The state of a task is in many separate variables.** `flash_store.c` has 23 variables at file level that are not constant, and `ana18b.c` has 13. A reader cannot see which ones other tasks read.
@@ -97,7 +97,7 @@ Limits for new and changed code: about 500 lines in a file, about 60 lines of co
 | | `ana18b_i2c.c` | pins, bus recovery, TCA9555, TMP117 |
 | `supervisor.c`, `ps.c`, `machine.c`, `LED.c` | the same file | only the layout, F6 and F7 |
 | `TCPConsole.c`, `TCPDebugLog.c` | the same file | layout, shorter task function |
-| `console.c`, `logger.c`, `sdcard_logger.c` | see TF5 | other draft specs change them |
+| `usb_console.c`, `logger.c`, `sdcard_logger.c` | see TF5 | other specs change them (`usb_console` is finished) |
 
 ## 5. Decisions (options, recommendation first)
 
@@ -107,7 +107,7 @@ Limits for new and changed code: about 500 lines in a file, about 60 lines of co
 | **TF2** | How far does the simplification go? | (a) **Move, delete, and simplify inside a file, with the same behaviour.** (b) Only move and delete: the smallest risk, but the long functions stay. (c) Also new behaviour: not recommended, it needs its own specs. |
 | **TF3** | Test code in the product files? | (a) **Into separate `*_test.c` files. The product file has at most one line that calls it.** (b) Delete it, and take it from git when a test needs it. (c) Into patches, as `stop_test.patch`: a patch breaks when the code changes. |
 | **TF4** | Folders? | (a) **Keep all files in `source/`.** (b) One folder for each task: clearer, but the CubeIDE project, the build folders and the check scripts must change. |
-| **TF5** | Files of other draft specs: `logger.c` (`log_dump_source`), `sdcard_logger.c` (`sd_logger`), `console.c` (`usb_console`) | (a) **Leave them out. Each of these specs uses the layout when it runs.** (b) Do them here, and change these drafts. |
+| **TF5** | Files of other draft specs: `logger.c` (`log_dump_source`), `sdcard_logger.c` (`sd_logger`), `usb_console.c` (the spec `usb_console` is finished, so this file can be in this spec now) | (a) **Leave them out. Each of these specs uses the layout when it runs.** (b) Do them here, and change these drafts. |
 | **TF6** | Same small functions in more than one file (F7)? | (a) **One place for `above()` and `below()`, and one for the state texts.** (b) Leave them. |
 | **TF7** | Numbers of specs in the comments (F9)? | (a) **Write the reason in the comment, and name the spec only in the head comment.** (b) Leave them. |
 | **TF8** | Commits? The rule is one commit for each finished spec. | (a) **One commit for the moves and one for the changes (R8). This needs the permission of the user.** (b) One commit: `git blame` then shows this spec for each moved line. |
@@ -151,7 +151,7 @@ Each target ends with T2 to T5, and with its board tests.
 |---|---|
 | A mistake in a safety function | S5 is last; T2 and T6 |
 | Static data becomes visible to other files after a split | one private header for the files of one task; the public header does not change |
-| Conflicts with other specs in the same files | do not run `client_control`, `usb_console`, `core_supervision` or `ps_commands` at the same time |
+| Conflicts with other specs in the same files | do not run `client_control`, `core_supervision` or `ps_commands` at the same time |
 | New files are not in the build folders, which are not in git | add them to `subdir.mk` and `objects.list` of the main checkout at the merge, with the correct paths |
 | Check scripts and documents name the old files | T5; search for each old file name at the end |
 

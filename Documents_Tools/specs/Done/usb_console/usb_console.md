@@ -6,7 +6,7 @@ How to use this spec: implement one target at a time. Tick a target only when it
 
 ## 1. Problem
 
-F-F and F-G were found in [failure_hooks](../Done/failure_hooks/failure_hooks.md), section 7, in master b10c9df. F-H to F-K come from reading the code of master 2b8aca2 (2026-12-24); they are not confirmed on a board.
+F-F and F-G were found in [failure_hooks](../failure_hooks/failure_hooks.md), section 7, in master b10c9df. F-H to F-K come from reading the code of master 2b8aca2 (2026-12-24); they are not confirmed on a board.
 
 - **F-F: deadlock after an empty line.**
   - An empty line on the USB console calls `task_app_usb_info_pause()` (`CM4/application/source/console.c:81`), which calls `vTaskSuspend(xCreatedAppUSBInfoTask)`. A second empty line calls `vTaskResume`.
