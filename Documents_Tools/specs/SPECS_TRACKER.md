@@ -58,6 +58,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [fault_history](Done/fault_history/fault_history.md) | Done | 2026-12-29 | 2026-12-30 | All interlocks, warnings, Resets and starts stay in flash with their times, also after a power loss |
 | [task_messages](Pending/task_messages/task_messages.md) | Pending | 2026-12-30 | 2027-01-01 | One method for all commands between tasks: no lost command, OFF in 0.2 ms, a reason for each refusal |
 | [task_files](task_files/task_files.md) | Draft | 2026-12-31 | — | — |
+| [build_and_checks](build_and_checks/build_and_checks.md) | Draft | 2027-01-01 | — | — |
 
 ## Pending specs
 
@@ -374,6 +375,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 
 ## Draft specs
 - **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Can start now: task_messages is in master.
+- **build_and_checks:** build the firmware from a new clone with one command (today the build files are not in Git and need work by hand), and one script for all checks that need no board. Better before task_files.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
 - **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
 - **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.
@@ -382,7 +384,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **ps_commands:** named CLI commands for the power supply states and setpoints (no register numbers), USB and TCP CLI; the session presents its plan and decisions when it starts.
 - **client_control:** the write control belongs to one client, identified by its IP or MAC address, also on UDP. Can start now.
 - **usb_console:** an empty line can deadlock the USB console; the USB and TCP consoles share one command interpreter with no lock; fast or long USB input is lost; the console once did not answer after a flash.
-- **misc_issues:** an open list of small issues, M1–M36 (for example **M29, safety: a short of the output does not stop the converter**).
+- **misc_issues:** an open list of small issues, M1–M37 (for example **M29, safety: a short of the output does not stop the converter**).
 - **isr_order:** timing of the ADC interrupt: run the regulator first, and count only real PWM underruns (M11). The A4 measurement of interlock_review is finished (2026-12-29).
 - **network_driver_unified:** move to the unified FreeRTOS+TCP STM32 network driver and the new HAL ETH.
 - **log_dump_source:** `logger_buff` has no writer, so the log dumps send zeros. Read the dump from the ADC store in SDRAM, or remove the dump.

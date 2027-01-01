@@ -49,6 +49,7 @@ How to use this spec:
 | M34 | 2026-12-29 | V_PS open at 1.0 V and DC link wire open: not repeated with the final build | ps_task T4, T7 | Open |
 | M35 | 2026-12-29 | A name question from the network (LLMNR) restarted CM4: stack overflow in the IP-task | network_ports F9 | Done in version 0.3 |
 | M36 | 2026-12-30 | Two tasks can claim the `[A] ADC Cal` task at the same time | code review (task map) | Repaired by task_messages (S6): only the Machine gives work to the task. Tested with a simulated power loss. A real power cut of the ANA board is open |
+| M37 | 2027-01-01 | The size check of the shared memory accepts a 64-bit field | check of an external opinion | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -353,3 +354,11 @@ How to use this spec:
 - **Risk (very improbable, but the effect touches safety):** the Machine, the PS task and the Load use `adc_cal_is_running()`. With a false value they permit ON while the ADC inputs are on the calibration source, so the feedback is not the output voltage.
 - **Repair (task_messages, S6, 2026-12-30):** the calibration and the ANA board are one task (`[A] ANA18b`), and only the Machine gives it work, so there is only one claim. Tested (`tasks_test.py loss`): a simulated power loss during a calibration. The setup waits until the calibration ends, and `ana18b_is_working()` stays true. Not tested: a real power cut of the ANA board.
 - **Open test:** power stage off. Send command 10 and switch the ANA board power off and on during the calibration. The calibration ends (or fails with `ADC_CAL_STATUS` 6), then one ADC setup comes, and the ANA board interlock stays until the Reset.
+
+### M37 – The size check of the shared memory accepts a 64-bit field
+
+- **Facts:** `shared_data.h` permits only 32-bit fields, because a 64-bit access is two transfers, and the other core can then read a half-written value. The check at the end of the file is `sizeof(shared_data_t) % 4 == 0`. Its comment says that it finds a field that is not 32 bits. A `uint64_t` or a `double` also has a size that 4 divides, so the check accepts it.
+- **Test before (2027-01-01, compiler only):** a structure with two `uint32_t` and one `uint64_t` passes the size check. With `_Alignof(...) == 4u`, the compiler refuses it. The present `shared_data_t` passes the new check on both cores, and its size is 500 bytes on each.
+- **Risk now:** none. All present fields have 32 bits. The gap has an effect only if a later change adds a 64-bit field.
+- **Proposed action:** add `_Static_assert(_Alignof(shared_data_t) == 4u, ...)` next to the size check, and correct the comment. Two fields of 8 or 16 bits can still pass both checks, so the rule in the header stays necessary.
+- **Test after:** add a `uint64_t` field to `shared_data_t` in a scratch copy: both cores refuse to compile. Without it, a clean build gives an image with the same code as before.
