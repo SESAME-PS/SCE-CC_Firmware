@@ -75,7 +75,7 @@ footer{margin-top:40px;background:var(--band);color:#aeb2b8;padding:22px 0;font-
 <div class="wrap">
   <div class="top">
     <h1>SCE2-CC controller firmware</h1>
-    <div class="meta">Datasheet and operator reference · version 0.33 · master <span class="mono">v0.33</span> · 2027-01-01</div>
+    <div class="meta">Datasheet and operator reference · version 0.34 · master <span class="mono">v0.34</span> · 2027-01-01</div>
   </div>
   <p class="lead">Dual-core control of the SCE2-CC buck converter on an STM32H747. The Cortex-M7 regulates the output at the ADC rate. The Cortex-M4 supervises the machine and connects it to the operator over Ethernet and USB.</p>
 
@@ -774,7 +774,7 @@ Warnings:   0x00000100
     4  2026-12-29T20:42:18Z  RESET      operator        INTERLOCK  READY
     3  2026-12-29T20:41:25Z  INTERLOCK  Soft interlock  ON         RUNNING
     2  2026-12-29T20:40:02Z  WARNING    DC link low     ON         RUNNING
-    1  up 0.000 s            START      version 0.33    OFF        NOT READY</pre>
+    1  up 0.000 s            START      version 0.34    OFF        NOT READY</pre>
       <p style="margin:8px 0 0;font-size:14px;color:var(--dim)">The last two columns are the states of the machine and of the power supply at that time. A bit that is still set gives no second event before the Reset. An interlock that <code>INTERLOCKS_MASK</code> disables is not in the history. If the flash has a fault, the first line shows "FLASH FAULT", and the newest 128 events stay in RAM until the next start.</p>
     </div>
     <div class="card">
@@ -810,7 +810,7 @@ python3 make_image.py --check ../../CM4/Release_Combined/SCE-CC_Firmware.fwu</pr
     <table class="stack"><thead><tr><th>Header field</th><th>Value</th></tr></thead><tbody>
       <tr><td>Magic · header version</td><td><code>SCFW</code> · 1</td></tr>
       <tr><td>Board ID</td><td><code>0x5CE2CC01</code>: an image for another board is refused</td></tr>
-      <tr><td>Firmware version</td><td>X in the high byte, the two digits YZ in the low byte: version 0.33 is <code>0x0021</code></td></tr>
+      <tr><td>Firmware version</td><td>X in the high byte, the two digits YZ in the low byte: version 0.34 is <code>0x0022</code></td></tr>
       <tr><td>Load address · length</td><td><code>0x08100000</code> · at most 896 KB</td></tr>
       <tr><td>Payload CRC-32 · header CRC-32</td><td>Checked by the script and by the firmware</td></tr>
       <tr><td>Build time · git hash</td><td>For the operator: <code>make_image.py --check</code> shows the git hash. The firmware does not use them.</td></tr>
@@ -854,7 +854,7 @@ python3 fw_update.py 10.1.22.208 --rollback                                     
 </main>
 
 <footer>
-  <div class="wrap">SCE2-CC controller firmware · version 0.33 · master <span class="mono">v0.33</span> · 2027-01-01. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
+  <div class="wrap">SCE2-CC controller firmware · version 0.34 · master <span class="mono">v0.34</span> · 2027-01-01. Register and parameter numbers are for this build. Sources: <code>FEATURES.md</code>, <code>ds_sce2_cc_registers.h</code>, <code>ds_sce2_cc_parameters.h</code>, <code>apptypes.h</code>, <code>machine.c</code>.</div>
 </footer>
 
 <script>

@@ -5,6 +5,18 @@ All firmware versions of the SCE2-CC controller, the newest first.
 - **Version format:** `X.YZ`, from version 0.31. The last digit increases at each merge that changes the firmware (0.31, 0.32, and 0.40 after 0.39). A larger step is a decision of the user. A change of documents, scripts or specs only gives no new number.
 - **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.31`.
 
+## 0.34 (2027-01-01)
+
+- **Two consoles at the same time.** The USB and the TCP console no longer mix their commands and answers. One command runs at a time. If the other console is busy for more than 2 s, the reply is "Console busy. Send the line again."
+- **Paste and scripts on the USB console.** The console reads all characters at full USB speed. Before, it kept only the first character of each USB packet. CR, LF and CR LF are each one line end.
+- **Long lines are refused.** A line of more than 59 characters on the USB console gives "Line too long" and does not run. Before, the first 60 characters ran.
+- **Ready at once.** The USB console answers 0.2 s after the USB port comes up (before: 4.9 s).
+- **A client that does not read** no longer stops a console. After 2 s, the rest of that output is dropped. `sys-stats` counts these cases on the new line "Console".
+
+No change to registers, parameters, ports or stored sets. What a user must change:
+
+- **Scripts** that send a line of more than 59 characters to the USB console must send a shorter line.
+
 ## 0.33 (2027-01-01)
 
 - **No lost command.** The board does all commands one after the other, and a stop always wins over an older start. Before, an ON directly after an OFF could cancel the OFF.
