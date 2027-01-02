@@ -152,7 +152,7 @@ Each target ends with T2 to T5, and with its board tests.
 | A mistake in a safety function | S5 is last; T2 and T6 |
 | Static data becomes visible to other files after a split | one private header for the files of one task; the public header does not change |
 | Conflicts with other specs in the same files | do not run `client_control`, `core_supervision` or `ps_commands` at the same time |
-| New files are not in the build folders, which are not in git | add them to `subdir.mk` and `objects.list` of the main checkout at the merge, with the correct paths |
+| A new or renamed source file is not in the build | one line for each file in `CM4/sources.list`, in the sequence of CubeIDE (by folder, then by file name); then `scripts/check_all.sh --ide` |
 | Check scripts and documents name the old files | T5; search for each old file name at the end |
 
 ## 9. Files

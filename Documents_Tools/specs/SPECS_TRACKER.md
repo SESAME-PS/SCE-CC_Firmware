@@ -58,7 +58,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [fault_history](Done/fault_history/fault_history.md) | Done | 2026-12-29 | 2026-12-30 | All interlocks, warnings, Resets and starts stay in flash with their times, also after a power loss |
 | [task_messages](Pending/task_messages/task_messages.md) | Pending | 2026-12-30 | 2027-01-01 | One method for all commands between tasks: no lost command, OFF in 0.2 ms, a reason for each refusal |
 | [task_files](task_files/task_files.md) | Draft | 2026-12-31 | — | — |
-| [build_and_checks](build_and_checks/build_and_checks.md) | Done | 2027-01-01 | 2027-01-02 | One command builds the firmware from a new clone, with the same image as STM32CubeIDE; one script runs 18 checks with no board |
+| [build_and_checks](Done/build_and_checks/build_and_checks.md) | Done | 2027-01-01 | 2027-01-02 | One command builds the firmware from a new clone, with the same image as STM32CubeIDE; one script runs 18 checks with no board |
 
 ## Pending specs
 
@@ -391,6 +391,7 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
+No active spec.
 
 ## Draft specs
 - **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Can start now: task_messages is in master.
