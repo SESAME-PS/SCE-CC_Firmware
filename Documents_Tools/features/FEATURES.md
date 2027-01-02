@@ -2,7 +2,7 @@
 
 ## Features and Capabilities
 
-**Firmware version:** 0.34 · **Release:** master `v0.34` · **Date:** 2027-01-01
+**Firmware version:** 0.35 · **Release:** master `v0.35` · **Date:** 2027-01-02
 
 The SCE2-CC controller firmware gives precise, safe and connected control of the SCE2-CC buck converter. Two processor cores work together: one core controls the power stage at full speed, and the other core connects the device to the operator and to the network. The result is fast regulation, strong protection and simple integration into your control system.
 

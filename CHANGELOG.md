@@ -5,6 +5,16 @@ All firmware versions of the SCE2-CC controller, the newest first.
 - **Version format:** `X.YZ`, from version 0.31. The last digit increases at each merge that changes the firmware (0.31, 0.32, and 0.40 after 0.39). A larger step is a decision of the user. A change of documents, scripts or specs only gives no new number.
 - **One place:** `Common/header/fw_version.h`. Each version has a git tag, for example `v0.31`.
 
+## 0.35 (2027-01-02)
+
+- **A build without the IDE.** One command, `Documents_Tools/scripts/build.sh`, builds the firmware from a new clone. STM32CubeIDE makes the same image.
+- **The same functions as 0.34.** No firmware code changed, only the version number. The linker puts the files in a different sequence, so many functions have a new address.
+
+No change to registers, parameters, ports or stored sets. What a user must change:
+
+- **Crash records:** use the files of the correct build (`.elf`, `.map`) to find an address. An address of 0.34 is not correct for 0.35.
+- **A new source file** needs one line in `CM7/sources.list` or `CM4/sources.list`.
+
 ## 0.34 (2027-01-01)
 
 - **Two consoles at the same time.** The USB and the TCP console no longer mix their commands and answers. One command runs at a time. If the other console is busy for more than 2 s, the reply is "Console busy. Send the line again."

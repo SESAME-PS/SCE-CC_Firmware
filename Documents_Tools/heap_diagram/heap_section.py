@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "..", "memory_map.html")
 
 # ---- Build and date of the values -------------------------------------------
-BUILD = "version 0.34 (usb_console; the lowest value of all builds of version 0.3 and later stays where the task did not change)"
+BUILD = "version 0.34 and 0.35 (the same code; the lowest value of all builds of version 0.3 and later stays where the task did not change)"
 DATE = "2027-01-01"
 
 # ---- Heap and object sizes (bytes) ------------------------------------------
