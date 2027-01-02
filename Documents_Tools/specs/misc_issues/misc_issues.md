@@ -14,7 +14,7 @@ How to use this spec:
 | ID | Date | Title | Source | Status |
 |---|---|---|---|---|
 | M1 | 2026-12-15 | AXI SRAM loses the last CM7 write at a reset | failure_hooks F-D | Open |
-| M2 | 2026-12-15 | CubeIDE `clean` does not delete the CM4 application objects | failure_hooks F-E | Open |
+| M2 | 2026-12-15 | CubeIDE `clean` does not delete the CM4 application objects | failure_hooks F-E | Done in build_and_checks (2027-01-02) |
 | M3 | 2026-12-16 | `[DS] TCP` stack went down to 18 % free one time | adc_input_range | Open |
 | M4 | 2026-12-16 | `[A] ADC Cal` stack is below the 25 % limit | adc_input_range, adc_sdram_storage | Open |
 | M5 | 2026-12-16 | ANA board I2C errors during wiring changes | adc_input_range | Open |
@@ -50,6 +50,7 @@ How to use this spec:
 | M35 | 2026-12-29 | A name question from the network (LLMNR) restarted CM4: stack overflow in the IP-task | network_ports F9 | Done in version 0.3 |
 | M36 | 2026-12-30 | Two tasks can claim the `[A] ADC Cal` task at the same time | code review (task map) | Repaired by task_messages (S6): only the Machine gives work to the task. Tested with a simulated power loss. A real power cut of the ANA board is open |
 | M37 | 2027-01-01 | The size check of the shared memory accepts a 64-bit field | check of an external opinion | Open |
+| M38 | 2027-01-01 | `feedback_filter_test` compares with values for the old ADC rate, and fails | build_and_checks F12 | Open |
 
 ### M1 – AXI SRAM loses the last CM7 write at a reset
 
@@ -60,6 +61,8 @@ How to use this spec:
 - **Test:** test build: CM7 writes a 32-bit word with a known value, then a system reset; read the word over SWD. Confirms if the old value is read. After the action: a 64-bit write (or a dummy write) keeps the value.
 
 ### M2 – CubeIDE `clean` does not delete the CM4 application objects
+
+- **Result (2027-01-02, build_and_checks):** `build.sh` uses the new `Makefile`, not the makefiles of CubeIDE. After `make clean`, 0 objects of this build stay (before: 44). A full build gives 2 (CM7) and 37 (CM4) warnings.
 
 - **Facts:** `make clean` in `CM4/Release_Combined` does not delete the objects of `CM4/application/source`. So a "clean" build compiles only part of CM4 again, and gives fewer warnings (40) than a full build (44 on master 4f951eb). REGRESSION B1 now tells this.
 - **Risk:** a warning count from a "clean" build is not the real count, and an old object can stay in a build after a header change.
@@ -362,3 +365,10 @@ How to use this spec:
 - **Risk now:** none. All present fields have 32 bits. The gap has an effect only if a later change adds a 64-bit field.
 - **Proposed action:** add `_Static_assert(_Alignof(shared_data_t) == 4u, ...)` next to the size check, and correct the comment. Two fields of 8 or 16 bits can still pass both checks, so the rule in the header stays necessary.
 - **Test after:** add a `uint64_t` field to `shared_data_t` in a scratch copy: both cores refuse to compile. Without it, a clean build gives an image with the same code as before.
+
+### M38 – `feedback_filter_test` compares with values for the old ADC rate, and fails
+
+- **Facts:** `Documents_Tools/feedback_filter_test/build.sh` ends with "OVERALL: FAIL" on master `ee48636`. The families A1, A6, A7 and A9 compare with fixed numbers of the ADR for an ADC rate of 15 kHz (a resonance of 12.7 kHz comes to 2300 Hz and then to 425 Hz). The ADC rate is 48 kHz now, and the same resonance comes to 12.7 kHz and then to 700 Hz. Log: `build_and_checks/logs/s0_checks.txt`.
+- **Risk:** the test cannot find a real fault of the feedback filter (`biquad.c`), because it always fails. `check_all.sh` does not run it.
+- **Proposed action:** calculate the reference values again for 48 kHz and check them against the ADR, or set the fixed numbers for the 15 kHz case only. Then add the test to the slow checks of `check_all.sh`.
+- **Test:** `build.sh` returns 0 and "OVERALL: PASS". One wrong coefficient in `biquad.c` makes it fail.

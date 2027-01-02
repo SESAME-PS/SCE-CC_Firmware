@@ -4,6 +4,8 @@ These scripts are the shared tests of the project, for the checks in [`../specs/
 
 Run a test from the spec folder: the scripts that keep records write them into `logs/` of the current folder. The board IP is `DS_BOARD_IP` (default `10.1.22.208`). The tools that the tests call are in [`../scripts`](../scripts/README.md).
 
+`../scripts/check_all.sh` runs all tests that need no board. When you add such a test, add it there too.
+
 | Script | Regression | Use |
 |---|---|---|
 | `stackrun.py run\|read\|probe\|table\|new` | B3 | Worst-case stack of each CM4 task (records in `logs/`). T3j switches the output ON and runs only when you name it |

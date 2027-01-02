@@ -1,0 +1,211 @@
+# T9 on the board without the ANA board, UID 002E0025 3033510B 34323437, 2027-01-02T16:33:29Z
+Before: active bank 2, version 0.33; other bank 0x0020 (0.32); 7 old crash records; ADC_CONFIG_STATUS 3, ADC_ID 0; WARNINGS 256
+## B4 test switches
+ugrep: warning: ../../../CM4/application/header/application_config.h: No such file or directory
+../../../Common/header/application_config.h:153:// #define FLASH_STORE_CUT_TEST            // CLI "CUT:ARM ms": reset the MCU ms after the next save, load or rename starts
+../../../Common/header/application_config.h:158:// #define NI_TEST                         // test counters, CLI "NET:STAT [CLR]" and "NET:FAULT FBE|MAC|RBU|TXHOLD|MUTEX|TXFAIL"
+../../../Common/header/application_config.h:164:#define FAULT_TEST                      0
+../../../Common/header/application_config.h:284:    #define TCP_DEBUG_LOG_TEST              0
+../../../Common/header/application_config.h:293:#define USB_CONSOLE_TEST                0
+../../../CM4/application/header/ds_app_config.h:40:#define STACK_OVERFLOW_TEST     0
+## B1 build_flash_jlink.sh
+CM7 built, warnings: 0 (log Documents_Tools/specs/build_and_checks/../../../.scratch/tmp/rig/build_CM7.log)
+CM4 built, warnings: 0 (log Documents_Tools/specs/build_and_checks/../../../.scratch/tmp/rig/build_CM4.log)
+Connecting to J-Link ...O.K.
+AP map detection skipped. Manually configured AP map found.
+AP[0]: Skipped ROMBASE read. CoreBaseAddr manually set by user
+ROM table scan skipped. CoreBaseAddr manually set by user: 0xE00FE000
+O.K.
+flash done
+Programming flash [000%]000%]000%]000%]000%]000%]005%]005%]005%]005%]010%]010%]010%]010%]010%]010%]015%]015%]015%]015%]020%]020%]020%]020%]025%]025%]025%]025%]025%]025%]030%]030%]030%]030%]035%]035%]035%]035%]035%]035%]040%]040%]040%]040%]045%]045%]045%]045%]050%]050%]050%]050%]050%]050%]055%]055%]055%]055%]060%]060%]060%]060%]060%]060%]065%]065%]065%]065%]070%]100%] Done.
+Verifying flash   [000%]000%]030%]030%]065%]065%]100%] Done.
+J-Link: Flash download: Total: 4.725s (Prepare: 0.133s, Compare: 0.327s, Erase: 2.468s, Program: 1.439s, Verify: 0.256s, Restore: 0.099s)
+J-Link: Flash download: Program & Verify speed: 226 KB/s
+50c2b8d912bd91187bdab4d51691fe56628fb2739e1a5af522dab3f145fdbe97
+## B2 ping
+100 packets transmitted, 100 received, 0% packet loss, time 20571ms
+rtt min/avg/max/mdev = 0.307/0.436/0.680/0.082 ms
+## B3 USB console
+sys-stats
+--- Number of tasks: 			22
+--- Free Heap: 				135128
+--- Minimum Free Heap: 			127976
+--- Free Network Buffers: 		48
+--- Minimum Free Network Buffers: 	46
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Task Messages: 			refused 0
+--- Console: 				busy 0, output dropped 0
+--- Network RX: frames 152, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Network TX: frames 147, time-outs 0, failures 0, longest wait 0 ms
+--- Network errors: DMA 0 (FBE 0), MAC 0, restarts 0, init failures 0, link down 1
+--- Minimum Free MSP [bytes]: 		612 of 1536
+--- Time since startup [s]: 		33.8284
+task-stats
+Tasks Name	State	Pri	Stack	Num	Abs. Time [ms]	% Time
+**********************************************************************
+[A] USB CLI    	X	1	153	5	0.7             <1%
+IDLE           	R	0	51	13	35612.5         98%
+[A] LED2       	B	12	41	3	103.7           <1%
+Tmr Svc        	B	10	40	14	69.6            <1%
+[A] ANA18b     	B	3	226	9	14.1            <1%
+[DS] Stream    	B	1	257	19	19.4            <1%
+EMAC-task      	B	12	64	15	9.0             <1%
+IP-task        	B	11	165	1	8.6             <1%
+[A] LED1       	B	12	41	2	0.0             <1%
+[DS] UDP       	B	6	104	18	0.1             <1%
+[A] USB Info   	S	1	361	4	0.0             <1%
+[A] TCP DEBUG C	B	8	35	22	0.1             <1%
+[DS] TCP       	B	6	117	17	0.0             <1%
+[A] Log Dump   	B	2	123	20	0.0             <1%
+[A] Panel      	B	2	305	21	0.0             <1%
+[A] FW Update  	B	1	51	11	0.1             <1%
+[A] Flash store	B	1	136	10	58.9            <1%
+[A] SDCard Logg	S	1	168	12	0.1             <1%
+[A] TCP CLI    	B	5	132	16	4.3             <1%
+[A] Machine    	B	4	152	8	3.4             <1%
+[A] PS         	B	7	55	7	89.9            <1%
+[A] Supervisor 	B	7	47	6	62.7            <1%
+
+## B5
+state 1, progress 0, error 0, active bank 2, staged 0x0021, other 0x0020, last result 4, last step time not known, runni
+
+crash log: 7 records
+#1 CM4 ASSERT at time not known up=26.418s pc=0x081020C9 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 t
+#2 CM7 MEMMANAGE at time not known up=6.987s pc=0x000016A0 lr=0x000016A7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60000000
+#3 CM4 ASSERT at 2026-12-24T07:59:44Z up=45.905s pc=0x081020DD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000
+#4 CM7 MEMMANAGE at 2026-12-24T07:59:52Z up=6.705s pc=0x000016B0 lr=0x000016B7 cfsr=0x00000082 hfsr=0x00000000 bfar=0x60
+#5 CM4 STACK_OVERFLOW at time not known up=870.131s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE
+#6 CM4 ASSERT at time not known up=26.155s pc=0x081020CD lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE000ED38 t
+#7 CM4 STACK_OVERFLOW at time not known up=84.400s pc=0x081020BB lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000 bfar=0xE0
+
+r:WARNINGS (1, 10, 256)
+r:CRASH_COUNT (1, 76, 7)
+r:INTERLOCKS (1, 7, 458752)
+r:MACHINE_STATE (1, 1, 20)
+r:ADC_CONFIG_STATUS (1, 43, 3)
+## B6 (PROBE=jlink)
+# cm7tick.sh 2027-01-02T19:36:34+03:00 interval 120 s, uwTick CM7 0x20000888, CM4 0x30000948
+CM7 DHCSR=0x01010001
+start: CM7 uwTick=179213 ms, CM4 uwTick=179558 ms
+end:   CM7 uwTick=299999 ms, CM4 uwTick=300500 ms
+CM7 uwTick: +120786 ms in 120.73 s of host time: rate 1.0005
+CM4 uwTick: +120942 ms in 120.90 s of host time: rate 1.0004
+T1 ratio CM7/CM4 = 0.9987 -> FAIL (1.000 +/- 0.001)
+## B6, second run, 150 s
+# cm7tick.sh 2027-01-02T19:38:42+03:00 interval 150 s, uwTick CM7 0x20000888, CM4 0x30000948
+CM7 DHCSR=0x01010001
+start: CM7 uwTick=306575 ms, CM4 uwTick=306969 ms
+end:   CM7 uwTick=457266 ms, CM4 uwTick=457662 ms
+CM7 uwTick: +150691 ms in 150.68 s of host time: rate 1.0001
+CM4 uwTick: +150693 ms in 150.71 s of host time: rate 0.9999
+T1 ratio CM7/CM4 = 1.0000 -> PASS (1.000 +/- 0.001)
+## B3 stacks: lowest free: [A] TCP DEBUG C 35 of 128 words (27 %). All tasks at least 25 %. MSP 612 of 1536 bytes (40 %)
+## fw_update.py --apply
+Image: version 0.34, 823524 bytes, CRC 0xAF4E035C, git ee486363
+  staged    4096 of 823524 bytes (  0 %)
+  staged   86016 of 823524 bytes ( 10 %)
+  staged  167936 of 823524 bytes ( 20 %)
+  staged  249856 of 823524 bytes ( 30 %)
+  staged  331776 of 823524 bytes ( 40 %)
+  staged  413696 of 823524 bytes ( 50 %)
+  staged  495616 of 823524 bytes ( 60 %)
+  staged  577536 of 823524 bytes ( 70 %)
+  staged  659456 of 823524 bytes ( 80 %)
+  staged  741376 of 823524 bytes ( 90 %)
+STAGED in 7.4 s.
+Sending apply (command 20); the board resets if it succeeds.
+  before: bank 2, state STAGED, error NONE, last result INSTALLED
+  after:  bank 1, state INSTALLED, error NONE, last result INSTALLED
+APPLY DONE
+exit 0
+state 4, progress 0, error 0, active bank 1, staged 0x0000, other 0x0022, last result 4, last step time not known, running version 0.34
+
+crash log: 7 records
+
+--- Network Buffer Failures: 		0
+
+--- Malloc Failures: 			0 (last: 0 B, task )
+
+--- Network RX: frames 31, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+
+--- Time since startup [s]: 		5.5492
+
+r:WARNINGS (1, 10, 256)
+r:CRASH_COUNT (1, 76, 7)
+r:MACHINE_STATE (1, 1, 20)
+25 packets transmitted, 25 received, 0% packet loss, time 4983ms
+## fw_update.py --rollback
+Sending rollback (command 21); the board resets if it succeeds.
+  before: bank 1, state INSTALLED, error NONE, last result INSTALLED
+  after:  bank 2, state ROLLED_BACK, error NONE, last result ROLLED_BACK
+ROLLBACK DONE
+exit 0
+state 8, progress 0, error 0, active bank 2, staged 0x0000, other 0x0022, last result 8, last step time not known, running version 0.34
+crash log: 7 records
+--- Network Buffer Failures: 		0
+--- Malloc Failures: 			0 (last: 0 B, task )
+--- Network RX: frames 31, lost 0 (no buffer 0, queue 0, missed 0), RBU 0
+--- Time since startup [s]: 		5.8367
+r:WARNINGS (1, 10, 256)
+r:CRASH_COUNT (1, 76, 7)
+r:MACHINE_STATE (1, 1, 20)
+25 packets transmitted, 25 received, 0% packet loss, time 4989ms
+## P1: not run. It needs a parameter Save, and the grant of the board does not permit a Save.
+720a0d1404311a5c
+8ad37668d58ea88c
+Read of the banks over SWD (the two hashes above are of the full read, not of the image size):
+bank 1 (fw_update.py): equal to the .bin in all 823524 bytes.
+bank 2 (J-Link): equal to the .hex in all 269716 bytes, 0 different records. The gaps between the sections have 0xFF (erased); the .bin has 0x00 there.
+## P1 (approved by the user), 2027-01-02T17:11:20Z. Test set: register number 2, empty before. pset.py prints 'set 7' as fixed text: the set in use is 2
+Set  Stored  Name
+  1  yes     (no name)
+  2  yes     (no name)
+  3  empty   -
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+-- pset.py save 2
+start: par12 8.5, status 4, active 7, valid 0xC3, set 7
+select set 7: (2, 101, 2)
+write par12: (4, 12, 1091305472)
+save (9): (0, 9, 0)
+after save: par12 8.75, status 2, active 7, valid 0xC7, set 2
+restore live par12: (4, 12, 1091043328)
+end (reboot now): par12 8.5, status 2, active 7, valid 0xC7, set 2
+-- restart (command 255)
+ctl (5, 0, 0)
+(no reply: the board restarts)
+--- Time since startup [s]: 		10.8136
+all 137 parameters equal to before, loaded from set 7
+-- pset.py load 2
+start: par12 8.5, status 4, active 7, valid 0xC7, set 7
+select set 7: (2, 101, 2)
+TCP CLI SYS:COM 8: OK | OK
+after load of set 7: par12 8.75, status 4, active 2, valid 0xC7, set 2
+select boot set: (2, 101, 7)
+load (8): (0, 8, 0)
+after load of the boot set: par12 8.5, status 4, active 7, valid 0xC7, set 7
+-- restart
+ctl (5, 0, 0)
+(no reply: the board restarts)
+--- Time since startup [s]: 		10.7854
+all 137 parameters equal to before
+Set  Stored  Name
+  1  yes     (no name)
+  2  yes     (no name)
+  3  yes     (no name)
+  4  empty   -
+  5  empty   -
+  6  empty   -
+  7  yes     (no name)
+  8  yes     (no name)  [active]  [selected]
+state 8, progress 0, error 0, active bank 2, staged 0x0000, other 0x0022, last result 8, last step time not known, running version 0.34
+r:PARAMS_SET_ACTIVE (1, 62, 7)
+r:PARAMS_SETS_VALID (1, 63, 199)
+r:PARAMS_STORE_STATUS (1, 61, 4)
+r:WARNINGS (1, 10, 256)
+r:CRASH_COUNT (1, 76, 7)
+p:12 (3, 12, 1091043328) 8.5

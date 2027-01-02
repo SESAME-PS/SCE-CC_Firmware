@@ -1,0 +1,40 @@
+# S0: T1, T2, T3, T5 and the reference build (T4) with the present build, master ee48636, 2027-01-01
+
+## T4: two builds of the same source
+CM7 built, warnings: 2 (log SCRATCH/tmp/ref/build_CM7.log)
+CM4 built, warnings: 37 (log SCRATCH/tmp/ref/build_CM4.log)
+
+real	1m16.427s
+user	1m52.552s
+sys	0m13.862s
+CM7 built, warnings: 2 (log SCRATCH/tmp/ref/build_CM7.log)
+CM4 built, warnings: 37 (log SCRATCH/tmp/ref/build_CM4.log)
+
+real	0m40.777s
+user	1m55.844s
+sys	0m14.350s
+d8fe0b60205804f42f10f4813025be609a01996fe6df5978c9244ad681c170ee  .scratch/out1/SCE-CC_Firmware_CM4.bin
+c0d8be830100abd00f6ba5e59180524fee946c8354f9196a4199275a81b4e135  .scratch/out1/SCE-CC_Firmware_CM7.bin
+out1 = out2: bin, hex, elf, map, list and the sorted compile lines. The bin files are equal to the main checkout.
+
+## T1: new clone
+exit 1
+make: Entering directory 'SCRATCH/t1'
+make: *** CM7/Release_Combined: No such file or directory.  Stop.
+make: Leaving directory 'SCRATCH/t1'
+
+## T2: copied makefiles, paths not corrected. '#error' in Common/header/fw_version.h, a mark in Common/Src/adc_store.c, a mark in console.c
+common file Common/Src/adc_store.c
+CM7 built, warnings: 2 (log SCRATCH/tmp/t2/build_CM7.log)
+CM4 built, warnings: 38 (log SCRATCH/tmp/t2/build_CM4.log)
+exit 0
+compile lines with the main checkout: 238
+mark of console.c in its object: yes; mark of adc_store.c in the CM4 and CM7 objects: 0 and 0
+
+## T3: new file t3_new.c, called from the CM4 main.c
+link: undefined reference to 't3_new_function', exit 1
+
+## T5: a change of shared_data.h, a build, make clean
+compiled after the change: CM7 7 files, CM4 15 files; exit 0
+objects after clean: CM7 1 (Common/Src), CM4 43 (application/source 38, Common/Src 1, Core/Src 1, STM32H7xx_HAL_Driver 2, datastream/src 1)
+warnings of the "clean" build after it: CM7 2, CM4 35 (full build: 2 and 37)

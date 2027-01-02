@@ -1,0 +1,23 @@
+# S4: the other scripts, 2027-01-02, base ee48636, new scratch clones
+
+## gen_compile_commands.py
+Before, in a new clone: "makefile not found - build CM4 Release_Combined once in STM32CubeIDE first" (the makefiles of CubeIDE are not there).
+First version after the change, in a new clone with no build: FAIL. The dry run of CM4 stopped, because the CM7 image did not exist. Corrected with CM7_BIN.
+After, in a new clone with no build:
+CM4: 179 C files
+CM7: 55 C files
+wrote compile_commands.json (234 entries) and .clangd (3 toolchain include dirs)
+scripts/cmp_compile_list.py: entries 234 234 equal to the old list: True (sources, options, sequence of -I)
+clangd --check of console.c, fw_update.c (CM4) and waveform.c (CM7): 0 errors
+gen_compile_commands.py Debug with no CubeIDE build of Debug: a message, exit 1, as before
+
+## build_flash_jlink.sh, with a stub in place of the J-Link program (no board)
+CM7 2 warnings, CM4 37 warnings. The J-Link gets CM4/Release_Combined/SCE-CC_Firmware_CM4.hex of the clone.
+With an #error in LED.c: the script shows the error and does not start the J-Link.
+
+## Execute permission
+Before: 0 scripts with mode 100755. After: 72 in the index, and check_all.sh and check_ide.py.
+Documents_Tools/scripts/build_flash_jlink.sh and gen_compile_commands.py start without "bash" or "python3" in a new clone.
+
+## T8, CubeIDE window (the user), scratch clone with its own workspace
+Both cores build. CM7 bin, CM7 hex, CM4 bin and CM4 hex: equal to the files of the Makefile.

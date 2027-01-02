@@ -39,12 +39,25 @@ TMPDIR=$TMPDIR setsid nohup python3 ../../scripts/testdash.py logs 8765 >/dev/nu
 
 | Script | Use |
 |---|---|
-| `build.sh [clean]` | Build CM7, then CM4 (`Release_Combined`); print the warnings |
+| `build.sh [clean]` | Build CM7, then CM4, with the `Makefile` at the top of the repository; print the warnings. No IDE is necessary. Products: `CM?/Release_Combined/`. For a new source file, add one line to `CM7/sources.list` or `CM4/sources.list`, in the sequence of CubeIDE: by folder, then by file name |
 | `build_flash_stlink.sh` | `build.sh`, then `flash_stlink.sh` |
 | `build_flash_jlink.sh` | Build, flash with the J-Link, reset |
 | `flash_stlink.sh [HEX]` | Flash the combined CM4 hex (it holds CM7) with the ST-LINK, verify, reset |
 | `make_image.py BIN` / `--check FWU` | Make or check the update image `.fwu` |
 | `fw_update.py IP FWU [--apply]` / `--rollback` | Firmware update over Ethernet (port 22025). It reads the update state from `FW:STATUS` (port 22008), so it works between firmwares with different register numbers |
+
+## Checks with no board
+
+`check_all.sh [--slow] [--ide] [NAME ...]` runs the checks that need no board. Run it before each commit that changes the firmware, a script or a document with port numbers. It shows one line for each check, and returns an error if one fails.
+
+| Call | Checks | Time |
+|---|---|---|
+| `check_all.sh` | 4 host tests and 7 check scripts of [`../test_scripts`](../test_scripts/README.md) | about 3 s |
+| `check_all.sh --slow` | also the waveform, duty and control panel tests | about 80 s |
+| `check_all.sh --ide` | also `check_ide.py`: build a copy with STM32CubeIDE, and compare source files, options, link sequence and images with the `Makefile`. Run it after a change of `.cproject`, the `Makefile` or a `sources.list` | about 2 minutes |
+| `check_all.sh NAME ...` | only these checks, for example `panel_t2` | |
+
+It needs `gcc`, `python3` and the datastream submodule. The panel tests use fixed TCP ports of this computer (2105 to 2142), so do not run `--slow` two times at the same time. `feedback_filter_test` is not in the script (misc_issues M38).
 
 ## Diagnostics
 

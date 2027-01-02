@@ -58,7 +58,7 @@ One line for each spec, then a short record. Read the spec itself for the detail
 | [fault_history](Done/fault_history/fault_history.md) | Done | 2026-12-29 | 2026-12-30 | All interlocks, warnings, Resets and starts stay in flash with their times, also after a power loss |
 | [task_messages](Pending/task_messages/task_messages.md) | Pending | 2026-12-30 | 2027-01-01 | One method for all commands between tasks: no lost command, OFF in 0.2 ms, a reason for each refusal |
 | [task_files](task_files/task_files.md) | Draft | 2026-12-31 | — | — |
-| [build_and_checks](build_and_checks/build_and_checks.md) | Draft | 2027-01-01 | — | — |
+| [build_and_checks](build_and_checks/build_and_checks.md) | Done | 2027-01-01 | 2027-01-02 | One command builds the firmware from a new clone, with the same image as STM32CubeIDE; one script runs 18 checks with no board |
 
 ## Pending specs
 
@@ -115,6 +115,15 @@ These specs are merged. They wait for the remaining tests, or for the decision o
   - N5 (30 min): 0 errors, 0 of 358 482 pings lost.
 - **Caution:** a client that sends value 0 to take the control now releases it. An older `fw_update.py` cannot start an update of this firmware.
 - **Tests:** none remains.
+
+### build_and_checks — Done 2027-01-02
+- **Brief:** A makefile with a source list in Git builds both cores, and one script runs all checks that need no board.
+- **Benefits:**
+  - A new clone builds with one command, 40 s (before: no build without the IDE or copied folders). In a worktree, no file of the main checkout is used (before: 238 compile lines).
+  - A new source file: one line in `sources.list` (before: changes by hand in files that are not in Git).
+  - STM32CubeIDE builds master again, and its images are equal to the images of the makefile. `check_all.sh --ide` checks this.
+  - Objects that stay after a clean: 44 → 0. The count of warnings is correct (misc_issues M2).
+  - `check_all.sh`: 11 quick checks in 3 s, all 18 in 80 s. A debug session with the J-Link uses the correct core.
 
 ### usb_console — Done 2027-01-01
 - **Brief:** One lock for the commands of both consoles, a complete USB input path, and time limits for a client that does not read.
@@ -382,11 +391,9 @@ The board sees short Ethernet link losses (PHY check each 1 s, before 15 s), and
 - **Follow-ups:** the tasks that are not created are not measured; the malloc-failed hook is silent too.
 
 ## Active specs
-No active spec.
 
 ## Draft specs
 - **task_files:** make the source files of the CM4 tasks simple to read: one layout, large files split by job, test code and unused code out. The tasks and their behaviour do not change. Can start now: task_messages is in master.
-- **build_and_checks:** build the firmware from a new clone with one command (today the build files are not in Git and need work by hand), and one script for all checks that need no board. Better before task_files.
 - **power_stage_protection (safety):** the dead time of the PWM outputs is 0, and no hardware fault input is used. The user gives the hardware values.
 - **core_supervision (safety):** hardware watchdog for both cores, the reset cause, the NMI in the crash path, automatic rollback of a bad update, the build in each crash record. Can start now.
 - **network_identity:** all boards have the same default MAC address and the same USB serial number; DHCP is offered but not built in.

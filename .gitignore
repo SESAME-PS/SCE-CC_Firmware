@@ -13,6 +13,8 @@ CM4/Release_RAM/
 CM7/Release_RAM/
 CM4/Release_Combined/
 CM7/Release_Combined/
+CM4/Build/
+CM7/Build/
 
 tags
 .ccls*

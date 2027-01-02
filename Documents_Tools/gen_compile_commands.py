@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Generate compile_commands.json and .clangd for clangd (Neovim, VS Code, ...).
 
-STM32CubeIDE keeps the real compiler flags in the makefiles it generates under
-CM4/<config>/ and CM7/<config>/. This runs `make -n -B` (a dry run - nothing is
-compiled) in both, turns every C compile line into a compile database entry
+The Makefile at the top of the repository has the real compiler flags. This runs
+`make -n -B` (a dry run - nothing is compiled) for both cores, turns every C compile line into a compile database entry
 with that core's exact include paths and defines, and writes a .clangd that
 points clang at the ARM toolchain's own headers and drops GCC-only flags.
 
 Both outputs hold absolute, machine-specific paths and are gitignored. Re-run
-after the IDE regenerates its makefiles (for example after adding a source
-file or changing a build setting):
+after a change of the Makefile or of a sources.list (for example a new source
+file):
 
     python3 Documents_Tools/gen_compile_commands.py [CONFIG]
 
-CONFIG defaults to Release_Combined; build it once in the IDE first so its
-makefiles exist.
+Without CONFIG it uses the Makefile. No build is necessary first. For another
+configuration (for example Debug), STM32CubeIDE has the flags in the makefiles
+it generates under CM4/<config>/ and CM7/<config>/: build that configuration
+once in the IDE first.
 """
 import glob
 import json
@@ -31,6 +32,23 @@ CORES = ['CM4', 'CM7']
 # GCC options clang does not understand, or that only matter to the build.
 DROP_EXACT = {'-fcyclomatic-complexity', '-fstack-usage', '-MMD', '-MP'}
 DROP_PREFIX = ('--specs=', '-MF', '-MT')
+
+
+def dry_run(core):
+    """Return the folder in which the compiler runs, and the output of the dry run."""
+    if CONFIG == 'Release_Combined':
+        build = os.path.join(ROOT, core, 'Build')
+        os.makedirs(build, exist_ok=True)     # a dry run does not make the folder
+        cmd = ['make', '-n', '-B', '-f', '../../Makefile', f'CORE={core}', 'CM7_BIN=']
+    else:
+        build = os.path.join(ROOT, core, CONFIG)
+        if not os.path.isfile(os.path.join(build, 'makefile')):
+            sys.exit(f'{build}/makefile not found - build {core} {CONFIG} once in STM32CubeIDE first')
+        cmd = ['make', '-n', '-B', 'all']
+    r = subprocess.run(cmd, cwd=build, capture_output=True, text=True)
+    if r.returncode and CONFIG == 'Release_Combined':
+        sys.exit(f'{core}: the dry run failed:\n{r.stderr}')
+    return build, r.stdout
 
 
 def find_gcc():
@@ -54,15 +72,14 @@ def system_includes(gcc):
 
 
 def entries(core):
-    build = os.path.join(ROOT, core, CONFIG)
-    if not os.path.isfile(os.path.join(build, 'makefile')):
-        sys.exit(f'{build}/makefile not found - build {core} {CONFIG} once in STM32CubeIDE first')
-    dry = subprocess.run(['make', '-n', '-B', 'all'], cwd=build, capture_output=True, text=True).stdout
+    build, dry = dry_run(core)
     out = []
     for line in dry.splitlines():
-        if not line.startswith('arm-none-eabi-gcc') or ' -c ' not in f' {line} ':
+        if 'arm-none-eabi-gcc' not in line or ' -c ' not in f' {line} ':
             continue
         args = shlex.split(line)
+        if os.path.basename(args[0]) != 'arm-none-eabi-gcc':
+            continue
         source = args[1] if not args[1].startswith('-') else args[-1]
         if not source.endswith('.c'):
             continue                      # startup assembly: nothing for clangd

@@ -1,0 +1,127 @@
+# T7: one fault for each check, check_all.sh, scratch clones of ee48636, 2027-01-01
+## fault for ab_host (1 file)
+FAIL  ab_host                2 s  exit 1
+        FAIL  layout change after 2 saves: newest set lost at 51 of 51 cut points
+        FAIL  layout change after 3 saves: newest set lost at 51 of 51 cut points
+        FAIL  name and values read back
+        FAIL  same values and name: nothing written
+        FAIL  the set did not change
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for history_host (1 file)
+FAIL  history_host           1 s  exit 1
+        FAIL after 6000 events more: 5883 to 6010, all 128 readable
+        FAIL the numbers continue after a restart (257)
+        FAIL a full reply has 242 characters and the number of the older events
+        FAIL 300 events with a busy flash: the newest 128 stay, 0 are lost
+        FAIL 499 power cuts: no event before the cut is lost, largest jump of the number 4294967251 (old gap 254)
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for machine_rules_host (1 file)
+FAIL  machine_rules_host     1 s  exit 1
+        FAIL each command, each state, each condition
+        FAIL ON in OFF: the state
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for task_message_host (1 file)
+FAIL  task_message_host      1 s  exit 1
+        FAIL 4 places for commands
+        FAIL a STOP has a place in a full queue
+        FAIL a second STOP has a place
+        FAIL both STOPs arrive
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for bit_names (1 file)
+FAIL  bit_names              0 s  exit 1
+        FAIL INTERLOCK: bit 2 is 'V_PS overvoltage', DSHub has 'V_PS over-voltage'
+        FAIL
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for control (1 file)
+FAIL  control                0 s  exit 1
+        FAIL  SCRATCH/t7/Documents_Tools/scripts/stats.py:19: # ds.tx(5, 0)
+        RESULT: FAIL
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for machine_states (1 file)
+FAIL  machine_states         1 s  exit 1
+        FAIL CM4/application/source/machine.c:412: REGS.byName.V_PS_MEAS
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for notify (1 file)
+FAIL  notify                 1 s  exit 1
+        FAIL   t7_fault.c:3 -> xCreatedNoTask (unknown handle)
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for ownership (1 file)
+FAIL  ownership              2 s  exit 1
+          FAIL vout_setpoint            CM4/application/source/t7_fault.c:3 t7_fault()  <- Command tasks
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for ports (1 file)
+FAIL  ports                  2 s  exit 1
+          DIFFERENCE: Documents_Tools/features/FEATURES.md: TCP 22008 (Text console) is missing
+          DIFFERENCE: Documents_Tools/features/FEATURES.md: TCP 22007 is not a port of the firmware
+        -> FAIL: 2 differences
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for make_image (1 file)
+FAIL  make_image             0 s  exit 1
+        FAIL  wrong payload CRC      accepted
+RESULT: FAIL (1 of 11 checks).
+exit 1
+## fault for waveform (1 file)
+FAIL  waveform               8 s  exit 1
+            realized frequency   = 2.000000116 Hz   (error +1.159e-07 Hz, half-LSB is 4.263e-07)
+          [FAIL] F4 SINE had 939 discontinuities over 4 wraps + 5 half-crossings, expected 0
+          [FAIL] F4 SINE max ramp step 0.010245 exceeds bound 0.003432
+          [FAIL] 10/12 cases passed
+            measured max error     : 1.207980e-02  (64169.7% of bound)
+RESULT: FAIL (1 of 1 checks).
+exit 1
+## fault for duty_resolution (1 file)
+FAIL  duty_resolution       65 s  exit 1
+          FAIL M1: duty=0.125500 step=20: applied 254 vs commanded 251.0000, error 3.0000 > 3
+          FAIL M1: duty=0.125500 step=94: applied 254 vs commanded 251.0000, error 3.0000 > 3
+          FAIL M1: duty=0.125500 step=103: applied 254 vs commanded 251.0000, error 3.0000 > 3
+          FAIL M1: duty=0.126500 step=20: applied 256 vs commanded 253.0000, error 3.0000 > 3
+          FAIL M1: duty=0.126500 step=94: applied 256 vs commanded 253.0000, error 3.0000 > 3
+RESULT: FAIL (1 of 1 checks).
+exit 1
+## fault for panel_tp8 (1 file)
+FAIL  panel_tp8             36 s  exit 1
+        FAIL    the loss of the control is shown
+RESULT: FAIL (1 of 1 checks).
+exit 1
+## fault for panel_t2 (1 file)
+FAIL  panel_t2              50 s  exit 1
+        FAIL  ON in state 3: ON done at 17:14:34.
+        FAIL  ON in state 3: ON done at 17:14:35.
+        FAIL  the dialog closes when the DC link goes low: Cancelled. Nothing is changed.
+        FAIL  the answer that comes too late does nothing (state, owner, warnings ['4', '103', '0x100']): ON done at 17:14:38.
+        FAIL  the dialog closes when another interface takes the control: Reset refused: this panel is not in control. / Select "Take control" first.
+RESULT: FAIL (1 of 1 checks).
+exit 1
+## fault for panel_t3 (1 file)
+FAIL  panel_t3              32 s  exit 1
+        FAIL  a window that is too small: Enter writes nothing
+        FAIL  the field is there again
+        FAIL  the client leaves with an open field: nothing is written, and the new session has no open field
+        RESULT: FAIL
+RESULT: FAIL (1 of 1 checks).
+exit 1
+## fault for panel_p3c (1 file)
+PASS  panel_p3c             75 s
+RESULT: PASS (1 checks)
+exit 0
+## fault for panel_history (1 file)
+FAIL  panel_history         18 s  exit 1
+        FAIL  the key line shows the key H
+        FAIL  Esc goes back to the main page
+        RESULT: FAIL
+RESULT: FAIL (1 of 1 checks).
+exit 1
+(The fault for panel_p3c was on pages that the test does not read.)
+## second fault for panel_p3c (the text THE ADC STOPPED on the limits page, and the text of an older copy)
+FAIL  panel_p3c  74 s  exit 1:  FAIL  old values are marked
+RESULT: FAIL (1 of 1 checks), exit 1

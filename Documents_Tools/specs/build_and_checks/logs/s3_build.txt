@@ -1,0 +1,101 @@
+# S3: the new build, 2027-01-02, base ee48636, GNU Tools for STM32 14.3.rel1
+
+## T4, step 1: Makefile against the present build, in the present link sequence
+CM7: bin, hex and list equal. The map is equal without the folder names of the objects.
+CM4: bin and hex equal. The list and the map are equal without the debug sections and the folder names of the objects.
+CM7 .bin c0d8be830100abd00f6ba5e59180524fee946c8354f9196a4199275a81b4e135
+CM4 .bin d8fe0b60205804f42f10f4813025be609a01996fe6df5978c9244ad681c170ee
+Compile lines: 236 and 236, the same sources, options and -I sequence. The startup files have no -I options now.
+Warnings: 2 and 37. Full build: 39 s.
+
+## T1, T2, T3, T5, T6 (scripts/t_build.sh, in a new clone, present link sequence)
+== T1 new clone: folders before: 0
+CM7 built, warnings: 2
+CM4 built, warnings: 37
+  exit 0
+c0d8be830100abd0 d8fe0b60205804f4 
+  objects 236
+== second build, no change
+CM7 built, warnings: 0
+CM4 built, warnings: 0
+  exit 0
+  compiled: CM7 0, CM4 0
+== T2 absolute paths of a repository in the log: 0
+../../Common/header/shared_data.h:364:2: error: #error T2_FAULT
+  364 | #error T2_FAULT
+make[1]: *** [../../Makefile:122: Common/Src/shared_data.o] Error 1
+== T3 new file in CM4
+CM7 built, warnings: 2
+n1/CM4/Build/../Core/Src/main.c:297:(.text.main+0x6): undefined reference to `t3_function'
+collect2: error: ld returned 1 exit status
+make[1]: *** [../../Makefile:125: SCE-CC_Firmware_CM4.elf] Error 1
+make: *** [Makefile:38: cm4] Error 2
+  exit 1
+  add one line to CM4/sources.list
+CM7 built, warnings: 0
+CM4 built, warnings: 0
+  exit 0
+CM7 built, warnings: 0
+CM4 built, warnings: 0
+  exit 0
+c0d8be830100abd0 d8fe0b60205804f4 
+== T6 one line in CM7
+CM7 built, warnings: 2
+CM4 built, warnings: 0
+  exit 0
+  compiled: CM7 1, CM4 1
+d81954e612d75f33 061a4db0746a860b 
+  CM7 image in the CM4 image: True
+== an IDE-made CM7 image is replaced
+CM7 built, warnings: 2
+CM4 built, warnings: 0
+  exit 0
+c0d8be830100abd0 d8fe0b60205804f4 
+  CM7 image in the CM4 image: True
+== T5 change shared_data.h
+CM7 built, warnings: 2
+CM4 built, warnings: 0
+  exit 0
+  compiled: CM7 7, CM4 14
+  objects after the clean: 0, products: 0
+== other faults
+error: GNU Tools for STM32 14.3.1 is necessary, found '' in '/usr/bin'
+make: *** [Makefile:27: tools] Error 1
+ M .gitignore
+?? CM4/sources.list
+?? CM7/sources.list
+?? Makefile
+
+real	1m0.425s
+user	2m35.523s
+sys	0m20.538s
+
+## Link sequence of CubeIDE in two clones with different paths
+objects.list of both clones: equal for CM7 and CM4. The sequence is: by folder, then by file name.
+
+## T4, step 2: Makefile in the sequence of CubeIDE, against CubeIDE (clone 2)
+CM7: bin and hex equal. CM4: bin and hex equal. CubeIDE: 2 and 37 warnings.
+CM7 .bin b87174c40f87f99d05d2782d6e02433a147f454128d792f2d879a8420ad75ef3 (37092 bytes)
+CM4 .bin 50c2b8d912bd91187bdab4d51691fe56628fb2739e1a5af522dab3f145fdbe97 (823524 bytes)
+build.sh clean in the worktree after that: the same images, 2 and 37 warnings, 38 s.
+
+## check_all.sh --ide: 12 checks PASS, 95 s (ide 91 s). No file in Git changed.
+## Fault run of the check "ide": -Wconversion and _printf_float removed in the Makefile, two lines exchanged in
+## CM7/sources.list, one new file in CM4/application/source that is not in the list
+CM7: 56 source files with the Makefile, 56 with CubeIDE
+CM4: 180 source files with the Makefile, 181 with CubeIDE
+DIFFERENCE  CM7: different link sequence: line 5 of CM7/sources.list is fmc, CubeIDE has dma
+DIFFERENCE  CM4: only CubeIDE compiles CM4/application/source/t7_ide.c (add it to CM4/sources.list, or exclude it in .cproject)
+DIFFERENCE  CM4: different options for 179 files (CM4/Core/Src/dma.c ...): only Makefile [], only CubeIDE ['-Wconversion']
+DIFFERENCE  CM4: different link options: only Makefile [], only CubeIDE ['-u', '_printf_float']
+DIFFERENCE  CM4: the .bin images are different
+DIFFERENCE  CM4: the .hex images are different
+RESULT: FAIL. Files: n1/.scratch/check_ide.tva1577w
+exit 1
+
+## check_all.sh --slow after the change: 18 checks PASS
+
+## Image of 0.34 (present build) against the new image (scripts/cmp_link.py)
+CM7: 20 sections, equal address and size. 456 symbols, equal name, type and size. 7 symbols have a different address.
+CM4: 17 sections, equal address and size. 2478 symbols, equal name, type and size. 969 of 2456 names have a different address.
+Both link lists have the same object files. Warnings: 2 and 37. No firmware source and no linker script changed.

@@ -1,0 +1,40 @@
+# S0: all computer checks on master ee48636, 2027-01-01 (4 CPU cores)
+ab_host_test            pass    0.6 s
+history_host_test       pass    1.4 s
+machine_rules_host_test pass    0.7 s
+task_message_host_test  pass    0.5 s
+check_bit_names         pass    0.1 s
+check_control           pass    0.1 s
+check_machine_states    pass    0.2 s
+check_notify            pass    0.6 s
+check_ownership         pass    0.9 s
+check_ports             pass    0.4 s   (without the submodule: FileNotFoundError, exit 1)
+test_make_image         pass    0.1 s
+waveform_test           pass    8.0 s   (the three *_test groups ran at the same time)
+duty_resolution_test    pass   88.0 s
+feedback_filter_test    FAIL   69.9 s   (see below)
+panel_host.sh (build)   pass    1.3 s
+panel_host_tp8          pass   32.6 s   (the panel tests ran at the same time)
+panel_host_t2           pass   36.0 s
+panel_host_t3           pass            (needs its port and port + 1)
+panel_host_p3c          pass   74.2 s
+panel_host_history      pass            (needs its port and port + 1)
+
+## feedback_filter_test, lines with FAIL
+  FAIL A1: boxcar N=16 (today) at resonance -24.94 dB, ADR says -33.2
+  FAIL A1: biquad, fs/32 at resonance -41.86 dB, ADR says -46.6
+  FAIL A1: one-pole lag 76.47 deg, ADR says 36.0
+  FAIL A1: one-pole droop -14.279 dB, ADR says -2.11
+  FAIL A1: one-pole at resonance -39.04 dB, ADR says -23.8
+  FAIL A1: one-pole worst fold-in -37.42 dB, ADR says -21.3
+  FAIL A1: ... further failures counted only
+  FAIL A6: boxcar median -25.73 dB, ADR says -24.0
+  FAIL A6: biquad median -43.07 dB, ADR says -38.8
+  FAIL A6: worst-over-band is -20.22 dB boxcar / -37.02 dB biquad; both should reach ~0 dB at the 2 x F_ADC fold inside the tolerance range
+  FAIL A7: boxcar blind spot 5450 Hz, ADR says 860
+  FAIL A7: biquad blind spot 9205 Hz, ADR says 1460
+  FAIL A7: one-pole blind spot 2510 Hz, ADR says 2660
+  FAIL A9: 12700 Hz folds to 12700.0 Hz at F_ADC, expected 2300
+  FAIL A9: and to 700.0 Hz at F_LOOP, expected 425
+   fs/4:FAILED fs/6:FAILED fs/8:FAILED fs/12:FAILED fs/16:FAILED fs/24:FAILED fs/32:FAILED fs/48:FAILED fs/64:FAILED fs/96:FAILED fs/128:FAILED fs/192:FAILED fs/256:FAILED fs/384:FAILED fs/512:FAILED
+OVERALL: FAIL (exit 1)

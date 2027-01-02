@@ -1,0 +1,102 @@
+# S0: headless build of CubeIDE 2.3.0 (BC1 a), scratch workspace, no display, 2027-01-01
+
+## CM7, first import
+19:26:34 **** Build of configuration Release_Combined for project SCE-CC_Firmware_CM7 ****
+make -j4 all 
+19:26:42 Build Finished. 0 errors, 2 warnings. (took 8s.248ms)
+warnings: 2
+
+## CM4, .cproject of master
+19:27:23 **** Build of configuration Release_Combined for project SCE-CC_Firmware_CM4 ****
+make -j4 all 
+../Middlewares/Third_Party/datastream/tests/host/sim_board.c:15:10: fatal error: arpa/inet.h: No such file or directory
+make[1]: *** [Middlewares/Third_Party/datastream/tests/host/subdir.mk:25: Middlewares/Third_Party/datastream/tests/host/sim_board.o] Error 1
+make[1]: *** Waiting for unfinished jobs....
+make: *** [makefile:84: all] Error 2
+19:27:30 Build Failed. 4 errors, 4 warnings. (took 6s.595ms)
+warnings: 4
+
+## CM4, tests folder excluded, T3 (new file called from main.c)
+19:27:49 **** Build of configuration Release_Combined for project SCE-CC_Firmware_CM4 ****
+make -j4 all 
+19:28:19 Build Finished. 0 errors, 34 warnings. (took 30s.550ms)
+warnings: 34
+
+## CM7 clean build
+19:28:34 **** Clean-only build of configuration Release_Combined for project SCE-CC_Firmware_CM7 ****
+make -j4 clean 
+19:28:34 Build Finished. 0 errors, 0 warnings. (took 185ms)
+19:28:35 **** Build of configuration Release_Combined for project SCE-CC_Firmware_CM7 ****
+make -j4 all 
+19:28:45 Build Finished. 0 errors, 2 warnings. (took 9s.321ms)
+warnings: 2
+
+## CM4 clean build
+19:28:53 **** Clean-only build of configuration Release_Combined for project SCE-CC_Firmware_CM4 ****
+make -j4 clean 
+19:28:53 Build Finished. 0 errors, 0 warnings. (took 646ms)
+19:28:54 **** Clean-only build of configuration Release_Combined for project SCE-CC_Firmware_CM4 ****
+make -j4 clean 
+19:28:54 Build Finished. 0 errors, 0 warnings. (took 468ms)
+19:28:56 **** Build of configuration Release_Combined for project SCE-CC_Firmware_CM4 ****
+make -j4 all 
+19:29:37 Build Finished. 0 errors, 37 warnings. (took 41s.7ms)
+warnings: 37
+
+## Comparison with the reference build
+options: one more, -ftls-model=local-exec. Image: not equal (same size).
+reference objects linked in the sequence of the IDE: CM7 and CM4 images equal to the IDE images.
+object that stays after the clean build: datastream/tests/host/test_control.o (folder excluded after its build)
+tracked files changed by the IDE: CM4/.settings/language.settings.xml, CM7/.settings/language.settings.xml (env-hash)
+
+## CM7 objects.list: present (<), IDE (>)
+2d1
+< "./Common/Src/shared_data.o"
+3a3
+> "./Common/Src/shared_data.o"
+## CM4 objects.list: present (<), IDE (>)
+2d1
+< "./Common/Src/shared_data.o"
+3a3
+> "./Common/Src/shared_data.o"
+10d9
+< "./Core/Src/rtc.o"
+12a12
+> "./Core/Src/rtc.o"
+135a136
+> "./Middlewares/Third_Party/datastream/src/dsStream.o"
+149,154d149
+< "./application/source/control_panel.o"
+< "./application/source/tcp_server.o"
+< "./application/source/fw_update.o"
+< "./application/source/crash_log.o"
+< "./application/source/rtc_time.o"
+< "./application/source/fw_update_tcp.o"
+157d151
+< "./application/source/ana18b_cal.o"
+158a153
+> "./application/source/adc_stream.o"
+159a155
+> "./application/source/ana18b_cal.o"
+163c159,161
+< "./application/source/usb_console.o"
+---
+> "./application/source/control_panel.o"
+> "./application/source/crash_log.o"
+> "./application/source/event_history.o"
+165a164,165
+> "./application/source/fw_update.o"
+> "./application/source/fw_update_tcp.o"
+167,168d166
+< "./application/source/event_history.o"
+< "./application/source/task_message.o"
+174a173
+> "./application/source/rtc_time.o"
+176a176
+> "./application/source/task_message.o"
+177a178,179
+> "./application/source/tcp_server.o"
+> "./application/source/usb_console.o"
+179,180d180
+< "./Middlewares/Third_Party/datastream/src/dsStream.o"
+< "./application/source/adc_stream.o"

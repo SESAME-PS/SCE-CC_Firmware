@@ -798,7 +798,7 @@ Warnings:   0x00000100
     <p style="margin:0 0 12px;font-size:14px;color:var(--dim)">The update tool sends a <code>.fwu</code> file: a 64-byte header, then the combined CM4 + CM7 binary. The build does not make this file. Run <code>make_image.py</code> after each build that you want to send.</p>
     <ol class="steps">
       <li><div><b>Set the version.</b> The format is X.YZ. Change <code>FW_VERSION_MAJOR</code> (X), <code>FW_VERSION_MINOR</code> (Y) or <code>FW_VERSION_PATCH</code> (Z) in <code>Common/header/fw_version.h</code> (now 0.32). <code>CHANGELOG.md</code> gives the rule and the changes of each version. The firmware does not refuse an older version, so the version is for the operator only.</div></li>
-      <li><div><b>Build.</b> Build CM7, then CM4, in the configuration <code>Release_Combined</code>. The CM4 binary holds the code of both cores.</div></li>
+      <li><div><b>Build.</b> Run <code>Documents_Tools/scripts/build.sh</code>. It builds CM7, then CM4, into the folders <code>Release_Combined</code>. STM32CubeIDE makes the same image with the configuration <code>Release_Combined</code>. The CM4 binary holds the code of both cores.</div></li>
       <li><div><b>Make the image.</b> Run the first command below. The script writes <code>SCE-CC_Firmware.fwu</code> next to the binary.</div></li>
       <li><div><b>Check the image.</b> Run the second command. It makes the same checks as the firmware.</div></li>
     </ol>

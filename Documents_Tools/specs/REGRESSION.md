@@ -7,7 +7,7 @@ Board 10.1.22.208, host 10.1.22.101. The shared tools are in `Documents_Tools/sc
 ## Base (each merge)
 | # | Check | Pass |
 |---|---|---|
-| B1 | Clean build: CM7, then CM4 (`scripts/build.sh`; `scripts/build_flash_jlink.sh` or `scripts/build_flash_stlink.sh` builds and flashes). The CubeIDE `clean` rule does not delete the objects of `CM4/application/source`: delete all `*.o` under both `Release_Combined` folders first. A full build of master 4f951eb gives CM7 6 and CM4 44 warnings | no errors, no new warnings; sizes compared with master and recorded |
+| B1 | `scripts/check_all.sh` (all checks with no board), then a clean build: CM7, then CM4 (`scripts/build.sh clean`; `scripts/build_flash_jlink.sh` or `scripts/build_flash_stlink.sh` builds and flashes). After a change of `.cproject`, the `Makefile` or a `sources.list`: also `scripts/check_all.sh --ide`. A full build of version 0.34 gives CM7 2 and CM4 37 warnings | all checks pass; no errors, no new warnings; sizes compared with master and recorded |
 | B2 | Boot, then `ping -c 100 10.1.22.208` | 100 of 100 |
 | B3 | USB console: `sys-stats`, `task-stats` (`scripts/con.py`). For a spec that changes a task, its stack, or a code path of a task: the worst-case run `test_scripts/stackrun.py run` from a fresh boot, then N5 (`stackrun.py read N5`, `stackrun.py table`) | no error counters above 0 after the boot; each task stack has at least 25 % free; `Minimum Free MSP` at least 25 % |
 | B4 | Test switches in `application_config.h` (for example `NI_TEST`, `FAULT_TEST`) and `STACK_OVERFLOW_TEST` in `ds_app_config.h` | all off (0) |
